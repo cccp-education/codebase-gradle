@@ -48,11 +48,19 @@ publishing {
     }
 }
 
+// GBL-014 — channel-projected BOM platform (Central = real platform, JitPack = POM-only).
+val centralChannel = providers.gradleProperty("channel").getOrElse("jitpack") == "central"
+
+
 dependencies {
     // CNV-16 — the JitPack BOM POM is not a valid *platform* (rewritten as plain
     // dependencies, no module metadata), so the platform stays on the last Maven
     // Central release; the guard's injected value is the same literal (no drift).
-    implementation(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
+    if (centralChannel) {
+                implementation(platform("education.cccp:workspace-bom:0.0.139"))
+            } else {
+                implementation(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
+            }
     implementation(libs.kotlin.stdlib.jdk8)
     implementation(gradleApi())
     implementation(gradleKotlinDsl())
@@ -66,25 +74,25 @@ dependencies {
     // inversion is fully dead. The OCR boundary port (VisionOcrEngineAdapter)
     // now consumes the N0 `ocr-contracts` artifact (EPIC CDX-OCR-CONTRACTS
     // US-3): both codex (N2) and codebase (N1) depend on N0, no cycle.
-    implementation(libs.ocr.contracts)
+    implementation(ws.ocr.contracts)
     // EPIC SVO-1 (S-256): `libs.planner.plugin` REMOVED — the N1->N2
     // inversion is fully dead (same pattern as codex above). Intention
     // decomposition now flows through the N1 `PlannerPort` (fun interface,
     // codebase.koog.plannerport); the planner borough wires an adapter at
     // Gradle level (registerPlannerPort, mirror of registerLlmBuildService).
     // Single arrow: planner (N2) -> codebase (N1).
-    implementation(libs.graphify.plugin)
+    implementation(ws.graphify.plugin)
 
     // N0 codebase contracts — source unique de vérité (ContextChannel, ChannelBudget, CompositeContext, CompositeContextConfig)
-    implementation(libs.codebase.contracts)
+    implementation(ws.codebase.contracts)
     // N0 agent contracts — Epic, UserStory, GradleTask, AgentState (partagés cross-borough)
-    implementation(libs.agent.contracts)
+    implementation(ws.agent.contracts)
     // N0 llm-pool contracts — LlmInstancePool, LlmInstance, QuotaConfig, RotationStrategy (shared N1→N2)
-    implementation(libs.llm.pool.contracts)
+    implementation(ws.llm.pool.contracts)
     // N0 opencode-session contracts — AgentContext, SessionStatus (SessionProtocol, LiveContextInjector)
-    implementation(libs.opencode.session.contracts)
+    implementation(ws.opencode.session.contracts)
     // N0 i18n contracts — SupportedLanguage, LanguageCatalog, I18nConfig (TranslationService)
-    implementation(libs.i18n.contracts)
+    implementation(ws.i18n.contracts)
     implementation(libs.bundles.arrow)
     implementation(libs.koog.agents) {
         exclude(group = "org.jetbrains", module = "annotations")
