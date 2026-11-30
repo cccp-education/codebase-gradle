@@ -135,3 +135,7 @@ Publication JitPack de codebase-plugin 0.0.18. JitPack : 0.0.18 — POM/jar HTTP
 
 == Session 282 — GBL-013 (clôture) — 2026-11-14
 Job unit dans l'image (socket Docker) ; run 43496396273.
+
+== Session 286 (2026-11-30) — canal dual (Central + Portal)
+
+Publication Maven Central + Gradle Plugin Portal ; JitPack desactive (implementation conservee), defaut `central`. Rapports : `.agents/sessions/`.

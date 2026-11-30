@@ -814,3 +814,7 @@ Aucun test existant modifié. Zéro régression.
 == GBL-013 (S-282) — delta tests
 
 * `CodebaseCiOllamaDecouplingTest` — garde `unit` aligné sur la délégation `ci/run.sh test` ; l’absence d’Ollama dans le job est conservée.
+
+== Session 286 (2026-11-30) — canal dual
+
+Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`) ; aucun test metier ajoute. Preuve = CI.

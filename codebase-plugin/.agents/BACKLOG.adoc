@@ -1,286 +1,286 @@
-= Backlog — Codebase Gradle
+= Backlog â Codebase Gradle
 :sectnums:
 :date: 2026-06-16
 
-_Dernière mise à jour : 2026-10-14 (S-279 — **Découplage Ollama + démarrage parallèle ✅** (test-only, suite S-278) : les **4 tests** qui sondent une Ollama réelle (`OllamaInstanceScannerTest` ×1 + `OllamaLlmProviderTest` ×3) sont `@Tag("ollama")`, exclus de `test`, exécutés par la tâche `unitOllama` / job CI `unit-ollama` ; `unit`/`unit-ollama`/`bdd-shard` démarrent **en parallèle** du gate PR (`publish` gaté sur tous). Garde `codebase.ci.CodebaseCiOllamaDecouplingTest`. **CI verte runs `38611333969` + `38612857259`** — wall-clock **`9m38s → 4m08s` (~2,3×)**, `unit` 5m20s → 2m44s (découplage). Nouveau goulot `unit` (4m07s) ≈ `unit-ollama` (3m57s). Zéro bump/publication/secret. Rapport `.agents/sessions/279-ci-ollama-decoupling-parallel-start.adoc`.) / _Dernière mise à jour : 2026-10-14 (S-278 — **Éclatement CI en shards parallèles ✅** (test-only, pattern capsule S-198 / slider S-075) : `testAll` monolithique (19-23 min, **double-run confirmé** `test` 10776 vs `testAll` 10893) remplacé par `unit` (JUnit-only + Ollama) ∥ **7 shards BDD** (`cucumberTestShard{Epic9,Governance,Vibecoding,SessionProtocol,Agentic,OcrRag,CoreMisc}`), partition exhaustive/disjointe des 76 features. `test` JUnit-only (`includeEngines("junit-jupiter")`). Garde `codebase.ci.CodebaseCucumberShardCoverageTest` (S-269). **CI verte run `38606180807` (commit `b2063ce`)** — 370 scénarios = union actuelle. **Wall-clock 20m49s → 9m38s** (~2,2×). Zéro bump/publication/secret. Rapport `.agents/sessions/278-ci-sharding-parallel-matrix.adoc`.) Antérieur : _Dernière mise à jour : 2026-10-14 (S-276 — **KOOG-PIPELINE-DEDUP BS-1 ✅** : squelette de pipeline koog générique extrait dans le N1 `codebase.koog.pipeline` — `PipelineDefinition<S>` + `PipelineGraph<S : Any>` + factory `inline reified pipelineGraph`, 10 UT + 4 BDD `@koog-pipeline` + runner `cucumberTestKoogPipeline`. **CI run `38585624839` VERTE** (0 FAILED). **BS-2 (adoption capsule/slider) = gate pilote** : publication `codebase-plugin 0.0.18` + bump BOM MEMPHIS. Zéro publication/secret. Rapport : `.agents/sessions/276-koog-pipeline-dedup-bs1.adoc`.) Antérieur : _Dernière mise à jour : 2026-10-02 (S-273 — **Migration conventions 0.0.4→0.0.7 + adoption catalog workspace + garde anti-drift ✅** : codebase = dernier consumer non migré. `version = ws.versions.codebase.plugin.get()` (catalog `0.0.62`), BOM platform dynamique, self-application 0.0.17, garde `CodebasePluginPublicationTest` (4 tests, injection Gradle). Split-brain build 0.0.10 / toml 0.0.11 / projet 0.0.17 **tué**. `publishToMavenLocal` VERT. C-3 dead code **déjà soldé S-268**. Zéro bump/publication/secret. Rapport : `.agents/sessions/273-migration-conventions-catalog-garde.adoc`.) Antérieur S-270 — **Génération réelle A2 ✅ (pipeline prouvé end-to-end) + RENAME Vague 4 transverse ✅ (résidus)** : 2 causes racines S-265/266 (recette fausse — self-application ne résout jamais le planner → NoOp ; self-application périmée `0.0.10` avant S-259) → recette correcte = consommateur transitoire 2 plugins (S-264). RAG 387 chunks/18 doubtful/avg 0.953 ; run cloud bloqué **quota externe** (26 comptes Ollama), run **local non-metered** (`qwen3:0.6b` @11443) prouvé (`executePlanTasks` atteint → plan produit, resumption prompt depuis le vrai backlog training 23 items). RENAME : S-266 gate sensible à la casse → résidus réels, 5 boroughs neutralisés (plantuml/codex/bakery/graphify/hyperframes), gate D16 robuste = 0. Working tree résiduel S-265/266 restauré + backup. Zéro bump/publication/secret. Reste : **CB-PAGE-PROVENANCE US-2 (N2 codex Brooklyn, reporté S-271)** + dette self-application + arbitrage RENAME-13+.) Antérieur S-269 — **CB-PAGE-PROVENANCE US-4 (N1 BDD) ✅** : runner orphelin soldé. Le commit `f6e5605` (« US-2 and US-4 ») était un **faux positif** — 4 fichiers de test cassés non enregistrés (5 défauts : runner absent du task graph, `pages` hors du `DocumentChunk`, relecture `chunk.chunk.pages` vide, `"test-chunk-id".toLong()` → `NumberFormatException`, steps non préfixés). Réécriture baby-step BDD strict : `PageRetrievalWorld`/`PageRetrievalFakeRagStore` in-memory + `PageRetrievalSteps` préfixés (S-088) + `page_retrieval.feature` 5 scénarios `@page-retrieval` + `CucumberTaskSpec("cucumberTestPageRetrieval")` **46e runner** (S-082). RED `tasks --all | grep pageRetrieval` absent → GREEN présent. **Working tree assaini** en ouverture (refactor build abandonné S-265/266 backupé + restore HEAD). Gates locaux : compileKotlin/compileTestKotlin VERT, assemble/validatePlugins VERT, publishToMavenLocal VERT, zéro secret. Tests = CI. Zéro bump, zéro publication. Rapport : `.agents/sessions/269-cb-page-provenance-us4-bdd-n1.adoc`. **Prochaine mission : Génération réelle A2 (accord pilote — LLM metered), sinon CB-PAGE-PROVENANCE US-2 (N2 codex, Brooklyn).**) Antérieur — S-266 **EPIC RENAME ✅ TERMINÉ** : vérification Vague 4 transverse — gate D16 rejouée sur `src/` de bakery/capsule/plantuml/graphify/codex = zéro match ; transfusions `TRANSFER_LEXIQUE_FORMATION.adoc` § 1bis/§ 2 déjà actées ; backlogs boroughs sans US RENAME restante ; 7/7 baby-steps clos. Mission 3 du PROMPT_REPRISE caduque → retirée.) Antérieur — S-265 **CB-PAGE-PROVENANCE US-1 (N1 transport) ✅** : `DocumentChunk.pages` + `StoreStatements.provenanceSchema()`/`initSchema` pages TEXT + `insertChunkWithDoubt` bind 8 (bind count 7→8) + `RagVectorStore` DDL 3 schémas + bind pages ingest + SELECT read/parse × 2 + `RetrieveResult.pages`. TDD strict RED prouvé (6 `Unresolved reference 'pages'` + functional `No parameter with name 'pages'`). Round-trip réel testcontainers `RagVectorStorePageProvenanceTest` 2/2 + gate `@doubt-quality` 9/9 (step feature binds 7→8) + `@corpus-ingest` 4/4 + `@rag-socle` 6/6 + `publishToMavenLocal` VERT 0.0.16. Zéro bump BOM. Prochaine US : US-2 N2 transport codex (Brooklyn).) Antérieur — **S-264 — Dogfood Newark A2 ✅ + RENAME Vague 4 document ✅**, ordre pilote 4 → 1 → 3. Le dogfood a révélé **2 bugs P1 d'intégration** invisibles aux tests unitaires : (1) `PlannerPortResolver` jamais appelé dans `AutonomousSessionTask` (graphe = NoOp, chemin planner mort) → `resolvePlannerPort()` câblé + `KoogAugmentedContextGraph(plannerPort)` ; (2) collision de nom `generatePlan` codebase↔planner bloquant SVO D5 → task codebase renommée `generateAugmentedPlan`. **Run réel prouvé** (`planner port resolved — KoogIntentionPlannerAdapter`). RENAME Vague 4 document cross-borough (transfusion § 1bis/§ 2 + neutralisation, gate zéro). `check` VERT 27m06s 10760 tests (2 préexistants `OcrTaskTest` stash-confirmés). Mission 3 : publication 0.0.16 Central sur accord pilote.) Antérieur — **cadrage cross-borough EPIC CB-PAGE-PROVENANCE** (gouvernance pure, zéro code, pilotée Brooklyn S-225) : persister la page au retrieval N1 par jointure **exacte** SHA-256 à l'ingestion (sidecar ↔ `DocumentChunk.id`) — la jointure dérivée S-224 est approximative (70,8 % par `sectionPath`). 11 constats, 11 décisions, 5 options écartées, 5 US ~9 pts (US-0 ✅ cadrage, US-1 ✅ S-265, US-2 ✅ TERMINÉ S-230 codex Brooklyn, US-3 ✅ S-267, US-4 ✅ S-269). Doc `CADRAGE_EPIC_CB_PAGE_PROVENANCE.adoc` côté codex. Zéro bump BOM (types de store N1, pas de contrat N0) — baseline `check` VERT 1393 tests 0 FAIL. / Antérieur S-263 — **maintenance : fix rotation pool Ollama Cloud**. Bug P1 `OllamaPoolKeyAdapter.isQuotaError` ne détectait pas le message réel « monthly usage limit » → l'exception était propagée au lieu de rotationner, cassant tout appel pool dès que le 1er port (11437) tombait sur un compte épuisé. TDD strict RED→GREEN (motif `usage limit`, 11/11). Nouveau `OllamaPoolRealEnvironmentIntegrationTest` (plage réelle `11437..11465`, gate `OLLAMA_RANGE_SCAN=true`, 2/2 PASSED) — trou de couverture qui masquait le bug. Amélioration qualité socle, **zéro US backlog ouverte**. Amendement plage `11435` écarté (reste 11437..11465). Antérieur S-259 — **SVO-4 + SVO-5 TERMINÉ**, EPIC SVO ✅ 6/6 US. Prochaines : dogfood Newark A2 (critical path MVP0) / RENAME vague document / publication 0.0.16.)_
+_DerniÃ¨re mise Ã  jour : 2026-10-14 (S-279 â **DÃ©couplage Ollama + dÃ©marrage parallÃ¨le â** (test-only, suite S-278) : les **4 tests** qui sondent une Ollama rÃ©elle (`OllamaInstanceScannerTest` Ã1 + `OllamaLlmProviderTest` Ã3) sont `@Tag("ollama")`, exclus de `test`, exÃ©cutÃ©s par la tÃ¢che `unitOllama` / job CI `unit-ollama` ; `unit`/`unit-ollama`/`bdd-shard` dÃ©marrent **en parallÃ¨le** du gate PR (`publish` gatÃ© sur tous). Garde `codebase.ci.CodebaseCiOllamaDecouplingTest`. **CI verte runs `38611333969` + `38612857259`** â wall-clock **`9m38s â 4m08s` (~2,3Ã)**, `unit` 5m20s â 2m44s (dÃ©couplage). Nouveau goulot `unit` (4m07s) â `unit-ollama` (3m57s). ZÃ©ro bump/publication/secret. Rapport `.agents/sessions/279-ci-ollama-decoupling-parallel-start.adoc`.) / _DerniÃ¨re mise Ã  jour : 2026-10-14 (S-278 â **Ãclatement CI en shards parallÃ¨les â** (test-only, pattern capsule S-198 / slider S-075) : `testAll` monolithique (19-23 min, **double-run confirmÃ©** `test` 10776 vs `testAll` 10893) remplacÃ© par `unit` (JUnit-only + Ollama) â¥ **7 shards BDD** (`cucumberTestShard{Epic9,Governance,Vibecoding,SessionProtocol,Agentic,OcrRag,CoreMisc}`), partition exhaustive/disjointe des 76 features. `test` JUnit-only (`includeEngines("junit-jupiter")`). Garde `codebase.ci.CodebaseCucumberShardCoverageTest` (S-269). **CI verte run `38606180807` (commit `b2063ce`)** â 370 scÃ©narios = union actuelle. **Wall-clock 20m49s â 9m38s** (~2,2Ã). ZÃ©ro bump/publication/secret. Rapport `.agents/sessions/278-ci-sharding-parallel-matrix.adoc`.) AntÃ©rieur : _DerniÃ¨re mise Ã  jour : 2026-10-14 (S-276 â **KOOG-PIPELINE-DEDUP BS-1 â** : squelette de pipeline koog gÃ©nÃ©rique extrait dans le N1 `codebase.koog.pipeline` â `PipelineDefinition<S>` + `PipelineGraph<S : Any>` + factory `inline reified pipelineGraph`, 10 UT + 4 BDD `@koog-pipeline` + runner `cucumberTestKoogPipeline`. **CI run `38585624839` VERTE** (0 FAILED). **BS-2 (adoption capsule/slider) = gate pilote** : publication `codebase-plugin 0.0.18` + bump BOM MEMPHIS. ZÃ©ro publication/secret. Rapport : `.agents/sessions/276-koog-pipeline-dedup-bs1.adoc`.) AntÃ©rieur : _DerniÃ¨re mise Ã  jour : 2026-10-02 (S-273 â **Migration conventions 0.0.4â0.0.7 + adoption catalog workspace + garde anti-drift â** : codebase = dernier consumer non migrÃ©. `version = ws.versions.codebase.plugin.get()` (catalog `0.0.62`), BOM platform dynamique, self-application 0.0.17, garde `CodebasePluginPublicationTest` (4 tests, injection Gradle). Split-brain build 0.0.10 / toml 0.0.11 / projet 0.0.17 **tuÃ©**. `publishToMavenLocal` VERT. C-3 dead code **dÃ©jÃ  soldÃ© S-268**. ZÃ©ro bump/publication/secret. Rapport : `.agents/sessions/273-migration-conventions-catalog-garde.adoc`.) AntÃ©rieur S-270 â **GÃ©nÃ©ration rÃ©elle A2 â (pipeline prouvÃ© end-to-end) + RENAME Vague 4 transverse â (rÃ©sidus)** : 2 causes racines S-265/266 (recette fausse â self-application ne rÃ©sout jamais le planner â NoOp ; self-application pÃ©rimÃ©e `0.0.10` avant S-259) â recette correcte = consommateur transitoire 2 plugins (S-264). RAG 387 chunks/18 doubtful/avg 0.953 ; run cloud bloquÃ© **quota externe** (26 comptes Ollama), run **local non-metered** (`qwen3:0.6b` @11443) prouvÃ© (`executePlanTasks` atteint â plan produit, resumption prompt depuis le vrai backlog training 23 items). RENAME : S-266 gate sensible Ã  la casse â rÃ©sidus rÃ©els, 5 boroughs neutralisÃ©s (plantuml/codex/bakery/graphify/hyperframes), gate D16 robuste = 0. Working tree rÃ©siduel S-265/266 restaurÃ© + backup. ZÃ©ro bump/publication/secret. Reste : **CB-PAGE-PROVENANCE US-2 (N2 codex Brooklyn, reportÃ© S-271)** + dette self-application + arbitrage RENAME-13+.) AntÃ©rieur S-269 â **CB-PAGE-PROVENANCE US-4 (N1 BDD) â** : runner orphelin soldÃ©. Le commit `f6e5605` (Â« US-2 and US-4 Â») Ã©tait un **faux positif** â 4 fichiers de test cassÃ©s non enregistrÃ©s (5 dÃ©fauts : runner absent du task graph, `pages` hors du `DocumentChunk`, relecture `chunk.chunk.pages` vide, `"test-chunk-id".toLong()` â `NumberFormatException`, steps non prÃ©fixÃ©s). RÃ©Ã©criture baby-step BDD strict : `PageRetrievalWorld`/`PageRetrievalFakeRagStore` in-memory + `PageRetrievalSteps` prÃ©fixÃ©s (S-088) + `page_retrieval.feature` 5 scÃ©narios `@page-retrieval` + `CucumberTaskSpec("cucumberTestPageRetrieval")` **46e runner** (S-082). RED `tasks --all | grep pageRetrieval` absent â GREEN prÃ©sent. **Working tree assaini** en ouverture (refactor build abandonnÃ© S-265/266 backupÃ© + restore HEAD). Gates locaux : compileKotlin/compileTestKotlin VERT, assemble/validatePlugins VERT, publishToMavenLocal VERT, zÃ©ro secret. Tests = CI. ZÃ©ro bump, zÃ©ro publication. Rapport : `.agents/sessions/269-cb-page-provenance-us4-bdd-n1.adoc`. **Prochaine mission : GÃ©nÃ©ration rÃ©elle A2 (accord pilote â LLM metered), sinon CB-PAGE-PROVENANCE US-2 (N2 codex, Brooklyn).**) AntÃ©rieur â S-266 **EPIC RENAME â TERMINÃ** : vÃ©rification Vague 4 transverse â gate D16 rejouÃ©e sur `src/` de bakery/capsule/plantuml/graphify/codex = zÃ©ro match ; transfusions `TRANSFER_LEXIQUE_FORMATION.adoc` Â§ 1bis/Â§ 2 dÃ©jÃ  actÃ©es ; backlogs boroughs sans US RENAME restante ; 7/7 baby-steps clos. Mission 3 du PROMPT_REPRISE caduque â retirÃ©e.) AntÃ©rieur â S-265 **CB-PAGE-PROVENANCE US-1 (N1 transport) â** : `DocumentChunk.pages` + `StoreStatements.provenanceSchema()`/`initSchema` pages TEXT + `insertChunkWithDoubt` bind 8 (bind count 7â8) + `RagVectorStore` DDL 3 schÃ©mas + bind pages ingest + SELECT read/parse Ã 2 + `RetrieveResult.pages`. TDD strict RED prouvÃ© (6 `Unresolved reference 'pages'` + functional `No parameter with name 'pages'`). Round-trip rÃ©el testcontainers `RagVectorStorePageProvenanceTest` 2/2 + gate `@doubt-quality` 9/9 (step feature binds 7â8) + `@corpus-ingest` 4/4 + `@rag-socle` 6/6 + `publishToMavenLocal` VERT 0.0.16. ZÃ©ro bump BOM. Prochaine US : US-2 N2 transport codex (Brooklyn).) AntÃ©rieur â **S-264 â Dogfood Newark A2 â + RENAME Vague 4 document â**, ordre pilote 4 â 1 â 3. Le dogfood a rÃ©vÃ©lÃ© **2 bugs P1 d'intÃ©gration** invisibles aux tests unitaires : (1) `PlannerPortResolver` jamais appelÃ© dans `AutonomousSessionTask` (graphe = NoOp, chemin planner mort) â `resolvePlannerPort()` cÃ¢blÃ© + `KoogAugmentedContextGraph(plannerPort)` ; (2) collision de nom `generatePlan` codebaseâplanner bloquant SVO D5 â task codebase renommÃ©e `generateAugmentedPlan`. **Run rÃ©el prouvÃ©** (`planner port resolved â KoogIntentionPlannerAdapter`). RENAME Vague 4 document cross-borough (transfusion Â§ 1bis/Â§ 2 + neutralisation, gate zÃ©ro). `check` VERT 27m06s 10760 tests (2 prÃ©existants `OcrTaskTest` stash-confirmÃ©s). Mission 3 : publication 0.0.16 Central sur accord pilote.) AntÃ©rieur â **cadrage cross-borough EPIC CB-PAGE-PROVENANCE** (gouvernance pure, zÃ©ro code, pilotÃ©e Brooklyn S-225) : persister la page au retrieval N1 par jointure **exacte** SHA-256 Ã  l'ingestion (sidecar â `DocumentChunk.id`) â la jointure dÃ©rivÃ©e S-224 est approximative (70,8 % par `sectionPath`). 11 constats, 11 dÃ©cisions, 5 options Ã©cartÃ©es, 5 US ~9 pts (US-0 â cadrage, US-1 â S-265, US-2 â TERMINÃ S-230 codex Brooklyn, US-3 â S-267, US-4 â S-269). Doc `CADRAGE_EPIC_CB_PAGE_PROVENANCE.adoc` cÃ´tÃ© codex. ZÃ©ro bump BOM (types de store N1, pas de contrat N0) â baseline `check` VERT 1393 tests 0 FAIL. / AntÃ©rieur S-263 â **maintenance : fix rotation pool Ollama Cloud**. Bug P1 `OllamaPoolKeyAdapter.isQuotaError` ne dÃ©tectait pas le message rÃ©el Â« monthly usage limit Â» â l'exception Ã©tait propagÃ©e au lieu de rotationner, cassant tout appel pool dÃ¨s que le 1er port (11437) tombait sur un compte Ã©puisÃ©. TDD strict REDâGREEN (motif `usage limit`, 11/11). Nouveau `OllamaPoolRealEnvironmentIntegrationTest` (plage rÃ©elle `11437..11465`, gate `OLLAMA_RANGE_SCAN=true`, 2/2 PASSED) â trou de couverture qui masquait le bug. AmÃ©lioration qualitÃ© socle, **zÃ©ro US backlog ouverte**. Amendement plage `11435` Ã©cartÃ© (reste 11437..11465). AntÃ©rieur S-259 â **SVO-4 + SVO-5 TERMINÃ**, EPIC SVO â 6/6 US. Prochaines : dogfood Newark A2 (critical path MVP0) / RENAME vague document / publication 0.0.16.)_
 '''
 
-== EPIC KOOG-PIPELINE-DEDUP — Extraction du squelette de pipeline koog partagé (N1) — ✅ TERMINÉ
+== EPIC KOOG-PIPELINE-DEDUP â Extraction du squelette de pipeline koog partagÃ© (N1) â â TERMINÃ
 
 _Origine : cadrage capsule S-183 (`capsule-plugin/.agents/CADRAGE_EPIC_KOOG_PIPELINE_DEDUP.adoc`),
-réouvert **éligible** par l'amendement pilote S-195 (« factoriser à 2 »)._
-_Cibles : jumeaux N2 `capsule.pipeline.CapsulePipelineGraph` (148 l.) ≈ `slider.pipeline.DeckPipelineGraph` (142 l.)._
-_Cible N1 : `codebase.koog.pipeline` (koog est la dépendance, pas un contrat N0)._
+rÃ©ouvert **Ã©ligible** par l'amendement pilote S-195 (Â« factoriser Ã  2 Â»)._
+_Cibles : jumeaux N2 `capsule.pipeline.CapsulePipelineGraph` (148 l.) â `slider.pipeline.DeckPipelineGraph` (142 l.)._
+_Cible N1 : `codebase.koog.pipeline` (koog est la dÃ©pendance, pas un contrat N0)._
 
 |===
 | US | Description | Pts | Statut
-| BS-1 | Squelette N1 générique : port `PipelineDefinition<S>` + `PipelineGraph<S : Any>` + factory `inline reified pipelineGraph`; 10 UT + 4 BDD `@koog-pipeline` + runner `cucumberTestKoogPipeline` | 3 | ✅ TERMINÉ (S-276 — CI run `38585624839` VERTE, 0 FAILED. Rapport `.agents/sessions/276-koog-pipeline-dedup-bs1.adoc`)
-| BS-2 | Adoption capsule + slider : implémentent `PipelineDefinition<CapsuleState|DeckState>`, adoptent `pipelineGraph(...)`, préservent l'API publique + zéro régression UT | 2 | ✅ TERMINÉ (S-277 — publication N1 `codebase-plugin 0.0.18` bundle `d107805c`, N0 MEMPHIS 0.0.92 S-295 bundle `fbc592ed`, adoption capsule+sllider S-200. Rapport `.agents/sessions/277-koog-pipeline-dedup-bs2-codebase-0.0.18.adoc`)
+| BS-1 | Squelette N1 gÃ©nÃ©rique : port `PipelineDefinition<S>` + `PipelineGraph<S : Any>` + factory `inline reified pipelineGraph`; 10 UT + 4 BDD `@koog-pipeline` + runner `cucumberTestKoogPipeline` | 3 | â TERMINÃ (S-276 â CI run `38585624839` VERTE, 0 FAILED. Rapport `.agents/sessions/276-koog-pipeline-dedup-bs1.adoc`)
+| BS-2 | Adoption capsule + slider : implÃ©mentent `PipelineDefinition<CapsuleState|DeckState>`, adoptent `pipelineGraph(...)`, prÃ©servent l'API publique + zÃ©ro rÃ©gression UT | 2 | â TERMINÃ (S-277 â publication N1 `codebase-plugin 0.0.18` bundle `d107805c`, N0 MEMPHIS 0.0.92 S-295 bundle `fbc592ed`, adoption capsule+sllider S-200. Rapport `.agents/sessions/277-koog-pipeline-dedup-bs2-codebase-0.0.18.adoc`)
 |===
 
-DAG de publication BS-2 (exécuté) : (1) N0 bump BOM/catalog MEMPHIS `0.0.92`
-entrée `codebase-plugin = 0.0.18` + publication (S-295) ; (2) N1 re-pin `ws`
+DAG de publication BS-2 (exÃ©cutÃ©) : (1) N0 bump BOM/catalog MEMPHIS `0.0.92`
+entrÃ©e `codebase-plugin = 0.0.18` + publication (S-295) ; (2) N1 re-pin `ws`
 catalog `0.0.92` + version propre `codebase-plugin 0.0.18` + publication (S-277) ;
-(3) N2 adoption capsule/slider (S-200). **EPIC TERMINÉ — squelette publié et adopté.**
+(3) N2 adoption capsule/slider (S-200). **EPIC TERMINÃ â squelette publiÃ© et adoptÃ©.**
 
 '''
 
-== EPIC SVO — Session Vibecoding Orchestrée ✅ TERMINÉ (P0, 6/6 US — S-255→S-259)
+== EPIC SVO â Session Vibecoding OrchestrÃ©e â TERMINÃ (P0, 6/6 US â S-255âS-259)
 
 _Origine : demande pilote 2026-09-10 (S-255)._
-_Cadrage : `.agents/CADRAGE_EPIC_SVO_SESSION_ORCHESTREE.adoc` (10 décisions D1-D10)._
-_Pattern : LlmBuildService transposé au planning — codebase N1 pilotage + `PlannerPort` ; planner N2 fournit l'adapter (wiring Gradle, zéro import planning.* côté codebase)._
+_Cadrage : `.agents/CADRAGE_EPIC_SVO_SESSION_ORCHESTREE.adoc` (10 dÃ©cisions D1-D10)._
+_Pattern : LlmBuildService transposÃ© au planning â codebase N1 pilotage + `PlannerPort` ; planner N2 fournit l'adapter (wiring Gradle, zÃ©ro import planning.* cÃ´tÃ© codebase)._
 
 |===
 | US | Description | Pts | Statut
-| SVO-0 | Cadrage EPIC (audit boucle/lifecycle/backlog/pont planner + 10 décisions D1-D10) | 1 | ✅ TERMINÉ (S-255)
-| SVO-1 | Inversion port : `PlannerPort` fun interface (domaine `codebase.koog.plannerport`) + fallback interne + retrait `libs.planner.plugin` (build.gradle.kts:55) + suppression `PlannerIntegration.kt` + gate non-régression | 3 | ✅ TERMINÉ (S-256)
-| SVO-2 | `SessionResumptionPlanner` + `BacklogDetector` (objects purs ~12 unit TDD) : backlog → resumption prompt orienté ; detection backlog fini | 2 | ✅ TERMINÉ (S-257 — domaine `codebase.koog.svo` : parse checkboxes + tables AsciiDoc, stale marker + héritage heading neutre, prompt déterministe BRAINSTORM si vide. 24/24 unit. Dogfooding réel 2 formats + drift V-9 fixé)
-| SVO-3 | Adapter planner : `KoogIntentionPlannerAdapter` implémente PlannerPort + wiring `registerPlannerPort` (mirror registerLlmBuildService) — session Manhattan (cross-borough) | 2 | ✅ TERMINÉ (S-258 Manhattan — domaine `planning.adapter` : adapter + `PlannerPortBuildService`/`PlannerPortRegistry` nom canonique `plannerPortService` + wiring PlanningPlugin. 9 unit, 153 tests 0 FAIL, publishToMavenLocal VERT)
-| SVO-4 | Tâche `autonomousSession` : resolve prompt (--prompt > défaut borough) → port → boucle VibecodingGraph → état → resumption prompt | 3 | ✅ TERMINÉ (S-259 — `codebase.koog.svo` : `SessionPromptResolver` (CLI > défaut borough, 6 unit) + `PlannerPortResolver` (duck-typed nom canonique, 5 unit) + `AutonomousSessionOrchestrator` (boucle chaînée pure, audit JSONL, D9 borné, resumption prompt `build/vibecoding/`, 6 unit + 4 functional) + `AutonomousSessionTask` (adaptateur mince) + tâche 12e wiring CodebasePlugin)
-| SVO-5 | Chaînage brainstorming si backlog fini + Cucumber BDD `autonomous_session.feature` 4 scénarios (fakes S-082/S-088) | 3 | ✅ TERMINÉ (S-259 — D8 brainstorming exécuté dans la boucle + `autonomous_session.feature` 4/4 PASSED (45e runner `cucumberTestAutonomousSession`, fakes in-memory))
+| SVO-0 | Cadrage EPIC (audit boucle/lifecycle/backlog/pont planner + 10 dÃ©cisions D1-D10) | 1 | â TERMINÃ (S-255)
+| SVO-1 | Inversion port : `PlannerPort` fun interface (domaine `codebase.koog.plannerport`) + fallback interne + retrait `libs.planner.plugin` (build.gradle.kts:55) + suppression `PlannerIntegration.kt` + gate non-rÃ©gression | 3 | â TERMINÃ (S-256)
+| SVO-2 | `SessionResumptionPlanner` + `BacklogDetector` (objects purs ~12 unit TDD) : backlog â resumption prompt orientÃ© ; detection backlog fini | 2 | â TERMINÃ (S-257 â domaine `codebase.koog.svo` : parse checkboxes + tables AsciiDoc, stale marker + hÃ©ritage heading neutre, prompt dÃ©terministe BRAINSTORM si vide. 24/24 unit. Dogfooding rÃ©el 2 formats + drift V-9 fixÃ©)
+| SVO-3 | Adapter planner : `KoogIntentionPlannerAdapter` implÃ©mente PlannerPort + wiring `registerPlannerPort` (mirror registerLlmBuildService) â session Manhattan (cross-borough) | 2 | â TERMINÃ (S-258 Manhattan â domaine `planning.adapter` : adapter + `PlannerPortBuildService`/`PlannerPortRegistry` nom canonique `plannerPortService` + wiring PlanningPlugin. 9 unit, 153 tests 0 FAIL, publishToMavenLocal VERT)
+| SVO-4 | TÃ¢che `autonomousSession` : resolve prompt (--prompt > dÃ©faut borough) â port â boucle VibecodingGraph â Ã©tat â resumption prompt | 3 | â TERMINÃ (S-259 â `codebase.koog.svo` : `SessionPromptResolver` (CLI > dÃ©faut borough, 6 unit) + `PlannerPortResolver` (duck-typed nom canonique, 5 unit) + `AutonomousSessionOrchestrator` (boucle chaÃ®nÃ©e pure, audit JSONL, D9 bornÃ©, resumption prompt `build/vibecoding/`, 6 unit + 4 functional) + `AutonomousSessionTask` (adaptateur mince) + tÃ¢che 12e wiring CodebasePlugin)
+| SVO-5 | ChaÃ®nage brainstorming si backlog fini + Cucumber BDD `autonomous_session.feature` 4 scÃ©narios (fakes S-082/S-088) | 3 | â TERMINÃ (S-259 â D8 brainstorming exÃ©cutÃ© dans la boucle + `autonomous_session.feature` 4/4 PASSED (45e runner `cucumberTestAutonomousSession`, fakes in-memory))
 |===
 
-*Prérequis* : ~~fix Z-6 (2 échecs cucumber préexistants)~~ ✅ TERMINÉ (S-256 — popFocusNode supprimé, gate globale fiable).
-*Garde anti-boucle* : ✅ `maxChainedSessions` défaut 3 (D9) implémenté S-259.
+*PrÃ©requis* : ~~fix Z-6 (2 Ã©checs cucumber prÃ©existants)~~ â TERMINÃ (S-256 â popFocusNode supprimÃ©, gate globale fiable).
+*Garde anti-boucle* : â `maxChainedSessions` dÃ©faut 3 (D9) implÃ©mentÃ© S-259.
 
 '''
-== EPIC RENAME — Neutralisation nommage métier privé ✅ TERMINÉ (P0, transverse — 7 boroughs)
+== EPIC RENAME â Neutralisation nommage mÃ©tier privÃ© â TERMINÃ (P0, transverse â 7 boroughs)
 
-_Origine : demande pilote 2026-09-07 (métiers vendus = fond de commerce privé, pas de nommage public OSS)._
+_Origine : demande pilote 2026-09-07 (mÃ©tiers vendus = fond de commerce privÃ©, pas de nommage public OSS)._
 _Cadrage transverse : `.agents/CADRAGE_EPIC_RENAME.adoc` (7 boroughs)._
-_RÉVISION Vague 4 (2026-09-10, arbitrage pilote) : tout le champ lexical métier (pas seulement les acronymes) sort des repos publics — D5/D11 abrogées. La logique métier extraite est TRANSFUSÉE dans `training-gradle/training-plugin/.agents/TRANSFER_LEXIQUE_FORMATION.adoc` (rien n'est perdu). Vague 4 codebase exécutée S-255._
+_RÃVISION Vague 4 (2026-09-10, arbitrage pilote) : tout le champ lexical mÃ©tier (pas seulement les acronymes) sort des repos publics â D5/D11 abrogÃ©es. La logique mÃ©tier extraite est TRANSFUSÃE dans `training-gradle/training-plugin/.agents/TRANSFER_LEXIQUE_FORMATION.adoc` (rien n'est perdu). Vague 4 codebase exÃ©cutÃ©e S-255._
 
 |===
 | US | Description | Pts | Statut
-| RENAME-1 | `Domain` enum (ex-FPA/CDA) → `CODING/CONTENT` + detector keywords marques métier sortent + option CLI `-Pdomain` défaut CODING + 15 fichiers + check baseline exacte | 3 | ✅ TERMINÉ (S-212 — baby-step TDD strict, bump 0.0.12 Central bundle `0fb93393`, 7 consommateurs + BOM propagés, impact consommateur = 0, grep fpa/cda src/ = 0)
-| RENAME-10 | `CodebasePlugin.kt:176` — description tâche "training-gradle (sigles référentiel)" → "referential" + check | 0.5 | ✅ TERMINÉ (S-254 — commit `9cf9441`, D11 keyword AFNOR préservé à l'époque)
-| RENAME-2-V4 | *Vague 4* — champ lexical métier complet sort du repo : detector lexique CONTENT → content générique (TDD strict 13/13), AutofocusClassifier regex `générer.*formation` → `générer.*conten[ut]/generate.*content`, BenchmarkRunner ×5 + exporter (C2-pedagogie→C2-content, kit-pedagogique→kit-editorial, CORPUS FORMATION→REFERENTIAL CORPUS), FineTuningRequest/CorpusIngestMain/ChunksLoader/DoubtPolicy KDoc, fixtures `docs/afnor|reac` → `docs/referential|framework`, features quality gate + epic_x_2 (SPG/SPD → content plan/item), corpus_ingest.feature. Logique transfusée training. | 3 | ✅ TERMINÉ (S-255 — 413 tests verts, transfusion US-0 training)
+| RENAME-1 | `Domain` enum (ex-FPA/CDA) â `CODING/CONTENT` + detector keywords marques mÃ©tier sortent + option CLI `-Pdomain` dÃ©faut CODING + 15 fichiers + check baseline exacte | 3 | â TERMINÃ (S-212 â baby-step TDD strict, bump 0.0.12 Central bundle `0fb93393`, 7 consommateurs + BOM propagÃ©s, impact consommateur = 0, grep fpa/cda src/ = 0)
+| RENAME-10 | `CodebasePlugin.kt:176` â description tÃ¢che "training-gradle (sigles rÃ©fÃ©rentiel)" â "referential" + check | 0.5 | â TERMINÃ (S-254 â commit `9cf9441`, D11 keyword AFNOR prÃ©servÃ© Ã  l'Ã©poque)
+| RENAME-2-V4 | *Vague 4* â champ lexical mÃ©tier complet sort du repo : detector lexique CONTENT â content gÃ©nÃ©rique (TDD strict 13/13), AutofocusClassifier regex `gÃ©nÃ©rer.*formation` â `gÃ©nÃ©rer.*conten[ut]/generate.*content`, BenchmarkRunner Ã5 + exporter (C2-pedagogieâC2-content, kit-pedagogiqueâkit-editorial, CORPUS FORMATIONâREFERENTIAL CORPUS), FineTuningRequest/CorpusIngestMain/ChunksLoader/DoubtPolicy KDoc, fixtures `docs/afnor|reac` â `docs/referential|framework`, features quality gate + epic_x_2 (SPG/SPD â content plan/item), corpus_ingest.feature. Logique transfusÃ©e training. | 3 | â TERMINÃ (S-255 â 413 tests verts, transfusion US-0 training)
 |===
 
-*Gate* : ✅ check VERT + gate D16 étendue Vague 4 (`grep -riE "formation|pédagog|qualiopi|afnor|bloom|apprenant|stagiaire|formateur" src/` = zéro match hors faux positifs : "informations", "transformation", "transformation", SPDX).
+*Gate* : â check VERT + gate D16 Ã©tendue Vague 4 (`grep -riE "formation|pÃ©dagog|qualiopi|afnor|bloom|apprenant|stagiaire|formateur" src/` = zÃ©ro match hors faux positifs : "informations", "transformation", "transformation", SPDX).
 
-*Vague 4 transverse — TERMINÉE (vérification S-266, 2026-09-18)* : gate D16 étendue rejouée sur `src/` des 4 boroughs restants (**bakery, capsule, plantuml, graphify, codex**) = zéro match (χ0). Transfusions déjà actées en S-255/264 (`TRANSFER_LEXIQUE_FORMATION.adoc` § 1bis + § 2 : document `ContentPageResolver` + 5 raisons `BookOcrFailureDetector`, bakery whitelist i18n + landing, capsule contrat enveloppe K-2 `content`, plantuml registre non-traductible, planner prompts SPG/SPD). Graphify/codex = gouvernance only (baby-step 6, zéro logique à transfuser). Backlogs bakery/capsule/plantuml sans US RENAME restante. **EPIC RENAME TERMINÉ 7/7 baby-steps (codebase S-212/254/255, document S-251/253/254/264, bakery S-212, capsule S-135, plantuml S-216/254, graphify/codex gouvernance).**
+*Vague 4 transverse â TERMINÃE (vÃ©rification S-266, 2026-09-18)* : gate D16 Ã©tendue rejouÃ©e sur `src/` des 4 boroughs restants (**bakery, capsule, plantuml, graphify, codex**) = zÃ©ro match (Ï0). Transfusions dÃ©jÃ  actÃ©es en S-255/264 (`TRANSFER_LEXIQUE_FORMATION.adoc` Â§ 1bis + Â§ 2 : document `ContentPageResolver` + 5 raisons `BookOcrFailureDetector`, bakery whitelist i18n + landing, capsule contrat enveloppe K-2 `content`, plantuml registre non-traductible, planner prompts SPG/SPD). Graphify/codex = gouvernance only (baby-step 6, zÃ©ro logique Ã  transfuser). Backlogs bakery/capsule/plantuml sans US RENAME restante. **EPIC RENAME TERMINÃ 7/7 baby-steps (codebase S-212/254/255, document S-251/253/254/264, bakery S-212, capsule S-135, plantuml S-216/254, graphify/codex gouvernance).**
 
 '''
-== EPIC OCR-QUALITY — Détection automatique images problématiques + transcriptions douteuses ✅ TERMINÉ 4/4 (P0, transverse — US-4 codebase ✅ S-213, US-1/2 codex ✅ S-218, US-3 document ✅ S-251)
+== EPIC OCR-QUALITY â DÃ©tection automatique images problÃ©matiques + transcriptions douteuses â TERMINÃ 4/4 (P0, transverse â US-4 codebase â S-213, US-1/2 codex â S-218, US-3 document â S-251)
 
 _Origine : demande pilote 2026-09-07. Cadrage transverse : `.agents/CADRAGE_EPIC_OCR_QUALITY.adoc` (identique dans codex/document/codebase)._
 
 |===
 | US | Description | Pts | Statut
-| OCR-QUALITY-4 | Codebase : métadonnées de doute attachées à l'ingestion RAG (`confidence` + flag `doubtful` transportés dans les chunks ingérés) + exposition au contexte augmenté (peser/exclure les passages douteux) + BDD. Zéro re-vectorisation — métadonnées attachées à l'ingestion, pas aux embeddings | 3 | ✅ TERMINÉ (S-213 — baby-step TDD/BDD strict : `DoubtMetadata` DDD + `DoubtfulChunk` + `StoreStatements.doubtSchema()` ALTER TABLE IF NOT EXISTS + `insertChunkWithDoubt` 7 binds + `RagVectorStore.ingestWithDoubt`/`searchWithDoubt` + `RetrieveResult` champs doute exposés (defaults backward compat) + `DoubtExposure` annotate `[DOUBTFUL confidence=...]`/exclude + canal Docs `CompositeContextBuilder` branché (`excludeDoubtfulDocs` défaut false). 31 unit + 9 scénarios `@doubt-quality` (43e runner `cucumberTestDoubtQuality`) PASSED + RagSocle 6/6 non-régression. Zéro re-vectorisation)
+| OCR-QUALITY-4 | Codebase : mÃ©tadonnÃ©es de doute attachÃ©es Ã  l'ingestion RAG (`confidence` + flag `doubtful` transportÃ©s dans les chunks ingÃ©rÃ©s) + exposition au contexte augmentÃ© (peser/exclure les passages douteux) + BDD. ZÃ©ro re-vectorisation â mÃ©tadonnÃ©es attachÃ©es Ã  l'ingestion, pas aux embeddings | 3 | â TERMINÃ (S-213 â baby-step TDD/BDD strict : `DoubtMetadata` DDD + `DoubtfulChunk` + `StoreStatements.doubtSchema()` ALTER TABLE IF NOT EXISTS + `insertChunkWithDoubt` 7 binds + `RagVectorStore.ingestWithDoubt`/`searchWithDoubt` + `RetrieveResult` champs doute exposÃ©s (defaults backward compat) + `DoubtExposure` annotate `[DOUBTFUL confidence=...]`/exclude + canal Docs `CompositeContextBuilder` branchÃ© (`excludeDoubtfulDocs` dÃ©faut false). 31 unit + 9 scÃ©narios `@doubt-quality` (43e runner `cucumberTestDoubtQuality`) PASSED + RagSocle 6/6 non-rÃ©gression. ZÃ©ro re-vectorisation)
 |===
 
-*Constat déclencheur* : l'ingestion `codebase.store` ne transporte
-aucun métadonnée de doute — un chunk dérivé d'une page `[ILLISIBLE]`
-est ingéré au même titre qu'une page propre, le RAG peut citer du texte
-douteux dans le contexte augmenté de la génération SPG/SPD sans que
-personne ne le sache. US-1/2 (codex confidence réelle) et US-3
-(document détection structurelle) cadrées dans les gouvernances
+*Constat dÃ©clencheur* : l'ingestion `codebase.store` ne transporte
+aucun mÃ©tadonnÃ©e de doute â un chunk dÃ©rivÃ© d'une page `[ILLISIBLE]`
+est ingÃ©rÃ© au mÃªme titre qu'une page propre, le RAG peut citer du texte
+douteux dans le contexte augmentÃ© de la gÃ©nÃ©ration SPG/SPD sans que
+personne ne le sache. US-1/2 (codex confidence rÃ©elle) et US-3
+(document dÃ©tection structurelle) cadrÃ©es dans les gouvernances
 respectives.
 
 '''
-== EPIC CB-FPA-RAG — Ingestion RAG du corpus référentiel (GBL-003.4) ✅ TERMINÉ (4/4 US — S-213 + S-214, ID EPIC historique conservé)
+== EPIC CB-FPA-RAG â Ingestion RAG du corpus rÃ©fÃ©rentiel (GBL-003.4) â TERMINÃ (4/4 US â S-213 + S-214, ID EPIC historique conservÃ©)
 
-_Origine : BACKLOG.adoc racine § GBL-003 (critical path MVP0, arbitrage pilote 2026-09-07)._
-_Cadrage : `.agents/CADRAGE_EPIC_CB_FPA_RAG.adoc` (ID EPIC historique — le corpus métier vit en privé office/ + training)._
+_Origine : BACKLOG.adoc racine Â§ GBL-003 (critical path MVP0, arbitrage pilote 2026-09-07)._
+_Cadrage : `.agents/CADRAGE_EPIC_CB_FPA_RAG.adoc` (ID EPIC historique â le corpus mÃ©tier vit en privÃ© office/ + training)._
 
 |===
 | US | Description | Pts | Statut
-| CB-FPA-RAG-0 | Cadrage ingestion : compatibilité format chunks codex ↔ IngestStatements (audit sans code) | 1 | ✅ TERMINÉ (S-213 — COMPATIBLE : `CodexIngestTask` importe déjà `codebase.store.DocumentChunk`/`StoreStatements` depuis RAG-4 S-201, chunks JSON codex décodent tels quels, DDL idempotent, zéro re-vectorisation. Ingestion référentiel = run de configuration US-1)
-| CB-FPA-RAG-1 | Run ingestion corpus référentiel → pgvector (configuration + run) | 2 | ✅ TERMINÉ (S-214 — `DoubtPolicy` (dérivation doubt `[ILLISIBLE]`, 6 unit) + `CorpusChunksLoader` (2 unit) + `CorpusIngestMain` + **run réel 387 chunks / 387 embeddings / 18 doubtful / avg 0.953** + bug P0 `updateEmbedding` corrigé (double bracket, fix + 1 test))
-| CB-FPA-RAG-2 | Exposition composite : corpus référentiel requêtable via assembleCompositeContext (proof of work query métier) | 1 | ✅ TERMINÉ (S-214 — `searchWithDoubtBlocking` « référentiel compétences » → 5 chunks pertinents sim 0.55-0.64, doute circulant `doubtful=true confidence=0.00` ; canal Docs `CompositeContextBuilder` doubt-aware S-213)
-| CB-FPA-RAG-3 | BDD Cucumber si évolution pipeline ingestion (baby-step strict) | 1 | ✅ TERMINÉ (S-214 — évolution réelle (DoubtPolicy + loader) → BDD `codebase_corpus_ingest.feature` 4/4 scénarios PASSED (44 steps, 44e runner `cucumberTestCorpusIngest`, fakes in-memory))
+| CB-FPA-RAG-0 | Cadrage ingestion : compatibilitÃ© format chunks codex â IngestStatements (audit sans code) | 1 | â TERMINÃ (S-213 â COMPATIBLE : `CodexIngestTask` importe dÃ©jÃ  `codebase.store.DocumentChunk`/`StoreStatements` depuis RAG-4 S-201, chunks JSON codex dÃ©codent tels quels, DDL idempotent, zÃ©ro re-vectorisation. Ingestion rÃ©fÃ©rentiel = run de configuration US-1)
+| CB-FPA-RAG-1 | Run ingestion corpus rÃ©fÃ©rentiel â pgvector (configuration + run) | 2 | â TERMINÃ (S-214 â `DoubtPolicy` (dÃ©rivation doubt `[ILLISIBLE]`, 6 unit) + `CorpusChunksLoader` (2 unit) + `CorpusIngestMain` + **run rÃ©el 387 chunks / 387 embeddings / 18 doubtful / avg 0.953** + bug P0 `updateEmbedding` corrigÃ© (double bracket, fix + 1 test))
+| CB-FPA-RAG-2 | Exposition composite : corpus rÃ©fÃ©rentiel requÃªtable via assembleCompositeContext (proof of work query mÃ©tier) | 1 | â TERMINÃ (S-214 â `searchWithDoubtBlocking` Â« rÃ©fÃ©rentiel compÃ©tences Â» â 5 chunks pertinents sim 0.55-0.64, doute circulant `doubtful=true confidence=0.00` ; canal Docs `CompositeContextBuilder` doubt-aware S-213)
+| CB-FPA-RAG-3 | BDD Cucumber si Ã©volution pipeline ingestion (baby-step strict) | 1 | â TERMINÃ (S-214 â Ã©volution rÃ©elle (DoubtPolicy + loader) â BDD `codebase_corpus_ingest.feature` 4/4 scÃ©narios PASSED (44 steps, 44e runner `cucumberTestCorpusIngest`, fakes in-memory))
 |===
 
-*Frontière licence* : run de configuration pointant vers `office/` —
-aucune donnée FPA committée dans ce repo (Apache 2.0). *Socle réutilisé* :
-`codebase.store` (S-199), tables pgvector inchangées, zéro re-vectorisation.
+*FrontiÃ¨re licence* : run de configuration pointant vers `office/` â
+aucune donnÃ©e FPA committÃ©e dans ce repo (Apache 2.0). *Socle rÃ©utilisÃ©* :
+`codebase.store` (S-199), tables pgvector inchangÃ©es, zÃ©ro re-vectorisation.
 
 '''
-== EPIC V-9 — Vibecoding Gouvernance Agentique
+== EPIC V-9 â Vibecoding Gouvernance Agentique
 
-**Statut** : ✅ TERMINE (20/20 items V-9.1→V-9.20, clôturé session 157 — voir section détaillée plus bas)
+**Statut** : â TERMINE (20/20 items V-9.1âV-9.20, clÃ´turÃ© session 157 â voir section dÃ©taillÃ©e plus bas)
 **Priorite** : P0
-**Origine** : Session 000 (2026-06-16) — diagnostic du gap vibecoding incomplet
+**Origine** : Session 000 (2026-06-16) â diagnostic du gap vibecoding incomplet
 
 === Prerequis
 
-* [ ] **EPIC V-9.0** : Cadrage agile (7 ateliers) — CADRAGE_METHODE_EPIC_V9.adoc livré (session 000)
+* [ ] **EPIC V-9.0** : Cadrage agile (7 ateliers) â CADRAGE_METHODE_EPIC_V9.adoc livrÃ© (session 000)
 * [ ] **EPIC V-9.1** : Analyser les 10 fichiers .adoc de governance dans .agents/ (AGENT, INDEX, SESSION_CHECKLIST, etc.)
 * [ ] **EPIC V-9.2** : Extraire les chunks (rules, concepts, procedures, metadata, constraints)
 * [ ] **EPIC V-9.3** : Ontologiser les chunks (map on TAXONOMIE_WORKSPACE)
-* [ ] **EPIC V-9.4** : Compiler les règles (ToolRegistry pre/post hooks, gates, validation)
+* [ ] **EPIC V-9.4** : Compiler les rÃ¨gles (ToolRegistry pre/post hooks, gates, validation)
 * [ ] **EPIC V-9.5** : Stocker les chunks dans pgvector avec embedding
-* [ ] **EPIC V-9.6** : Intégrer VibecodingGovernanceTask dans VibecodingTask (EAGER 40%)
+* [ ] **EPIC V-9.6** : IntÃ©grer VibecodingGovernanceTask dans VibecodingTask (EAGER 40%)
 * [ ] **EPIC V-9.7** : Benchmark (extraction, ontologisation, pipeline complet)
 * [ ] **EPIC V-9.8** : Documentation (AGENT.adoc, SESSION_CHECKLIST.adoc, etc.)
 
-=== Under-EPIC 1 : Analyse et Extract (V-9.1→V-9.5)
+=== Under-EPIC 1 : Analyse et Extract (V-9.1âV-9.5)
 
-* [ ] **V-9.1** : AgenticChunker — Analyse un fichier .adoc et segmente en chunks (14 JUnit5 + 8 Cucumber)
-* [ ] **V-9.2** : AgenticChunkType — Enum 5 types (RULE, CONCEPT, PROCEDURE, METADATA, CONSTRAINT) (16 JUnit5)
-* [ ] **V-9.3** : ScanAgent — Scan les fichiers .adoc du dossier .agents/
-* [ ] **V-9.4** : ChunkExtractor — Extraire les chunks avec signature sémantique
-* [ ] **V-9.5** : ChunkValidator — Validate le chunk (id, source, content, type)
+* [ ] **V-9.1** : AgenticChunker â Analyse un fichier .adoc et segmente en chunks (14 JUnit5 + 8 Cucumber)
+* [ ] **V-9.2** : AgenticChunkType â Enum 5 types (RULE, CONCEPT, PROCEDURE, METADATA, CONSTRAINT) (16 JUnit5)
+* [ ] **V-9.3** : ScanAgent â Scan les fichiers .adoc du dossier .agents/
+* [ ] **V-9.4** : ChunkExtractor â Extraire les chunks avec signature sÃ©mantique
+* [ ] **V-9.5** : ChunkValidator â Validate le chunk (id, source, content, type)
 
-=== Under-EPIC 2 : Ontologisation (V-9.6→V-9.10)
+=== Under-EPIC 2 : Ontologisation (V-9.6âV-9.10)
 
-* [ ] **V-9.6** : AgenticOntologizer — Mappe chaque chunk sur TAXONOMIE_WORKSPACE (24 JUnit5)
-* [ ] **V-9.7** : TaxonomyMatcher — Pattern matching (regex, keywords) (12 JUnit5)
-* [ ] **V-9.8** : OntologyEnricher — Ajoute metadata (weight, deadline, dependencies) (10 JUnit5)
-* [ ] **V-9.9** : ChunkOntologyStore — Store chunk ontologise avec embedding (12 JUnit5)
-* [ ] **V-9.10** : OntologyQueryService — Query ontologized chunks (RAG) (14 JUnit5)
+* [ ] **V-9.6** : AgenticOntologizer â Mappe chaque chunk sur TAXONOMIE_WORKSPACE (24 JUnit5)
+* [ ] **V-9.7** : TaxonomyMatcher â Pattern matching (regex, keywords) (12 JUnit5)
+* [ ] **V-9.8** : OntologyEnricher â Ajoute metadata (weight, deadline, dependencies) (10 JUnit5)
+* [ ] **V-9.9** : ChunkOntologyStore â Store chunk ontologise avec embedding (12 JUnit5)
+* [ ] **V-9.10** : OntologyQueryService â Query ontologized chunks (RAG) (14 JUnit5)
 
-=== Under-EPIC 3 : Compilation et Enforcement (V-9.11→V-9.15)
+=== Under-EPIC 3 : Compilation et Enforcement (V-9.11âV-9.15)
 
-* [ ] **V-9.11** : AgenticCompiler — Transforme chunk en artefact executable (27 JUnit5, session 094)
-* [ ] **V-9.12** : RuleCompiler — RULE → ToolRegistry pre/post hook (14 JUnit5)
-* [ ] **V-9.13** : ProcedureCompiler — PROCEDURE → Plan multi-step (EPIC X) (10 JUnit5)
-* [ ] **V-9.14** : ConstraintCompiler — CONSTRAINT → Gate, validation automatique (8 JUnit5)
-* [ ] **V-9.15** : EnforceAgent — Execute les rules enforces (ToolRegistry) (17 JUnit5 + 7 Cucumber)
+* [ ] **V-9.11** : AgenticCompiler â Transforme chunk en artefact executable (27 JUnit5, session 094)
+* [ ] **V-9.12** : RuleCompiler â RULE â ToolRegistry pre/post hook (14 JUnit5)
+* [ ] **V-9.13** : ProcedureCompiler â PROCEDURE â Plan multi-step (EPIC X) (10 JUnit5)
+* [ ] **V-9.14** : ConstraintCompiler â CONSTRAINT â Gate, validation automatique (8 JUnit5)
+* [ ] **V-9.15** : EnforceAgent â Execute les rules enforces (ToolRegistry) (17 JUnit5 + 7 Cucumber)
 
-=== Under-EPIC 4 : Stockage et RAG (V-9.16→V-9.20)
+=== Under-EPIC 4 : Stockage et RAG (V-9.16âV-9.20)
 
-* [ ] **V-9.16** : AgenticIngestor — Pipeline complet (chunk→ontologize→store) (12 JUnit5, session 095)
-* [ ] **V-9.17** : ChunkEmbedder — Embedding ONNX (AllMiniLmL6V2) (14 JUnit5)
-* [ ] **V-9.18** : PgvectorStore — Store chunk avec embedding pgvector (12 JUnit5)
-* [ ] **V-9.19** : PgvectorQueryService — Query chunks RAG pgvector (14 JUnit5)
-* [ ] **V-9.20** : CompositeContextBuilder — EAGER + RAG + Graphify + Ressources (session 046)
+* [ ] **V-9.16** : AgenticIngestor â Pipeline complet (chunkâontologizeâstore) (12 JUnit5, session 095)
+* [ ] **V-9.17** : ChunkEmbedder â Embedding ONNX (AllMiniLmL6V2) (14 JUnit5)
+* [ ] **V-9.18** : PgvectorStore â Store chunk avec embedding pgvector (12 JUnit5)
+* [ ] **V-9.19** : PgvectorQueryService â Query chunks RAG pgvector (14 JUnit5)
+* [ ] **V-9.20** : CompositeContextBuilder â EAGER + RAG + Graphify + Ressources (session 046)
 
-=== Under-EPIC 5 : Instrumentation Gradle (V-9.21→V-9.25)
+=== Under-EPIC 5 : Instrumentation Gradle (V-9.21âV-9.25)
 
-* [ ] **V-9.21** : VibecodingGovernanceTask — Tâche Gradle unique (vibecodingGovernance) (session 000)
-* [ ] **V-9.22** : GovernanceExtension — Extension DSL (action, verbose, debug) (12 JUnit5)
-* [ ] **V-9.23** : GovernanceCliOptions — CLI options (--action, --chunkId, --ruleId) (10 JUnit5)
-* [ ] **V-9.24** : GovernanceDashboardTask — Tableau de bord (chunks, rules, traceability) (14 JUnit5)
-* [ ] **V-9.25** : GovernanceMetricsCalculator — Metrics (chunks count, rules count, enforce rate) (10 JUnit5)
+* [ ] **V-9.21** : VibecodingGovernanceTask â TÃ¢che Gradle unique (vibecodingGovernance) (session 000)
+* [ ] **V-9.22** : GovernanceExtension â Extension DSL (action, verbose, debug) (12 JUnit5)
+* [ ] **V-9.23** : GovernanceCliOptions â CLI options (--action, --chunkId, --ruleId) (10 JUnit5)
+* [ ] **V-9.24** : GovernanceDashboardTask â Tableau de bord (chunks, rules, traceability) (14 JUnit5)
+* [ ] **V-9.25** : GovernanceMetricsCalculator â Metrics (chunks count, rules count, enforce rate) (10 JUnit5)
 
-=== Under-EPIC 6 : Benchmark et Validation (V-9.26→V-9.30) — ABANDONNÉ
+=== Under-EPIC 6 : Benchmark et Validation (V-9.26âV-9.30) â ABANDONNÃ
 
-_Recentrage session 141 : EPIC V-9 recentré de 35 à 20 items. Under-EPICs 6-7 abandonnés (couverts par EPIC 4 Benchmark + tests Cucumber existants)._
+_Recentrage session 141 : EPIC V-9 recentrÃ© de 35 Ã  20 items. Under-EPICs 6-7 abandonnÃ©s (couverts par EPIC 4 Benchmark + tests Cucumber existants)._
 
-=== Under-EPIC 7 : Documentation et Example (V-9.31→V-9.35) — ABANDONNÉ
+=== Under-EPIC 7 : Documentation et Example (V-9.31âV-9.35) â ABANDONNÃ
 
-_Recentrage session 141 : EPIC V-9 recentré de 35 à 20 items. Documentation répartie dans les archives de session + INDEX.adoc + SESSIONS_HISTORY.adoc._
+_Recentrage session 141 : EPIC V-9 recentrÃ© de 35 Ã  20 items. Documentation rÃ©partie dans les archives de session + INDEX.adoc + SESSIONS_HISTORY.adoc._
 
-=== Estimation (recentrée)
+=== Estimation (recentrÃ©e)
 
-* **Total items** : 20 (recentré depuis 35)
-* **Items livrés** : 20/20 (V-9.1→V-9.20)
+* **Total items** : 20 (recentrÃ© depuis 35)
+* **Items livrÃ©s** : 20/20 (V-9.1âV-9.20)
 * **Sessions** : 73 (084-156)
 
 == EPICs Existent
 
-=== EPIC Y — Agentic Literature Compiler
+=== EPIC Y â Agentic Literature Compiler
 
-**Statut** : ✅ TERMINE (8/8 — Y-0→Y-7, session 097). 120+ PASS.
+**Statut** : â TERMINE (8/8 â Y-0âY-7, session 097). 120+ PASS.
 **Priorite** : P1
-**Dépend de** : EPIC K (Taxonomie Workspace), EPIC W (TaskSchemaScanner)
+**DÃ©pend de** : EPIC K (Taxonomie Workspace), EPIC W (TaskSchemaScanner)
 
-* [x] Y-0 : Analyse — Inventaire des sources textuelles agentiques du workspace
-* [x] Y-1 : AgenticChunker — Analyse .adoc et segmente en chunks (14 JUnit5 + 8 Cucumber)
-* [x] Y-2 : AgenticOntologizer — Mappe chunks sur TAXONOMIE_WORKSPACE (24 JUnit5)
-* [x] Y-3 : AgenticSchema — Modèle relationnel pgvector (31/31 PASS)
-* [x] Y-4 : AgenticCompiler — Transforme chunk en artefact executable (27/27 PASS)
-* [x] Y-5 : AgenticIngestor — Pipeline complet d'ingestion (12/12 PASS)
-* [x] Y-6 : AgenticExternalImporter — Import littérature agentique externe (12/12 PASS)
-* [x] Y-7 : AgenticChunkEnforcement — Pipeline complet : règle→chunk→ontologize→compile→enforce (17/17 PASS)
+* [x] Y-0 : Analyse â Inventaire des sources textuelles agentiques du workspace
+* [x] Y-1 : AgenticChunker â Analyse .adoc et segmente en chunks (14 JUnit5 + 8 Cucumber)
+* [x] Y-2 : AgenticOntologizer â Mappe chunks sur TAXONOMIE_WORKSPACE (24 JUnit5)
+* [x] Y-3 : AgenticSchema â ModÃ¨le relationnel pgvector (31/31 PASS)
+* [x] Y-4 : AgenticCompiler â Transforme chunk en artefact executable (27/27 PASS)
+* [x] Y-5 : AgenticIngestor â Pipeline complet d'ingestion (12/12 PASS)
+* [x] Y-6 : AgenticExternalImporter â Import littÃ©rature agentique externe (12/12 PASS)
+* [x] Y-7 : AgenticChunkEnforcement â Pipeline complet : rÃ¨gleâchunkâontologizeâcompileâenforce (17/17 PASS)
 
-=== EPIC V — Vibecoding Task
+=== EPIC V â Vibecoding Task
 
-**Statut** : ✅ TERMINE (15/15 pts — sessions 041-045)
+**Statut** : â TERMINE (15/15 pts â sessions 041-045)
 **Priorite** : P0
 
-=== EPIC V-SESSION-REPO — Session 059
+=== EPIC V-SESSION-REPO â Session 059
 
-**Statut** : ✅ TERMINE (audité 2026-06-14)
+**Statut** : â TERMINE (auditÃ© 2026-06-14)
 **Priorite** : P0
 
-* [x] SessionRepository — persistance cross-session dans pgvector via R2DBC (SessionRepository.kt 295 lignes)
-* [x] TokenTracker — mesure réelle consommation tokens LLM (TokenTracker.kt 64 lignes)
-* [x] Dashboard — visibilité historique sessions + coût (Dashboard.kt 95 lignes + DashboardTask.kt 78 lignes)
+* [x] SessionRepository â persistance cross-session dans pgvector via R2DBC (SessionRepository.kt 295 lignes)
+* [x] TokenTracker â mesure rÃ©elle consommation tokens LLM (TokenTracker.kt 64 lignes)
+* [x] Dashboard â visibilitÃ© historique sessions + coÃ»t (Dashboard.kt 95 lignes + DashboardTask.kt 78 lignes)
 
-=== EPIC W — Auto-discovery Gradle Tasks
+=== EPIC W â Auto-discovery Gradle Tasks
 
-**Statut** : ✅ TERMINE (7/7 sous-EPICs, session 100)
+**Statut** : â TERMINE (7/7 sous-EPICs, session 100)
 **Priorite** : P1
 
-* [x] W-0 : Analyse — Inventaire des schémas de tâches Gradle existants
-* [x] W-1 : Implementer TaskSchemaScanner — inspecte task graph Gradle
-* [x] W-2 : Generer schema structuré (JSON/OpenAPI)
-* [x] W-3 : Auto-registrer les tâches découvertes dans ToolRegistry
+* [x] W-0 : Analyse â Inventaire des schÃ©mas de tÃ¢ches Gradle existants
+* [x] W-1 : Implementer TaskSchemaScanner â inspecte task graph Gradle
+* [x] W-2 : Generer schema structurÃ© (JSON/OpenAPI)
+* [x] W-3 : Auto-registrer les tÃ¢ches dÃ©couvertes dans ToolRegistry
 * [x] W-4 : Exposer catalogue au LLM via tool `list_tasks`
-* [x] W-5 : Mapping `--option` → arguments structurés (GradleTaskArgsMapper)
-* [x] W-6 : Cache des schémas + invalidation à chaud
+* [x] W-5 : Mapping `--option` â arguments structurÃ©s (GradleTaskArgsMapper)
+* [x] W-6 : Cache des schÃ©mas + invalidation Ã  chaud
 
-=== EPIC X — Decision Multi-Step
+=== EPIC X â Decision Multi-Step
 
-**Statut** : ✅ TERMINÉ (7/7 — sessions 101-105)
+**Statut** : â TERMINÃ (7/7 â sessions 101-105)
 **Priorite** : P1
 
-* [x] X-0 : Analyse — Audit de la boucle actuelle VibecodingGraph.execute()
-* [x] X-1 : VibecodingPlan — Promouvoir le plan vers structure multi-step (14 JUnit5 + 8 Cucumber)
-* [x] X-2 : TaskResultVerifier — Parse sortie tâche Gradle (14 JUnit5 + 6 Cucumber)
-* [x] X-3 : Boucle `verify → adapt` — StepVerifier intégré (7 JUnit5)
-* [x] X-4 : RollbackStrategy — STOP_ON_ERROR / REVERT_AND_CONTINUE / MARK_SKIPPED / FALLBACK_HUMAN (8 JUnit5 + 5 Cucumber)
+* [x] X-0 : Analyse â Audit de la boucle actuelle VibecodingGraph.execute()
+* [x] X-1 : VibecodingPlan â Promouvoir le plan vers structure multi-step (14 JUnit5 + 8 Cucumber)
+* [x] X-2 : TaskResultVerifier â Parse sortie tÃ¢che Gradle (14 JUnit5 + 6 Cucumber)
+* [x] X-3 : Boucle `verify â adapt` â StepVerifier intÃ©grÃ© (7 JUnit5)
+* [x] X-4 : RollbackStrategy â STOP_ON_ERROR / REVERT_AND_CONTINUE / MARK_SKIPPED / FALLBACK_HUMAN (8 JUnit5 + 5 Cucumber)
 * [x] X-5 : Integration avec TaskSchemaScanner (EPIC W) (3 Cucumber)
-* [x] X-6 : Tests — Scénario Cucumber "agent planifie, échoue, adapte, réussit" (3 Cucumber)
+* [x] X-6 : Tests â ScÃ©nario Cucumber "agent planifie, Ã©choue, adapte, rÃ©ussit" (3 Cucumber)
 
-=== EPIC Z — Autofocus
+=== EPIC Z â Autofocus
 
-**Statut** : ✅ TERMINÉ (7/7 — Z-0→Z-7, session 108)
+**Statut** : â TERMINÃ (7/7 â Z-0âZ-7, session 108)
 **Priorite** : P1
 
-* [x] Z-0 : Cadrage — CADRAGE_AUTOFOCUS.adoc (7 ateliers agile)
-* [x] Z-1 : AutofocusLevel — Enum 4 niveaux (BIG_PICTURE/ARCHITECTURE/MODULE/IMPLEMENTATION) (16/16 JUnit5)
-* [x] Z-2 : AutofocusClassifier — Classifieur heuristique regex + fallback LLM (32/32 JUnit5)
-* [x] Z-3 : ContextZoomer — Filtrage contexte par niveau (14/14 JUnit5)
-* [x] Z-4 : AutofocusStack — Pile LIFO push/pop/currentLevel/isEmpty/clear (14/14 JUnit5)
-* [x] Z-5 : Intégration VibecodingGraph — Node 0 (classify) + Node 1 (zoom) (16 JUnit5)
-* [x] Z-6 : Intégration V-6 Feedback Loop — verifyResult FAILED → zoom(IMPLEMENTATION) (4 Cucumber)
-* [x] Z-7 : Validation cross-borough — Scénario bout-en-bout (4 Cucumber)
+* [x] Z-0 : Cadrage â CADRAGE_AUTOFOCUS.adoc (7 ateliers agile)
+* [x] Z-1 : AutofocusLevel â Enum 4 niveaux (BIG_PICTURE/ARCHITECTURE/MODULE/IMPLEMENTATION) (16/16 JUnit5)
+* [x] Z-2 : AutofocusClassifier â Classifieur heuristique regex + fallback LLM (32/32 JUnit5)
+* [x] Z-3 : ContextZoomer â Filtrage contexte par niveau (14/14 JUnit5)
+* [x] Z-4 : AutofocusStack â Pile LIFO push/pop/currentLevel/isEmpty/clear (14/14 JUnit5)
+* [x] Z-5 : IntÃ©gration VibecodingGraph â Node 0 (classify) + Node 1 (zoom) (16 JUnit5)
+* [x] Z-6 : IntÃ©gration V-6 Feedback Loop â verifyResult FAILED â zoom(IMPLEMENTATION) (4 Cucumber)
+* [x] Z-7 : Validation cross-borough â ScÃ©nario bout-en-bout (4 Cucumber)
 
-=== EPIC OCR — OCR Assisté IA (Gemini Vision)
+=== EPIC OCR â OCR AssistÃ© IA (Gemini Vision)
 
-**Statut** : ✅ TERMINÉ (sessions 117-120)
+**Statut** : â TERMINÃ (sessions 117-120)
 **Priorite** : P0
 
-* [x] OCR-0 : Contrats partagés dans codex-gradle (OcrRequest, OcrResult, OcrConfig)
-* [x] OCR-1 : GeminiKeyPool — rotation de clés API (4/6, audité 2026-06-14)
-* [x] OCR-2 : GeminiVisionProvider — multimodal (95 lignes, support UserMessage.multimodal)
-* [x] OCR-2b : OllamaOcrProvider — OCR cloud via Ollama (6/6, session 103)
+* [x] OCR-0 : Contrats partagÃ©s dans codex-gradle (OcrRequest, OcrResult, OcrConfig)
+* [x] OCR-1 : GeminiKeyPool â rotation de clÃ©s API (4/6, auditÃ© 2026-06-14)
+* [x] OCR-2 : GeminiVisionProvider â multimodal (95 lignes, support UserMessage.multimodal)
+* [x] OCR-2b : OllamaOcrProvider â OCR cloud via Ollama (6/6, session 103)
 * [x] OCR-3 : OcrTask Gradle (341 lignes, support batch, integration GeminiConfig)
 * [x] OCR-3b : FakeVisionProvider + CI + Config YAML/CLI/gradle.properties (8/8, session 118)
-* [x] OCR-4 : Intégration pipeline complet (anonymize→chunk→embed→pgvector) (5/5, session 117)
+* [x] OCR-4 : IntÃ©gration pipeline complet (anonymizeâchunkâembedâpgvector) (5/5, session 117)
 
-=== EPICsession-proTOCOL — opencode↔Gradle Thin Client
+=== EPICsession-proTOCOL â opencodeâGradle Thin Client
 
-**Statut** : ✅ TERMINÉ (7/7 — SP-0→SP-6, session 114)
+**Statut** : â TERMINÃ (7/7 â SP-0âSP-6, session 114)
 **Priorite** : P1
 
-* [x] SP-0 : Cadrage — Définir les contrats opencode-session-contracts (SessionPrompt, SessionResponse, AgentContext)
-* [x] SP-1 : Implémenter SessionProtocolTask — point d'entrée unique pour thin client
-* [x] SP-2 : Mode serveur/daemon — Tâche Gradle en écoute continue (stdin/stdout JSON-lines)
-* [x] SP-3 : Cycle de vie de session — SessionProtocolLifecycleManager (create/resume/close/list)
-* [x] SP-4 : Tests E2E — opencode → runner → codebase → session (9/9 PASS)
-* [x] SP-5 : ToolEventStream — Événements structurés temps réel (thinking/tool_call/tool_result/progress/error)
-* [x] SP-6 : LiveContextInjector — Injection contexte conversation active (9/9 PASS)
+* [x] SP-0 : Cadrage â DÃ©finir les contrats opencode-session-contracts (SessionPrompt, SessionResponse, AgentContext)
+* [x] SP-1 : ImplÃ©menter SessionProtocolTask â point d'entrÃ©e unique pour thin client
+* [x] SP-2 : Mode serveur/daemon â TÃ¢che Gradle en Ã©coute continue (stdin/stdout JSON-lines)
+* [x] SP-3 : Cycle de vie de session â SessionProtocolLifecycleManager (create/resume/close/list)
+* [x] SP-4 : Tests E2E â opencode â runner â codebase â session (9/9 PASS)
+* [x] SP-5 : ToolEventStream â ÃvÃ©nements structurÃ©s temps rÃ©el (thinking/tool_call/tool_result/progress/error)
+* [x] SP-6 : LiveContextInjector â Injection contexte conversation active (9/9 PASS)
 
-=== EPIC K — Ontologie Workspace
+=== EPIC K â Ontologie Workspace
 
-**Statut** : ✅ TERMINE (2026-05-19, K-0→K-5 toutes les 6 phases)
+**Statut** : â TERMINE (2026-05-19, K-0âK-5 toutes les 6 phases)
 **Priorite** : P0
 
-=== EPIC L — Migration langgraph4j → koog+langchain4j
+=== EPIC L â Migration langgraph4j â koog+langchain4j
 
-**Statut** : ✅ TERMINE (8/8 pts, sessions 034-049)
+**Statut** : â TERMINE (8/8 pts, sessions 034-049)
 **Priorite** : P0
 
-=== EPIC CR — Code Review Deep Analysis
+=== EPIC CR â Code Review Deep Analysis
 
-**Statut** : ✅ TERMINÉ (14/14 items — CR-1→CR-14, sessions 119-125)
+**Statut** : â TERMINÃ (14/14 items â CR-1âCR-14, sessions 119-125)
 **Priorite** : P3
 **Source** : `codebase-plugin/CODE_REVIEW_DEEP_ANALYSIS.adoc` (1535 lignes, score 4.0/5.0)
 
@@ -294,113 +294,113 @@ _Recentrage session 141 : EPIC V-9 recentré de 35 à 20 items. Documentation r�
 * [x] CR-8 : PostgreSQL Testcontainer Reuse (session 122)
 * [x] CR-9 : Kover Coverage Threshold (session 122)
 * [x] CR-10 : Dependency Conflict Validation (session 123)
-* [x] CR-11 : Version Catalog Centralisé (session 123)
+* [x] CR-11 : Version Catalog CentralisÃ© (session 123)
 * [x] CR-12 : Transitive Dependency Audit + CVE (session 124)
 * [x] CR-13 : Test Task Aliases (session 124)
 * [x] CR-14 : BUILDING.md (session 125)
 
-=== EPIC V-9 — Vibecoding Gouvernance Agentique
+=== EPIC V-9 â Vibecoding Gouvernance Agentique
 
-**Statut** : ✅ TERMINE (20/20 — V-9.1→V-9.20, sessions 084-156, clôturé session 157)
+**Statut** : â TERMINE (20/20 â V-9.1âV-9.20, sessions 084-156, clÃ´turÃ© session 157)
 **Priorite** : P0
-**Origine** : Session 000 (2026-06-16) — gap vibecoding incomplet
-**Cadrage** : `codebase-plugin/.agents/CADRAGE_METHODE_EPIC_V9.adoc` (7 ateliers, 35 items initialement, recentré 20 items)
+**Origine** : Session 000 (2026-06-16) â gap vibecoding incomplet
+**Cadrage** : `codebase-plugin/.agents/CADRAGE_METHODE_EPIC_V9.adoc` (7 ateliers, 35 items initialement, recentrÃ© 20 items)
 
-==== Under-EPIC 1 : Acquisition & Chunking (5/5 ✅)
+==== Under-EPIC 1 : Acquisition & Chunking (5/5 â)
 
-* [x] V-9.1 : AgenticChunker — *déjà livré par EPIC Y-1* (AgenticChunker.kt 439 lignes + 16 JUnit5 PASS)
-* [x] V-9.2 : AgenticChunkType — *déjà livré par EPIC Y* (ChunkType enum 5 types dans AgenticChunk.kt)
-* [x] V-9.3 : ScanAgent — ✅ TERMINÉ session 142 (8 JUnit5 + 6 Cucumber @epic_v_9_3 PASS)
-* [x] V-9.4 : ChunkExtractor — *couvert par AgenticChunker*
-* [x] V-9.5 : ChunkValidator — ✅ TERMINÉ session 141 (10 JUnit5 + 5 Cucumber @epic_v_9_5 PASS)
+* [x] V-9.1 : AgenticChunker â *dÃ©jÃ  livrÃ© par EPIC Y-1* (AgenticChunker.kt 439 lignes + 16 JUnit5 PASS)
+* [x] V-9.2 : AgenticChunkType â *dÃ©jÃ  livrÃ© par EPIC Y* (ChunkType enum 5 types dans AgenticChunk.kt)
+* [x] V-9.3 : ScanAgent â â TERMINÃ session 142 (8 JUnit5 + 6 Cucumber @epic_v_9_3 PASS)
+* [x] V-9.4 : ChunkExtractor â *couvert par AgenticChunker*
+* [x] V-9.5 : ChunkValidator â â TERMINÃ session 141 (10 JUnit5 + 5 Cucumber @epic_v_9_5 PASS)
 
-==== Under-EPIC 2 : Ontologisation & Rapport (3/3 ✅)
+==== Under-EPIC 2 : Ontologisation & Rapport (3/3 â)
 
-* [x] V-9.6 : AgenticOntologizer — *déjà livré par EPIC Y-2* (24 JUnit5 PASS)
-* [x] V-9.7 : GovernanceOntologizer — ✅ TERMINÉ session 143 (classifie AGENT/INDEX/BACKLOG/SESSIONS_HISTORY/TEST_COVERAGE/PROMPT_REPRISE → sections)
-* [x] V-9.8 : IngestionReport sections — ✅ TERMINÉ session 144 (`sectionsAdded`/`sectionsTotal` par `GovernanceSection`)
+* [x] V-9.6 : AgenticOntologizer â *dÃ©jÃ  livrÃ© par EPIC Y-2* (24 JUnit5 PASS)
+* [x] V-9.7 : GovernanceOntologizer â â TERMINÃ session 143 (classifie AGENT/INDEX/BACKLOG/SESSIONS_HISTORY/TEST_COVERAGE/PROMPT_REPRISE â sections)
+* [x] V-9.8 : IngestionReport sections â â TERMINÃ session 144 (`sectionsAdded`/`sectionsTotal` par `GovernanceSection`)
 
-==== Under-EPIC 3 : Validation Gate & Qualité (2/2 ✅)
+==== Under-EPIC 3 : Validation Gate & QualitÃ© (2/2 â)
 
-* [x] V-9.9 : ChunkValidationGate — ✅ TERMINÉ session 145 (`ChunkValidator` câblé dans `AgenticIngestor`, `IngestionReport.chunksInvalid`/`validationErrors`)
-* [x] V-9.10 : ChunkValidationReport — ✅ TERMINÉ session 146 (`ChunkValidationErrorType`, `lineStart`/`lineEnd`, `validationErrorsByType` dans JSON)
+* [x] V-9.9 : ChunkValidationGate â â TERMINÃ session 145 (`ChunkValidator` cÃ¢blÃ© dans `AgenticIngestor`, `IngestionReport.chunksInvalid`/`validationErrors`)
+* [x] V-9.10 : ChunkValidationReport â â TERMINÃ session 146 (`ChunkValidationErrorType`, `lineStart`/`lineEnd`, `validationErrorsByType` dans JSON)
 
-==== Under-EPIC 4 : Compilation Exécutable et Enforcement (4/4 ✅)
+==== Under-EPIC 4 : Compilation ExÃ©cutable et Enforcement (4/4 â)
 
-* [x] V-9.11 : AgenticCompiler — ✅ TERMINÉ session 147 (`compile`/`compileExecutable`/`shouldCompile`, `PostHookPayload`, 30 JUnit5 + 6 Cucumber)
-* [x] V-9.12 : AgenticExecutor — ✅ TERMINÉ session 148 (`AgenticExecutor.check()`, `IngestGovernanceTask.lastExecutor`, 8 JUnit5 + 5 Cucumber)
-* [x] V-9.13 : ToolRegistry enforcement hook — ✅ TERMINÉ session 149 (`EnforcementHook` contrat N0, `ToolRegistry` bloque nativement, 8 JUnit5 + 3 fonctionnels + 5 Cucumber)
-* [x] V-9.14 : Auto-activation du hook — ✅ TERMINÉ session 150 (`GovernanceEnforcementWirer` câblé dans `VibecodingTask` et `SessionProtocolTask`, 5 JUnit5 + 2 fonctionnels + 2 Cucumber)
+* [x] V-9.11 : AgenticCompiler â â TERMINÃ session 147 (`compile`/`compileExecutable`/`shouldCompile`, `PostHookPayload`, 30 JUnit5 + 6 Cucumber)
+* [x] V-9.12 : AgenticExecutor â â TERMINÃ session 148 (`AgenticExecutor.check()`, `IngestGovernanceTask.lastExecutor`, 8 JUnit5 + 5 Cucumber)
+* [x] V-9.13 : ToolRegistry enforcement hook â â TERMINÃ session 149 (`EnforcementHook` contrat N0, `ToolRegistry` bloque nativement, 8 JUnit5 + 3 fonctionnels + 5 Cucumber)
+* [x] V-9.14 : Auto-activation du hook â â TERMINÃ session 150 (`GovernanceEnforcementWirer` cÃ¢blÃ© dans `VibecodingTask` et `SessionProtocolTask`, 5 JUnit5 + 2 fonctionnels + 2 Cucumber)
 
-==== Under-EPIC 5 : Qualité et Robustesse (6/6 ✅)
+==== Under-EPIC 5 : QualitÃ© et Robustesse (6/6 â)
 
-* [x] V-9.15 : InvalidChunkQuarantine — ✅ TERMINÉ session 151 (`InvalidChunkRepository` port + 2 impls + migration V4 + 12 JUnit5 + 2 Cucumber)
-* [x] V-9.16 : StrictValidationMode — ✅ TERMINÉ session 152 (`strictValidation` option Gradle, `GradleException`, 3 JUnit5 + 3 Cucumber)
-* [x] V-9.17 : Ingestion Summary DSL — ✅ TERMINÉ session 153 (`GovernanceSummaryConfig` DDD + `CodebaseGovernanceExtension` + CLI, 3 JUnit5 + 4 fonctionnels + 3 Cucumber)
-* [x] V-9.18 : Compilation vers Gradle tasks — ✅ TERMINÉ session 154 (`AgenticGradleTaskRegistrar` enregistre GRADLE_TASK/CONSTRAINT_CHECK/VALIDATION, 7 JUnit5 + 3 fonctionnels + 3 Cucumber)
-* [x] V-9.19 : Auto-détection de nouveaux fichiers de gouvernance — ✅ TERMINÉ session 155 (mode incrémental `GovernanceFileSnapshot`/`GovernanceFileDiff`/`JsonGovernanceStateStore`, 15 unit + 7 fonctionnels + 5 Cucumber)
-* [x] V-9.20 : Diff/incrémental entre sessions — ✅ TERMINÉ session 156 (`ChunkSnapshot`/`ChunkDiff`/`ChunkChangeDetector`/`JsonChunkStateStore`/`ChunkIncrementalReport`, 40 JUnit5 + 5 fonctionnels + 5 Cucumber)
+* [x] V-9.15 : InvalidChunkQuarantine â â TERMINÃ session 151 (`InvalidChunkRepository` port + 2 impls + migration V4 + 12 JUnit5 + 2 Cucumber)
+* [x] V-9.16 : StrictValidationMode â â TERMINÃ session 152 (`strictValidation` option Gradle, `GradleException`, 3 JUnit5 + 3 Cucumber)
+* [x] V-9.17 : Ingestion Summary DSL â â TERMINÃ session 153 (`GovernanceSummaryConfig` DDD + `CodebaseGovernanceExtension` + CLI, 3 JUnit5 + 4 fonctionnels + 3 Cucumber)
+* [x] V-9.18 : Compilation vers Gradle tasks â â TERMINÃ session 154 (`AgenticGradleTaskRegistrar` enregistre GRADLE_TASK/CONSTRAINT_CHECK/VALIDATION, 7 JUnit5 + 3 fonctionnels + 3 Cucumber)
+* [x] V-9.19 : Auto-dÃ©tection de nouveaux fichiers de gouvernance â â TERMINÃ session 155 (mode incrÃ©mental `GovernanceFileSnapshot`/`GovernanceFileDiff`/`JsonGovernanceStateStore`, 15 unit + 7 fonctionnels + 5 Cucumber)
+* [x] V-9.20 : Diff/incrÃ©mental entre sessions â â TERMINÃ session 156 (`ChunkSnapshot`/`ChunkDiff`/`ChunkChangeDetector`/`JsonChunkStateStore`/`ChunkIncrementalReport`, 40 JUnit5 + 5 fonctionnels + 5 Cucumber)
 
-==== Bilan EPIC V-9 (clôturé session 157)
+==== Bilan EPIC V-9 (clÃ´turÃ© session 157)
 
-* **Sessions** : 084 (cadrage) → 156 (V-9.20), soit 73 sessions
-* **Items livrés** : 20/20 (V-9.1→V-9.20)
+* **Sessions** : 084 (cadrage) â 156 (V-9.20), soit 73 sessions
+* **Items livrÃ©s** : 20/20 (V-9.1âV-9.20)
 * **Under-EPICs** : 5/5 complets
-* **Tests** : ~200+ JUnit5 + ~60+ Cucumber ajoutés sur l'EPIC
-* **Pipeline complet** : Texte → Chunk → Ontologie → Validation → Compilation → Enforcement → Quarantaine → Mode strict → DSL Gradle → Tâches dynamiques → Mode incrémental → Diff inter-sessions
-* **Contrat respecté** : zéro régression V-9.3→V-9.20 à chaque livraison
+* **Tests** : ~200+ JUnit5 + ~60+ Cucumber ajoutÃ©s sur l'EPIC
+* **Pipeline complet** : Texte â Chunk â Ontologie â Validation â Compilation â Enforcement â Quarantaine â Mode strict â DSL Gradle â TÃ¢ches dynamiques â Mode incrÃ©mental â Diff inter-sessions
+* **Contrat respectÃ©** : zÃ©ro rÃ©gression V-9.3âV-9.20 Ã  chaque livraison
 
-== Backlog stale (résolu)
+== Backlog stale (rÃ©solu)
 
-_Tous les EPICs ci-dessous sont TERMINÉS. Gardés pour traçabilité historique._
+_Tous les EPICs ci-dessous sont TERMINÃS. GardÃ©s pour traÃ§abilitÃ© historique._
 
-* [x] **EPIC CI/CD** : Workflow GitHub Actions `full-tests` (✅ TERMINÉ session 168 — 19 échecs JUnit5 résolus : TokenTracker COST_PER_MILLION, Locale.FRENCH DilutionExecutor+StimulusCascade, MigrationTest attendus V1-V4, KoogPlanningOrchestratorTest, TaskSchemaScannerTest, 7 tests @integration légitimes exclus via excludeTags. test + testFast verts.)
-* [x] **EPIC 3** : Architecture Multi-Canal Convergent — Formalisation (TERMINE, session 046)
+* [x] **EPIC CI/CD** : Workflow GitHub Actions `full-tests` (â TERMINÃ session 168 â 19 Ã©checs JUnit5 rÃ©solus : TokenTracker COST_PER_MILLION, Locale.FRENCH DilutionExecutor+StimulusCascade, MigrationTest attendus V1-V4, KoogPlanningOrchestratorTest, TaskSchemaScannerTest, 7 tests @integration lÃ©gitimes exclus via excludeTags. test + testFast verts.)
+* [x] **EPIC 3** : Architecture Multi-Canal Convergent â Formalisation (TERMINE, session 046)
 * [x] **EPIC 4** : Benchmark de perception spatiale LLM (TERMINE, session 026)
-* [x] **EPIC 5** : Pipeline fine-tuning experts CDA/FPA (MIGRÉ vers training-gradle TRN-8)
-* [x] **EPIC 6** : Integration ONNX — boucle qualite (TERMINE, session 056)
+* [x] **EPIC 5** : Pipeline fine-tuning experts CDA/FPA (MIGRÃ vers training-gradle TRN-8)
+* [x] **EPIC 6** : Integration ONNX â boucle qualite (TERMINE, session 056)
 * [x] **EPIC 7** : Wiring LangChain4j + pgvector experts (TERMINE, session 126)
-* [x] **EPIC 8** : Exposer experts via Ollama (✅ TERMINÉ — session 140)
-* [x] **EPIC V-9** : Vibecoding Gouvernance Agentique (✅ TERMINÉ session 157 — 20/20 items V-9.1→V-9.20)
-* [x] **EPIC 9** : Opencode Augmenté — Réalité Augmentée Développeur (TERMINE, sessions 001-021)
+* [x] **EPIC 8** : Exposer experts via Ollama (â TERMINÃ â session 140)
+* [x] **EPIC V-9** : Vibecoding Gouvernance Agentique (â TERMINÃ session 157 â 20/20 items V-9.1âV-9.20)
+* [x] **EPIC 9** : Opencode AugmentÃ© â RÃ©alitÃ© AugmentÃ©e DÃ©veloppeur (TERMINE, sessions 001-021)
 * [x] **EPIC 10** : Instrumentation Gradle du Pattern STIMULUS (TERMINE, sessions 022 + 025)
 * [x] **EPIC 12** : Dilution Article de Blog (TERMINE, session 109)
 
-== Anti-patterns à detection
+== Anti-patterns Ã  detection
 
 | # | Anti-pattern | Symptome | Status |
 |---|--------------|----------|--------|
-| 1 | **Backlog stale** | EPICs listes mais non priorises (EPIC 3→12) | RÉSOLU (V-9 clôturé, backlog aligné) |
-| 2 | **Backlog doublon** | EPIC V-9 = extension EPIC Y (Agentic Literature Compiler) | RÉSOLU (V-9 = exécution, Y = compilation) |
-| 3 | **Backlog non aligné** | EPIC V-9 non aligné avec roadmap (EPIC K, L, W, X, Z, OCR) | RÉSOLU (V-9 complète le pipeline) |
+| 1 | **Backlog stale** | EPICs listes mais non priorises (EPIC 3â12) | RÃSOLU (V-9 clÃ´turÃ©, backlog alignÃ©) |
+| 2 | **Backlog doublon** | EPIC V-9 = extension EPIC Y (Agentic Literature Compiler) | RÃSOLU (V-9 = exÃ©cution, Y = compilation) |
+| 3 | **Backlog non alignÃ©** | EPIC V-9 non alignÃ© avec roadmap (EPIC K, L, W, X, Z, OCR) | RÃSOLU (V-9 complÃ¨te le pipeline) |
 '''
-== ✅ EPIC CDX-RAG-SOCLE — Le RAG appartient au socle (codebase N1) — Cadrage S-097 (Brooklyn)
+== â EPIC CDX-RAG-SOCLE â Le RAG appartient au socle (codebase N1) â Cadrage S-097 (Brooklyn)
 
-_Source_ : décision pilote session 097 (« le RAG est un élément du contexte
-augmenté, donc le RAG se fait dans codebase »).
-_Doc cadrage_ : `CADRAGE_EPIC_CDX_RAG_SOCLE.adoc` (côté codex-gradle).
+_Source_ : dÃ©cision pilote session 097 (Â« le RAG est un Ã©lÃ©ment du contexte
+augmentÃ©, donc le RAG se fait dans codebase Â»).
+_Doc cadrage_ : `CADRAGE_EPIC_CDX_RAG_SOCLE.adoc` (cÃ´tÃ© codex-gradle).
 _Pattern_ : gouvernance pure S-057/S-063 + baby-step TDD strict.
-_Portée_ : cross-borough Brooklyn (codex) + Queens (codebase).
+_PortÃ©e_ : cross-borough Brooklyn (codex) + Queens (codebase).
 
 === Constats (audit S-097)
 
 . Store vectoriel dans codex N2 (`codex.store.CodexVectorStore`) au lieu du socle N1.
-. Inversion N1→N2 : 6 fichiers codebase importent `codex.store.CodexVectorStore`.
-. Deux stores coexistent côté codebase (`codebase.rag.VectorStore` JDBC legacy
-  vs l'emprunt codex R2DBC) — duplication + divergence.
-. Surface API consommée par codebase : minimale (constructeur + `searchBlocking`).
-. Dépendance build inversée : `codebase-plugin/build.gradle.kts:49` `implementation(libs.codex.plugin)`.
-. Loi de l'Économie d'Encre : embeddings déjà stockés = vérité — ni renommage
+. Inversion N1âN2 : 6 fichiers codebase importent `codex.store.CodexVectorStore`.
+. Deux stores coexistent cÃ´tÃ© codebase (`codebase.rag.VectorStore` JDBC legacy
+  vs l'emprunt codex R2DBC) â duplication + divergence.
+. Surface API consommÃ©e par codebase : minimale (constructeur + `searchBlocking`).
+. DÃ©pendance build inversÃ©e : `codebase-plugin/build.gradle.kts:49` `implementation(libs.codex.plugin)`.
+. Loi de l'Ãconomie d'Encre : embeddings dÃ©jÃ  stockÃ©s = vÃ©ritÃ© â ni renommage
   de tables, ni re-vectorisation.
 
-=== Décisions clés
+=== DÃ©cisions clÃ©s
 
-. Nouveau domaine `codebase.store` côté socle — `RagVectorStore` (nom neutre)
+. Nouveau domaine `codebase.store` cÃ´tÃ© socle â `RagVectorStore` (nom neutre)
   reprend la logique verbatim de `CodexVectorStore`.
-. Templates SQL migrent avec le store (`IngestStatements` → `StoreStatements`).
-. Tables pgvector INCHANGÉES (`codex_documents`/`codex_chunks`) — zéro migration de données.
-. codex dépend de codebase (`implementation(libs.codebase.plugin)`) ; codebase
-  retire `libs.codex.plugin` → flèche unique N2→N1, zéro cycle.
+. Templates SQL migrent avec le store (`IngestStatements` â `StoreStatements`).
+. Tables pgvector INCHANGÃES (`codex_documents`/`codex_chunks`) â zÃ©ro migration de donnÃ©es.
+. codex dÃ©pend de codebase (`implementation(libs.codebase.plugin)`) ; codebase
+  retire `libs.codex.plugin` â flÃ¨che unique N2âN1, zÃ©ro cycle.
 . Consolidation `codebase.rag.VectorStore` JDBC legacy HORS SCOPE (EPIC futur CB-STORE-UNIFY).
 
 [cols="1,3,2,1", options="header"]
@@ -408,269 +408,269 @@ _Portée_ : cross-borough Brooklyn (codex) + Queens (codebase).
 | US | Description | Statut | Pts
 
 | CDX-RAG-0
-| Cadrage EPIC (gouvernance pure, zéro code)
-| ✅ TERMINÉ (S-097)
+| Cadrage EPIC (gouvernance pure, zÃ©ro code)
+| â TERMINÃ (S-097)
 | 1
 
 | CDX-RAG-1
-| codebase — domaine `codebase.store` : `RagVectorStore` migré verbatim +
+| codebase â domaine `codebase.store` : `RagVectorStore` migrÃ© verbatim +
   `StoreStatements` (ex-`IngestStatements`) + `IngestIndexing` + types
   `RetrieveResult`/`DocumentChunk` + characterization tests (mirror tests
-  codex). 25/25 PASSED. Domaine autonome (zéro import `codex.tasks.*`).
-| ✅ TERMINÉ (S-199)
+  codex). 25/25 PASSED. Domaine autonome (zÃ©ro import `codex.tasks.*`).
+| â TERMINÃ (S-199)
 | 2
 
 | CDX-RAG-2
-| codebase — bascule interne : 6 call sites `codex.store.CodexVectorStore`
-|   → `codebase.store.RagVectorStore` (API identique). Gate non-régression :
+| codebase â bascule interne : 6 call sites `codex.store.CodexVectorStore`
+|   â `codebase.store.RagVectorStore` (API identique). Gate non-rÃ©gression :
 |   tests existants verts.
-| ✅ TERMINÉ (S-205)
+| â TERMINÃ (S-205)
 | 1
 
 | CDX-RAG-3
-| codex — dep `libs.codebase.plugin` ajoutée ; `CodexCompositeContextTask` /
-  `CodexIngestTask` / `CodexRetrieveTask` délèguent au socle ; suppression
+| codex â dep `libs.codebase.plugin` ajoutÃ©e ; `CodexCompositeContextTask` /
+  `CodexIngestTask` / `CodexRetrieveTask` dÃ©lÃ¨guent au socle ; suppression
   `codex.store.CodexVectorStore` + `IngestStatements` + `IngestIndexing` ;
-  tests migrés ; KDoc profile actualisé. `check` VERT.
-| ✅ TERMINÉ (S-205)
+  tests migrÃ©s ; KDoc profile actualisÃ©. `check` VERT.
+| â TERMINÃ (S-205)
 | 3
 
 | CDX-RAG-4
-| codebase — retrait `implementation(libs.codex.plugin)`
-|   (`build.gradle.kts:49`) après vérification `rg "import codex\."` = zéro
-|   résultat. CI verte. L'inversion N1→N2 est morte.
-| ✅ TERMINÉ (S-205)
+| codebase â retrait `implementation(libs.codex.plugin)`
+|   (`build.gradle.kts:49`) aprÃ¨s vÃ©rification `rg "import codex\."` = zÃ©ro
+|   rÃ©sultat. CI verte. L'inversion N1âN2 est morte.
+| â TERMINÃ (S-205)
 | 1
 
 | CDX-RAG-5
-| Cucumber BDD — scénarios composite context canal Docs + retrieval koog
+| Cucumber BDD â scÃ©narios composite context canal Docs + retrieval koog
 |   sur store socle (fake in-memory). Pure BDD.
-| ✅ TERMINÉ (S-205)
+| â TERMINÃ (S-205)
 | 2
 
 |===
 
-*Total* : ~10 pts (6/6 US ✅ — EPIC TERMINÉ. L'inversion N1→N2 est morte, flèche unique codex→codebase.)
+*Total* : ~10 pts (6/6 US â â EPIC TERMINÃ. L'inversion N1âN2 est morte, flÃ¨che unique codexâcodebase.)
 
 '''
-== ✅ EPIC CB-PAGE-PROVENANCE — Persistance de la page au retrieval (N1) — Cadrage S-225 (Brooklyn + Queens) — TERMINÉ 5/5 US
+== â EPIC CB-PAGE-PROVENANCE â Persistance de la page au retrieval (N1) â Cadrage S-225 (Brooklyn + Queens) â TERMINÃ 5/5 US
 
-_Origine : PROMPT_REPRISE S-225 Option A + CADRAGE_EPIC_CDX_PAGE_PROVENANCE.adoc (décision D7, S-223)._
-_Doc cadrage_ : `CADRAGE_EPIC_CB_PAGE_PROVENANCE.adoc` (côté codex-gradle).
+_Origine : PROMPT_REPRISE S-225 Option A + CADRAGE_EPIC_CDX_PAGE_PROVENANCE.adoc (dÃ©cision D7, S-223)._
+_Doc cadrage_ : `CADRAGE_EPIC_CB_PAGE_PROVENANCE.adoc` (cÃ´tÃ© codex-gradle).
 _Pattern_ : gouvernance pure S-057/S-063 (cadrage) + baby-step DDD/TDD/BDD strict.
-_Portée_ : cross-borough Queens (N1, persistance + exposition) + Brooklyn (N2, transport).
-_Statut_ : ✅ TERMINÉ 5/5 US — US-0 cadrage S-225, US-1 ✅ S-265, **US-2 ✅ S-230 (codex, Brooklyn)**, US-3 ✅ S-267, US-4 ✅ S-269.
+_PortÃ©e_ : cross-borough Queens (N1, persistance + exposition) + Brooklyn (N2, transport).
+_Statut_ : â TERMINÃ 5/5 US â US-0 cadrage S-225, US-1 â S-265, **US-2 â S-230 (codex, Brooklyn)**, US-3 â S-267, US-4 â S-269.
 
-La jointure dérivée S-224 (sidecar `page-provenance.json`, codex N2) localise
-le doute à la page, mais au retrieval `RetrieveResult` n'expose que
-`chunkId: Long` (BIGSERIAL) et `sectionPath` → jointure **heuristique**
-(70,8 % mesuré sur le corpus FPA réel, déviation D6 S-224). Cet EPIC
-**persiste** la page à l'ingestion par jointure **exacte**
-`ChunkPageProvenance.chunkId` (SHA-256) ↔ `DocumentChunk.id` — les deux
-coexistent dans `chunks.json` — et l'expose dans `RetrieveResult.pages`.
-Patron : le doute (DOUBT-BRIDGE S-219, dérivé N2, transporté N1).
+La jointure dÃ©rivÃ©e S-224 (sidecar `page-provenance.json`, codex N2) localise
+le doute Ã  la page, mais au retrieval `RetrieveResult` n'expose que
+`chunkId: Long` (BIGSERIAL) et `sectionPath` â jointure **heuristique**
+(70,8 % mesurÃ© sur le corpus FPA rÃ©el, dÃ©viation D6 S-224). Cet EPIC
+**persiste** la page Ã  l'ingestion par jointure **exacte**
+`ChunkPageProvenance.chunkId` (SHA-256) â `DocumentChunk.id` â les deux
+coexistent dans `chunks.json` â et l'expose dans `RetrieveResult.pages`.
+Patron : le doute (DOUBT-BRIDGE S-219, dÃ©rivÃ© N2, transportÃ© N1).
 
 [cols="1,3,2,1", options="header"]
 |===
 | US | Description | Statut | Pts
 
 | CB-PAGE-PROVENANCE-0
-| Cadrage EPIC (gouvernance pure, zéro code) — 11 constats, 11 décisions,
-  5 options écartées, 5 US. Doc `CADRAGE_EPIC_CB_PAGE_PROVENANCE.adoc`.
-| ✅ TERMINÉ (S-225)
+| Cadrage EPIC (gouvernance pure, zÃ©ro code) â 11 constats, 11 dÃ©cisions,
+  5 options Ã©cartÃ©es, 5 US. Doc `CADRAGE_EPIC_CB_PAGE_PROVENANCE.adoc`.
+| â TERMINÃ (S-225)
 | 1
 
 | CB-PAGE-PROVENANCE-1
-| N1 transport — `DocumentChunk.pages: List<Int> = emptyList()` +
-  `StoreStatements.provenanceSchema()` (`ALTER TABLE … ADD COLUMN IF NOT
+| N1 transport â `DocumentChunk.pages: List<Int> = emptyList()` +
+  `StoreStatements.provenanceSchema()` (`ALTER TABLE â¦ ADD COLUMN IF NOT
   EXISTS pages TEXT`, comma-joined) + `initSchema()` `pages TEXT` +
-  `insertChunkWithDoubt` bind 8 (bind count 7→8) + `RagVectorStore` bind +
+  `insertChunkWithDoubt` bind 8 (bind count 7â8) + `RagVectorStore` bind +
   `RetrieveResult.pages` + SELECT read/parse. Unit + FT testcontainers
   `PostgresFixture`.
-| ✅ TERMINÉ (S-265)
+| â TERMINÃ (S-265)
 | 3
 
 | CB-PAGE-PROVENANCE-2
-| N2 transport (codex) — `CodexIngestTask.pageProvenanceFile`
-  (`@InputFiles` tolérante pattern S-221) + jointure exacte
-  `ChunkPageProvenance.chunkId` ↔ `DocumentChunk.id` + attache `pages`
-  avant `ingestWithDoubt` + dégradé silencieux. Wiring `CodexPlugin`. Unit.
-| ✅ TERMINÉ (S-230 — Brooklyn)
+| N2 transport (codex) â `CodexIngestTask.pageProvenanceFile`
+  (`@InputFiles` tolÃ©rante pattern S-221) + jointure exacte
+  `ChunkPageProvenance.chunkId` â `DocumentChunk.id` + attache `pages`
+  avant `ingestWithDoubt` + dÃ©gradÃ© silencieux. Wiring `CodexPlugin`. Unit.
+| â TERMINÃ (S-230 â Brooklyn)
 | 2
 
 | CB-PAGE-PROVENANCE-3
-| N1 exposition — `CompositeContextBuilder.loadDocsContext` (canal Docs) +
-  `CodebaseCompositeContextTask` entrées `pages` (additif, omis si vide).
-  Noyau pur `CompositeContextEntries.kt` (codexEntry + docsMetaLine) + câblage
-  des 2 consommateurs. Unit 5/5 + FT testcontainers round-trip réel.
-  Flaky anti-pollution tué : sweep famille fermée + jeton unique par run.
-| ✅ TERMINÉ (S-267)
+| N1 exposition â `CompositeContextBuilder.loadDocsContext` (canal Docs) +
+  `CodebaseCompositeContextTask` entrÃ©es `pages` (additif, omis si vide).
+  Noyau pur `CompositeContextEntries.kt` (codexEntry + docsMetaLine) + cÃ¢blage
+  des 2 consommateurs. Unit 5/5 + FT testcontainers round-trip rÃ©el.
+  Flaky anti-pollution tuÃ© : sweep famille fermÃ©e + jeton unique par run.
+| â TERMINÃ (S-267)
 | 2
 
 | CB-PAGE-PROVENANCE-4
-| BDD Cucumber `@page-retrieval` (**périmètre N1**, S-269) — page unique
-  restituée, multi-pages préservées, absence de page (rétro-compat), canal
-  Docs expose `pages=[40,41]` / omet le fragment quand vide. Runner dédié
+| BDD Cucumber `@page-retrieval` (**pÃ©rimÃ¨tre N1**, S-269) â page unique
+  restituÃ©e, multi-pages prÃ©servÃ©es, absence de page (rÃ©tro-compat), canal
+  Docs expose `pages=[40,41]` / omet le fragment quand vide. Runner dÃ©diÃ©
   `cucumberTestPageRetrieval` (**46e**, pattern S-082) + fake in-memory
   `PageRetrievalFakeRagStore`. Le volet **cross-borough sidecar SHA-256**
-  (reporté) suit US-2. Anomalie soldée : `f6e5605` (« US-2 and US-4 ») était
-  un faux positif — 4 fichiers de test cassés non enregistrés (5 défauts).
-| ✅ TERMINÉ (S-269 — N1)
+  (reportÃ©) suit US-2. Anomalie soldÃ©e : `f6e5605` (Â« US-2 and US-4 Â») Ã©tait
+  un faux positif â 4 fichiers de test cassÃ©s non enregistrÃ©s (5 dÃ©fauts).
+| â TERMINÃ (S-269 â N1)
 | 1
 
 |===
 
-*Total* : ~9 pts (5 US — US-0 ✅ S-225, **US-1 ✅ S-265**, **US-3 ✅ S-267**, **US-4 ✅ S-269 (N1)**) — **EPIC TERMINÉ 5/5 US**, US-2 ✅ S-230 (codex, Brooklyn).
-*Ordre* : US-2 (N2 codex, Brooklyn) livrée en dernier (S-230) — l'exposition N1 (US-3) et le BDD N1
-(US-4) n'attendaient pas le transport N2 : self-contained codebase, traités
-d'abord. Le scénario sidecar SHA-256 a été écrit avec US-2 (S-230, codex).
+*Total* : ~9 pts (5 US â US-0 â S-225, **US-1 â S-265**, **US-3 â S-267**, **US-4 â S-269 (N1)**) â **EPIC TERMINÃ 5/5 US**, US-2 â S-230 (codex, Brooklyn).
+*Ordre* : US-2 (N2 codex, Brooklyn) livrÃ©e en dernier (S-230) â l'exposition N1 (US-3) et le BDD N1
+(US-4) n'attendaient pas le transport N2 : self-contained codebase, traitÃ©s
+d'abord. Le scÃ©nario sidecar SHA-256 a Ã©tÃ© Ã©crit avec US-2 (S-230, codex).
 *Publication* (optionnelle, accord pilote) : bump `codebase-plugin` puis `codex-plugin`
-Central (DAG codebase-first). Zéro bump MEMPHIS (types de store N1, pas de contrat N0).
+Central (DAG codebase-first). ZÃ©ro bump MEMPHIS (types de store N1, pas de contrat N0).
 *Hors scope* : suppression du sidecar S-224 (coexistence), array PostgreSQL,
 backfill UPDATE-only, contrat N0, extension `DoubtMetadata`.
-*Débloque* : localisation exacte au retrieval sans sidecar ; clôture GBL-003.4.
+*DÃ©bloque* : localisation exacte au retrieval sans sidecar ; clÃ´ture GBL-003.4.
 
-== ✅ EPIC CB-STORE-UNIFY — Consolidation `codebase.rag.VectorStore` JDBC legacy — ✅ CADUQUE (S-206)
+== â EPIC CB-STORE-UNIFY â Consolidation `codebase.rag.VectorStore` JDBC legacy â â CADUQUE (S-206)
 
-_Source_ : décision archi S-097 (consolidation JDBC legacy HORS SCOPE de
-CDX-RAG-SOCLE, reportée à un EPIC futur dédié).
-_Doc cadrage_ : `CADRAGE_EPIC_CB_STORE_UNIFY.adoc` (côté codex-gradle).
+_Source_ : dÃ©cision archi S-097 (consolidation JDBC legacy HORS SCOPE de
+CDX-RAG-SOCLE, reportÃ©e Ã  un EPIC futur dÃ©diÃ©).
+_Doc cadrage_ : `CADRAGE_EPIC_CB_STORE_UNIFY.adoc` (cÃ´tÃ© codex-gradle).
 _Pattern_ : gouvernance pure S-057/S-063 + baby-step TDD strict.
 
-=== Constats (audit S-206 pré-coding)
+=== Constats (audit S-206 prÃ©-coding)
 
-. Cadrage CB-STORE-UNIFY existant trop simpliste : prévoyait "remplacer les
-  appels par `searchBlocking` (API identique)" — faux. Les APIs sont très
-  différentes.
+. Cadrage CB-STORE-UNIFY existant trop simpliste : prÃ©voyait "remplacer les
+  appels par `searchBlocking` (API identique)" â faux. Les APIs sont trÃ¨s
+  diffÃ©rentes.
 . `RagVectorStore` (R2DBC socle, `codebase.store`) : `searchBlocking(query,
-  topK)` seulement — recherche sur corpus documentaire codex (tables
-  `codex_documents`/`codex_chunks`, métadonnées `section_path`,
+  topK)` seulement â recherche sur corpus documentaire codex (tables
+  `codex_documents`/`codex_chunks`, mÃ©tadonnÃ©es `section_path`,
   `heading_level`, `source_document`).
 . `VectorStore` legacy (JDBC, `codebase.rag`) : `initSchema`,
   `ensureSchema`, `insertDocument`, `updateEmbedding`, `fetchAllChunks`,
-  `querySimilar`, `countDocuments`, `countChunks`, `findByPackage` —
+  `querySimilar`, `countDocuments`, `countChunks`, `findByPackage` â
   ingestion + query du code source du workspace (tables `documents`/
-  `chunks`, métadonnées `package_name`, `class_name`, `repo_name`, filtre
+  `chunks`, mÃ©tadonnÃ©es `package_name`, `class_name`, `repo_name`, filtre
   `fileExtension`).
 . Consommateurs profonds : `OcrIngestTask`, `MultiChannelContextGraph`
-  (utilise les deux stores — legacy pour RAG code, socle pour Docs corpus),
+  (utilise les deux stores â legacy pour RAG code, socle pour Docs corpus),
   `KoogAugmentedContextGraph`, `KoogPlanningOrchestrator`,
   `VectorQueryService`, `EmbeddingPipeline`, `PgVectorConfig`, plus 7
-  fichiers tests/scénarios Cucumber.
-. Usage sémantiquement distinct : le legacy indexe le code source du
+  fichiers tests/scÃ©narios Cucumber.
+. Usage sÃ©mantiquement distinct : le legacy indexe le code source du
   workspace (packages, classes, fileExtension) ; le socle indexe le corpus
   documentaire (livres, PDF, sections AsciiDoc). Les fusionner ferait perdre
-  l'information sémantique (package_name/class_name n'existent pas dans
+  l'information sÃ©mantique (package_name/class_name n'existent pas dans
   `codex_chunks`).
 
-=== Décision pilote (S-206)
+=== DÃ©cision pilote (S-206)
 
 Discussion pilote confirme l'architecture en place depuis CDX-RAG-SOCLE :
-codex (N2) ingère les data et les passe à codebase (N1) qui fait le RAG.
-Codebase fournit le contexte à codex (RAG/graphify/governance). Flèche
-unique N2→N1, zéro dépendance circulaire.
+codex (N2) ingÃ¨re les data et les passe Ã  codebase (N1) qui fait le RAG.
+Codebase fournit le contexte Ã  codex (RAG/graphify/governance). FlÃ¨che
+unique N2âN1, zÃ©ro dÃ©pendance circulaire.
 
-Sous cet angle, les deux stores servent des domaines légitimement distincts
-(documents vs code source). La "consolidation" était un faux positif de
-l'audit S-097 (qui avait déjà signalé la consolidation HORS SCOPE).
+Sous cet angle, les deux stores servent des domaines lÃ©gitimement distincts
+(documents vs code source). La "consolidation" Ã©tait un faux positif de
+l'audit S-097 (qui avait dÃ©jÃ  signalÃ© la consolidation HORS SCOPE).
 
-**Décision** : Clore CB-STORE-UNIFY comme CADUQUE. Le seul vrai risque
-résiduel — le `DROP TABLE ... CASCADE` destructif dans
-`VectorStore.initSchema()` — s'isole en hardening mineur.
+**DÃ©cision** : Clore CB-STORE-UNIFY comme CADUQUE. Le seul vrai risque
+rÃ©siduel â le `DROP TABLE ... CASCADE` destructif dans
+`VectorStore.initSchema()` â s'isole en hardening mineur.
 
 === Hardening (S-206)
 
-Baby-step TDD strict RED → GREEN → REFACTOR :
+Baby-step TDD strict RED â GREEN â REFACTOR :
 . `VectorStore.initSchema()` devient alias `ensureSchema()` (non-destructeur,
    `CREATE TABLE IF NOT EXISTS`).
-. `VectorStore.clean()` publique ajoutée (destructeur test-only, isolé du
+. `VectorStore.clean()` publique ajoutÃ©e (destructeur test-only, isolÃ© du
    chemin prod).
-. 3 `@BeforeEach` mis à jour (`VectorStoreTest`, `OcrIngestTaskTest`,
+. 3 `@BeforeEach` mis Ã  jour (`VectorStoreTest`, `OcrIngestTaskTest`,
    `OcrIngestSteps`) pour utiliser `clean()` au lieu de `initSchema()`.
-. `PrepareContextUnitTest` inchangé (setup one-shot idempotent, flag
+. `PrepareContextUnitTest` inchangÃ© (setup one-shot idempotent, flag
    `datasetIndexed`).
 
 Gates : 33/33 VectorStoreTest (dont 2 nouveaux tests non-destructeur) +
-OcrIngestTaskTest + 5/5 PrepareContextUnitTest + 3 cucumber dédiés
+OcrIngestTaskTest + 5/5 PrepareContextUnitTest + 3 cucumber dÃ©diÃ©s
 (cucumberTestEpicOcr + cucumberTestRagSocle + cucumberTestOcrContracts)
-VERTS. Zéro régression, zéro bump BOM, zéro secret.
+VERTS. ZÃ©ro rÃ©gression, zÃ©ro bump BOM, zÃ©ro secret.
 
 [cols="1,3,2,1", options="header"]
 |===
 | US | Description | Statut | Pts
 
 | CB-STORE-UNIFY-0
-| Cadrage EPIC (gouvernance pure) — audit consommateurs résiduels de
-|   `codebase.rag.VectorStore`, mapping schéma `code-index` vs
+| Cadrage EPIC (gouvernance pure) â audit consommateurs rÃ©siduels de
+|   `codebase.rag.VectorStore`, mapping schÃ©ma `code-index` vs
 |   `codex_documents`/`codex_chunks`, plan de migration/cleanup.
-| ✅ TERMINÉ (S-105 — document côté codex-gradle)
+| â TERMINÃ (S-105 â document cÃ´tÃ© codex-gradle)
 | 1
 
 | CB-STORE-UNIFY-1
-| Migration des consommateurs résiduels vers `RagVectorStore` (API
+| Migration des consommateurs rÃ©siduels vers `RagVectorStore` (API
 |   identique `searchBlocking`). Characterization tests. Gate non-
-|   régression.
-| ✅ CADUQUE (S-206 — APIs très différentes, usages sémantiquement
-|  distincts, migration non-triviale aurait cassé l'indexation du code
+|   rÃ©gression.
+| â CADUQUE (S-206 â APIs trÃ¨s diffÃ©rentes, usages sÃ©mantiquement
+|  distincts, migration non-triviale aurait cassÃ© l'indexation du code
 |  source)
 | 2
 
 | CB-STORE-UNIFY-2
-| Suppression `codebase.rag.VectorStore` + schéma `code-index` (DROP
-|   CASCADE destructif retiré). `check` VERT codebase. Zéro régression.
-| ✅ CADUQUE (S-206 — store legacy légitime, domaine code source distinct.
-|  Hardening ciblé : `initSchema()` non-destructeur + `clean()` test-only)
+| Suppression `codebase.rag.VectorStore` + schÃ©ma `code-index` (DROP
+|   CASCADE destructif retirÃ©). `check` VERT codebase. ZÃ©ro rÃ©gression.
+| â CADUQUE (S-206 â store legacy lÃ©gitime, domaine code source distinct.
+|  Hardening ciblÃ© : `initSchema()` non-destructeur + `clean()` test-only)
 | 2
 
 | CB-STORE-UNIFY-3
-| Cucumber BDD — scénarios retrieval sur store unifié (fake in-memory).
+| Cucumber BDD â scÃ©narios retrieval sur store unifiÃ© (fake in-memory).
 |   Pure BDD.
-| ✅ CADUQUE (S-206 — pas de store unifié, deux stores légitimes distincts)
+| â CADUQUE (S-206 â pas de store unifiÃ©, deux stores lÃ©gitimes distincts)
 | 1
 
 |===
 
-*Total* : ~6 pts (4/4 US ✅ — EPIC CADUQUE. Hardening ciblé `initSchema()`
-non-destructeur appliqué en S-206.)
+*Total* : ~6 pts (4/4 US â â EPIC CADUQUE. Hardening ciblÃ© `initSchema()`
+non-destructeur appliquÃ© en S-206.)
 
-== ✅ EPIC MEMPHIS-BOM-FIX — BOM MEMPHIS référence `slider` (artifactId périmé) — TERMINÉ (S-208→S-209)
+== â EPIC MEMPHIS-BOM-FIX â BOM MEMPHIS rÃ©fÃ©rence `slider` (artifactId pÃ©rimÃ©) â TERMINÃ (S-208âS-209)
 
 _Source_ : session 208 cross-borough (Queens + Memphis + Detroit audit).
-Bug bloquant capsule découvert via gate `cucumberTestTranscript` Détroit.
+Bug bloquant capsule dÃ©couvert via gate `cucumberTestTranscript` DÃ©troit.
 _Doc session_ : `.agents/sessions/208-cross-borough-memphis-bom-fix.adoc`.
 _Pattern_ : gouvernance + correction catalogue + publications Central.
-_Portée_ : cross-borough Memphis (workspace-bom) + Queens (codebase) + Detroit (capsule).
+_PortÃ©e_ : cross-borough Memphis (workspace-bom) + Queens (codebase) + Detroit (capsule).
 
 === Constats (audit S-208)
 
-. BOM MEMPHIS `workspace-bom/gradle/libs.versions.toml:261` déclare
-  `slider-plugin = { module = "education.ccp:slider", ... }` — ancien
+. BOM MEMPHIS `workspace-bom/gradle/libs.versions.toml:261` dÃ©clare
+  `slider-plugin = { module = "education.ccp:slider", ... }` â ancien
   artifactId `slider`. Depuis l'aplatissement structure slider S-067
-  (`rootProject.name = "slider-plugin"`), l'artifactId Maven réel est
+  (`rootProject.name = "slider-plugin"`), l'artifactId Maven rÃ©el est
   `slider-plugin`.
-. `slider-plugin:0.0.18` est publié sur Central (HTTP 200). `slider:0.0.18`
+. `slider-plugin:0.0.18` est publiÃ© sur Central (HTTP 200). `slider:0.0.18`
   n'existe pas (404, max `slider:0.0.16`). Le commit `d1e4e84` "publish
-  slider 0.0.18" a publié le nouvel artifactId mais le BOM n'a pas suivi.
-. BOM 0.0.24 ET 0.0.26 (publiés Central) référencent `slider:0.0.18` → bug.
-. Cascade bloquante : capsule → BOM 0.0.27 (fix US-1) → codebase 0.0.9
-  (POM Central) → BOM 0.0.24 (importé dans POM codebase 0.0.9) →
+  slider 0.0.18" a publiÃ© le nouvel artifactId mais le BOM n'a pas suivi.
+. BOM 0.0.24 ET 0.0.26 (publiÃ©s Central) rÃ©fÃ©rencent `slider:0.0.18` â bug.
+. Cascade bloquante : capsule â BOM 0.0.27 (fix US-1) â codebase 0.0.9
+  (POM Central) â BOM 0.0.24 (importÃ© dans POM codebase 0.0.9) â
   `slider:0.0.18` (ancien artifactId, 404). Gradle voit deux artefacts
-  concurrents (`slider` + `slider-plugin`) et échoue sur `slider:0.0.18` 404.
-. `cucumberTestTranscript` PASSED avec fix catalogue (résolution unique),
-  mais `test` (ProjectBuilder) FAILED 79/917 — `NoClassDefFoundError
+  concurrents (`slider` + `slider-plugin`) et Ã©choue sur `slider:0.0.18` 404.
+. `cucumberTestTranscript` PASSED avec fix catalogue (rÃ©solution unique),
+  mais `test` (ProjectBuilder) FAILED 79/917 â `NoClassDefFoundError
   org.codehaus.groovy.runtime.InvokerHelper` (conflit classpath induit
-  par résolution double slider/slider-plugin).
+  par rÃ©solution double slider/slider-plugin).
 
-=== Décisions clés
+=== DÃ©cisions clÃ©s
 
-. Fix à la source : BOM MEMPHIS catalogue `slider` → `slider-plugin`.
-. Bump BOM 0.0.26 → 0.0.27 pour propager le fix aux consommateurs.
+. Fix Ã  la source : BOM MEMPHIS catalogue `slider` â `slider-plugin`.
+. Bump BOM 0.0.26 â 0.0.27 pour propager le fix aux consommateurs.
 . Republier `codebase-plugin:0.0.10` (POM importera BOM 0.0.27 au lieu
-  de 0.0.24) — casse la cascade `slider:0.0.18` 404.
-. Fix capsule (catalogue `slider` → `slider-plugin` + bump BOM 0.0.27 +
-  bump codebase 0.0.8 → 0.0.10) reporté US-5 (après US-4 republication
-  codebase) pour éviter la régression `test` (conflit résolution double).
-. Publications Central requièrent accord pilote explicite (règle absolue).
+  de 0.0.24) â casse la cascade `slider:0.0.18` 404.
+. Fix capsule (catalogue `slider` â `slider-plugin` + bump BOM 0.0.27 +
+  bump codebase 0.0.8 â 0.0.10) reportÃ© US-5 (aprÃ¨s US-4 republication
+  codebase) pour Ã©viter la rÃ©gression `test` (conflit rÃ©solution double).
+. Publications Central requiÃ¨rent accord pilote explicite (rÃ¨gle absolue).
 
 === US (5 US ~8 pts)
 
@@ -680,69 +680,70 @@ _Portée_ : cross-borough Memphis (workspace-bom) + Queens (codebase) + Detroit 
 
 | US-1
 | Corriger catalogue MEMPHIS `slider-plugin = { module = "education.ccp:slider-plugin", ... }` +
-  bump BOM 0.0.26 → 0.0.27. Gate : POM généré `slider-plugin:0.0.18` + publishToMavenLocal VERT.
-| ✅ TERMINÉ (S-208)
+  bump BOM 0.0.26 â 0.0.27. Gate : POM gÃ©nÃ©rÃ© `slider-plugin:0.0.18` + publishToMavenLocal VERT.
+| â TERMINÃ (S-208)
 | 1
 
 | US-2
-| (obsolète — fusionné US-5) Corriger catalogue capsule. Reporté après US-4.
-| ✅ CADUQUE (fusionné US-5)
+| (obsolÃ¨te â fusionnÃ© US-5) Corriger catalogue capsule. ReportÃ© aprÃ¨s US-4.
+| â CADUQUE (fusionnÃ© US-5)
 | 0
 
 | US-3
 | Publier BOM 0.0.27 sur Central. `./gradlew publishAggregationToCentralPortal --no-daemon` (workspace-bom).
-  Gate : repo1 HTTP 200, POM référence `slider-plugin:0.0.18`.
-| ✅ TERMINÉ (S-024 MEMPHIS)
+  Gate : repo1 HTTP 200, POM rÃ©fÃ©rence `slider-plugin:0.0.18`.
+| â TERMINÃ (S-024 MEMPHIS)
 | 1
 
 | US-4
 | Republier `codebase-plugin:0.0.10` (POM importera BOM 0.0.27). Bump `codebase = "0.0.10"` +
   bump BOM constraint + publication Central. Gate : POM repo1 importe BOM 0.0.27.
-| ✅ TERMINÉ (S-209 Queens)
+| â TERMINÃ (S-209 Queens)
 | 3
 
 | US-5
-| Re-appliquer fix capsule (catalogue `slider` → `slider-plugin` + bump `slider = "0.0.18"` +
+| Re-appliquer fix capsule (catalogue `slider` â `slider-plugin` + bump `slider = "0.0.18"` +
   bump `workspace-bom = "0.0.27"` + bump `codebase = "0.0.10"`) + valider
-  `./gradlew test cucumberTestTranscript` VERT (917 unit + cucumber dédiés, gate non-régression).
-  Clôture EPIC + sync BACKLOG Détroit (CAP-TRANSCRIPT US-5 `⬜ TODO` → `✅ TERMINÉ S-119`).
-| ✅ TERMINÉ (S-120 Detroit)
+  `./gradlew test cucumberTestTranscript` VERT (917 unit + cucumber dÃ©diÃ©s, gate non-rÃ©gression).
+  ClÃ´ture EPIC + sync BACKLOG DÃ©troit (CAP-TRANSCRIPT US-5 `â¬ TODO` â `â TERMINÃ S-119`).
+| â TERMINÃ (S-120 Detroit)
 | 3
 
 |===
 
-*Total* : ~8 pts (5/5 US ✅ — EPIC TERMINÉ. US-1 catalogue S-208, US-2 CADUQUE,
+*Total* : ~8 pts (5/5 US â â EPIC TERMINÃ. US-1 catalogue S-208, US-2 CADUQUE,
 US-3 BOM 0.0.27 Central S-024, US-4 codebase 0.0.10 Central S-209, US-5
 capsule fix S-120).
-*Pattern* : baby-step TDD (gate résolution Gradle + POM Central HTTP 200).
-*Zéro secret, zéro code production modifié (catalogue + publications).*
+*Pattern* : baby-step TDD (gate rÃ©solution Gradle + POM Central HTTP 200).
+*ZÃ©ro secret, zÃ©ro code production modifiÃ© (catalogue + publications).*
 
 '''
 
-== Session 284 — CNV-17 (JitPack canal unique)
+== Session 284 â CNV-17 (JitPack canal unique)
 
-_Note de gouvernance (aucune US créée)._ Décision pilote S-045 : JitPack devient
+_Note de gouvernance (aucune US crÃ©Ã©e)._ DÃ©cision pilote S-045 : JitPack devient
 le **canal unique** des artefacts publics `education.cccp` (`foundry/private/**`
-et `office/**` exclus) — un artefact = un canal = un nom = une version. Le
-borough est aligné sur le N0 `workspace-bom 0.0.136` (BOM + catalogue + 10
+et `office/**` exclus) â un artefact = un canal = un nom = une version. Le
+borough est alignÃ© sur le N0 `workspace-bom 0.0.136` (BOM + catalogue + 10
 contrats) et `conventions-plugin 0.0.17` : contrats au groupe
 `com.github.cccp-education.workspace-bom:*:0.0.136`, plateforme BOM JitPack,
-version injectée `ws.versions.workspace.bom`, garde
+version injectÃ©e `ws.versions.workspace.bom`, garde
 `VersionCatalogTransitiveVersionsTest` acceptant le groupe JitPack. CI verte
-`43474986941`/`43474986955`. Zéro bump, zéro publication. Rapport
+`43474986941`/`43474986955`. ZÃ©ro bump, zÃ©ro publication. Rapport
 `.agents/sessions/284-cnv-17-jitpack-channel.adoc`. EPIC transversal :
 `conventions-plugin/.agents/CADRAGE_EPIC_CNV_17_JITPACK_PRIMARY.adoc`.
 
-== Session 285 — GBL-014-5 (canal) + GBL-014-4 (shim) + GBL-013-10 (Node 26)
+== Session 285 â GBL-014-5 (canal) + GBL-014-4 (shim) + GBL-013-10 (Node 26)
 
-_Note de gouvernance (aucune US créée)._ Rollout du canal de publication
+_Note de gouvernance (aucune US crÃ©Ã©e)._ Rollout du canal de publication
 (GBL-014-5) : `settings.gradle.kts` (racine + `codebase-plugin`) conditionnels
-sur `-Pchannel` (défaut `jitpack`) — dépôt JitPack + shim `useModule(...)`
+sur `-Pchannel` (dÃ©faut `jitpack`) â dÃ©pÃ´t JitPack + shim `useModule(...)`
 seulement en `jitpack` ; `ci/run.sh` passe `-Pchannel` et ajoute
-`verifyChannel`. GBL-014-4 : shim `conventions-plugin` `0.0.19` et hygiène du
+`verifyChannel`. GBL-014-4 : shim `conventions-plugin` `0.0.19` et hygiÃ¨ne du
 `dependencyResolutionManagement` (`dae06b9`). GBL-013-10 : actions
-`node24`-natives et image `cccp-ci-base` re-pinée `sha256:03ead378…` (Node
-26.13.1). **✅ TERMINÉ (S-285)** — CI `CI`/`OCR` vertes sur les 5 commits.
+`node24`-natives et image `cccp-ci-base` re-pinÃ©e `sha256:03ead378â¦` (Node
+26.13.1). **â TERMINÃ (S-285)** â CI `CI`/`OCR` vertes sur les 5 commits.
 Reste transverse : dette `bakery` (relabel `0.0.136`), Sonatype 130791
 (US-6/US-7), GBL-013 US-7 (`office`). Rapport
 `.agents/sessions/285-gbl-014-5-channel-rollout.adoc`.
+**OK 2026-11-30 (canal dual)** - Publication Maven Central + Gradle Plugin Portal ; JitPack desactive (implementation conservee), defaut central ; migration central + conventions 0.0.20 + BOM 0.0.140.
