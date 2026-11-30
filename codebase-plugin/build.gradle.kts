@@ -49,7 +49,7 @@ publishing {
 }
 
 // GBL-014 — channel-projected BOM platform (Central = real platform, JitPack = POM-only).
-val centralChannel = providers.gradleProperty("channel").getOrElse("jitpack") == "central"
+val centralChannel = providers.gradleProperty("channel").getOrElse("central") == "central"
 
 dependencies {
     // CNV-16 — the JitPack BOM POM is not a valid *platform* (rewritten as plain

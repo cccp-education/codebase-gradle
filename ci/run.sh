@@ -12,7 +12,7 @@ cd "$ROOT/codebase-plugin"
 
 job="${1:-}"
 # GBL-014 — publication channel (jitpack default until the Sonatype reset).
-channel="${CHANNEL:-jitpack}"
+channel="${CHANNEL:-central}"
 
 case "$job" in
   fast)
