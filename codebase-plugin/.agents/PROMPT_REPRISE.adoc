@@ -1,5 +1,5 @@
 = Prompt de Reprise — Codebase (Queens N1) — Session 285
-:session: 285
+:session: 286
 :date: 2026-11-15
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
 :etat: S-285 — **GBL-014-5 rollout + GBL-014-4 + GBL-013-10** ✅ — settings channel-conditionnels (`-Pchannel`, défaut `jitpack`) racine et sous-build, dépôt JitPack + shim `useModule(...)` seulement en `jitpack`, shim conventions `0.0.19`, `ci/run.sh` (`-Pchannel` + `verifyChannel`), actions `node24`-natives, image `cccp-ci-base` Node 26.13.1. 5 commits, CI `CI`/`OCR` vertes à chaque push.
@@ -48,3 +48,6 @@
 * `.agents/sessions/284-cnv-17-jitpack-channel.adoc` (rapport S-284)
 * `.agents/CADRAGE_EPIC_GBL_014_DUAL_CHANNEL.adoc` (racine workspace)
 * `.agents/CADRAGE_EPIC_GBL_013_PORTABILITE_CI.adoc` (racine workspace)
+
+== Canal dual (2026-11-30, S-286)
+Publication Maven Central + Gradle Plugin Portal ; JitPack desactive (implementation conservee), defaut de resolution `central`. Detail : `.agents/sessions/286-canal-dual-*.adoc`.
