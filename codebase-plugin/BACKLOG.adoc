@@ -4,6 +4,17 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 287 — 2026-12-01)
+
+**Garde `CodebasePluginPublicationTest` BOM platform rendue channel-aware** ✅
+(rouge **préexistant** depuis `238d328`) : la garde anti-drift matchait les deux
+projections de plateforme (`education.cccp:workspace-bom:0.0.140` central +
+`com.github…workspace-bom:workspace-bom:0.0.136` jitpack legacy) contre une seule
+version injectée. Fix test-only : injection `codebase.publishedCatalog.channel`,
+comparaison restreinte au canal actif ; zéro changement de production. CI
+complète **verte** (`4f4d9f9`). Sweep wrapper **Gradle 9.9.3** + conventions
+**0.0.22**. Rapport `.agents/sessions/287-bom-platform-guard-channel-aware.adoc`.
+
 == Synthèse Backlog (Session 280 — 2026-10-14)
 
 **Wall-clock CI réduit — Ollama natif + 2 forks JUnit ✅** (test-only, suite
