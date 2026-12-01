@@ -1,8 +1,8 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 285
-:session: 286
-:date: 2026-11-15
+= Prompt de Reprise — Codebase (Queens N1) — Session 288
+:session: 288
+:date: 2026-12-01
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: S-285 — **GBL-014-5 rollout + GBL-014-4 + GBL-013-10** ✅ — settings channel-conditionnels (`-Pchannel`, défaut `jitpack`) racine et sous-build, dépôt JitPack + shim `useModule(...)` seulement en `jitpack`, shim conventions `0.0.19`, `ci/run.sh` (`-Pchannel` + `verifyChannel`), actions `node24`-natives, image `cccp-ci-base` Node 26.13.1. 5 commits, CI `CI`/`OCR` vertes à chaque push.
+:etat: S-287 — **garde `CodebasePluginPublicationTest` channel-aware** ✅ (rouge préexistant : la garde matchait les 2 projections BOM central+jitpack) ; build injecte `codebase.publishedCatalog.channel`. Gradle wrapper **9.9.3** + conventions **0.0.22** (sweep S-364). CI `Unit Tests` verte.
 
 == Mission Session 286 — à la demande du pilote
 

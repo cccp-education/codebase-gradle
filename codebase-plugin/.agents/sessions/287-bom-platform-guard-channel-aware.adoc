@@ -1,0 +1,36 @@
+= Session 287 — garde BOM platform channel-aware (rouge préexistant S-364)
+:session: 287
+:date: 2026-12-01
+:type: fix (test-only) + traçage
+:statut: TERMINEE
+
+== Contexte
+
+Rouge **préexistant** révélé en `unit` (constaté dès `238d328`, avant la montée
+Gradle 9.9.3) : `CodebasePluginPublicationTest > workspace bom platform pin
+matches the injected published bom version` échouait systématiquement. Cause :
+le build conserve **deux** projections de plateforme —
+`education.cccp:workspace-bom:0.0.140` (central, appliquée) et
+`com.github.cccp-education.workspace-bom:workspace-bom:0.0.136` (jitpack legacy,
+branche `else`) — et la garde comparait **toutes** les occurrences
+`workspace-bom:<v>` à une seule version injectée (0.0.140) → aucune valeur
+unique ne peut satisfaire deux littéraux.
+
+== Livré
+
+* Build : injection du canal actif dans le JVM de test
+  (`codebase.publishedCatalog.channel = central|jitpack`), à côté de
+  `bomVersion`/`codebaseVersion` (patron anti-drift S-243/D5-RACE).
+* Garde `workspace bom platform pin matches the injected published bom version`
+  rendue **channel-aware** : seuls les littéraux de la coordonnée du canal actif
+  sont comparés (`education.cccp:workspace-bom:` en central, `com.github...` en
+  jitpack). Zéro changement de la projection de production.
+
+== Gates (Local = Build, Tests = CI)
+
+* `compileTestKotlin` VERT ; aucune suite locale.
+* CI `CI` run `46673589947` : **Unit Tests ✅** (le rouge préexistant tombe).
+
+== Traçage
+
+Rouge préexistant soldé. Aucun code de production modifié.

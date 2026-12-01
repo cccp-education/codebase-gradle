@@ -1,0 +1,17 @@
+= Archive des tâches complétées — Décembre 2026
+
+== Session 287 — 2026-12-01 — garde BOM platform channel-aware
+
+=== Fait
+* `CodebasePluginPublicationTest > workspace bom platform pin matches the
+  injected published bom version` : rouge **préexistant** (dès `238d328`) — la
+  garde matchait les 2 projections (`education.cccp:workspace-bom:0.0.140`
+  central + `com.github...workspace-bom:workspace-bom:0.0.136` jitpack legacy)
+  contre une seule version injectée.
+* Fix test-only : build injecte `codebase.publishedCatalog.channel` ; garde
+  restreinte à la coordonnée du canal actif. Zéro changement de production.
+* `compileTestKotlin` VERT ; CI `Unit Tests` ✅ (`46673589947`).
+* Sweep : Gradle wrapper **9.9.3** + conventions **0.0.22**.
+
+=== Prochaine session (288)
+Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
