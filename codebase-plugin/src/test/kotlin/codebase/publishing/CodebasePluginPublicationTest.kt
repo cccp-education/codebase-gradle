@@ -29,6 +29,8 @@ class CodebasePluginPublicationTest {
 
     private fun publishedBomVersion(): String = requireProperty(BOM_VERSION_PROPERTY)
 
+    private fun publishedChannel(): String = requireProperty(CHANNEL_PROPERTY)
+
     private fun requireProperty(name: String): String {
         val value = System.getProperty(name)
         if (value.isNullOrBlank()) {
@@ -64,21 +66,31 @@ class CodebasePluginPublicationTest {
         val buildScript = pluginDir.resolve("build.gradle.kts").readText(UTF_8)
         val wsBomVersion = publishedBomVersion()
 
-        // CNV-16 — the JitPack BOM POM is not a valid *platform* (rewritten as
-        // plain dependencies, no module metadata): the platform stays on the last
-        // Maven Central release, so a literal is legitimate. The guard is now an
-        // anti-drift check: every `workspace-bom:<version>` pin must equal the
-        // version injected from the single source of truth.
+        // CNV-16/GBL-014 — the build keeps BOTH channel projections: the Central
+        // platform (`education.cccp:workspace-bom:<v>`) and the legacy JitPack
+        // platform (`com.github.cccp-education.workspace-bom:workspace-bom:<v>`).
+        // Only the pin of the *active* channel is applied, so the anti-drift check
+        // must restrict the literals to that channel (S-364 fix: the previous
+        // regex matched both branches, failing for any single injected version).
+        val channel = publishedChannel()
+        val activePrefix =
+            if (channel == "central") {
+                "education.cccp:workspace-bom:"
+            } else {
+                "com.github.cccp-education.workspace-bom:workspace-bom:"
+            }
+        val literalPattern = Regex("""workspace-bom:([0-9][0-9A-Za-z.\-]*)""")
         val literals =
-            Regex("""workspace-bom:([0-9][0-9A-Za-z.\-]*)""")
-                .findAll(buildScript)
-                .map { it.groupValues[1] }
+            buildScript
+                .lines()
+                .filter { it.contains(activePrefix) }
+                .mapNotNull { literalPattern.find(it)?.groupValues?.get(1) }
                 .toSet()
 
         assertEquals(
             setOf(wsBomVersion),
             literals,
-            "every workspace-bom platform pin must equal the injected published BOM version ($wsBomVersion)",
+            "every workspace-bom platform pin of the active channel ($channel) must equal the injected published BOM version ($wsBomVersion)",
         )
     }
 
@@ -111,5 +123,6 @@ class CodebasePluginPublicationTest {
     private companion object {
         const val CODEBASE_VERSION_PROPERTY = "codebase.publishedCatalog.codebaseVersion"
         const val BOM_VERSION_PROPERTY = "codebase.publishedCatalog.bomVersion"
+        const val CHANNEL_PROPERTY = "codebase.publishedCatalog.channel"
     }
 }

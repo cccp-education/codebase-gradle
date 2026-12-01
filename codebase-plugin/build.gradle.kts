@@ -147,6 +147,10 @@ tasks.named<Test>("test") {
         ws.versions.workspace.bom
             .get(),
     )
+    systemProperty(
+        "codebase.publishedCatalog.channel",
+        if (centralChannel) "central" else "jitpack",
+    )
     // CI only: the standard GitHub runner has 4 vCPU, and the ~1860 JUnit tests
     // are mostly CPU-bound. Two forks roughly halve the `:test` wall-clock. Kept
     // off local runs (heterogeneous workstations, shared mavenLocal — Local =
