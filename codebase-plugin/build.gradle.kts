@@ -1,6 +1,5 @@
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
-import org.gradle.plugin.compatibility.compatibility
 import java.time.Duration
 
 fun isCI() = System.getenv("CI") == "true"
@@ -579,12 +578,6 @@ gradlePlugin {
                 benchmark, and STIMULUS cascade tasks.
                 """.trimIndent()
             tags.set(listOf("rag", "pgvector", "langchain4j", "anonymization", "benchmark"))
-            compatibility {
-                features {
-                    configurationCache.set(false)
-                    isolatedProjects.set(false)
-                }
-            }
         }
     }
 }
