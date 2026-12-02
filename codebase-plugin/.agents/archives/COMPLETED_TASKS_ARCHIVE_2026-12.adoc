@@ -15,3 +15,8 @@
 
 === Prochaine session (288)
 Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
+
+== Session 288 — 2026-12-01 — Adoption convention CNV-19
+
+* Pins `education.cccp.build.*` → `0.0.25` ; config manuelle redondante supprimée.
+* `help` + ktlint VERTS ; CI poussée. Rapport `codebase-gradle/codebase-plugin/.agents/sessions/288-conventions-adoption.adoc`.

@@ -140,3 +140,5 @@ Job unit dans l'image (socket Docker) ; run 43496396273.
 == Session 286 (2026-11-30) — canal dual (Central + Portal)
 
 Publication Maven Central + Gradle Plugin Portal ; JitPack desactive (implementation conservee), defaut `central`. Rapports : `.agents/sessions/`.
+
+_session terminee_ : 288 — Adoption convention CNV-19 (pins `0.0.25`, config manuelle supprimée). Rapport `codebase-gradle/codebase-plugin/.agents/sessions/288-conventions-adoption.adoc`.

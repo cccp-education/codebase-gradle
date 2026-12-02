@@ -747,3 +747,5 @@ Reste transverse : dette `bakery` (relabel `0.0.136`), Sonatype 130791
 (US-6/US-7), GBL-013 US-7 (`office`). Rapport
 `.agents/sessions/285-gbl-014-5-channel-rollout.adoc`.
 **OK 2026-11-30 (canal dual)** - Publication Maven Central + Gradle Plugin Portal ; JitPack desactive (implementation conservee), defaut central ; migration central + conventions 0.0.20 + BOM 0.0.140.
+
+* [x] Adoption convention CNV-19 (pins `0.0.25`) — S-288.
