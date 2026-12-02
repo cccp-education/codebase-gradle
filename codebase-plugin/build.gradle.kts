@@ -1,4 +1,3 @@
-import org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
 import java.time.Duration
 
 fun isCI() = System.getenv("CI") == "true"
@@ -227,11 +226,6 @@ fun registerCucumberTask(spec: CucumberTaskSpec): TaskProvider<Test> {
         forkEvery = 100
         timeout.set(Duration.ofMinutes(spec.timeoutMinutes))
 
-        testLogging {
-            events("passed", "skipped", "failed")
-            showStandardStreams = true
-            exceptionFormat = FULL
-        }
         outputs.upToDateWhen { false }
 
         spec.runnerClass?.let { filter { includeTestsMatching(it) } }
