@@ -1,4 +1,3 @@
-import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
 import java.time.Duration
 
@@ -28,17 +27,14 @@ plugins {
 
 publishingConventions {
     publicationType = "PLUGIN"
+    // The `gradlePlugin` block is declared later in this script, so the values
+    // are literals here (same strings the old per-publication `pom { }` used).
+    pomName = "Codebase Plugin"
+    pomDescription =
+        "Codebase RAG — indexes project source files into pgvector, exposes composite context augmentation, anonymization, benchmark, and STIMULUS cascade tasks."
 }
 
 publishing {
-    publications.withType<MavenPublication>().configureEach {
-        pom {
-            name.set("Codebase Plugin")
-            description.set(
-                "Codebase RAG — indexes project source files into pgvector, exposes composite context augmentation, anonymization, benchmark, and STIMULUS cascade tasks.",
-            )
-        }
-    }
     repositories {
         maven {
             name = "GradlePluginPortal"
