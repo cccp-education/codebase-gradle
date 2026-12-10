@@ -65,7 +65,7 @@ jobs:
         if: ${{ github.event.inputs.outputFile != '' }}
         run: |
           git config user.name "ci-bot"
-          git config user.email "ci-bot@cheroliv.com"
+          git config user.email "ci-bot@cccp.education"
           git add "${{ github.event.inputs.outputFile }}"
           git commit -m "ci: anonymized ${{ github.event.inputs.inputFile }}" || true
           git push
