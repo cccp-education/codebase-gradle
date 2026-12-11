@@ -9,7 +9,7 @@ codebase-plugin = "0.0.18"
 # published release; the artifact self-version above carries the new version.
 codebase-gradle-plugin = "0.0.17"
 koog = "1.0.0"
-kotlin = "2.4.10"
+kotlin = "2.5.0"
 graphify = "0.0.5"
 
 [libraries]
