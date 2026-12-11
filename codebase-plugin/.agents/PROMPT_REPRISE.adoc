@@ -1,5 +1,5 @@
 = Prompt de Reprise — Codebase (Queens N1) — Session 288
-:session: 288
+:session: 289
 :date: 2026-12-11
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
 :etat: Kotlin 2.5.0 aligné. S-287 — **garde `CodebasePluginPublicationTest` channel-aware** ✅ (rouge préexistant : la garde matchait les 2 projections BOM central+jitpack) ; build injecte `codebase.publishedCatalog.channel`. Gradle wrapper **9.9.3** + conventions **0.0.22** (sweep S-364). CI `Unit Tests` verte.
