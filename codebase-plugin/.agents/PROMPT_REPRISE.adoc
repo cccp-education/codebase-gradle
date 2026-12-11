@@ -1,8 +1,8 @@
 = Prompt de Reprise — Codebase (Queens N1) — Session 288
 :session: 288
-:date: 2026-12-01
+:date: 2026-12-11
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: S-287 — **garde `CodebasePluginPublicationTest` channel-aware** ✅ (rouge préexistant : la garde matchait les 2 projections BOM central+jitpack) ; build injecte `codebase.publishedCatalog.channel`. Gradle wrapper **9.9.3** + conventions **0.0.22** (sweep S-364). CI `Unit Tests` verte.
+:etat: Kotlin 2.5.0 aligné. S-287 — **garde `CodebasePluginPublicationTest` channel-aware** ✅ (rouge préexistant : la garde matchait les 2 projections BOM central+jitpack) ; build injecte `codebase.publishedCatalog.channel`. Gradle wrapper **9.9.3** + conventions **0.0.22** (sweep S-364). CI `Unit Tests` verte.
 
 == Mission Session 286 — à la demande du pilote
 
@@ -55,3 +55,8 @@ Publication Maven Central + Gradle Plugin Portal ; JitPack desactive (implementa
 == Session 288 — Adoption convention (clôture)
 
 Pins `education.cccp.build.*` → `0.0.25`, configuration manuelle redondante supprimée (compatibilité/POM/repositories/testLogging selon le dépôt). `help` + ktlint VERTS ; CI du commit poussé. Rapport `codebase-gradle/codebase-plugin/.agents/sessions/288-conventions-adoption.adoc`.
+
+== Kotlin 2.5.0 alignment (cross-borough)
+
+* Toml + conventions alignés `2.5.0` / `0.0.28` ; compiles + CI du push.
+* Cadrage kernel : `foundry/public/asciidoc-kernel-gradle/asciidoc-kernel-plugin/.agents/CADRAGE_EPIC_ASCIIDOC_KERNEL.adoc`.
