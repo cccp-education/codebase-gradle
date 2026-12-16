@@ -15,7 +15,7 @@ _Cible N1 : `codebase.koog.pipeline` (koog est la dÃ©pendance, pas un contrat 
 |===
 | US | Description | Pts | Statut
 | BS-1 | Squelette N1 gÃ©nÃ©rique : port `PipelineDefinition<S>` + `PipelineGraph<S : Any>` + factory `inline reified pipelineGraph`; 10 UT + 4 BDD `@koog-pipeline` + runner `cucumberTestKoogPipeline` | 3 | â TERMINÃ (S-276 â CI run `38585624839` VERTE, 0 FAILED. Rapport `.agents/sessions/276-koog-pipeline-dedup-bs1.adoc`)
-| BS-2 | Adoption capsule + slider : implÃ©mentent `PipelineDefinition<CapsuleState|DeckState>`, adoptent `pipelineGraph(...)`, prÃ©servent l'API publique + zÃ©ro rÃ©gression UT | 2 | â TERMINÃ (S-277 â publication N1 `codebase-plugin 0.0.18` bundle `d107805c`, N0 MEMPHIS 0.0.92 S-295 bundle `fbc592ed`, adoption capsule+sllider S-200. Rapport `.agents/sessions/277-koog-pipeline-dedup-bs2-codebase-0.0.18.adoc`)
+| BS-2 | Adoption capsule + slider : implÃ©mentent `PipelineDefinition<CapsuleState\|DeckState>`, adoptent `pipelineGraph(...)`, prÃ©servent l'API publique + zÃ©ro rÃ©gression UT | 2 | â TERMINÃ (S-277 â publication N1 `codebase-plugin 0.0.18` bundle `d107805c`, N0 MEMPHIS 0.0.92 S-295 bundle `fbc592ed`, adoption capsule+sllider S-200. Rapport `.agents/sessions/277-koog-pipeline-dedup-bs2-codebase-0.0.18.adoc`)
 |===
 
 DAG de publication BS-2 (exÃ©cutÃ©) : (1) N0 bump BOM/catalog MEMPHIS `0.0.92`
@@ -55,7 +55,7 @@ _RÃVISION Vague 4 (2026-09-10, arbitrage pilote) : tout le champ lexical mÃ�
 | US | Description | Pts | Statut
 | RENAME-1 | `Domain` enum (ex-FPA/CDA) â `CODING/CONTENT` + detector keywords marques mÃ©tier sortent + option CLI `-Pdomain` dÃ©faut CODING + 15 fichiers + check baseline exacte | 3 | â TERMINÃ (S-212 â baby-step TDD strict, bump 0.0.12 Central bundle `0fb93393`, 7 consommateurs + BOM propagÃ©s, impact consommateur = 0, grep fpa/cda src/ = 0)
 | RENAME-10 | `CodebasePlugin.kt:176` â description tÃ¢che "training-gradle (sigles rÃ©fÃ©rentiel)" â "referential" + check | 0.5 | â TERMINÃ (S-254 â commit `9cf9441`, D11 keyword AFNOR prÃ©servÃ© Ã  l'Ã©poque)
-| RENAME-2-V4 | *Vague 4* â champ lexical mÃ©tier complet sort du repo : detector lexique CONTENT â content gÃ©nÃ©rique (TDD strict 13/13), AutofocusClassifier regex `gÃ©nÃ©rer.*formation` â `gÃ©nÃ©rer.*conten[ut]/generate.*content`, BenchmarkRunner Ã5 + exporter (C2-pedagogieâC2-content, kit-pedagogiqueâkit-editorial, CORPUS FORMATIONâREFERENTIAL CORPUS), FineTuningRequest/CorpusIngestMain/ChunksLoader/DoubtPolicy KDoc, fixtures `docs/afnor|reac` â `docs/referential|framework`, features quality gate + epic_x_2 (SPG/SPD â content plan/item), corpus_ingest.feature. Logique transfusÃ©e training. | 3 | â TERMINÃ (S-255 â 413 tests verts, transfusion US-0 training)
+| RENAME-2-V4 | *Vague 4* â champ lexical mÃ©tier complet sort du repo : detector lexique CONTENT â content gÃ©nÃ©rique (TDD strict 13/13), AutofocusClassifier regex `gÃ©nÃ©rer.*formation` â `gÃ©nÃ©rer.*conten[ut]/generate.*content`, BenchmarkRunner Ã5 + exporter (C2-pedagogieâC2-content, kit-pedagogiqueâkit-editorial, CORPUS FORMATIONâREFERENTIAL CORPUS), FineTuningRequest/CorpusIngestMain/ChunksLoader/DoubtPolicy KDoc, fixtures `docs/afnor\|reac` â `docs/referential\|framework`, features quality gate + epic_x_2 (SPG/SPD â content plan/item), corpus_ingest.feature. Logique transfusÃ©e training. | 3 | â TERMINÃ (S-255 â 413 tests verts, transfusion US-0 training)
 |===
 
 *Gate* : â check VERT + gate D16 Ã©tendue Vague 4 (`grep -riE "formation|pÃ©dagog|qualiopi|afnor|bloom|apprenant|stagiaire|formateur" src/` = zÃ©ro match hors faux positifs : "informations", "transformation", "transformation", SPDX).
@@ -422,8 +422,8 @@ _PortÃ©e_ : cross-borough Brooklyn (codex) + Queens (codebase).
 
 | CDX-RAG-2
 | codebase â bascule interne : 6 call sites `codex.store.CodexVectorStore`
-|   â `codebase.store.RagVectorStore` (API identique). Gate non-rÃ©gression :
-|   tests existants verts.
+   â `codebase.store.RagVectorStore` (API identique). Gate non-rÃ©gression :
+   tests existants verts.
 | â TERMINÃ (S-205)
 | 1
 
@@ -437,14 +437,14 @@ _PortÃ©e_ : cross-borough Brooklyn (codex) + Queens (codebase).
 
 | CDX-RAG-4
 | codebase â retrait `implementation(libs.codex.plugin)`
-|   (`build.gradle.kts:49`) aprÃ¨s vÃ©rification `rg "import codex\."` = zÃ©ro
-|   rÃ©sultat. CI verte. L'inversion N1âN2 est morte.
+   (`build.gradle.kts:49`) aprÃ¨s vÃ©rification `rg "import codex\."` = zÃ©ro
+   rÃ©sultat. CI verte. L'inversion N1âN2 est morte.
 | â TERMINÃ (S-205)
 | 1
 
 | CDX-RAG-5
 | Cucumber BDD â scÃ©narios composite context canal Docs + retrieval koog
-|   sur store socle (fake in-memory). Pure BDD.
+   sur store socle (fake in-memory). Pure BDD.
 | â TERMINÃ (S-205)
 | 2
 
@@ -601,30 +601,30 @@ VERTS. ZÃ©ro rÃ©gression, zÃ©ro bump BOM, zÃ©ro secret.
 
 | CB-STORE-UNIFY-0
 | Cadrage EPIC (gouvernance pure) â audit consommateurs rÃ©siduels de
-|   `codebase.rag.VectorStore`, mapping schÃ©ma `code-index` vs
-|   `codex_documents`/`codex_chunks`, plan de migration/cleanup.
+   `codebase.rag.VectorStore`, mapping schÃ©ma `code-index` vs
+   `codex_documents`/`codex_chunks`, plan de migration/cleanup.
 | â TERMINÃ (S-105 â document cÃ´tÃ© codex-gradle)
 | 1
 
 | CB-STORE-UNIFY-1
 | Migration des consommateurs rÃ©siduels vers `RagVectorStore` (API
-|   identique `searchBlocking`). Characterization tests. Gate non-
-|   rÃ©gression.
+   identique `searchBlocking`). Characterization tests. Gate non-
+   rÃ©gression.
 | â CADUQUE (S-206 â APIs trÃ¨s diffÃ©rentes, usages sÃ©mantiquement
-|  distincts, migration non-triviale aurait cassÃ© l'indexation du code
-|  source)
+  distincts, migration non-triviale aurait cassÃ© l'indexation du code
+  source)
 | 2
 
 | CB-STORE-UNIFY-2
 | Suppression `codebase.rag.VectorStore` + schÃ©ma `code-index` (DROP
-|   CASCADE destructif retirÃ©). `check` VERT codebase. ZÃ©ro rÃ©gression.
+   CASCADE destructif retirÃ©). `check` VERT codebase. ZÃ©ro rÃ©gression.
 | â CADUQUE (S-206 â store legacy lÃ©gitime, domaine code source distinct.
-|  Hardening ciblÃ© : `initSchema()` non-destructeur + `clean()` test-only)
+  Hardening ciblÃ© : `initSchema()` non-destructeur + `clean()` test-only)
 | 2
 
 | CB-STORE-UNIFY-3
 | Cucumber BDD â scÃ©narios retrieval sur store unifiÃ© (fake in-memory).
-|   Pure BDD.
+   Pure BDD.
 | â CADUQUE (S-206 â pas de store unifiÃ©, deux stores lÃ©gitimes distincts)
 | 1
 
