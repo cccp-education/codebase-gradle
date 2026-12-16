@@ -1,8 +1,12 @@
 = Prompt de Reprise — Codebase (Queens N1) — Session 288
-:session: 289
-:date: 2026-12-11
+:session: 290
+:date: 2026-12-16
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: Kotlin 2.5.0 aligné. S-287 — **garde `CodebasePluginPublicationTest` channel-aware** ✅ (rouge préexistant : la garde matchait les 2 projections BOM central+jitpack) ; build injecte `codebase.publishedCatalog.channel`. Gradle wrapper **9.9.3** + conventions **0.0.22** (sweep S-364). CI `Unit Tests` verte.
+:etat: ✅ S-290 — hygiène AsciiDoc : 0 ERROR/0 WARNING (INDEX.adoc, BACKLOG.adoc). Kotlin 2.5.0 aligné. S-287 — **garde `CodebasePluginPublicationTest` channel-aware** ✅ (rouge préexistant : la garde matchait les 2 projections BOM central+jitpack) ; build injecte `codebase.publishedCatalog.channel`. Gradle wrapper **9.9.3** + conventions **0.0.22** (sweep S-364). CI `Unit Tests` verte.
+
+== Session 290 — Hygiène AsciiDoc (2026-12-16)
+* Réparation documentaire : 0 ERROR / 0 WARNING (`INDEX.adoc`, `BACKLOG.adoc`).
+* Aucun code/test/build modifié ; étapes 5/6/7 sans objet.
 
 == Mission Session 286 — à la demande du pilote
 
