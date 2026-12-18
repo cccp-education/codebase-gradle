@@ -1,12 +1,25 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 288
-:session: 290
-:date: 2026-12-16
+= Prompt de Reprise — Codebase (Queens N1) — Session 292 TERMINÉE → 293
+:session: 293
+:date: 2026-12-18
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-290 — hygiène AsciiDoc : 0 ERROR/0 WARNING (INDEX.adoc, BACKLOG.adoc). Kotlin 2.5.0 aligné. S-287 — **garde `CodebasePluginPublicationTest` channel-aware** ✅ (rouge préexistant : la garde matchait les 2 projections BOM central+jitpack) ; build injecte `codebase.publishedCatalog.channel`. Gradle wrapper **9.9.3** + conventions **0.0.22** (sweep S-364). CI `Unit Tests` verte.
+:etat: ✅ S-292 — **port du correctif issue #5** : plus de `kotlin-stdlib`/BOM publiés (stdlib `compileOnly`, BOM build-time only, stdlib `graphify-plugin` exclu). Reproduction consommateur Gradle 9.9.4/Kotlin 2.4.21 verte (`help`). CI `test.yml` `50219037861` verte. ⚠️ Release `0.0.19` **bloquée** : train MEMPHIS indisponible (`workspaceBump`/`workspaceNextVersion` absents, conventions `0.0.48/49` 404).
 
-== Session 290 — Hygiène AsciiDoc (2026-12-16)
-* Réparation documentaire : 0 ERROR / 0 WARNING (`INDEX.adoc`, `BACKLOG.adoc`).
-* Aucun code/test/build modifié ; étapes 5/6/7 sans objet.
+== Session 292 — Port #5 (frontière stdlib/BOM)
+
+* `compileOnly(libs.kotlin.stdlib.jdk8)` ; `compileOnly(platform(...))` +
+  `testImplementation(platform(...))` ; exclusions stdlib sur `graphify-plugin`.
+* Garde `codebase.publishing.PublishedKotlinStdBoundaryTest`.
+* POM/`.module` : 0 `dependencyManagement`, 0 dépendance `kotlin-stdlib`.
+* Rapport `.agents/sessions/292-issue5-port-stdlib-boundary.adoc`.
+
+== Prochaine session (293)
+
+. Rétablir/committer l'outillage `workspaceBump`/`workspaceNextVersion` (S-433
+  n'a livré que la documentation).
+. Résoudre la propagation `conventions 0.0.48/0.0.49` (404 Central).
+. Train : `codebase-plugin 0.0.19` + `capsule-plugin 0.0.28` (+ catalogue/BOM).
+. Puis re-pin des consommateurs sur `codebase 0.0.19`.
+. Aucune publication/bump sans décision pilote (GBL-017 D12 / GBL-022).
 
 == Mission Session 286 — à la demande du pilote
 

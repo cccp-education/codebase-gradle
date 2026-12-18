@@ -2,6 +2,17 @@
 :toc: left
 :icons: font
 
+== Session 292 — 2026-12-18 — Port issue #5 : frontière kotlin-stdlib/BOM ✅
+
+`codebase-plugin` publiait `kotlin-stdlib 2.5.0` (direct + BOM + `graphify-plugin`
+transitif), rendant le plugin illisible dans un `build.gradle.kts` sur Gradle
+9.9.4 (Kotlin 2.4.21). Correctif : stdlib `compileOnly`, BOM build-time only
+(`compileOnly` + `testImplementation`), stdlib exclu de `graphify-plugin`.
+Reproduction consommateur réelle verte (`help`), POM/`.module` sans
+`dependencyManagement` ni dépendance stdlib, CI `50219037861` verte. Release
+`0.0.19` **bloquée** par le train MEMPHIS (outillage `workspaceBump` absent,
+conventions `0.0.48/49` 404). Rapport `.agents/sessions/292-issue5-port-stdlib-boundary.adoc`.
+
 == Session 280 — 2026-10-14 — Wall-clock CI réduit : Ollama natif + 2 forks JUnit ✅ (test-only)
 
 Suite S-279 : le chemin critique était `unit-ollama` (4m24s) ≈ `unit` (3m39s),

@@ -1,0 +1,75 @@
+= Session 292 — Port du correctif #5 : frontière kotlin-stdlib/BOM
+:session: 292
+:borough: Queens — codebase-gradle
+:date: 2026-12-18
+:commit: dc73190
+
+== Mission
+
+Suite de la session capsule S-244 (issue #5). `codebase-plugin` publiait les
+mêmes sources de `kotlin-stdlib 2.5.0` que capsule avant correctif ; les
+consommateurs qui l'appliquent (`alias(libs.plugins.codebase)`) subissaient donc
+le même échec de chargement dans un `build.gradle.kts` sur Gradle 9.9.4
+(Kotlin embarqué 2.4.21).
+
+== Audit
+
+Trois sources forçaient `kotlin-stdlib 2.5.0` dans le POM/`.module` :
+. `implementation(libs.kotlin.stdlib.jdk8)` (2.5.0) ;
+. `implementation(platform(workspace-bom))` (la BOM contraint `kotlin-stdlib 2.5.0`) ;
+. `implementation(ws.graphify.plugin)` → `graphify-plugin` publie
+  `kotlin-stdlib-jdk8 2.5.0`.
+
+Toutes les dépendances directes du catalogue sont explicitement versionnées
+(commentaire « versions explicites pour propagation POM transitive »), donc
+retirer la plateforme du POM publié reste valide.
+
+== Correctif (commit `dc73190`)
+
+* `compileOnly(libs.kotlin.stdlib.jdk8)` (le runtime Gradle fournit le stdlib) ;
+* BOM **build-time only** : `compileOnly(platform(...))` + `testImplementation(platform(...))`
+  (les deux projections de canal conservées) ;
+* `ws.graphify.plugin` : exclusion de `kotlin-stdlib`, `kotlin-stdlib-jdk7`,
+  `kotlin-stdlib-jdk8`.
+* Garde `codebase.publishing.PublishedKotlinStdBoundaryTest` (3 tests).
+
+== Vérifications
+
+* `compileKotlin` / `compileTestKotlin` : BUILD SUCCESSFUL.
+* POM + `.module` générés : **0 `dependencyManagement`**, **aucune dépendance
+  `kotlin-stdlib`** (uniquement des exclusions sur `graphify-plugin`).
+* `publishToMavenLocal` VERT (Règle 0) — artefact `0.0.18` local.
+* **Reproduction réelle** : consommateur `build.gradle.kts` Gradle 9.9.4 +
+  Kotlin 2.4.21 + `id("education.cccp.codebase") version "0.0.18"` →
+  `./gradlew help` **BUILD SUCCESSFUL**.
+* CI `test.yml` run `50219037861` : **success** (fast, unit, unit-ollama,
+  bdd-shard, publish gaté).
+
+== Release (bloquée, décision pilote)
+
+La version de codebase dérive du catalogue `ws` (`workspace-catalog:0.0.140` →
+`codebase-plugin 0.0.18`). Publier `0.0.19` exige un nouveau catalogue/BOM
+MEMPHIS (train). Or, à l'ouverture :
+* les tâches `workspaceBump`/`workspaceNextVersion` décrites par S-433 ne sont
+  **pas présentes** dans l'arbre (le commit `ba63f12` ne contient que de la doc) ;
+* `conventions 0.0.48/0.0.49` sont **404** sur Central (incident de propagation
+  signalé par le `PROMPT_REPRISE` MEMPHIS).
+
+Conformément à GBL-017 D12 (« seul un train publie ») et GBL-022 (décision
+pilote), **aucune publication ni bump** n'a été exécuté. Le plan de train
+(`build/workspace/train-proposal.md`) propose déjà `codebase-plugin 0.0.19` et
+`capsule-plugin 0.0.28` ; il reste à rétablir l'outillage `workspaceBump` et la
+propagation `conventions`, puis à faire décider le train par le pilote.
+
+== Suites
+
+. Rétablir/committer l'outillage `workspaceBump`/`workspaceNextVersion`
+  (S-433 n'a livré que la documentation).
+. Résoudre la propagation `conventions 0.0.48/0.0.49`.
+. Train : `codebase-plugin 0.0.19` + `capsule-plugin 0.0.28` (+ catalogue/BOM).
+. Puis re-pin des consommateurs (capsule etc.) sur `codebase 0.0.19`.
+
+== Notes
+
+Aucun test local. Zéro secret. Le correctif source est committé et la CI verte ;
+seule la publication attend le train.
