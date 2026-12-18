@@ -2,7 +2,7 @@
 # Self-application (dogfooding) — the version the plugin applies to itself.
 # MUST equal build.gradle.kts `version` (real HEAD) + the published catalog.
 # Guarded by CodebasePluginPublicationTest (anti-drift, S-273).
-codebase-plugin = "0.0.18"
+codebase-plugin = "0.0.19"
 # Self-application (build-time dogfooding) plugin version — bootstrap: the
 # `education.cccp.codebase` marker must already exist on Central to configure
 # the build that produces `codebase-plugin` itself. Pinned to the last
