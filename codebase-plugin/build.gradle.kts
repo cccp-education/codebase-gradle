@@ -49,12 +49,23 @@ dependencies {
     // CNV-16 — the JitPack BOM POM is not a valid *platform* (rewritten as plain
     // dependencies, no module metadata), so the platform stays on the last Maven
     // Central release; the guard's injected value is the same literal (no drift).
+    // Issue #5 (capsule) port — a Gradle plugin must not force a Kotlin line (nor
+    // a platform that does) onto the consumer's buildscript classpath. Publishing
+    // the workspace BOM put its `kotlin-stdlib 2.5.0` constraint on the consumer,
+    // colliding with the Kotlin embedded in Gradle 9.9.4 (2.4.21). The BOM stays
+    // build-time only; every dependency above is explicitly versioned, so the
+    // published POM stays valid without importing the platform.
     if (centralChannel) {
-        implementation(platform("education.cccp:workspace-bom:0.0.140"))
+        compileOnly(platform("education.cccp:workspace-bom:0.0.140"))
+        testImplementation(platform("education.cccp:workspace-bom:0.0.140"))
     } else {
-        implementation(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
+        compileOnly(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
+        testImplementation(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
     }
-    implementation(libs.kotlin.stdlib.jdk8)
+    // The stdlib is provided by the Gradle runtime (this is a Gradle plugin).
+    // `compileOnly` keeps the plugin compilable against its Kotlin line without
+    // forcing that version on any consumer (issue #5).
+    compileOnly(libs.kotlin.stdlib.jdk8)
     implementation(gradleApi())
     implementation(gradleKotlinDsl())
     api(libs.langchain4j)
@@ -74,7 +85,13 @@ dependencies {
     // codebase.koog.plannerport); the planner borough wires an adapter at
     // Gradle level (registerPlannerPort, mirror of registerLlmBuildService).
     // Single arrow: planner (N2) -> codebase (N1).
-    implementation(ws.graphify.plugin)
+    // Issue #5 — graphify-plugin publishes kotlin-stdlib-jdk8:2.5.0; exclude it so
+    // codebase consumers keep the Gradle-embedded Kotlin (2.4.21).
+    implementation(ws.graphify.plugin) {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk7")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
+    }
 
     // N0 codebase contracts — source unique de vérité (ContextChannel, ChannelBudget, CompositeContext, CompositeContextConfig)
     implementation(ws.codebase.contracts)
