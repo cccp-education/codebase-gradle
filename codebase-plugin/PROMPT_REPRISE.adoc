@@ -1,5 +1,5 @@
 = Prompt de Reprise — Codebase (Queens N1) — Session 285
-:session: 285
+:session: 293
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO)
 :session_precedente: 284 — CNV-17 JitPack canal unique ✅
 :session_pre_precedente: 283 — catalogue JitPack + plateforme BOM découplée ✅
@@ -52,3 +52,8 @@ Aucune US ouverte. Candidats (maintenance, sans publication) :
 * `conventions-gradle/conventions-plugin/.agents/CADRAGE_EPIC_CNV_17_JITPACK_PRIMARY.adoc`
 * `.agents/BACKLOG.adoc` (§ GBL-013-4, US ouverte)
 * `.agents/sessions/283-jitpack-catalog-platform-split.adoc`
+
+== Clôture S-293 — Re-pin catalogue 0.0.250
+
+Catalogue/BOM 0.0.250 adoptés ; compileKotlin VERT.
+Rapport : `.agents/sessions/293-catalog-0.0.250.adoc`.

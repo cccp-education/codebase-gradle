@@ -1,7 +1,10 @@
 =Dérouler = INDEX — Codebase Gradle
+
 :toc: left
 :icons: font
 
+
+_Derniere mise a jour_ : 2026-12-18 — Session 293 — Re-pin catalogue 0.0.250. Catalogue/BOM 0.0.250 adoptés ; compileKotlin VERT.
 *Date de creation* : 2026-06-16
 *Derniere mise a jour* : 2026-12-16 (session 290 — hygiène AsciiDoc : 0 ERROR/0 WARNING sur `INDEX.adoc`, `BACKLOG.adoc`).
 *Derniere mise a jour* : 2026-12-01 (session 287 — **garde BOM platform channel-aware** ✅ : `CodebasePluginPublicationTest > workspace bom platform pin matches the injected published bom version` était rouge **préexistant** (dès `238d328`) car la garde matchait les 2 projections (`education.cccp:workspace-bom:0.0.140` central + `com.github…workspace-bom:0.0.136` jitpack legacy) contre une seule version injectée ; le build injecte désormais `codebase.publishedCatalog.channel`, la garde ne compare que le canal actif. Sweep wrapper **Gradle 9.9.3** + conventions **0.0.22**. CI complète **verte** (`4f4d9f9`). Rapport `.agents/sessions/287-bom-platform-guard-channel-aware.adoc`.)

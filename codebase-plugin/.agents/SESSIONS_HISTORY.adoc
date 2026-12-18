@@ -1,6 +1,12 @@
 = Sessions History — Codebase Gradle
+
 :toc: left
 :icons: font
+
+== Session 293 — 2026-12-18
+
+Titre:: Re-pin catalogue 0.0.250
+Catalogue/BOM 0.0.250 adoptés ; compileKotlin VERT.
 
 == Session 292 — 2026-12-18 — Port issue #5 : frontière kotlin-stdlib/BOM ✅
 
