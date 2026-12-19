@@ -87,7 +87,7 @@ class DatasetEmbeddingSteps {
                 val docId =
                     conn
                         .query(
-                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
                             fileName,
                             file.path,
                             file.length(),
@@ -100,7 +100,7 @@ class DatasetEmbeddingSteps {
 
                 chunksForFile.forEachIndexed { index, chunkText ->
                     conn.exec(
-                        "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES (?, ?, ?, ?)",
+                        "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES ($1, $2, $3, $4)",
                         docId,
                         index,
                         chunkText,
@@ -158,7 +158,7 @@ class DatasetEmbeddingSteps {
             val vectorStr = embedding.vector().joinToString(",", "[", "]")
 
             R2dbcTestSupport.withConnection { conn ->
-                conn.exec("UPDATE chunks SET embedding = ?::vector WHERE id = ?", vectorStr, id)
+                conn.exec("UPDATE chunks SET embedding = $1::vector WHERE id = $2", vectorStr, id)
             }
         }
         log.info("Embeddings computed and stored for all ${records.size} chunks")
@@ -185,11 +185,11 @@ class DatasetEmbeddingSteps {
                 conn.query(
                     """
                     SELECT c.id, c.chunk_text, d.file_name,
-                           1 - (c.embedding <=> ?::vector) AS similarity
+                           1 - (c.embedding <=> $1::vector) AS similarity
                     FROM chunks c
                     JOIN documents d ON c.document_id = d.id
                     WHERE c.embedding IS NOT NULL
-                    ORDER BY c.embedding <=> ?::vector
+                    ORDER BY c.embedding <=> $2::vector
                     LIMIT 5
                     """.trimIndent(),
                     queryVectorStr,

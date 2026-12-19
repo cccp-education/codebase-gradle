@@ -84,7 +84,7 @@ class MetadataIndexingSteps {
                 val docId =
                     conn
                         .query(
-                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
                             fileName,
                             file.path,
                             file.length(),
@@ -97,7 +97,7 @@ class MetadataIndexingSteps {
 
                 chunksForFile.forEachIndexed { index, chunkText ->
                     conn.exec(
-                        "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES (?, ?, ?, ?)",
+                        "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES ($1, $2, $3, $4)",
                         docId,
                         index,
                         chunkText,
@@ -130,7 +130,7 @@ class MetadataIndexingSteps {
         queryResults =
             R2dbcTestSupport.withConnection { conn ->
                 conn.query(
-                    "SELECT file_name, package_name, class_name, repo_name FROM documents WHERE package_name = ?",
+                    "SELECT file_name, package_name, class_name, repo_name FROM documents WHERE package_name = $1",
                     packageName,
                 ) { row, _ ->
                     DocRecordResult(
@@ -184,7 +184,7 @@ class MetadataIndexingSteps {
                         """
                         SELECT d.package_name, d.class_name, d.file_name
                         FROM chunks c JOIN documents d ON c.document_id = d.id
-                        WHERE c.id = ?
+                        WHERE c.id = $1
                         """.trimIndent(),
                         top.chunkId,
                     ) { row, _ ->

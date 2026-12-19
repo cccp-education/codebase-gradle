@@ -33,7 +33,7 @@ class TaskRepository(private val connectionFactory: ConnectionFactory) {
     suspend fun findById(id: Long): TaskEntity? =
         withConnection { connection ->
             connection
-                .createStatement("SELECT id, title, description, priority, completed FROM tasks WHERE id = ?")
+                .createStatement("SELECT id, title, description, priority, completed FROM tasks WHERE id = $1")
                 .bind(0, id)
                 .execute()
                 .awaitFirst()
@@ -47,7 +47,7 @@ class TaskRepository(private val connectionFactory: ConnectionFactory) {
     suspend fun findByPriority(priority: TaskPriority): List<TaskEntity> =
         withConnection { connection ->
             connection
-                .createStatement("SELECT id, title, description, priority, completed FROM tasks WHERE priority = ?")
+                .createStatement("SELECT id, title, description, priority, completed FROM tasks WHERE priority = $1")
                 .bind(0, priority.name)
                 .execute()
                 .awaitFirst()
@@ -60,7 +60,7 @@ class TaskRepository(private val connectionFactory: ConnectionFactory) {
     suspend fun insert(task: TaskEntity): TaskEntity =
         withConnection { connection ->
             connection
-                .createStatement("INSERT INTO tasks (title, description, priority, completed) VALUES (?, ?, ?, ?) RETURNING id")
+                .createStatement("INSERT INTO tasks (title, description, priority, completed) VALUES ($1, $2, $3, $4) RETURNING id")
                 .bind(0, task.title)
                 .bind(1, task.description)
                 .bind(2, task.priority.name)
@@ -75,7 +75,7 @@ class TaskRepository(private val connectionFactory: ConnectionFactory) {
     suspend fun deleteById(id: Long): Boolean =
         withConnection { connection ->
             connection
-                .createStatement("DELETE FROM tasks WHERE id = ?")
+                .createStatement("DELETE FROM tasks WHERE id = $1")
                 .bind(0, id)
                 .execute()
                 .awaitFirst()

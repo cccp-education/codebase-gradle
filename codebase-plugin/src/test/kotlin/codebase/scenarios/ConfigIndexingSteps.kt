@@ -98,7 +98,7 @@ class ConfigIndexingSteps {
                 val docId =
                     conn
                         .query(
-                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
                             fileName,
                             file.path,
                             file.length(),
@@ -111,7 +111,7 @@ class ConfigIndexingSteps {
 
                 chunksForFile.forEachIndexed { index, chunkText ->
                     conn.exec(
-                        "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES (?, ?, ?, ?)",
+                        "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES ($1, $2, $3, $4)",
                         docId,
                         index,
                         chunkText,

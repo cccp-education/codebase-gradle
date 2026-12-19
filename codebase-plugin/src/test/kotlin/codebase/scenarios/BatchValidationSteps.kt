@@ -80,7 +80,7 @@ class BatchValidationSteps {
                 val docId =
                     conn
                         .query(
-                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
                             fileName,
                             file.path,
                             file.length(),
@@ -93,7 +93,7 @@ class BatchValidationSteps {
 
                 chunksForFile.forEachIndexed { index, chunkText ->
                     conn.exec(
-                        "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES (?, ?, ?, ?)",
+                        "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES ($1, $2, $3, $4)",
                         docId,
                         index,
                         chunkText,
@@ -110,7 +110,7 @@ class BatchValidationSteps {
         val count =
             R2dbcTestSupport.withConnection { conn ->
                 conn
-                    .query("SELECT count(*) AS n FROM chunks WHERE chunk_text LIKE ?", "%$phrase%") { row, _ ->
+                    .query("SELECT count(*) AS n FROM chunks WHERE chunk_text LIKE $1", "%$phrase%") { row, _ ->
                         (row.get("n") as Number).toInt()
                     }.first()
             }
