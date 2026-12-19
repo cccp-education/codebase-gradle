@@ -1,5 +1,6 @@
 package codebase.rag
 
+import codebase.store.ChunkTokenizer
 import codebase.walker.WorkspaceWalker
 import contracts.context.CompositeContextConfig
 import org.slf4j.LoggerFactory

@@ -1,11 +1,11 @@
 package codebase.scenarios
 
 import codebase.infrastructure.PostgresFixture
-import codebase.rag.ChunkTokenizer
 import codebase.rag.CompositeContextBuilder
 import codebase.rag.EmbeddingPipeline
 import codebase.rag.OpencodeInjector
 import codebase.rag.VectorStore
+import codebase.store.ChunkTokenizer
 import contracts.context.CompositeContextConfig
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

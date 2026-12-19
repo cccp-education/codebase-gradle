@@ -1,8 +1,8 @@
 package codebase.ocr
 
-import codebase.rag.ChunkTokenizer
 import codebase.rag.EmbeddingPipeline
 import codebase.rag.VectorStore
+import codebase.store.ChunkTokenizer
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
@@ -172,7 +172,7 @@ abstract class OcrIngestTask : DefaultTask() {
     }
 
     private fun resolveStore(): VectorStore {
-        val url = jdbcUrl.orNull ?: System.getenv("PGVECTOR_JDBC_URL") ?: "jdbc:postgresql://localhost:5432/codebase_rag"
+        val url = jdbcUrl.orNull ?: System.getenv("PGVECTOR_JDBC_URL") ?: "r2dbc:postgresql://localhost:5432/codebase_rag"
         val user = jdbcUser.orNull ?: System.getenv("PGVECTOR_USER") ?: "codebase"
         val password = jdbcPassword.orNull ?: System.getenv("PGVECTOR_PASSWORD") ?: "codebase"
         return VectorStore(url, user, password)

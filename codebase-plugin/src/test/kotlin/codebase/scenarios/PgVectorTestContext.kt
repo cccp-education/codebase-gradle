@@ -1,7 +1,7 @@
 package codebase.scenarios
 
 import codebase.infrastructure.PostgresFixture
-import codebase.rag.ChunkTokenizer
+import codebase.store.ChunkTokenizer
 import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel
 
 object PgVectorTestContext {

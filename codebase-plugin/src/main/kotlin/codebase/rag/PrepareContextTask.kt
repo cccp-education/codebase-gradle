@@ -1,5 +1,6 @@
 package codebase.rag
 
+import codebase.store.ChunkTokenizer
 import contracts.context.CompositeContextConfig
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty

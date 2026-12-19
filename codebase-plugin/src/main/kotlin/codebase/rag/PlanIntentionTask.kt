@@ -3,6 +3,7 @@ package codebase.rag
 import codebase.koog.KoogAugmentedContextGraph
 import codebase.koog.planning.PlanState
 import codebase.koog.state.AugmentedState
+import codebase.store.ChunkTokenizer
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty

@@ -1,6 +1,6 @@
 package codebase.scenarios
 
-import codebase.rag.ChunkTokenizer
+import codebase.store.ChunkTokenizer
 import codebase.walker.WorkspaceFile
 import codebase.walker.WorkspaceWalker
 import io.cucumber.java.en.Then

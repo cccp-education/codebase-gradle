@@ -17,7 +17,7 @@ data class PgVectorConfig(
             PgVectorConfig(
                 jdbcUrl =
                     jdbcUrlWithTimeout(
-                        System.getenv("PGVECTOR_JDBC_URL") ?: "jdbc:postgresql://localhost:5432/codebase_rag",
+                        System.getenv("PGVECTOR_JDBC_URL") ?: "r2dbc:postgresql://localhost:5432/codebase_rag",
                     ),
                 user = System.getenv("PGVECTOR_USER") ?: "codebase",
                 password = System.getenv("PGVECTOR_PASSWORD") ?: "codebase",

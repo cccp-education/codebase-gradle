@@ -1,4 +1,4 @@
-package codebase.rag
+package codebase.store
 
 object ChunkTokenizer {
     fun splitIntoSentenceLevelChunks(
