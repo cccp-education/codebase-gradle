@@ -137,7 +137,7 @@ class KoogAugmentedContextGraph(
         val rootDir = File(workspaceRoot)
         val config = CompositeContextConfig()
         val cfg = PgVectorConfig.fromEnv()
-        val store = cfg.toVectorStore()
+        val store = cfg.toCodeIndexStore()
 
         try {
             store.initSchema()

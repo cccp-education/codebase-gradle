@@ -1,6 +1,7 @@
 package codebase.rag
 
 import codebase.store.ChunkTokenizer
+import codebase.store.CodeIndexStore
 import codebase.walker.WorkspaceWalker
 import contracts.context.CompositeContextConfig
 import org.slf4j.LoggerFactory
@@ -21,7 +22,7 @@ object AugmentOpencodeMain {
         StdoutFormatter.banner("Augment Opencode — US-9.12 (Pipeline complet)")
         StdoutFormatter.ctx("RAG question: $ragQuestion")
 
-        val store = cfg.toVectorStore()
+        val store = cfg.toCodeIndexStore()
         store.initSchema()
 
         val existingDocCount = store.countDocuments()
@@ -60,7 +61,7 @@ object AugmentOpencodeMain {
 
     private fun indexWorkspace(
         rootDir: File,
-        store: VectorStore,
+        store: CodeIndexStore,
     ) {
         val sourceExtensions = listOf("kt", "adoc", "kts")
         val configExtensions = listOf("yml", "yaml", "json")
@@ -95,12 +96,12 @@ object AugmentOpencodeMain {
                 } else {
                     KotlinMetadata(packageName = null, className = null, repoName = rootDir.name)
                 }
-            store.insertDocument(wf.fileName, wf.filePath, wf.fileSize, chunks, metadata.packageName, metadata.className, metadata.repoName)
+            store.insertDocumentBlocking(wf.fileName, wf.filePath, wf.fileSize, chunks, metadata.packageName, metadata.className, metadata.repoName)
             totalChunks += chunks.size
         }
 
         if (totalChunks > 0) {
-            val allRecords = store.fetchAllChunks()
+            val allRecords = store.fetchAllChunksBlocking()
             val pipeline = EmbeddingPipeline(store)
             pipeline.embedAll(allRecords)
         }

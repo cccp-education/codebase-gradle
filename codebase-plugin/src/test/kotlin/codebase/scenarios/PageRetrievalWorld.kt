@@ -2,7 +2,7 @@ package codebase.scenarios
 
 import codebase.rag.CompositeContextBuilder
 import codebase.rag.EmbeddingPipeline
-import codebase.rag.VectorStore
+import codebase.store.CodeIndexStore
 import codebase.store.DocumentChunk
 import codebase.store.DoubtfulChunk
 import codebase.store.RagVectorStore
@@ -62,10 +62,10 @@ class PageRetrievalWorld {
         val builder =
             CompositeContextBuilder(
                 workspaceRoot = File(System.getProperty("java.io.tmpdir")),
-                vectorStore = codebase.rag.VectorStore("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
+                vectorStore = CodeIndexStore.fromUrl("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
                 embeddingPipeline =
                     codebase.rag.EmbeddingPipeline(
-                        codebase.rag.VectorStore("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
+                        CodeIndexStore.fromUrl("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
                     ),
                 config = contracts.context.CompositeContextConfig(),
                 codexStore = fakeStore,

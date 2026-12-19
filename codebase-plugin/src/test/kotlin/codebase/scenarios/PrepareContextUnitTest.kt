@@ -4,8 +4,8 @@ import codebase.infrastructure.PostgresFixture
 import codebase.rag.CompositeContextBuilder
 import codebase.rag.EmbeddingPipeline
 import codebase.rag.OpencodeInjector
-import codebase.rag.VectorStore
 import codebase.store.ChunkTokenizer
+import codebase.store.CodeIndexStore
 import contracts.context.CompositeContextConfig
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PrepareContextUnitTest {
     private val log = LoggerFactory.getLogger(PrepareContextUnitTest::class.java)
-    private val store = VectorStore(PostgresFixture.jdbcUrl, PostgresFixture.username, PostgresFixture.password)
+    private val store = CodeIndexStore.fromUrl(PostgresFixture.jdbcUrl, PostgresFixture.username, PostgresFixture.password)
     private val pipeline = EmbeddingPipeline(store)
     private var datasetIndexed = false
 
@@ -146,11 +146,11 @@ class PrepareContextUnitTest {
             val text = file.readText()
             val chunks = ChunkTokenizer.splitIntoSentenceLevelChunks(text)
             if (chunks.isEmpty()) continue
-            store.insertDocument(file.name, file.path, file.length(), chunks, null, null, "test-dataset")
+            store.insertDocumentBlocking(file.name, file.path, file.length(), chunks, null, null, "test-dataset")
             docCount++
         }
 
-        val records = store.fetchAllChunks()
+        val records = store.fetchAllChunksBlocking()
         pipeline.embedAll(records)
         log.info("Indexed {} documents, {} chunks embedded", docCount, records.size)
     }

@@ -2,7 +2,7 @@ package codebase.scenarios
 
 import codebase.rag.EmbeddingPipeline
 import codebase.rag.VectorQueryService
-import codebase.rag.VectorStore
+import codebase.store.CodeIndexStore
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import org.slf4j.LoggerFactory
@@ -17,7 +17,7 @@ class FilteredQuerySteps {
         query: String,
         topK: Int,
     ) {
-        val store = VectorStore(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword())
+        val store = CodeIndexStore.fromUrl(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword())
         val pipeline = EmbeddingPipeline(store)
         val service = VectorQueryService(store, pipeline)
 

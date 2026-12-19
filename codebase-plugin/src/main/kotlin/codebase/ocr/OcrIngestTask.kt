@@ -1,8 +1,8 @@
 package codebase.ocr
 
 import codebase.rag.EmbeddingPipeline
-import codebase.rag.VectorStore
 import codebase.store.ChunkTokenizer
+import codebase.store.CodeIndexStore
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
@@ -41,7 +41,7 @@ abstract class OcrIngestTask : DefaultTask() {
     abstract val jdbcPassword: Property<String>
 
     @get:Internal
-    var vectorStore: VectorStore? = null
+    var vectorStore: CodeIndexStore? = null
 
     @get:Internal
     var embeddingPipeline: EmbeddingPipeline? = null
@@ -59,7 +59,7 @@ abstract class OcrIngestTask : DefaultTask() {
         val store = vectorStore ?: resolveStore()
         val pipeline = embeddingPipeline ?: EmbeddingPipeline(store)
 
-        store.ensureSchema()
+        store.initSchema()
 
         val ocrDir =
             if (ocrOutputDir.isPresent) {
@@ -92,7 +92,7 @@ abstract class OcrIngestTask : DefaultTask() {
             val ingestStart = System.currentTimeMillis()
             val text = file.readText(Charsets.UTF_8)
             val chunks = ChunkTokenizer.splitIntoSentenceLevelChunks(text)
-            store.insertDocument(
+            store.insertDocumentBlocking(
                 fileName = file.name,
                 filePath = file.absolutePath,
                 fileSize = file.length(),
@@ -137,7 +137,7 @@ abstract class OcrIngestTask : DefaultTask() {
 
         if (totalChunks > 0) {
             val embedStart = System.currentTimeMillis()
-            val allRecords = store.fetchAllChunks()
+            val allRecords = store.fetchAllChunksBlocking()
             logger.lifecycle("[ocrIngest] Calcul des embeddings ONNX pour {} chunks...", allRecords.size)
             pipeline.embedAll(allRecords)
             val embedDuration = System.currentTimeMillis() - embedStart
@@ -171,10 +171,10 @@ abstract class OcrIngestTask : DefaultTask() {
         }
     }
 
-    private fun resolveStore(): VectorStore {
+    private fun resolveStore(): CodeIndexStore {
         val url = jdbcUrl.orNull ?: System.getenv("PGVECTOR_JDBC_URL") ?: "r2dbc:postgresql://localhost:5432/codebase_rag"
         val user = jdbcUser.orNull ?: System.getenv("PGVECTOR_USER") ?: "codebase"
         val password = jdbcPassword.orNull ?: System.getenv("PGVECTOR_PASSWORD") ?: "codebase"
-        return VectorStore(url, user, password)
+        return CodeIndexStore.fromUrl(url, user, password)
     }
 }

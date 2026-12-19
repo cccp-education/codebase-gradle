@@ -2,7 +2,7 @@ package codebase.scenarios
 
 import codebase.rag.CompositeContextBuilder
 import codebase.rag.EmbeddingPipeline
-import codebase.rag.VectorStore
+import codebase.store.CodeIndexStore
 import contracts.context.CompositeContext
 import contracts.context.CompositeContextConfig
 import io.cucumber.java.en.Then
@@ -26,7 +26,7 @@ class CompositeContextSteps {
         graphifyPct: Int,
         docsPct: Int,
     ) {
-        val store = VectorStore(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword())
+        val store = CodeIndexStore.fromUrl(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword())
         val pipeline = EmbeddingPipeline(store)
         val config =
             CompositeContextConfig(

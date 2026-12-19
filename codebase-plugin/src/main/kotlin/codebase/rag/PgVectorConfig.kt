@@ -1,5 +1,7 @@
 package codebase.rag
 
+import codebase.store.CodeIndexStore
+
 data class PgVectorConfig(
     val jdbcUrl: String,
     val user: String,
@@ -24,5 +26,5 @@ data class PgVectorConfig(
             )
     }
 
-    fun toVectorStore(): VectorStore = VectorStore(jdbcUrl, user, password)
+    fun toCodeIndexStore(): CodeIndexStore = CodeIndexStore.fromUrl(jdbcUrl, user, password)
 }

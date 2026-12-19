@@ -69,7 +69,6 @@ dependencies {
     implementation(gradleApi())
     implementation(gradleKotlinDsl())
     api(libs.langchain4j)
-    implementation(libs.langchain4j.pgvector)
     implementation(libs.langchain4j.minilm)
     implementation(libs.langchain4j.ollama)
     implementation(libs.googleAiGemini)
@@ -113,7 +112,6 @@ dependencies {
     implementation(libs.jackson.dataformat.yaml)
     implementation(libs.jackson.datatype.jsr310)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.testcontainers.postgresql)
 
     testImplementation(kotlin("test-junit5"))
     testRuntimeOnly(libs.junit.platform.launcher)

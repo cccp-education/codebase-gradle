@@ -13,7 +13,7 @@ object CompositeContextBuilderMain {
         val cfg = PgVectorConfig.fromEnv()
         val workspaceRoot = System.getenv("CODEBASE_ROOT_DIR")?.let { File(it) } ?: File(".").absoluteFile.parentFile.parentFile
 
-        val store = cfg.toVectorStore()
+        val store = cfg.toCodeIndexStore()
         val pipeline = EmbeddingPipeline(store)
         val config = CompositeContextConfig()
         val builder = CompositeContextBuilder(workspaceRoot, store, pipeline, config)

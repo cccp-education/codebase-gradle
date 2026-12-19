@@ -60,14 +60,14 @@ class PgVectorConfigTest {
     }
 
     @Test
-    fun `toVectorStore creates VectorStore with same credentials`() {
+    fun `toCodeIndexStore creates CodeIndexStore with same credentials`() {
         val config =
             PgVectorConfig(
                 jdbcUrl = "r2dbc:postgresql://localhost:5432/testdb",
                 user = "testuser",
                 password = "testpass",
             )
-        val store = config.toVectorStore()
+        val store = config.toCodeIndexStore()
         assertNotNull(store)
     }
 

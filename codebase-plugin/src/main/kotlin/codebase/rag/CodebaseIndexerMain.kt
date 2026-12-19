@@ -13,7 +13,7 @@ object CodebaseIndexerMain {
 
         log.info("Connecting to pgvector at ${cfg.jdbcUrl.replace(Regex("password=.*"), "password=***")}")
 
-        val store = cfg.toVectorStore()
+        val store = cfg.toCodeIndexStore()
         store.initSchema()
 
         val rootDir = System.getenv("CODEBASE_ROOT_DIR")?.let { java.io.File(it) } ?: java.io.File(".")
@@ -50,7 +50,7 @@ object CodebaseIndexerMain {
                 } else {
                     KotlinMetadata(packageName = null, className = null, repoName = rootDir.name)
                 }
-            store.insertDocument(wf.fileName, wf.filePath, wf.fileSize, chunks, metadata.packageName, metadata.className, metadata.repoName)
+            store.insertDocumentBlocking(wf.fileName, wf.filePath, wf.fileSize, chunks, metadata.packageName, metadata.className, metadata.repoName)
             totalChunks += chunks.size
             log.info(
                 "  {}: {} chunks{}{}",
@@ -64,7 +64,7 @@ object CodebaseIndexerMain {
         log.info("Total: {} documents, {} chunks", files.size, totalChunks)
 
         if (totalChunks > 0) {
-            val allRecords = store.fetchAllChunks()
+            val allRecords = store.fetchAllChunksBlocking()
             log.info("Computing embeddings for {} chunks via ONNX AllMiniLmL6V2...", allRecords.size)
             val pipeline = EmbeddingPipeline(store)
             pipeline.embedAll(allRecords)

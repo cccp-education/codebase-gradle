@@ -117,7 +117,7 @@ class MultiChannelContextGraph(
         val content =
             try {
                 val cfg = PgVectorConfig.fromEnv()
-                val store = cfg.toVectorStore()
+                val store = cfg.toCodeIndexStore()
                 store.initSchema()
                 val embeddingPipeline = EmbeddingPipeline(store)
                 val queryService = VectorQueryService(store, embeddingPipeline)

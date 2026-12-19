@@ -2,7 +2,7 @@ package codebase.ocr
 
 import codebase.infrastructure.PostgresFixture
 import codebase.rag.EmbeddingPipeline
-import codebase.rag.VectorStore
+import codebase.store.CodeIndexStore
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class OcrIngestTaskTest {
-    private val store = VectorStore(PostgresFixture.jdbcUrl, PostgresFixture.username, PostgresFixture.password)
+    private val store = CodeIndexStore.fromUrl(PostgresFixture.jdbcUrl, PostgresFixture.username, PostgresFixture.password)
     private val pipeline = EmbeddingPipeline(store)
 
     @BeforeEach
@@ -275,7 +275,7 @@ class OcrIngestTaskTest {
         task.executeIngest()
 
         val queryVector = pipeline.embedQuery("chiffre d'affaires Q1 2026")
-        val results = store.querySimilar(queryVector, topK = 3)
+        val results = store.querySimilarBlocking(queryVector, topK = 3)
 
         assertTrue(results.isNotEmpty(), "Should return RAG results")
         assertTrue(
@@ -321,7 +321,7 @@ class OcrIngestTaskTest {
         task.executeIngest()
 
         val queryVector = pipeline.embedQuery("projet Alpha version production")
-        val results = store.querySimilar(queryVector, topK = 3)
+        val results = store.querySimilarBlocking(queryVector, topK = 3)
 
         assertTrue(results.isNotEmpty(), "Should return RAG results for anonymized content")
         assertTrue(
@@ -463,7 +463,7 @@ class OcrIngestTaskTest {
         assertTrue(store.allEmbeddingsNonNull(), "All chunks should have embeddings")
 
         val queryVector = pipeline.embedQuery("document OCR test")
-        val results = store.querySimilar(queryVector, topK = 3)
+        val results = store.querySimilarBlocking(queryVector, topK = 3)
 
         assertTrue(results.isNotEmpty(), "E2E RAG query should return results")
         assertTrue(

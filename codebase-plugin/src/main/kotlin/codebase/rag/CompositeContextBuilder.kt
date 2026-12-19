@@ -1,6 +1,7 @@
 package codebase.rag
 
 import codebase.graph.GraphifyContextProvider
+import codebase.store.CodeIndexStore
 import codebase.store.DoubtExposure
 import codebase.store.RagVectorStore
 import contracts.context.CompositeContext
@@ -11,7 +12,7 @@ import java.util.Locale
 
 class CompositeContextBuilder(
     private val workspaceRoot: File,
-    private val vectorStore: VectorStore,
+    private val vectorStore: CodeIndexStore,
     private val embeddingPipeline: EmbeddingPipeline,
     private val config: CompositeContextConfig = CompositeContextConfig(),
     private val codexStore: RagVectorStore? = null,

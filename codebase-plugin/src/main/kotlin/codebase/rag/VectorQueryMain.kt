@@ -17,7 +17,7 @@ object VectorQueryMain {
         val fileType = if (args.size >= 3) args[2].takeIf { it.isNotBlank() } else null
         val cfg = PgVectorConfig.fromEnv()
 
-        val store = cfg.toVectorStore()
+        val store = cfg.toCodeIndexStore()
         val pipeline = EmbeddingPipeline(store)
         val service = VectorQueryService(store, pipeline)
 

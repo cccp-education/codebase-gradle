@@ -3,8 +3,8 @@ package codebase.scenarios.ocr
 import codebase.infrastructure.PostgresFixture
 import codebase.ocr.OcrIngestTask
 import codebase.rag.EmbeddingPipeline
-import codebase.rag.QueryResult
-import codebase.rag.VectorStore
+import codebase.store.CodeIndexMatch
+import codebase.store.CodeIndexStore
 import io.cucumber.java.After
 import io.cucumber.java.Before
 import io.cucumber.java.en.Given
@@ -21,13 +21,13 @@ import kotlin.test.assertTrue
 class OcrIngestSteps {
     private val log = LoggerFactory.getLogger(OcrIngestSteps::class.java)
     private var tmpDir: File? = null
-    private var store: VectorStore? = null
+    private var store: CodeIndexStore? = null
     private var pipeline: EmbeddingPipeline? = null
-    private var lastQueryResults: List<codebase.rag.QueryResult>? = null
+    private var lastQueryResults: List<CodeIndexMatch>? = null
 
     @Before("@epic_ocr_4_ingest")
     fun startPgvector() {
-        store = VectorStore(PostgresFixture.jdbcUrl, PostgresFixture.username, PostgresFixture.password)
+        store = CodeIndexStore.fromUrl(PostgresFixture.jdbcUrl, PostgresFixture.username, PostgresFixture.password)
         store!!.clean()
         pipeline = EmbeddingPipeline(store!!)
     }
@@ -83,7 +83,7 @@ class OcrIngestSteps {
     @When("I query pgvector for {string}")
     fun queryPgvector(query: String) {
         val queryVector = pipeline!!.embedQuery(query)
-        lastQueryResults = store!!.querySimilar(queryVector, topK = 5)
+        lastQueryResults = store!!.querySimilarBlocking(queryVector, topK = 5)
     }
 
     @Then("at least 1 document is indexed")

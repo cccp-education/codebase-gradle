@@ -1,6 +1,7 @@
 package codebase.rag
 
 import codebase.infrastructure.PostgresFixture
+import codebase.store.CodeIndexStore
 import codebase.store.DocumentChunk
 import codebase.store.DoubtMetadata
 import codebase.store.DoubtfulChunk
@@ -84,10 +85,10 @@ class CompositeContextPageExpositionTest {
         val builder =
             CompositeContextBuilder(
                 workspaceRoot = File(System.getProperty("java.io.tmpdir")),
-                vectorStore = VectorStore("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
+                vectorStore = CodeIndexStore.fromUrl("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
                 embeddingPipeline =
                     EmbeddingPipeline(
-                        VectorStore("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
+                        CodeIndexStore.fromUrl("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
                     ),
                 config = contracts.context.CompositeContextConfig(),
                 codexStore = store,

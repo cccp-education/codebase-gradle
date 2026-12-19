@@ -4,6 +4,7 @@ import codebase.koog.KoogAugmentedContextGraph
 import codebase.koog.planning.PlanState
 import codebase.koog.state.AugmentedState
 import codebase.store.ChunkTokenizer
+import codebase.store.CodeIndexStore
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
@@ -152,7 +153,7 @@ abstract class PlanIntentionTask : DefaultTask() {
 
     private fun indexWorkspaceSources(
         rootDir: File,
-        store: VectorStore,
+        store: CodeIndexStore,
         boroughName: String,
     ) {
         logger.lifecycle("[generatePlan] Indexation des sources de {}...", boroughName)
@@ -187,12 +188,12 @@ abstract class PlanIntentionTask : DefaultTask() {
                 } else {
                     KotlinMetadata(packageName = null, className = null, repoName = boroughName)
                 }
-            store.insertDocument(wf.fileName, wf.filePath, wf.fileSize, chunks, metadata.packageName, metadata.className, metadata.repoName)
+            store.insertDocumentBlocking(wf.fileName, wf.filePath, wf.fileSize, chunks, metadata.packageName, metadata.className, metadata.repoName)
             totalChunks += chunks.size
         }
 
         if (totalChunks > 0) {
-            val allRecords = store.fetchAllChunks()
+            val allRecords = store.fetchAllChunksBlocking()
             val pipeline = EmbeddingPipeline(store)
             pipeline.embedAll(allRecords)
         }

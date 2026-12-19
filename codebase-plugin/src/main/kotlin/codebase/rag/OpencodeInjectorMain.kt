@@ -16,7 +16,7 @@ object OpencodeInjectorMain {
                 ?: File(".").absoluteFile.parentFile.parentFile
         val outputFile = File("/tmp/opencode-context.txt")
 
-        val store = cfg.toVectorStore()
+        val store = cfg.toCodeIndexStore()
         val pipeline = EmbeddingPipeline(store)
         val config = CompositeContextConfig()
         val builder = CompositeContextBuilder(workspaceRoot, store, pipeline, config)

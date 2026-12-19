@@ -245,6 +245,33 @@ open class CodeIndexStore(
                 }
             block(connection)
         }
+
+    companion object {
+        /**
+         * GBL-034 — URL-based construction kept for the Gradle/CLI boundary. The
+         * scheme is irrelevant (`r2dbc:` or the historical `jdbc:`): only the
+         * authority and database are read. PostgreSQL is R2DBC-only; no JDBC
+         * driver is involved.
+         */
+        fun fromUrl(
+            url: String,
+            username: String,
+            password: String,
+        ): CodeIndexStore {
+            val authorityAndPath = url.substringAfter("://", url)
+            val authority = authorityAndPath.substringBefore('/')
+            val database = authorityAndPath.substringAfter('/', "codebase_rag").substringBefore('?')
+            val host = authority.substringBefore(':').ifBlank { "localhost" }
+            val port = authority.substringAfter(':', "5432").toIntOrNull() ?: 5432
+            return CodeIndexStore(
+                host = host,
+                port = port,
+                database = database.ifBlank { "codebase_rag" },
+                username = username,
+                password = password,
+            )
+        }
+    }
 }
 
 data class CodeIndexDocument(

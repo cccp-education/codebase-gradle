@@ -1,6 +1,7 @@
 package codebase.rag
 
 import codebase.store.ChunkTokenizer
+import codebase.store.CodeIndexStore
 import contracts.context.CompositeContextConfig
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
@@ -41,7 +42,7 @@ abstract class PrepareContextTask : DefaultTask() {
 
         val contextConfig = CompositeContextConfig()
         val cfg = PgVectorConfig.fromEnv()
-        val store = cfg.toVectorStore()
+        val store = cfg.toCodeIndexStore()
 
         try {
             store.initSchema()
@@ -73,7 +74,7 @@ abstract class PrepareContextTask : DefaultTask() {
 
     private fun indexBoroughSources(
         rootDir: File,
-        store: VectorStore,
+        store: CodeIndexStore,
         boroughName: String,
     ) {
         logger.lifecycle("[collectFromCodebase] No indexed documents — indexing {}...", boroughName)
@@ -108,12 +109,12 @@ abstract class PrepareContextTask : DefaultTask() {
                 } else {
                     KotlinMetadata(packageName = null, className = null, repoName = boroughName)
                 }
-            store.insertDocument(wf.fileName, wf.filePath, wf.fileSize, chunks, metadata.packageName, metadata.className, metadata.repoName)
+            store.insertDocumentBlocking(wf.fileName, wf.filePath, wf.fileSize, chunks, metadata.packageName, metadata.className, metadata.repoName)
             totalChunks += chunks.size
         }
 
         if (totalChunks > 0) {
-            val allRecords = store.fetchAllChunks()
+            val allRecords = store.fetchAllChunksBlocking()
             val pipeline = EmbeddingPipeline(store)
             pipeline.embedAll(allRecords)
         }

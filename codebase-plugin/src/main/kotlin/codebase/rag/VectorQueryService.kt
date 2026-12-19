@@ -1,5 +1,7 @@
 package codebase.rag
 
+import codebase.store.CodeIndexStore
+
 data class RelevantChunk(
     val chunkId: Long,
     val text: String,
@@ -11,7 +13,7 @@ data class RelevantChunk(
 )
 
 class VectorQueryService(
-    private val vectorStore: VectorStore,
+    private val vectorStore: CodeIndexStore,
     private val embeddingPipeline: EmbeddingPipeline,
 ) {
     private val fileNameRegex = Regex("""^\((.+?)\) """)
@@ -22,7 +24,7 @@ class VectorQueryService(
         fileType: String? = null,
     ): List<RelevantChunk> {
         val vectorStr = embeddingPipeline.embedQuery(text)
-        val results = vectorStore.querySimilar(vectorStr, topK, fileType)
+        val results = vectorStore.querySimilarBlocking(vectorStr, topK, fileType)
         return results.map { r ->
             val match = fileNameRegex.find(r.text)
             RelevantChunk(
