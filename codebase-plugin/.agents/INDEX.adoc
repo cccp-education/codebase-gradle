@@ -1,4 +1,6 @@
 = INDEX — Codebase Gradle
+_Derniere mise a jour_ : 2026-12-19 — Session 295 — **GBL-034 US-2/3** : `CodeIndexStore` R2DBC + `CodeIndexStatements`, façade `VectorStore` sans JDBC, `ChunkTokenizer` déplacé ; prod sans `java.sql` ; tests ciblés + ktlint VERTS. Rapport `.agents/sessions/295-gbl-034-us2-store-r2dbc.adoc`._
+
 _Derniere mise a jour_ : 2026-12-19 — **EPIC GBL-034 CADRÉ — R2DBC-ONLY** : élimination de JDBC (`codebase.rag.VectorStore` porté en R2DBC, garde `verifyNoJdbc`, BOM sans `postgresql-jdbc`). 8 US ≈ 15 pts ; cadrage racine `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc`, détail `.agents/BACKLOG.adoc`._
 
 _Derniere mise a jour_ : 2026-12-19 — Session 294 — Re-pin catalogue 0.0.251 (train bakery 0.0.85) ; `help` VERT. Rapport `.agents/sessions/294-catalog-0.0.251.adoc`._

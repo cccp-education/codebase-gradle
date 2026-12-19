@@ -1393,3 +1393,13 @@ R2DBC, la garde `verifyNoJdbc` interdit `java.sql`/`DriverManager`/
 domaines (code-index vs corpus) restent distincts (CB-STORE-UNIFY maintenu).
 8 US ≈ 15 pts ; cadrage racine `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc` ; détail
 `.agents/BACKLOG.adoc`.
+
+== GBL-034 — R2DBC-ONLY
+
+* [x] US-1 : garde `verifyNoJdbc` opt-in (conventions, S-088).
+* [x] US-2 : `CodeIndexStore` R2DBC + statements (S-295).
+* [x] US-3 : façade `VectorStore` sans JDBC, appelants inchangés (S-295).
+* [ ] US-4 : tests Cucumber/fixtures R2DBC (zéro `DriverManager`).
+* [ ] US-5 : suppression façade/constructeur + POM JDBC.
+* [ ] US-6 : BOM sans `postgresql-jdbc` + jhipster.
+* [ ] US-7 : ADR + activation `verifyNoJdbc`.

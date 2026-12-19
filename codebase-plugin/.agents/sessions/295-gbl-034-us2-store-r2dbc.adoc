@@ -1,0 +1,50 @@
+= Session 295 — GBL-034 US-2/3 : store code-index R2DBC + façade sans JDBC
+
+:date: 2026-12-19
+:epic: GBL-034
+:statut: ✅ US-2 et US-3 TERMINÉES (US-4→7 restantes)
+
+== Mission
+
+Éliminer JDBC du store code-index : porter l'implémentation sur R2DBC, sans
+casser les appelants ni changer les tables (`documents` / `chunks`).
+
+== Livré
+
+* `codebase.store.CodeIndexStore` : implémentation **R2DBC** du store code-index
+  (`ensureSchema`/`reset` suspend, `insertDocument`, `updateEmbedding`,
+  `fetchAllChunks`, `querySimilar`, counts, `findByPackage`) + wrappers
+  bloquants pour la frontière Gradle.
+* `codebase.store.CodeIndexStatements` : SQL centralisé, tables historiques
+  conservées (zéro re-vectorisation). Découverte R2DBC : un `INSERT` sans
+  `RETURNING` ne matérialise pas la ligne via `execute().awaitFirst()` —
+  `INSERT … RETURNING id` est consommé (leçon consignée).
+* `codebase.store.ChunkTokenizer` : déplacé depuis `codebase.rag` (utilitaire
+  partagé, plus de dépendance store → legacy).
+* `codebase.rag.VectorStore` : **façade de compatibilité** au-dessus de
+  `CodeIndexStore`, même constructeur `scheme://host:port/db` et mêmes méthodes ;
+  plus aucun `java.sql`/`DriverManager`/`jdbc:postgresql` en production.
+* `PgVectorConfig`/`OcrIngestTask` : défaut `r2dbc:postgresql://…` (le schéma de
+  l'URL est ignoré, seule l'autorité compte).
+* Tests : `CodeIndexStoreTest` (3 tests, dont un round-trip réel pgvector sur un
+  container dédié pour éviter la course avec le legacy `@BeforeEach clean()`) ;
+  `ChunkTokenizerTest` déplacé ; suites `VectorStoreTest`,
+  `EmbeddingPipelineTest`, `VectorQueryServiceTest` vertes.
+
+== Preuves
+
+* `./gradlew compileKotlin compileTestKotlin` VERT.
+* `./gradlew test --tests 'codebase.store.CodeIndexStoreTest' --tests
+  'codebase.rag.VectorStoreTest' --tests 'codebase.rag.EmbeddingPipelineTest'
+  --tests 'codebase.rag.VectorQueryServiceTest'` : **0 échec**.
+* `./gradlew ktlintCheck` VERT.
+* `rg 'java\.sql|DriverManager|jdbc:postgresql' src/main` : **0** (hors une
+  mention KDoc).
+
+== Reste (GBL-034)
+
+* US-4 : tests Cucumber/fixtures encore sur `DriverManager` (6 fichiers +
+  `TaskRepository`) → R2DBC/testcontainers.
+* US-5 : suppression de la façade/du constructeur historique et du POM JDBC.
+* US-6 : BOM `postgresql-jdbc` + arbitrage jhipster.
+* US-7 : ADR + activation de `verifyNoJdbc` chez les consommateurs.

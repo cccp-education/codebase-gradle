@@ -1,5 +1,13 @@
 = Archive des tâches complétées — Décembre 2026
 
+== Session 295 — 2026-12-19 — GBL-034 US-2/3 (R2DBC)
+
+=== Fait
+* `CodeIndexStore` R2DBC + façade `VectorStore` sans JDBC ; tests ciblés + ktlint VERTS.
+
+=== Prochaine session
+* US-4 tests R2DBC (Cucumber/TaskRepository) ; US-5→7.
+
 == Session 294 — 2026-12-19 — Re-pin catalogue/BOM 0.0.251
 
 === Fait

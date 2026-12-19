@@ -1,14 +1,14 @@
 = Prompt de Reprise — Codebase (Queens N1) — Session 292 TERMINÉE → 293
-:session: 295
+:session: 296
 :date: 2026-12-19
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-294 — re-pin catalogue/BOM 0.0.251 (train bakery 0.0.85) ; `help` VERT ; aucune publication.
+:etat: ✅ S-295 — **GBL-034 US-2/3** : store code-index R2DBC (`CodeIndexStore` + `CodeIndexStatements`), façade `VectorStore` sans JDBC, `ChunkTokenizer` déplacé ; 0 `java.sql` en prod ; tests ciblés + ktlint VERTS. Reste US-4→7.
 
-== Mission S-295 — GBL-034 R2DBC-ONLY
+== Mission S-296 — GBL-034 R2DBC-ONLY
 
-Ordre proposé : US-1 (garde `verifyNoJdbc`, conventions) → US-2 (store
-code-index R2DBC) → US-3 (migration des appelants) → US-4 (tests R2DBC) →
-US-5 (suppression legacy + POM) → US-6 (BOM/jhipster) → US-7 (ADR).
+Ordre : US-1 ✅ → US-2 ✅ → US-3 ✅ → US-4 (tests R2DBC : Cucumber +
+`TaskRepository`, zéro `DriverManager`) → US-5 (suppression façade/POM JDBC) →
+US-6 (BOM/jhipster) → US-7 (ADR + activation `verifyNoJdbc`).
 Cadrage racine : `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc` ; détail
 `.agents/BACKLOG.adoc` § GBL-034.
 
