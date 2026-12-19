@@ -1384,3 +1384,12 @@ double compte)._
 
 
 * [x] Re-pin catalogue/BOM `0.0.251` (train bakery `0.0.85`) — ✅ S-294.
+
+== 🟡 EPIC GBL-034 — R2DBC-ONLY (cadré 2026-12-19)
+
+Pas de JDBC en l’état : le store legacy `codebase.rag.VectorStore` est porté en
+R2DBC, la garde `verifyNoJdbc` interdit `java.sql`/`DriverManager`/
+`jdbc:postgresql`, le BOM retire `postgresql-jdbc` après migration. Les deux
+domaines (code-index vs corpus) restent distincts (CB-STORE-UNIFY maintenu).
+8 US ≈ 15 pts ; cadrage racine `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc` ; détail
+`.agents/BACKLOG.adoc`.

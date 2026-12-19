@@ -4,6 +4,14 @@
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
 :etat: ✅ S-294 — re-pin catalogue/BOM 0.0.251 (train bakery 0.0.85) ; `help` VERT ; aucune publication.
 
+== Mission S-295 — GBL-034 R2DBC-ONLY
+
+Ordre proposé : US-1 (garde `verifyNoJdbc`, conventions) → US-2 (store
+code-index R2DBC) → US-3 (migration des appelants) → US-4 (tests R2DBC) →
+US-5 (suppression legacy + POM) → US-6 (BOM/jhipster) → US-7 (ADR).
+Cadrage racine : `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc` ; détail
+`.agents/BACKLOG.adoc` § GBL-034.
+
 == Session 292 — Port #5 (frontière stdlib/BOM)
 
 * `compileOnly(libs.kotlin.stdlib.jdk8)` ; `compileOnly(platform(...))` +
