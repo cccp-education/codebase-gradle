@@ -826,3 +826,14 @@ Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`
   (lit `codebase.publishedCatalog.channel`, ne compare que la coordonnée du
   canal actif). Rouge préexistant soldé, aucun test métier ajouté/supprimé.
 * Preuve : CI complète verte (`4f4d9f9`).
+
+== Session 296 (2026-12-19) — GBL-034 US-4 : tests R2DBC
+
+* Infrastructure de test : `codebase.infrastructure.R2dbcTestSupport`
+  (`withConnection`, `exec`, `query`) remplace `java.sql.DriverManager` dans
+  les steps Cucumber pgvector.
+* Aucun test métier ajouté/supprimé : scénarios pgvector inchangés (9.2/9.3,
+  9.5, 9.7, 9.10, 9.11, 9.12), fixture `TaskRepository.kt` réécrite en style
+  R2DBC (package/classe conservés).
+* Preuve = CI `50516308368` (Fast + Unit + 7 shards BDD, 0 échec) ; couverture
+  inchangée.

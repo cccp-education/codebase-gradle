@@ -765,14 +765,20 @@ confiné aux frontières Gradle (`*Task`, `*Main`).
 | US | Livrable | Pts | Statut
 
 | 34-0 | Cadrage + inventaire | 1 | ✅ 2026-12-19
-| 34-1 | Garde `verifyNoJdbc` (conventions) câblée `check` | 2 | 🟡 À FAIRE
-| 34-2 | Store code-index R2DBC (`codebase.store.CodeIndexStore`) : schéma, statements, codec `vector(384)`, API suspend | 3 | 🟡 À FAIRE
-| 34-3 | Migration des appelants (`PgVectorConfig`, `OcrIngestTask`, graphes, mains) | 3 | 🟡 À FAIRE
-| 34-4 | Tests R2DBC : steps Cucumber + `TaskRepository` (zéro `java.sql`) | 2 | 🟡 À FAIRE
+| 34-1 | Garde `verifyNoJdbc` (conventions) — livrée opt-in sans bump | 2 | ✅ S-088 (conventions) ; activation reportée US-7
+| 34-2 | Store code-index R2DBC (`codebase.store.CodeIndexStore`) : schéma, statements, codec `vector(384)`, API suspend | 3 | ✅ S-295
+| 34-3 | Migration des appelants (`PgVectorConfig`, `OcrIngestTask`, graphes, mains) | 3 | ✅ S-295
+| 34-4 | Tests R2DBC : steps Cucumber + `TaskRepository` (zéro `java.sql`) | 2 | ✅ S-296
 | 34-5 | Suppression du legacy + dépendance JDBC du POM codebase | 1 | 🟡 À FAIRE
 | 34-6 | BOM/catalogue sans `postgresql-jdbc` + arbitrage jhipster | 2 | 🟡 À FAIRE
-| 34-7 | ADR + garde CI + documentation | 1 | 🟡 À FAIRE
+| 34-7 | ADR + activation `verifyNoJdbc` (release conventions + rollout) | 1 | 🟡 À FAIRE
 |===
+
+_État 2026-12-19 (S-296)_ : `src/main` **et** `src/test` sans
+`java.sql`/`DriverManager`/`jdbc:postgresql` (hors KDoc masqué). US-4 prouvée
+par la CI `50516308368` (Fast + Unit + 7 shards BDD). Découvertes R2DBC
+consignées : placeholders `$n` (pas `?`) et drainage de `rowsUpdated` avant
+fermeture de connexion.
 
 _Critère de clôture_ : `rg 'java.sql|DriverManager|jdbc:postgresql'` = 0 dans
 `src/main` et `src/test` ; POM sans `postgresql-jdbc` ; scénarios pgvector verts

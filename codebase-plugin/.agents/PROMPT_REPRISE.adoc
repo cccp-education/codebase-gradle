@@ -1,96 +1,67 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 292 TERMINÉE → 293
-:session: 296
+= Prompt de Reprise — Codebase (Queens N1) — Session 296 TERMINÉE → 297
+:session: 297
 :date: 2026-12-19
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-295 — **GBL-034 US-2/3** : store code-index R2DBC (`CodeIndexStore` + `CodeIndexStatements`), façade `VectorStore` sans JDBC, `ChunkTokenizer` déplacé ; 0 `java.sql` en prod ; tests ciblés + ktlint VERTS ; CI **50497381717** verte. Reste US-4→7.
+:etat: ✅ S-296 — **GBL-034 US-4** : tests Cucumber + fixture `TaskRepository` en R2DBC, zéro `DriverManager`/`java.sql`/`jdbc:postgresql` ; CI **50516308368** verte. Reste US-5→7.
 
-== Mission S-296 — GBL-034 R2DBC-ONLY
+== Mission S-297 — GBL-034 US-5 (suppression du legacy JDBC)
 
-Ordre : US-1 ✅ → US-2 ✅ → US-3 ✅ → US-4 (tests R2DBC : Cucumber +
-`TaskRepository`, zéro `DriverManager`) → US-5 (suppression façade/POM JDBC) →
-US-6 (BOM/jhipster) → US-7 (ADR + activation `verifyNoJdbc`).
+Ordre : US-4 ✅ → **US-5** (supprimer la façade `codebase.rag.VectorStore` et
+son constructeur historique, POM sans dépendance JDBC) → US-6 (BOM sans
+`postgresql-jdbc` + arbitrage jhipster) → US-7 (ADR + release conventions
+`build.jdbc` + activation `verifyNoJdbc`).
 Cadrage racine : `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc` ; détail
 `.agents/BACKLOG.adoc` § GBL-034.
 
-== Session 292 — Port #5 (frontière stdlib/BOM)
+== État GBL-034
 
-* `compileOnly(libs.kotlin.stdlib.jdk8)` ; `compileOnly(platform(...))` +
-  `testImplementation(platform(...))` ; exclusions stdlib sur `graphify-plugin`.
-* Garde `codebase.publishing.PublishedKotlinStdBoundaryTest`.
-* POM/`.module` : 0 `dependencyManagement`, 0 dépendance `kotlin-stdlib`.
-* Rapport `.agents/sessions/292-issue5-port-stdlib-boundary.adoc`.
+* US-0 cadrage ✅ ; US-1 garde `verifyNoJdbc` livrée **opt-in** côté conventions
+  (S-088, non publiée : ajoutée après le tag `v0.0.49`).
+* US-2/3 ✅ S-295 : `CodeIndexStore`/`CodeIndexStatements` R2DBC, façade
+  `VectorStore` sans JDBC, `ChunkTokenizer` déplacé.
+* US-4 ✅ S-296 : `R2dbcTestSupport` + 5 steps + fixture en R2DBC.
+* Le pin conventions codebase est `0.0.32` : l’activation de la garde exige une
+  release conventions + re-pin (US-7).
 
-== Prochaine session (293)
+== Découvertes R2DBC (S-296, prouvées CI)
 
-. Rétablir/committer l'outillage `workspaceBump`/`workspaceNextVersion` (S-433
-  n'a livré que la documentation).
-. Résoudre la propagation `conventions 0.0.48/0.0.49` (404 Central).
-. Train : `codebase-plugin 0.0.19` + `capsule-plugin 0.0.28` (+ catalogue/BOM).
-. Puis re-pin des consommateurs sur `codebase 0.0.19`.
-. Aucune publication/bump sans décision pilote (GBL-017 D12 / GBL-022).
+* Placeholders PostgreSQL = `$1, $2, …` (pas `?`), comme `CodeIndexStatements`.
+* `execute().awaitFirst()` sans consommer `rowsUpdated` laisse l’INSERT en vol ;
+  la fermeture de connexion le rollback → `exec` draine `rowsUpdated`.
 
-== Mission Session 286 — à la demande du pilote
+== Preuve S-296
 
-* Aucun EPIC/US ouvert côté codebase. Le prochain chantier connu dépend d'un
-  arbitrage pilote (publication, dette bakery, quota Sonatype).
-* Candidats actionnables sans accord : revue de cohérence des pins de canal
-  (`.agents/PROMPT_REPRISE.adoc`), vérification que le sous-build autonome
-  conserve bien ses deux canaux après les futurs bumps de catalogue.
+* `compileTestKotlin` + `ktlintCheck` VERTS ; `publishToMavenLocal` VERT.
+* `rg 'java.sql|DriverManager|jdbc:postgresql|org.postgresql.' src/` = 0 hors
+  KDoc (masqué par la garde).
+* CI `50516308368` : Fast + Unit + 7 shards BDD (dont `epic9`, `core-misc`).
+* Rapport `.agents/sessions/296-gbl-034-us4-tests-r2dbc.adoc`.
 
-== Contexte technique (S-285)
+== Contexte technique
 
-* Build autonome : `cd codebase-plugin && ./gradlew ...` (JDK 25).
-* Version locale **0.0.18** ; conventions **0.0.19** ; N0/BOM JitPack `0.0.136`.
-* Canal : propriété `-Pchannel` (`jitpack` par défaut, `central` opt-in après
-  le reset Sonatype du 2026-12-01). Jamais de branche de canal.
-* Self-application : catalogue ws `ws.versions.codebase.plugin` → toml local
-  `0.0.18`, split-ref `codebase-gradle-plugin = "0.0.17"` (dernier marker publié).
-* Pas de source set `functionalTest` — les runners Cucumber vivent dans `test`.
-* **CI `test.yml`** : `fast-tests` (gate PR `testFast`) **∥** `unit`
-  (`test`/`ktlintCheck`/`verifyChannel` dans `cccp-ci-base@sha256:03ead378…`)
-  **∥** `unit-ollama` (Ollama natif 11466-11467) **∥** `bdd-shard` (matrice 7)
-  → `publish` (tags, gaté sur TOUS).
-* **Gardes** : `CodebaseCucumberShardCoverageTest` (partition features) +
-  `CodebaseCiOllamaDecouplingTest` (découplage Ollama + parallélisme) +
-  `verifyChannel` (garde de canal, conventions 0.0.19).
-
-== Échecs préexistants (orthogonaux)
-
-* Aucun identifié à HEAD (CI verte sur les 5 commits du 2026-11-15).
+* Build autonome : `cd codebase-plugin && ./gradlew …` (JDK 25).
+* Version locale **0.0.18** ; conventions **0.0.32** ; N0/BOM JitPack `0.0.136`,
+  Central `0.0.251`.
+* Canal : propriété `-Pchannel` (`central` par défaut).
+* CI `test.yml` : `fast-tests` ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) →
+  `publish` (tags). Déclenchement **manuel** (`gh workflow run`).
 
 == Règles absolues
 
 * Baby-step TDD/BDD/DDD strict (RED → GREEN → REFACTOR), 1 fichier à la fois.
 * **Local = Build, Tests = CI** : compiler/builder en local seulement ;
-  `test`/`unitOllama`/`cucumberTest`/`check` s'exécutent en CI après push.
+  `test`/`unitOllama`/`cucumberTest`/`check` s’exécutent en CI après push.
 * **Règle 0** : `publishToMavenLocal` OBLIGATOIRE après toute modif source.
 * Git autorisé — zéro secret commité. Publication = canal `-Pchannel`.
 * Vérifier le working tree avant toute mission (`git status`).
 
-== References
+== Références
 
-* `.agents/sessions/285-gbl-014-5-channel-rollout.adoc` (rapport S-285)
-* `.agents/sessions/284-cnv-17-jitpack-channel.adoc` (rapport S-284)
-* `.agents/CADRAGE_EPIC_GBL_014_DUAL_CHANNEL.adoc` (racine workspace)
-* `.agents/CADRAGE_EPIC_GBL_013_PORTABILITE_CI.adoc` (racine workspace)
+* `.agents/sessions/295-gbl-034-us2-store-r2dbc.adoc`
+* `.agents/sessions/296-gbl-034-us4-tests-r2dbc.adoc`
+* `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc` (racine workspace)
 
-== Canal dual (2026-11-30, S-286)
-Publication Maven Central + Gradle Plugin Portal ; JitPack desactive (implementation conservee), defaut de resolution `central`. Detail : `.agents/sessions/286-canal-dual-*.adoc`.
+== Canal dual (2026-11-30)
 
-== Session 288 — Adoption convention (clôture)
-
-Pins `education.cccp.build.*` → `0.0.25`, configuration manuelle redondante supprimée (compatibilité/POM/repositories/testLogging selon le dépôt). `help` + ktlint VERTS ; CI du commit poussé. Rapport `codebase-gradle/codebase-plugin/.agents/sessions/288-conventions-adoption.adoc`.
-
-== Kotlin 2.5.0 alignment (cross-borough)
-
-* Toml + conventions alignés `2.5.0` / `0.0.28` ; compiles + CI du push.
-* Cadrage kernel : `foundry/public/asciidoc-kernel-gradle/asciidoc-kernel-plugin/.agents/CADRAGE_EPIC_ASCIIDOC_KERNEL.adoc`.
-
-== Cloture session — catalogue 0.0.249 (2026-12-18)
-* Re-pin catalogue/BOM `0.0.248 -> 0.0.249` (commit `f1fed9b`), CI verte. Surface consommateur modifiee ? oui (build pin).
-* Prochaine session : vague de release des plugins stdlib (codex/document/plantuml/hyperframes/youtube-auth/container-provision/bakery).
-
-== Clôture S-293 — Re-pin catalogue 0.0.250
-
-Catalogue/BOM 0.0.250 adoptés ; compileKotlin VERT.
-Rapport : `.agents/sessions/293-catalog-0.0.250.adoc`.
+Publication Maven Central + Gradle Plugin Portal ; JitPack désactivé
+(implémentation conservée), défaut de résolution `central`.

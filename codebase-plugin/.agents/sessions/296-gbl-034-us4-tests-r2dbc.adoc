@@ -1,0 +1,61 @@
+= Session 296 — GBL-034 US-4 : tests Cucumber et `TaskRepository` en R2DBC
+
+:date: 2026-12-19
+:epic: GBL-034
+:statut: ✅ US-4 TERMINÉE (US-5→7 restantes)
+
+== Mission
+
+Porter en R2DBC les tests encore branchés sur `java.sql.DriverManager` (steps
+Cucumber pgvector + fixture `TaskRepository`), afin que la garde `verifyNoJdbc`
+puisse être activée sans exemption (US-7).
+
+== Livré
+
+* `codebase.infrastructure.R2dbcTestSupport` : fabrique `ConnectionFactory`
+  testcontainers + helpers suspend `Connection.exec` / `Connection.query`
+  (`runBlocking` confiné à la frontière de test).
+* Steps migrés de `DriverManager` vers R2DBC :
+  `ConfigIndexingSteps`, `PgVectorContainerSteps`, `BatchValidationSteps`,
+  `DatasetEmbeddingSteps`, `MetadataIndexingSteps`.
+* URL de test : `jdbc:postgresql://…` → `r2dbc:postgresql://…` (la façade
+  `VectorStore` ne lit que l’autorité, le schéma est ignoré).
+* Fixture `src/test/resources/datasets/TaskRepository.kt` réécrite en style
+  R2DBC (`ConnectionFactory`, `$1` placeholders), package et classe conservés
+  (scénarios 9.5 inchangés).
+
+== Découvertes (prouvées par la CI)
+
+. **Placeholders PostgreSQL = `$n`**, pas `?`. Le driver
+  `r2dbc-postgresql` parse `$1, $2, …` ; avec `?` il ne voit **0 paramètre** et
+  `bind(0, …)` lève `IndexOutOfBoundsException: Binding index 0 when only 0
+  parameters are expected` (run `50515081345`). Les statements de production
+  (`CodeIndexStatements`) utilisaient déjà `$n` — les tests sont alignés.
+. **Un `Result` non consommé est perdu à la fermeture.** `execute().awaitFirst()`
+  sans lire `rowsUpdated` laisse l’INSERT en vol ; la connexion fermée le
+  rollback → table `chunks` vide (run `50515781946`). `exec` draine désormais
+  `rowsUpdated` (`awaitFirstOrNull`).
+
+== Preuves
+
+* `compileTestKotlin` + `ktlintCheck` VERTS.
+* `publishToMavenLocal` VERT (Règle 0).
+* `rg 'java.sql|DriverManager|jdbc:postgresql|org.postgresql.'` sur `src/` :
+  **0** hors KDoc (masqué par la garde).
+* **CI verte run `50516308368`** (Fast + Unit + 7 shards BDD, dont `epic9`,
+  `core-misc` ; `Publish` SKIPPED par conception).
+* Commits : `72fc503` (migration), `42dde11` (`$n`), `1a01d72` (drain).
+
+== `verifyNoJdbc` (US-7)
+
+Non activée ici : le pin conventions de codebase est `0.0.32` et la garde
+`education.cccp.build.jdbc` a été ajoutée dans la source conventions **après**
+le tag `v0.0.49` (commit `c3d9cbd`, mode source, sans bump). L’activation exige
+donc une release conventions + re-pin codebase, du périmètre US-7. Les sources
+sont désormais **guard-ready** (US-4).
+
+== Reste (GBL-034)
+
+* US-5 : suppression de la façade/du constructeur historique et du POM JDBC.
+* US-6 : BOM `postgresql-jdbc` + arbitrage jhipster.
+* US-7 : ADR + activation de `verifyNoJdbc` (release conventions + rollout).

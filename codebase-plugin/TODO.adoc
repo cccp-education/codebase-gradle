@@ -1,3 +1,11 @@
+= TODO — codebase-plugin
 
 * [x] **GBL-034 US-2/3** : store code-index R2DBC + façade sans JDBC (S-295).
-* [ ] **GBL-034 US-4→7** : tests R2DBC, suppression, BOM/jhipster, ADR/rollout.
+* [x] **GBL-034 US-4** : tests Cucumber + fixture `TaskRepository` en R2DBC,
+  zéro `DriverManager` (S-296 ; CI `50516308368`).
+* [ ] **GBL-034 US-5** : suppression de la façade `VectorStore` et du
+  constructeur historique, POM sans dépendance JDBC.
+* [ ] **GBL-034 US-6** : BOM/catalogue sans `postgresql-jdbc`, arbitrage
+  jhipster.
+* [ ] **GBL-034 US-7** : ADR + release conventions `build.jdbc` + activation
+  `verifyNoJdbc` chez les consommateurs.

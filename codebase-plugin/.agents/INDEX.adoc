@@ -1,4 +1,6 @@
 = INDEX — Codebase Gradle
+_Derniere mise a jour_ : 2026-12-19 — Session 296 — **GBL-034 US-4** : tests Cucumber (`ConfigIndexing`, `PgVectorContainer`, `BatchValidation`, `DatasetEmbedding`, `MetadataIndexing`) + fixture `TaskRepository` portés en R2DBC (`R2dbcTestSupport`), zéro `DriverManager` ; placeholders `$n` et drainage `rowsUpdated` découverts par la CI. **CI verte `50516308368`** (Fast + Unit + 7 shards BDD). Rapport `.agents/sessions/296-gbl-034-us4-tests-r2dbc.adoc`._
+
 _Derniere mise a jour_ : 2026-12-19 — Session 295 — **GBL-034 US-2/3** : `CodeIndexStore` R2DBC + `CodeIndexStatements`, façade `VectorStore` sans JDBC, `ChunkTokenizer` déplacé ; prod sans `java.sql` ; tests ciblés + ktlint VERTS. Rapport `.agents/sessions/295-gbl-034-us2-store-r2dbc.adoc`._
 
 _Derniere mise a jour_ : 2026-12-19 — **EPIC GBL-034 CADRÉ — R2DBC-ONLY** : élimination de JDBC (`codebase.rag.VectorStore` porté en R2DBC, garde `verifyNoJdbc`, BOM sans `postgresql-jdbc`). 8 US ≈ 15 pts ; cadrage racine `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc`, détail `.agents/BACKLOG.adoc`._
