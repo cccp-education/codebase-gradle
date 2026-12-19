@@ -9,6 +9,7 @@ import io.r2dbc.spi.Row
 import io.r2dbc.spi.RowMetadata
 import io.r2dbc.spi.Statement
 import kotlinx.coroutines.reactive.awaitFirst
+import kotlinx.coroutines.reactive.awaitFirstOrNull
 import kotlinx.coroutines.runBlocking
 import reactor.core.publisher.Flux
 
@@ -57,7 +58,10 @@ suspend fun Connection.exec(
     sql: String,
     vararg binds: Any?,
 ) {
-    statement(sql, binds).execute().awaitFirst()
+    // Consume the updated-rows publisher: it marks the command complete before
+    // the connection is closed (otherwise an INSERT may be rolled back on close).
+    val result = statement(sql, binds).execute().awaitFirst()
+    result.rowsUpdated.awaitFirstOrNull()
 }
 
 /** Executes [sql] and maps every row with [mapper]. */
