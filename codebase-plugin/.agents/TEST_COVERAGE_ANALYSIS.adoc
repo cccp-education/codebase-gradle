@@ -837,3 +837,12 @@ Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`
   R2DBC (package/classe conservés).
 * Preuve = CI `50516308368` (Fast + Unit + 7 shards BDD, 0 échec) ; couverture
   inchangée.
+
+== Session 297 (2026-12-19) — GBL-034 US-5 : façade JDBC supprimée
+
+* `VectorStoreTest` renommé `CodeIndexStoreBehaviorTest` (`git mv`) et migré sur
+  `CodeIndexStore.fromUrl` + méthodes `*Blocking`/types `CodeIndexDocument`.
+* Tests Cucumber/fixtures migrés (`OcrIngestSteps`, `PrepareContextUnitTest`,
+  steps composite/query/rag/corpus/doubt/page) ; zéro `DriverManager`/`java.sql`.
+* POM sans JDBC : la suppression de `langchain4j-pgvector` (inutilisé) retire
+  `org.postgresql:postgresql` ; preuve = POM 0.0.19 + CI `50521053891`.

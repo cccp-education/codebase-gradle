@@ -1,0 +1,60 @@
+= Session 297 — GBL-034 US-5 : suppression de la façade JDBC + POM sans JDBC
+
+:date: 2026-12-19
+:epic: GBL-034
+:statut: ✅ US-5 TERMINÉE ; US-7 ADR livrée (activation en attente du train conventions)
+
+== Mission
+
+Supprimer `codebase.rag.VectorStore` (façade de compatibilité JDBC) et toute
+dépendance JDBC du POM, en conservant le store R2DBC `CodeIndexStore`.
+
+== Livré
+
+* `CodeIndexStore.fromUrl(url, user, password)` : construction depuis l’URL aux
+  frontières Gradle/CLI (schéma ignoré, autorité + base lues ; zéro JDBC).
+* Suppression de `codebase.rag.VectorStore` (fichier tracked, retiré par
+  `git rm`) et de ses types `DocRecord`/`QueryResult` ; les appelants utilisent
+  `CodeIndexStore` (`*Blocking` aux frontières) et `CodeIndexDocument`/
+  `CodeIndexMatch`.
+* `PgVectorConfig.toVectorStore()` → `toCodeIndexStore()` ; appelants migrés
+  (`OcrIngestTask`, `CodebaseIndexerMain`, `CompositeContextBuilder*`,
+  `PrepareContextTask`, `PlanIntentionTask`, `AugmentOpencodeMain`,
+  `OpencodeInjectorMain`, `VectorQueryMain`, `VectorQueryService`,
+  `EmbeddingPipeline`, `KoogAugmentedContextGraph`, `MultiChannelContextGraph`,
+  `KoogPlanningOrchestrator`).
+* Tests migrés : `VectorStoreTest` → `CodeIndexStoreBehaviorTest` (`git mv`,
+  historique conservé), steps Cucumber et fixtures sur `CodeIndexStore`.
+* POM nettoyé : suppression de `implementation(libs.langchain4j.pgvector)`
+  (inutilisé, tirait `org.postgresql:postgresql` JDBC) et de
+  `implementation(libs.testcontainers.postgresql)` (test-only, dupliqué).
+* **ADR** racine `ADR_GBL_034_POSTGRESQL_R2DBC.adoc` : « PostgreSQL = R2DBC »,
+  deux stores distincts, `runBlocking` aux frontières, rollout de la garde.
+* US-7 : ADR ✅ ; activation de `verifyNoJdbc` **différée au train** (la garde
+  existe dans la source conventions après le tag `v0.0.49`, pas dans le pin
+  `0.0.32` de codebase).
+
+== Preuves
+
+* `compileKotlin`/`compileTestKotlin`, `ktlintCheck`, `publishToMavenLocal`
+  VERTS (version 0.0.19).
+* POM local 0.0.19 : **0** `langchain4j-pgvector`, **0** `testcontainers`,
+  **0** `org.postgresql:postgresql` ; seul `org.postgresql:r2dbc-postgresql`
+  (R2DBC) subsiste.
+* `rg 'java.sql|DriverManager|jdbc:postgresql|org.postgresql.'` sur `src/` :
+  **0**.
+* **CI verte `50521053891`** (Fast, Unit, 7 shards BDD, OCR ; Publish SKIPPED).
+* Commits : `57be945` (US-5).
+
+== Surface consommateur
+
+**Modifiée** (POM sans `langchain4j-pgvector`/JDBC, BOM sans `postgresql-jdbc`
+avec MEMPHIS US-6) ⇒ **candidat train** ; aucun bump ni publication en session
+(GBL-017 D12).
+
+== Reste (GBL-034)
+
+* US-6 ✅ côté MEMPHIS (BOM/catalogue) + jhipster (dépendances retirées) —
+  rapport `workspace-bom/.agents/sessions/440-gbl-034-us6-bom-no-jdbc.adoc`.
+* US-7 : release `conventions` (`build.jdbc`) + re-pin codebase + activation
+  `jdbcConventions { enabled = true }` chez les consommateurs ; garde verte en CI.

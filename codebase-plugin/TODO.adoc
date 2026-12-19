@@ -3,9 +3,10 @@
 * [x] **GBL-034 US-2/3** : store code-index R2DBC + façade sans JDBC (S-295).
 * [x] **GBL-034 US-4** : tests Cucumber + fixture `TaskRepository` en R2DBC,
   zéro `DriverManager` (S-296 ; CI `50516308368`).
-* [ ] **GBL-034 US-5** : suppression de la façade `VectorStore` et du
-  constructeur historique, POM sans dépendance JDBC.
-* [ ] **GBL-034 US-6** : BOM/catalogue sans `postgresql-jdbc`, arbitrage
-  jhipster.
-* [ ] **GBL-034 US-7** : ADR + release conventions `build.jdbc` + activation
-  `verifyNoJdbc` chez les consommateurs.
+* [x] **GBL-034 US-5** : façade `VectorStore` supprimée, POM sans
+  `postgresql-jdbc`/`langchain4j-pgvector`/testcontainers (S-297).
+* [x] **GBL-034 US-6** : BOM/catalogue sans `postgresql-jdbc` + jhipster sans
+  JDBC (S-440 MEMPHIS ; CI `50522690683` verte).
+* [ ] **GBL-034 US-7** : ADR ✅ (`ADR_GBL_034_POSTGRESQL_R2DBC.adoc`) ; reste la
+  release conventions `build.jdbc` + activation `verifyNoJdbc` chez les
+  consommateurs (train).

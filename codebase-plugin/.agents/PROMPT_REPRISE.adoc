@@ -1,67 +1,59 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 296 TERMINÉE → 297
-:session: 297
+= Prompt de Reprise — Codebase (Queens N1) — Session 297 TERMINÉE → 298
+:session: 298
 :date: 2026-12-19
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-296 — **GBL-034 US-4** : tests Cucumber + fixture `TaskRepository` en R2DBC, zéro `DriverManager`/`java.sql`/`jdbc:postgresql` ; CI **50516308368** verte. Reste US-5→7.
+:etat: ✅ S-297 — **GBL-034 US-5** : façade `VectorStore` supprimée, appelants/tests sur `CodeIndexStore`, POM sans JDBC/pgvector ; ADR PostgreSQL=R2DBC livrée ; **CI 50521053891** verte. Reste US-7 activation (train conventions).
 
-== Mission S-297 — GBL-034 US-5 (suppression du legacy JDBC)
+== Mission S-298
 
-Ordre : US-4 ✅ → **US-5** (supprimer la façade `codebase.rag.VectorStore` et
-son constructeur historique, POM sans dépendance JDBC) → US-6 (BOM sans
-`postgresql-jdbc` + arbitrage jhipster) → US-7 (ADR + release conventions
-`build.jdbc` + activation `verifyNoJdbc`).
-Cadrage racine : `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc` ; détail
-`.agents/BACKLOG.adoc` § GBL-034.
+. **GBL-034 US-7** : après le train qui publie `conventions` avec
+   `education.cccp.build.jdbc`, re-pin codebase, appliquer
+   `jdbcConventions { enabled = true }` et prouver `verifyNoJdbc` en CI.
+. **Maintenance** : le POM 0.0.19 a changé de surface (dépendances retirées) ⇒
+   candidat train MEMPHIS ; ne pas publier hors train (GBL-017 D12).
+. Aucun bump de version par session ; surveiller la CI `codebase` et le guard
+   `CodebasePluginPublicationTest`.
 
 == État GBL-034
 
-* US-0 cadrage ✅ ; US-1 garde `verifyNoJdbc` livrée **opt-in** côté conventions
-  (S-088, non publiée : ajoutée après le tag `v0.0.49`).
-* US-2/3 ✅ S-295 : `CodeIndexStore`/`CodeIndexStatements` R2DBC, façade
-  `VectorStore` sans JDBC, `ChunkTokenizer` déplacé.
-* US-4 ✅ S-296 : `R2dbcTestSupport` + 5 steps + fixture en R2DBC.
-* Le pin conventions codebase est `0.0.32` : l’activation de la garde exige une
-  release conventions + re-pin (US-7).
+* US-0 cadrage ✅ ; US-1 garde `verifyNoJdbc` opt-in côté conventions (S-088).
+* US-2/3 ✅ S-295 : `CodeIndexStore`/`CodeIndexStatements` R2DBC, façade sans JDBC.
+* US-4 ✅ S-296 : tests Cucumber + fixture en R2DBC.
+* US-5 ✅ S-297 : façade supprimée, `CodeIndexStore.fromUrl`, POM sans
+  `langchain4j-pgvector`/`postgresql-jdbc`/testcontainers ; ADR racine
+  `ADR_GBL_034_POSTGRESQL_R2DBC.adoc`.
+* US-6 ✅ MEMPHIS S-440 : BOM/catalogue sans `postgresql-jdbc` (2 projections +
+  READMEs) ; jhipster `assistant` sans JDBC/pgvector (placeholder SNAPSHOT).
+* US-7 : ADR ✅ ; activation différée (release conventions + re-pin).
 
-== Découvertes R2DBC (S-296, prouvées CI)
+== Preuves S-297
 
-* Placeholders PostgreSQL = `$1, $2, …` (pas `?`), comme `CodeIndexStatements`.
-* `execute().awaitFirst()` sans consommer `rowsUpdated` laisse l’INSERT en vol ;
-  la fermeture de connexion le rollback → `exec` draine `rowsUpdated`.
-
-== Preuve S-296
-
-* `compileTestKotlin` + `ktlintCheck` VERTS ; `publishToMavenLocal` VERT.
-* `rg 'java.sql|DriverManager|jdbc:postgresql|org.postgresql.' src/` = 0 hors
-  KDoc (masqué par la garde).
-* CI `50516308368` : Fast + Unit + 7 shards BDD (dont `epic9`, `core-misc`).
-* Rapport `.agents/sessions/296-gbl-034-us4-tests-r2dbc.adoc`.
+* `compileKotlin`/`compileTestKotlin`, `ktlintCheck`, `publishToMavenLocal` VERTS.
+* POM 0.0.19 : seul `org.postgresql:r2dbc-postgresql` (R2DBC), 0 JDBC.
+* `rg 'java.sql|DriverManager|jdbc:postgresql|org.postgresql.' src/` = 0.
+* CI `50521053891` verte (Fast, Unit, 7 shards BDD, OCR).
+* Rapport `.agents/sessions/297-gbl-034-us5-no-jdbc.adoc`.
 
 == Contexte technique
 
 * Build autonome : `cd codebase-plugin && ./gradlew …` (JDK 25).
-* Version locale **0.0.18** ; conventions **0.0.32** ; N0/BOM JitPack `0.0.136`,
-  Central `0.0.251`.
-* Canal : propriété `-Pchannel` (`central` par défaut).
+* Version locale **0.0.19** ; conventions **0.0.32** ; BOM/catalogue Central
+  `0.0.251`, JitPack `0.0.136`.
+* Deux stores : `CodeIndexStore` (code source) et `RagVectorStore` (corpus).
 * CI `test.yml` : `fast-tests` ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) →
   `publish` (tags). Déclenchement **manuel** (`gh workflow run`).
 
 == Règles absolues
 
-* Baby-step TDD/BDD/DDD strict (RED → GREEN → REFACTOR), 1 fichier à la fois.
-* **Local = Build, Tests = CI** : compiler/builder en local seulement ;
-  `test`/`unitOllama`/`cucumberTest`/`check` s’exécutent en CI après push.
+* Baby-step TDD/BDD/DDD strict ; 1 fichier à la fois.
+* **Local = Build, Tests = CI** : compiler/builder en local seulement.
 * **Règle 0** : `publishToMavenLocal` OBLIGATOIRE après toute modif source.
-* Git autorisé — zéro secret commité. Publication = canal `-Pchannel`.
+* Git autorisé — zéro secret commité. Publication = canal `-Pchannel` + train.
 * Vérifier le working tree avant toute mission (`git status`).
 
 == Références
 
 * `.agents/sessions/295-gbl-034-us2-store-r2dbc.adoc`
 * `.agents/sessions/296-gbl-034-us4-tests-r2dbc.adoc`
-* `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc` (racine workspace)
-
-== Canal dual (2026-11-30)
-
-Publication Maven Central + Gradle Plugin Portal ; JitPack désactivé
-(implémentation conservée), défaut de résolution `central`.
+* `.agents/sessions/297-gbl-034-us5-no-jdbc.adoc`
+* `ADR_GBL_034_POSTGRESQL_R2DBC.adoc` (racine)
