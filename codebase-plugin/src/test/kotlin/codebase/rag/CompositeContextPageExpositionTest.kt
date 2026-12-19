@@ -84,10 +84,10 @@ class CompositeContextPageExpositionTest {
         val builder =
             CompositeContextBuilder(
                 workspaceRoot = File(System.getProperty("java.io.tmpdir")),
-                vectorStore = VectorStore("jdbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
+                vectorStore = VectorStore("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
                 embeddingPipeline =
                     EmbeddingPipeline(
-                        VectorStore("jdbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
+                        VectorStore("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
                     ),
                 config = contracts.context.CompositeContextConfig(),
                 codexStore = store,

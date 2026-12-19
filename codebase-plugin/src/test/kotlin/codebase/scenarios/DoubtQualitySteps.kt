@@ -250,10 +250,10 @@ class DoubtQualitySteps(
         val builder =
             CompositeContextBuilder(
                 workspaceRoot = File(System.getProperty("java.io.tmpdir")),
-                vectorStore = codebase.rag.VectorStore("jdbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
+                vectorStore = codebase.rag.VectorStore("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
                 embeddingPipeline =
                     codebase.rag.EmbeddingPipeline(
-                        codebase.rag.VectorStore("jdbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
+                        codebase.rag.VectorStore("r2dbc:postgresql://localhost:5432/dummy", "dummy", "dummy"),
                     ),
                 config = contracts.context.CompositeContextConfig(),
                 codexStore = world.store,

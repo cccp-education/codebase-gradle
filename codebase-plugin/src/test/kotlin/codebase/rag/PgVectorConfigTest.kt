@@ -11,11 +11,11 @@ class PgVectorConfigTest {
     fun `PgVectorConfig stores jdbcUrl user and password`() {
         val config =
             PgVectorConfig(
-                jdbcUrl = "jdbc:postgresql://pg.example.com:5432/mydb",
+                jdbcUrl = "r2dbc:postgresql://pg.example.com:5432/mydb",
                 user = "admin",
                 password = "s3cret",
             )
-        assertEquals("jdbc:postgresql://pg.example.com:5432/mydb", config.jdbcUrl)
+        assertEquals("r2dbc:postgresql://pg.example.com:5432/mydb", config.jdbcUrl)
         assertEquals("admin", config.user)
         assertEquals("s3cret", config.password)
     }
@@ -34,7 +34,7 @@ class PgVectorConfigTest {
     @Test
     @Tag("integration")
     fun `fromEnv with custom env vars returns custom values`() {
-        val customJdbc = "jdbc:postgresql://prod.db:5432/prod_rag"
+        val customJdbc = "r2dbc:postgresql://prod.db:5432/prod_rag"
         val customUser = "prod_user"
         val customPass = "prod_pass"
 
@@ -63,7 +63,7 @@ class PgVectorConfigTest {
     fun `toVectorStore creates VectorStore with same credentials`() {
         val config =
             PgVectorConfig(
-                jdbcUrl = "jdbc:postgresql://localhost:5432/testdb",
+                jdbcUrl = "r2dbc:postgresql://localhost:5432/testdb",
                 user = "testuser",
                 password = "testpass",
             )

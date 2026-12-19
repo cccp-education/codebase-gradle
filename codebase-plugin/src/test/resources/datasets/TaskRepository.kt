@@ -1,83 +1,103 @@
 package codebase.repository
 
-import java.sql.Connection
-import java.sql.ResultSet
+import io.r2dbc.spi.Connection
+import io.r2dbc.spi.ConnectionFactory
+import io.r2dbc.spi.Row
+import kotlinx.coroutines.reactive.awaitFirst
+import kotlinx.coroutines.reactive.awaitSingle
 
 data class TaskEntity(
     val id: Long,
     val title: String,
     val description: String,
     val priority: TaskPriority,
-    val completed: Boolean
+    val completed: Boolean,
 )
 
 enum class TaskPriority { LOW, MEDIUM, HIGH, CRITICAL }
 
-class TaskRepository(private val connection: Connection) {
+class TaskRepository(private val connectionFactory: ConnectionFactory) {
 
-    fun findAll(): List<TaskEntity> {
-        val results = mutableListOf<TaskEntity>()
-        connection.prepareStatement("SELECT id, title, description, priority, completed FROM tasks ORDER BY priority DESC")
-            .use { stmt ->
-                stmt.executeQuery().use { rs ->
-                    while (rs.next()) results.add(mapRow(rs))
-                }
-            }
-        return results
-    }
+    suspend fun findAll(): List<TaskEntity> =
+        withConnection { connection ->
+            connection
+                .createStatement("SELECT id, title, description, priority, completed FROM tasks ORDER BY priority DESC")
+                .execute()
+                .awaitFirst()
+                .rows()
+                .map { row -> mapRow(row) }
+                .collectList()
+                .awaitSingle()
+        }
 
-    fun findById(id: Long): TaskEntity? {
-        connection.prepareStatement("SELECT id, title, description, priority, completed FROM tasks WHERE id = ?")
-            .use { stmt ->
-                stmt.setLong(1, id)
-                stmt.executeQuery().use { rs ->
-                    if (rs.next()) mapRow(rs) else null
-                }
-            }
-    }
+    suspend fun findById(id: Long): TaskEntity? =
+        withConnection { connection ->
+            connection
+                .createStatement("SELECT id, title, description, priority, completed FROM tasks WHERE id = ?")
+                .bind(0, id)
+                .execute()
+                .awaitFirst()
+                .rows()
+                .map { row -> mapRow(row) }
+                .collectList()
+                .awaitSingle()
+                .firstOrNull()
+        }
 
-    fun findByPriority(priority: TaskPriority): List<TaskEntity> {
-        val results = mutableListOf<TaskEntity>()
-        connection.prepareStatement("SELECT id, title, description, priority, completed FROM tasks WHERE priority = ?")
-            .use { stmt ->
-                stmt.setString(1, priority.name)
-                stmt.executeQuery().use { rs ->
-                    while (rs.next()) results.add(mapRow(rs))
-                }
-            }
-        return results
-    }
+    suspend fun findByPriority(priority: TaskPriority): List<TaskEntity> =
+        withConnection { connection ->
+            connection
+                .createStatement("SELECT id, title, description, priority, completed FROM tasks WHERE priority = ?")
+                .bind(0, priority.name)
+                .execute()
+                .awaitFirst()
+                .rows()
+                .map { row -> mapRow(row) }
+                .collectList()
+                .awaitSingle()
+        }
 
-    fun insert(task: TaskEntity): TaskEntity {
-        connection.prepareStatement(
-            "INSERT INTO tasks (title, description, priority, completed) VALUES (?, ?, ?, ?)",
-            java.sql.Statement.RETURN_GENERATED_KEYS
-        ).use { stmt ->
-            stmt.setString(1, task.title)
-            stmt.setString(2, task.description)
-            stmt.setString(3, task.priority.name)
-            stmt.setBoolean(4, task.completed)
-            stmt.executeUpdate()
-            stmt.generatedKeys.use { keys ->
-                if (keys.next()) return task.copy(id = keys.getLong(1))
-                throw IllegalStateException("No generated key returned")
-            }
+    suspend fun insert(task: TaskEntity): TaskEntity =
+        withConnection { connection ->
+            connection
+                .createStatement("INSERT INTO tasks (title, description, priority, completed) VALUES (?, ?, ?, ?) RETURNING id")
+                .bind(0, task.title)
+                .bind(1, task.description)
+                .bind(2, task.priority.name)
+                .bind(3, task.completed)
+                .execute()
+                .awaitFirst()
+                .map { row, _ -> row.get("id", Long::class.java)!! }
+                .awaitFirst()
+                .let { id -> task.copy(id = id) }
+        }
+
+    suspend fun deleteById(id: Long): Boolean =
+        withConnection { connection ->
+            connection
+                .createStatement("DELETE FROM tasks WHERE id = ?")
+                .bind(0, id)
+                .execute()
+                .awaitFirst()
+                .rowsUpdated
+                .awaitSingle() > 0
+        }
+
+    private suspend fun <T> withConnection(block: suspend (Connection) -> T): T {
+        val connection = connectionFactory.create().awaitFirst()
+        return try {
+            block(connection)
+        } finally {
+            connection.close().awaitFirst()
         }
     }
 
-    fun deleteById(id: Long): Boolean {
-        connection.prepareStatement("DELETE FROM tasks WHERE id = ?")
-            .use { stmt ->
-                stmt.setLong(1, id)
-                return stmt.executeUpdate() > 0
-            }
-    }
-
-    private fun mapRow(rs: ResultSet) = TaskEntity(
-        id = rs.getLong("id"),
-        title = rs.getString("title"),
-        description = rs.getString("description"),
-        priority = TaskPriority.valueOf(rs.getString("priority")),
-        completed = rs.getBoolean("completed")
-    )
+    private fun mapRow(row: Row) =
+        TaskEntity(
+            id = row.get("id", Long::class.java)!!,
+            title = row.get("title", String::class.java)!!,
+            description = row.get("description", String::class.java)!!,
+            priority = TaskPriority.valueOf(row.get("priority", String::class.java)!!),
+            completed = row.get("completed", Boolean::class.java)!!,
+        )
 }

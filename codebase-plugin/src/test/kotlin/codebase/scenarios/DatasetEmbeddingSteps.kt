@@ -1,12 +1,14 @@
 package codebase.scenarios
 
+import codebase.infrastructure.R2dbcTestSupport
+import codebase.infrastructure.exec
+import codebase.infrastructure.query
 import dev.langchain4j.data.segment.TextSegment
 import io.cucumber.java.en.And
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import org.slf4j.LoggerFactory
-import java.sql.DriverManager
 
 class DatasetEmbeddingSteps {
     private val log = LoggerFactory.getLogger(DatasetEmbeddingSteps::class.java)
@@ -37,78 +39,74 @@ class DatasetEmbeddingSteps {
 
     @And("I insert the documents and chunks into the pgvector database")
     fun insertDocumentsAndChunksIntoPgvector() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                stmt.execute("CREATE EXTENSION IF NOT EXISTS vector")
-                stmt.execute("DROP TABLE IF EXISTS chunks CASCADE")
-                stmt.execute("DROP TABLE IF EXISTS documents CASCADE")
-                stmt.execute(
-                    """
-                    CREATE TABLE documents (
-                        id BIGSERIAL PRIMARY KEY,
-                        file_name TEXT NOT NULL,
-                        file_path TEXT NOT NULL,
-                        file_size BIGINT NOT NULL,
-                        chunk_count INTEGER NOT NULL,
-                        package_name TEXT,
-                        class_name TEXT,
-                        repo_name TEXT,
-                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                    )
-                    """.trimIndent(),
+        R2dbcTestSupport.withConnection { conn ->
+            conn.exec("CREATE EXTENSION IF NOT EXISTS vector")
+            conn.exec("DROP TABLE IF EXISTS chunks CASCADE")
+            conn.exec("DROP TABLE IF EXISTS documents CASCADE")
+            conn.exec(
+                """
+                CREATE TABLE documents (
+                    id BIGSERIAL PRIMARY KEY,
+                    file_name TEXT NOT NULL,
+                    file_path TEXT NOT NULL,
+                    file_size BIGINT NOT NULL,
+                    chunk_count INTEGER NOT NULL,
+                    package_name TEXT,
+                    class_name TEXT,
+                    repo_name TEXT,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                 )
-                stmt.execute(
-                    """
-                    CREATE TABLE chunks (
-                        id BIGSERIAL PRIMARY KEY,
-                        document_id BIGINT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
-                        chunk_index INTEGER NOT NULL,
-                        chunk_text TEXT NOT NULL,
-                        token_count INTEGER,
-                        embedding vector(384),
-                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                    )
-                    """.trimIndent(),
+                """.trimIndent(),
+            )
+            conn.exec(
+                """
+                CREATE TABLE chunks (
+                    id BIGSERIAL PRIMARY KEY,
+                    document_id BIGINT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+                    chunk_index INTEGER NOT NULL,
+                    chunk_text TEXT NOT NULL,
+                    token_count INTEGER,
+                    embedding vector(384),
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                 )
-            }
+                """.trimIndent(),
+            )
 
             val datasetDir = java.io.File(ctx.DATASETS_DIR)
             for (fileName in ctx.fileChunks.keys.sorted()) {
                 val file = java.io.File(datasetDir, fileName)
                 val chunksForFile = ctx.fileChunks[fileName] ?: continue
 
-                val docId: Long
-                conn
-                    .prepareStatement(
-                        "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
-                    ).use { stmt ->
-                        stmt.setString(1, fileName)
-                        stmt.setString(2, file.path)
-                        stmt.setLong(3, file.length())
-                        stmt.setInt(4, chunksForFile.size)
-                        val (pkg, cls) = if (fileName.endsWith(".kt")) extractKotlinMetadata(file.readText(), fileName) else Pair(null, null)
-                        stmt.setString(5, pkg)
-                        stmt.setString(6, cls)
-                        stmt.setString(7, "test-dataset")
-                        stmt.executeQuery().use { rs ->
-                            rs.next()
-                            docId = rs.getLong(1)
-                        }
+                val (pkg, cls) =
+                    if (fileName.endsWith(".kt")) {
+                        extractKotlinMetadata(file.readText(), fileName)
+                    } else {
+                        Pair(null, null)
                     }
 
-                conn
-                    .prepareStatement(
+                val docId =
+                    conn
+                        .query(
+                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                            fileName,
+                            file.path,
+                            file.length(),
+                            chunksForFile.size,
+                            pkg,
+                            cls,
+                            "test-dataset",
+                        ) { row, _ -> row.get("id", Long::class.java)!! }
+                        .first()
+
+                chunksForFile.forEachIndexed { index, chunkText ->
+                    conn.exec(
                         "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES (?, ?, ?, ?)",
-                    ).use { stmt ->
-                        chunksForFile.forEachIndexed { index, chunkText ->
-                            stmt.setLong(1, docId)
-                            stmt.setInt(2, index)
-                            stmt.setString(3, chunkText)
-                            stmt.setInt(4, ctx.estimateTokenCount(chunkText))
-                            stmt.addBatch()
-                        }
-                        stmt.executeBatch()
-                    }
+                        docId,
+                        index,
+                        chunkText,
+                        ctx.estimateTokenCount(chunkText),
+                    )
+                }
                 log.info("Inserted document '$fileName' id=$docId with ${chunksForFile.size} chunks")
             }
         }
@@ -116,44 +114,26 @@ class DatasetEmbeddingSteps {
 
     @Then("the documents table has exactly {int} rows")
     fun documentsTableHasExactlyNRows(expected: Int) {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs = stmt.executeQuery("SELECT count(*) FROM documents")
-                rs.next()
-                val count = rs.getInt(1)
-                assert(count == expected) { "Expected $expected documents, got $count" }
-                log.info("Documents table has $count rows")
-            }
-        }
+        val count = count("SELECT count(*) AS n FROM documents")
+        assert(count == expected) { "Expected $expected documents, got $count" }
+        log.info("Documents table has $count rows")
     }
 
     @Then("the chunks table has more than 0 rows")
     fun chunksTableHasMoreThan0Rows() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs = stmt.executeQuery("SELECT count(*) FROM chunks")
-                rs.next()
-                val count = rs.getInt(1)
-                assert(count > 0) { "Chunks table should have > 0 rows, got $count" }
-                log.info("Chunks table has $count rows")
-            }
-        }
+        val count = count("SELECT count(*) AS n FROM chunks")
+        assert(count > 0) { "Chunks table should have > 0 rows, got $count" }
+        log.info("Chunks table has $count rows")
     }
 
     @Then("each chunk has a valid foreign key to its parent document")
     fun eachChunkHasValidFK() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs =
-                    stmt.executeQuery(
-                        "SELECT COUNT(*) FROM chunks c LEFT JOIN documents d ON c.document_id = d.id WHERE d.id IS NULL",
-                    )
-                rs.next()
-                val orphans = rs.getInt(1)
-                assert(orphans == 0) { "Found $orphans orphaned chunks with no parent document" }
-                log.info("All chunks have valid document foreign keys")
-            }
-        }
+        val orphans =
+            count(
+                "SELECT COUNT(*) AS n FROM chunks c LEFT JOIN documents d ON c.document_id = d.id WHERE d.id IS NULL",
+            )
+        assert(orphans == 0) { "Found $orphans orphaned chunks with no parent document" }
+        log.info("All chunks have valid document foreign keys")
     }
 
     @When("I load the AllMiniLmL6V2 embedding model via ONNX Runtime")
@@ -165,27 +145,20 @@ class DatasetEmbeddingSteps {
 
     @When("I compute embeddings for all chunks")
     fun computeEmbeddingsForAllChunks() {
-        val records = mutableListOf<Pair<Long, String>>()
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs = stmt.executeQuery("SELECT id, chunk_text FROM chunks ORDER BY id")
-                while (rs.next()) {
-                    records.add(rs.getLong("id") to rs.getString("chunk_text"))
+        val records =
+            R2dbcTestSupport.withConnection { conn ->
+                conn.query("SELECT id, chunk_text FROM chunks ORDER BY id") { row, _ ->
+                    row.get("id", Long::class.java)!! to row.get("chunk_text", String::class.java)!!
                 }
             }
-        }
 
         log.info("Computing embeddings for ${records.size} chunks...")
         for ((id, text) in records) {
             val embedding = ctx.model.embed(TextSegment.from(text)).content()
             val vectorStr = embedding.vector().joinToString(",", "[", "]")
 
-            DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-                conn.prepareStatement("UPDATE chunks SET embedding = ?::vector WHERE id = ?").use { stmt ->
-                    stmt.setString(1, vectorStr)
-                    stmt.setLong(2, id)
-                    stmt.executeUpdate()
-                }
+            R2dbcTestSupport.withConnection { conn ->
+                conn.exec("UPDATE chunks SET embedding = ?::vector WHERE id = ?", vectorStr, id)
             }
         }
         log.info("Embeddings computed and stored for all ${records.size} chunks")
@@ -193,21 +166,13 @@ class DatasetEmbeddingSteps {
 
     @Then("every chunk has a non-null embedding of dimension 384")
     fun everyChunkHasNonNullEmbeddingOfDimension384() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs1 = stmt.executeQuery("SELECT count(*) FROM chunks WHERE embedding IS NULL")
-                rs1.next()
-                val nullCount = rs1.getInt(1)
-                assert(nullCount == 0) { "Found $nullCount chunks with null embedding" }
+        val nullCount = count("SELECT count(*) AS n FROM chunks WHERE embedding IS NULL")
+        assert(nullCount == 0) { "Found $nullCount chunks with null embedding" }
 
-                val rs2 = stmt.executeQuery("SELECT count(*) FROM chunks WHERE vector_dims(embedding) != 384")
-                rs2.next()
-                val wrongDim = rs2.getInt(1)
-                assert(wrongDim == 0) { "Found $wrongDim chunks with non-384 dimension" }
+        val wrongDim = count("SELECT count(*) AS n FROM chunks WHERE vector_dims(embedding) != 384")
+        assert(wrongDim == 0) { "Found $wrongDim chunks with non-384 dimension" }
 
-                log.info("All chunks have valid 384-dimensional embeddings")
-            }
-        }
+        log.info("All chunks have valid 384-dimensional embeddings")
     }
 
     @When("I query with the phrase {string}")
@@ -215,9 +180,9 @@ class DatasetEmbeddingSteps {
         val queryEmbedding = ctx.model.embed(TextSegment.from(query)).content()
         val queryVectorStr = queryEmbedding.vector().joinToString(",", "[", "]")
 
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn
-                .prepareStatement(
+        ctx.topResults =
+            R2dbcTestSupport.withConnection { conn ->
+                conn.query(
                     """
                     SELECT c.id, c.chunk_text, d.file_name,
                            1 - (c.embedding <=> ?::vector) AS similarity
@@ -227,26 +192,16 @@ class DatasetEmbeddingSteps {
                     ORDER BY c.embedding <=> ?::vector
                     LIMIT 5
                     """.trimIndent(),
-                ).use { stmt ->
-                    stmt.setString(1, queryVectorStr)
-                    stmt.setString(2, queryVectorStr)
-                    ctx.topResults =
-                        stmt.executeQuery().use { rs ->
-                            val results = mutableListOf<PgVectorTestContext.TopResult>()
-                            while (rs.next()) {
-                                val text = "(${rs.getString("file_name")}) ${rs.getString("chunk_text")}"
-                                results.add(
-                                    PgVectorTestContext.TopResult(
-                                        chunkId = rs.getLong("id"),
-                                        text = text,
-                                        similarity = rs.getDouble("similarity"),
-                                    ),
-                                )
-                            }
-                            results
-                        }
+                    queryVectorStr,
+                    queryVectorStr,
+                ) { row, _ ->
+                    PgVectorTestContext.TopResult(
+                        chunkId = row.get("id", Long::class.java)!!,
+                        text = "(${row.get("file_name", String::class.java)}) ${row.get("chunk_text", String::class.java)}",
+                        similarity = (row.get("similarity") as Number).toDouble(),
+                    )
                 }
-        }
+            }
         log.info("Query returned ${ctx.topResults.size} results")
         ctx.topResults.forEach { r ->
             log.info("  chunk_id=${r.chunkId} similarity=${"%.4f".format(r.similarity)} text=${r.text.take(80)}...")
@@ -284,6 +239,11 @@ class DatasetEmbeddingSteps {
         }
         log.info("Top chunk verified as semantically relevant: similarity=${"%.4f".format(top.similarity)}")
     }
+
+    private fun count(sql: String): Int =
+        R2dbcTestSupport.withConnection { conn ->
+            conn.query(sql) { row, _ -> (row.get("n") as Number).toInt() }.first()
+        }
 
     companion object {
         private val packageRegex = Regex("""^\s*package\s+([\w.]+)""", RegexOption.MULTILINE)

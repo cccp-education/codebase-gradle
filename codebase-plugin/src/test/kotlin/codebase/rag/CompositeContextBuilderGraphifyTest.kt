@@ -50,7 +50,7 @@ class CompositeContextBuilderGraphifyTest {
     }
 
     private fun newBuilder(): CompositeContextBuilder {
-        val store = VectorStore("jdbc:postgresql://localhost:1/codebase_test", "nope", "nope")
+        val store = VectorStore("r2dbc:postgresql://localhost:1/codebase_test", "nope", "nope")
         val pipeline = EmbeddingPipeline(store)
         val config = CompositeContextConfig()
         return CompositeContextBuilder(tempDir, store, pipeline, config)
@@ -77,7 +77,7 @@ class CompositeContextBuilderGraphifyTest {
     fun `graphify section is truncable to the configured budget`() {
         writeOfficeGraph()
         val config = CompositeContextConfig()
-        val store = VectorStore("jdbc:postgresql://localhost:1/codebase_test", "nope", "nope")
+        val store = VectorStore("r2dbc:postgresql://localhost:1/codebase_test", "nope", "nope")
         val builder = CompositeContextBuilder(tempDir, store, EmbeddingPipeline(store), config)
         val composite = builder.buildScoped("test-borough", "context")
 

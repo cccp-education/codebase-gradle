@@ -1,12 +1,14 @@
 package codebase.scenarios
 
+import codebase.infrastructure.R2dbcTestSupport
+import codebase.infrastructure.exec
+import codebase.infrastructure.query
 import codebase.rag.YamlConfigAnonymizer
 import codebase.store.ChunkTokenizer
 import io.cucumber.java.en.And
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import org.slf4j.LoggerFactory
-import java.sql.DriverManager
 
 class ConfigIndexingSteps {
     private val log = LoggerFactory.getLogger(ConfigIndexingSteps::class.java)
@@ -34,40 +36,38 @@ class ConfigIndexingSteps {
         )
 
     private fun createSchema() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                stmt.execute("CREATE EXTENSION IF NOT EXISTS vector")
-                stmt.execute("DROP TABLE IF EXISTS chunks CASCADE")
-                stmt.execute("DROP TABLE IF EXISTS documents CASCADE")
-                stmt.execute(
-                    """
-                    CREATE TABLE documents (
-                        id BIGSERIAL PRIMARY KEY,
-                        file_name TEXT NOT NULL,
-                        file_path TEXT NOT NULL,
-                        file_size BIGINT NOT NULL,
-                        chunk_count INTEGER NOT NULL,
-                        package_name TEXT,
-                        class_name TEXT,
-                        repo_name TEXT,
-                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                    )
-                    """.trimIndent(),
+        R2dbcTestSupport.withConnection { conn ->
+            conn.exec("CREATE EXTENSION IF NOT EXISTS vector")
+            conn.exec("DROP TABLE IF EXISTS chunks CASCADE")
+            conn.exec("DROP TABLE IF EXISTS documents CASCADE")
+            conn.exec(
+                """
+                CREATE TABLE documents (
+                    id BIGSERIAL PRIMARY KEY,
+                    file_name TEXT NOT NULL,
+                    file_path TEXT NOT NULL,
+                    file_size BIGINT NOT NULL,
+                    chunk_count INTEGER NOT NULL,
+                    package_name TEXT,
+                    class_name TEXT,
+                    repo_name TEXT,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                 )
-                stmt.execute(
-                    """
-                    CREATE TABLE chunks (
-                        id BIGSERIAL PRIMARY KEY,
-                        document_id BIGINT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
-                        chunk_index INTEGER NOT NULL,
-                        chunk_text TEXT NOT NULL,
-                        token_count INTEGER,
-                        embedding vector(384),
-                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                    )
-                    """.trimIndent(),
+                """.trimIndent(),
+            )
+            conn.exec(
+                """
+                CREATE TABLE chunks (
+                    id BIGSERIAL PRIMARY KEY,
+                    document_id BIGINT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+                    chunk_index INTEGER NOT NULL,
+                    chunk_text TEXT NOT NULL,
+                    token_count INTEGER,
+                    embedding vector(384),
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                 )
-            }
+                """.trimIndent(),
+            )
         }
     }
 
@@ -90,42 +90,34 @@ class ConfigIndexingSteps {
             log.info("${file.name}: raw=${rawText.length}c anon=${anonymizedText.length}c → ${chunks.size} chunk(s)")
         }
 
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
+        R2dbcTestSupport.withConnection { conn ->
             for (fileName in ctx.fileChunks.keys.sorted()) {
                 val file = java.io.File(datasetDir, fileName)
                 val chunksForFile = ctx.fileChunks[fileName] ?: continue
 
-                val docId: Long
-                conn
-                    .prepareStatement(
-                        "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
-                    ).use { stmt ->
-                        stmt.setString(1, fileName)
-                        stmt.setString(2, file.path)
-                        stmt.setLong(3, file.length())
-                        stmt.setInt(4, chunksForFile.size)
-                        stmt.setNull(5, java.sql.Types.VARCHAR)
-                        stmt.setNull(6, java.sql.Types.VARCHAR)
-                        stmt.setString(7, "test-dataset")
-                        stmt.executeQuery().use { rs ->
-                            rs.next()
-                            docId = rs.getLong(1)
-                        }
-                    }
+                val docId =
+                    conn
+                        .query(
+                            "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                            fileName,
+                            file.path,
+                            file.length(),
+                            chunksForFile.size,
+                            null,
+                            null,
+                            "test-dataset",
+                        ) { row, _ -> row.get("id", Long::class.java)!! }
+                        .first()
 
-                conn
-                    .prepareStatement(
+                chunksForFile.forEachIndexed { index, chunkText ->
+                    conn.exec(
                         "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES (?, ?, ?, ?)",
-                    ).use { stmt ->
-                        chunksForFile.forEachIndexed { index, chunkText ->
-                            stmt.setLong(1, docId)
-                            stmt.setInt(2, index)
-                            stmt.setString(3, chunkText)
-                            stmt.setInt(4, ctx.estimateTokenCount(chunkText))
-                            stmt.addBatch()
-                        }
-                        stmt.executeBatch()
-                    }
+                        docId,
+                        index,
+                        chunkText,
+                        ctx.estimateTokenCount(chunkText),
+                    )
+                }
                 log.info("Inserted config doc '$fileName' with ${chunksForFile.size} chunks")
             }
         }
@@ -142,45 +134,26 @@ class ConfigIndexingSteps {
 
     @Then("the documents table includes YAML config files")
     fun documentsTableIncludesYAMLConfigFiles() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs =
-                    stmt.executeQuery(
-                        "SELECT count(*) FROM documents WHERE file_name LIKE '%.yml' OR file_name LIKE '%.yaml'",
-                    )
-                rs.next()
-                val count = rs.getInt(1)
-                assert(count > 0) { "No YAML config files found in documents table" }
-                log.info("Documents table contains $count YAML config file(s)")
+        val count =
+            R2dbcTestSupport.withConnection { conn ->
+                conn
+                    .query(
+                        "SELECT count(*) AS n FROM documents WHERE file_name LIKE '%.yml' OR file_name LIKE '%.yaml'",
+                    ) { row, _ -> (row.get("n") as Number).toInt() }
+                    .first()
             }
-        }
+        assert(count > 0) { "No YAML config files found in documents table" }
+        log.info("Documents table contains $count YAML config file(s)")
     }
 
     @Then("no YAML chunk text contains unmasked secrets")
     fun noYAMLChunkTextContainsUnmaskedSecrets() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs =
-                    stmt.executeQuery(
-                        "SELECT c.chunk_text, d.file_name FROM chunks c JOIN documents d ON c.document_id = d.id WHERE d.file_name LIKE '%.yml' OR d.file_name LIKE '%.yaml'",
-                    )
-                val findings = mutableListOf<String>()
-                while (rs.next()) {
-                    val text = rs.getString("chunk_text")
-                    val fileName = rs.getString("file_name")
-                    val secretsForFile = knownSecrets[fileName] ?: emptyList()
-                    for (secret in secretsForFile) {
-                        if (secret.length > 3 && text.contains(secret)) {
-                            findings.add("$fileName: found unmasked secret '${secret.take(12)}...' in chunk")
-                        }
-                    }
-                }
-                assert(findings.isEmpty()) {
-                    "Found ${findings.size} unmasked secret(s) in YAML chunks:\n${findings.joinToString("\n")}"
-                }
-                log.info("All YAML chunks verified — zero unmasked secrets")
-            }
-        }
+        assertNoSecret(
+            sql =
+                "SELECT c.chunk_text, d.file_name FROM chunks c JOIN documents d ON c.document_id = d.id " +
+                    "WHERE d.file_name LIKE '%.yml' OR d.file_name LIKE '%.yaml'",
+            label = "YAML",
+        )
     }
 
     @When("I tokenize each JSON config file in the dataset directory after anonymization")
@@ -194,42 +167,25 @@ class ConfigIndexingSteps {
 
     @Then("the documents table includes JSON config files")
     fun documentsTableIncludesJSONConfigFiles() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs = stmt.executeQuery("SELECT count(*) FROM documents WHERE file_name LIKE '%.json'")
-                rs.next()
-                val count = rs.getInt(1)
-                assert(count > 0) { "No JSON config files found in documents table" }
-                log.info("Documents table contains $count JSON config file(s)")
+        val count =
+            R2dbcTestSupport.withConnection { conn ->
+                conn
+                    .query("SELECT count(*) AS n FROM documents WHERE file_name LIKE '%.json'") { row, _ ->
+                        (row.get("n") as Number).toInt()
+                    }.first()
             }
-        }
+        assert(count > 0) { "No JSON config files found in documents table" }
+        log.info("Documents table contains $count JSON config file(s)")
     }
 
     @Then("no JSON chunk text contains unmasked secrets")
     fun noJSONChunkTextContainsUnmaskedSecrets() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs =
-                    stmt.executeQuery(
-                        "SELECT c.chunk_text, d.file_name FROM chunks c JOIN documents d ON c.document_id = d.id WHERE d.file_name LIKE '%.json'",
-                    )
-                val findings = mutableListOf<String>()
-                while (rs.next()) {
-                    val text = rs.getString("chunk_text")
-                    val fileName = rs.getString("file_name")
-                    val secretsForFile = knownSecrets[fileName] ?: emptyList()
-                    for (secret in secretsForFile) {
-                        if (secret.length > 3 && text.contains(secret)) {
-                            findings.add("$fileName: found unmasked secret '${secret.take(12)}...' in chunk")
-                        }
-                    }
-                }
-                assert(findings.isEmpty()) {
-                    "Found ${findings.size} unmasked secret(s) in JSON chunks:\n${findings.joinToString("\n")}"
-                }
-                log.info("All JSON chunks verified — zero unmasked secrets")
-            }
-        }
+        assertNoSecret(
+            sql =
+                "SELECT c.chunk_text, d.file_name FROM chunks c JOIN documents d ON c.document_id = d.id " +
+                    "WHERE d.file_name LIKE '%.json'",
+            label = "JSON",
+        )
     }
 
     @When("I tokenize all config files in the dataset directory after anonymization")
@@ -243,28 +199,34 @@ class ConfigIndexingSteps {
 
     @Then("the vector store contains zero chunks with unmasked sensitive values")
     fun vectorStoreContainsZeroChunksWithUnmaskedSensitiveValues() {
-        DriverManager.getConnection(ctx.jdbcUrl(), ctx.jdbcUser(), ctx.jdbcPassword()).use { conn ->
-            conn.createStatement().use { stmt ->
-                val rs =
-                    stmt.executeQuery(
-                        "SELECT c.chunk_text, d.file_name FROM chunks c JOIN documents d ON c.document_id = d.id WHERE d.file_name LIKE '%.yml' OR d.file_name LIKE '%.yaml' OR d.file_name LIKE '%.json'",
-                    )
-                val findings = mutableListOf<String>()
-                while (rs.next()) {
-                    val text = rs.getString("chunk_text")
-                    val fileName = rs.getString("file_name")
-                    val secretsForFile = knownSecrets[fileName] ?: emptyList()
-                    for (secret in secretsForFile) {
-                        if (secret.length > 3 && text.contains(secret)) {
-                            findings.add("$fileName: found unmasked secret '${secret.take(12)}...' in chunk")
-                        }
-                    }
+        assertNoSecret(
+            sql =
+                "SELECT c.chunk_text, d.file_name FROM chunks c JOIN documents d ON c.document_id = d.id " +
+                    "WHERE d.file_name LIKE '%.yml' OR d.file_name LIKE '%.yaml' OR d.file_name LIKE '%.json'",
+            label = "all config",
+        )
+    }
+
+    private fun assertNoSecret(
+        sql: String,
+        label: String,
+    ) {
+        val rows =
+            R2dbcTestSupport.withConnection { conn ->
+                conn.query(sql) { row, _ ->
+                    (row.get("chunk_text", String::class.java)!!) to (row.get("file_name", String::class.java)!!)
                 }
-                assert(findings.isEmpty()) {
-                    "Found ${findings.size} unmasked sensitive value(s) across all config chunks:\n${findings.joinToString("\n")}"
-                }
-                log.info("All config chunks verified — zero unmasked sensitive values in pgvector")
             }
+        val findings =
+            rows.flatMap { (text, fileName) ->
+                knownSecrets[fileName]
+                    .orEmpty()
+                    .filter { secret -> secret.length > 3 && text.contains(secret) }
+                    .map { secret -> "$fileName: found unmasked secret '${secret.take(12)}...' in chunk" }
+            }
+        assert(findings.isEmpty()) {
+            "Found ${findings.size} unmasked secret(s) in $label chunks:\n${findings.joinToString("\n")}"
         }
+        log.info("All $label chunks verified — zero unmasked secrets")
     }
 }
