@@ -2,7 +2,7 @@
 :session: 296
 :date: 2026-12-19
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-295 — **GBL-034 US-2/3** : store code-index R2DBC (`CodeIndexStore` + `CodeIndexStatements`), façade `VectorStore` sans JDBC, `ChunkTokenizer` déplacé ; 0 `java.sql` en prod ; tests ciblés + ktlint VERTS. Reste US-4→7.
+:etat: ✅ S-295 — **GBL-034 US-2/3** : store code-index R2DBC (`CodeIndexStore` + `CodeIndexStatements`), façade `VectorStore` sans JDBC, `ChunkTokenizer` déplacé ; 0 `java.sql` en prod ; tests ciblés + ktlint VERTS ; CI **50497381717** verte. Reste US-4→7.
 
 == Mission S-296 — GBL-034 R2DBC-ONLY
 

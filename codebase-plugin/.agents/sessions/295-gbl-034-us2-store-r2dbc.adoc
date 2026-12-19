@@ -48,3 +48,10 @@ casser les appelants ni changer les tables (`documents` / `chunks`).
 * US-5 : suppression de la façade/du constructeur historique et du POM JDBC.
 * US-6 : BOM `postgresql-jdbc` + arbitrage jhipster.
 * US-7 : ADR + activation de `verifyNoJdbc` chez les consommateurs.
+
+== Preuve CI
+
+Run `50497381717` **VERT** (dont Unit Tests, 7 shards BDD, Fast Tests) après
+alignement du pin BOM central `0.0.248 → 0.0.251` exigé par
+`CodebasePluginPublicationTest`. Le premier run `50496718975` avait révélé la
+dette (pin `0.0.248` + un nmcp transient sur le shard vibecoding).

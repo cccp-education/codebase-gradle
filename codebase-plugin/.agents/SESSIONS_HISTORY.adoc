@@ -633,3 +633,5 @@ Rapport `.agents/sessions/290-hygiene-asciidoc.adoc`.
 [2026-12-19] Session 294 — **Re-pin catalogue/BOM 0.0.251** (train bakery 0.0.85) : `workspace-catalog` et `workspace-bom` 0.0.250 → 0.0.251 ; `help` VERT ; aucun code modifié. Rapport `.agents/sessions/294-catalog-0.0.251.adoc`.
 
 [2026-12-19] Session 295 — **GBL-034 US-2/3** : store code-index porté en R2DBC (`CodeIndexStore` + `CodeIndexStatements`, tables `documents`/`chunks` conservées), façade `codebase.rag.VectorStore` sans JDBC, `ChunkTokenizer` déplacé dans `codebase.store` ; prod sans `java.sql`/`DriverManager`/`jdbc:postgresql` ; tests ciblés (CodeIndexStore, VectorStore, EmbeddingPipeline, VectorQueryService) + ktlint VERTS. Reste US-4→7. Rapport `.agents/sessions/295-gbl-034-us2-store-r2dbc.adoc`.
+
+[2026-12-19] Session 295 (suite) — **CI verte `50497381717`** (Unit + 7 shards BDD + Fast) pour GBL-034 US-2/3 ; le pin BOM central `0.0.248 → 0.0.251` a été réaligné (garde `CodebasePluginPublicationTest`).
