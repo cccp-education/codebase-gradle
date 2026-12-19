@@ -1,8 +1,8 @@
 = Prompt de Reprise — Codebase (Queens N1) — Session 292 TERMINÉE → 293
-:session: 293
-:date: 2026-12-18
+:session: 295
+:date: 2026-12-19
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-292 — **port du correctif issue #5** : plus de `kotlin-stdlib`/BOM publiés (stdlib `compileOnly`, BOM build-time only, stdlib `graphify-plugin` exclu). Reproduction consommateur Gradle 9.9.4/Kotlin 2.4.21 verte (`help`). CI `test.yml` `50219037861` verte. ⚠️ Release `0.0.19` **bloquée** : train MEMPHIS indisponible (`workspaceBump`/`workspaceNextVersion` absents, conventions `0.0.48/49` 404).
+:etat: ✅ S-294 — re-pin catalogue/BOM 0.0.251 (train bakery 0.0.85) ; `help` VERT ; aucune publication.
 
 == Session 292 — Port #5 (frontière stdlib/BOM)
 

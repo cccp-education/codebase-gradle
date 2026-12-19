@@ -1382,3 +1382,5 @@ double compte)._
 | ✅ S-226 — job `unit` dans `cccp-ci-base@sha256:4722…` via `ci/run.sh test`, socket Docker monté (testcontainers/pgvector), run `43496396273` **VERT**. Garde `CodebaseCiOllamaDecouplingTest` aligné sur le contrat. `unit-ollama` + 7 shards BDD restent sur l'hôte.
 |===
 
+
+* [x] Re-pin catalogue/BOM `0.0.251` (train bakery `0.0.85`) — ✅ S-294.

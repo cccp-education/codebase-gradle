@@ -1,4 +1,5 @@
 =Dérouler = INDEX — Codebase Gradle
+_Derniere mise a jour_ : 2026-12-19 — Session 294 — Re-pin catalogue 0.0.251 (train bakery 0.0.85) ; `help` VERT. Rapport `.agents/sessions/294-catalog-0.0.251.adoc`._
 
 :toc: left
 :icons: font
