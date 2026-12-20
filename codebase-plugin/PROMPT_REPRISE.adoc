@@ -1,59 +1,24 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 285
-:session: 293
-:borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO)
-:session_precedente: 284 — CNV-17 JitPack canal unique ✅
-:session_pre_precedente: 283 — catalogue JitPack + plateforme BOM découplée ✅
+= Prompt de Reprise — Codebase (Queens N1)
+:session: 298
+:date: 2026-12-19
+:etat: ✅ S-297 — GBL-034 US-5 : façade `VectorStore` supprimée, POM sans JDBC, ADR PostgreSQL=R2DBC ; CI `50521053891` verte. Reste US-7 activation (train conventions).
 
-== Session 284 (TERMINÉE) — CNV-17 : JitPack canal unique
+Ce fichier est un **pointeur**. Document opératoire :
+**`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-* Décision pilote S-045 : JitPack = canal **unique** des artefacts publics
-  (`foundry/private/**` et `office/**` exclus) — un artefact = un canal = un nom
-  = une version.
-* Contrats N0 au groupe JitPack
-  `com.github.cccp-education.workspace-bom:*:0.0.136` ; plateforme BOM JitPack
-  `0.0.136` ; version injectée `ws.versions.workspace.bom` (fin du littéral
-  `0.0.115`) ; `VersionCatalogTransitiveVersionsTest` accepte le groupe JitPack.
-* Correctif ktlint (`chain-method-continuation`).
-* **CI verte** : `CI` `43474986941` + `OCR` `43474986955` (commit `e74fb11`).
-* Rapport `.agents/sessions/284-cnv-17-jitpack-channel.adoc`.
+== Résumé S-297
 
-== Mission Session 285 — à la demande du pilote
+* `codebase.rag.VectorStore` supprimé ; appelants/tests sur `CodeIndexStore`
+  (`fromUrl`, `*Blocking`), `VectorStoreTest` → `CodeIndexStoreBehaviorTest`.
+* POM `0.0.19` sans `langchain4j-pgvector`/`postgresql-jdbc`/testcontainers ;
+  seul `r2dbc-postgresql`.
+* ADR racine `ADR_GBL_034_POSTGRESQL_R2DBC.adoc`.
+* Preuves : `compile`, `ktlint`, `publishToMavenLocal` VERTS ; CI `50521053891` ;
+  `rg 'java.sql|DriverManager|jdbc:postgresql' src/` = 0.
+* Rapport `.agents/sessions/297-gbl-034-us5-no-jdbc.adoc`.
 
-Aucune US ouverte. Candidats (maintenance, sans publication) :
+== Prochaine session (298)
 
-. **GBL-013-4** — migrer ce dépôt sur l'image `cccp-ci-base` + `ci/run.sh <job>`
-  (vague 1 de l'EPIC racine portabilité CI).
-. **Repin N0** quand `workspace-bom` évoluera : le catalogue `ws` (JitPack,
-  `0.0.136`) est la source unique ; garde `CodebasePluginPublicationTest`.
-. Tout autre item à la demande explicite du pilote.
-
-== Contexte technique
-
-* Build autonome : `cd codebase-plugin && ./gradlew ...` (JDK 25).
-* Version locale **0.0.18** (artefact JitPack `0.0.18`). Conventions 0.0.17.
-* N0 : `workspace-bom 0.0.136` (JitPack). Canal public = **JitPack uniquement**
-  (Central/Portal désactivés pour `foundry/public/**`).
-* **EPICs TERMINÉS** : CB-PAGE-PROVENANCE 5/5, CDX-OCR-CONTRACTS, CDX-RAG-SOCLE,
-  FT-PIPELINE 7/7, KOOG-PIPELINE-DEDUP, OCR-QUALITY 4/4.
-* CI codebase verte (référence S-284, correctif ktlint inclus).
-
-== Règles absolues
-
-* Baby-step TDD/BDD/DDD strict (RED → GREEN → REFACTOR), 1 fichier à la fois.
-* **Local = Build, Tests = CI** : compiler/builder en local seulement ;
-  `test`/`cucumberTest`/`check` s'exécutent en CI après push.
-* Git autorisé — zéro secret commité. Publication = JitPack (CNV-17) ;
-  `foundry/private/**` et `office/**` restent hors périmètre.
-* Vérifier le working tree avant toute mission (`git status`).
-
-== References
-
-* `.agents/sessions/284-cnv-17-jitpack-channel.adoc`
-* `conventions-gradle/conventions-plugin/.agents/CADRAGE_EPIC_CNV_17_JITPACK_PRIMARY.adoc`
-* `.agents/BACKLOG.adoc` (§ GBL-013-4, US ouverte)
-* `.agents/sessions/283-jitpack-catalog-platform-split.adoc`
-
-== Clôture S-293 — Re-pin catalogue 0.0.250
-
-Catalogue/BOM 0.0.250 adoptés ; compileKotlin VERT.
-Rapport : `.agents/sessions/293-catalog-0.0.250.adoc`.
+GBL-034 US-7 : après release conventions `0.0.50` (`build.jdbc`), re-pin et
+activer `jdbcConventions { enabled = true }`. Détail :
+`.agents/PROMPT_REPRISE.adoc`.
