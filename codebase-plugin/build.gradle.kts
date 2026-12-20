@@ -14,10 +14,12 @@ plugins {
     `java-library`
     id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0"
     id("org.jetbrains.kotlinx.kover") version "0.9.8"
-    id("education.cccp.build.gradle-plugin") version "0.0.32"
+    id("education.cccp.build.gradle-plugin") version "0.0.50"
     id("com.gradle.plugin-publish") version "2.2.1"
-    id("education.cccp.build.publishing") version "0.0.32"
-    id("education.cccp.build.lint") version "0.0.32"
+    id("education.cccp.build.publishing") version "0.0.50"
+    id("education.cccp.build.lint") version "0.0.50"
+    // GBL-034 US-7 — PostgreSQL access is R2DBC-only (ADR_GBL_034).
+    id("education.cccp.build.jdbc") version "0.0.50"
     // Self-application (dogfooding) — pinned to the *real* published version.
     // Single source: `gradle/libs.versions.toml` `codebase-plugin` (guard
     // `CodebasePluginPublicationTest`).
@@ -31,6 +33,13 @@ publishingConventions {
     pomName = "Codebase Plugin"
     pomDescription =
         "Codebase RAG — indexes project source files into pgvector, exposes composite context augmentation, anonymization, benchmark, and STIMULUS cascade tasks."
+}
+
+// GBL-034 US-7 — the JDBC guard is enabled here first: codebase is the
+// reference R2DBC-only borough (US-5 removed the JDBC facade). `verifyNoJdbc`
+// is then wired to `check`, so the boundary is proven by the CI gate.
+jdbcConventions {
+    enabled = true
 }
 
 publishing {
