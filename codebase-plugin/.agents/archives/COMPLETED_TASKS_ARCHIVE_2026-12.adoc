@@ -59,3 +59,9 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 
 * Pins `education.cccp.build.*` → `0.0.25` ; config manuelle redondante supprimée.
 * `help` + ktlint VERTS ; CI poussée. Rapport `codebase-gradle/codebase-plugin/.agents/sessions/288-conventions-adoption.adoc`.
+
+== Session 298 — 2026-12-20 — GBL-034 US-7 : `verifyNoJdbc` actif
+
+* `conventions 0.0.32 → 0.0.50`, convention `education.cccp.build.jdbc`, `jdbcConventions { enabled = true }`.
+* Garde câblée à `check` ⇒ bloquante en CI ; `compileKotlin` + `verifyNoJdbc` VERTS ; CI `50653960552` verte.
+* Rapport `.agents/sessions/298-gbl-034-us7-verify-no-jdbc.adoc`.

@@ -1,0 +1,39 @@
+= Session 298 — GBL-034 US-7 : `verifyNoJdbc` activé et prouvé en CI
+
+:date: 2026-12-20
+:epic: GBL-034 (PostgreSQL = R2DBC only)
+:statut: ✅ garde active sur `codebase`, CI verte
+
+== Mission
+
+Après la release `conventions 0.0.50` (convention `education.cccp.build.jdbc`),
+re-pinner et activer `jdbcConventions { enabled = true }` dans `codebase`, puis
+prouver `verifyNoJdbc` en CI.
+
+== Fait
+
+* `codebase-plugin/build.gradle.kts` : `build.gradle-plugin`, `build.publishing`
+  et `build.lint` passés de `0.0.32` à `0.0.50` ; ajout de
+  `education.cccp.build.jdbc` `0.0.50` + bloc `jdbcConventions { enabled = true }`.
+  La garde est alors câblée à `check` (opt-in), donc **bloquante en CI**.
+* Vérifications locales (Local = Build) : `compileKotlin` VERT ;
+  `verifyNoJdbc` VERT (le périmètre `src/` est R2DBC-only depuis US-5).
+* CI : `test.yml` `50653960552` — Fast, Unit, Unit-Ollama, 6/7 shards BDD verts ;
+  `BDD · core-misc` a échoué sur une résolution transitoire du plugin
+  `com.gradleup.nmcp.settings:1.5.0` (Plugin Portal), **re-run ciblé** →
+  **succès** (même commit `f5b5af6`).
+
+== Pourquoi c'est une preuve
+
+`verifyNoJdbc` est câblé à `check` **seulement** quand `enabled = true` ; la CI
+exécute `check` (job `Fast Tests` + suite), donc une régression JDBC fera échouer
+le gate. La garde scanne `src/main|test|functionalTest` (`**/*.kt`, `**/*.java`)
+pour `java.sql`, `javax.sql`, `DriverManager`, `jdbc:postgresql`, `org.postgresql`.
+
+== Reste
+
+* Rollout de la garde aux autres consommateurs après migration (jhipster :
+  `assistant` est déjà sans JDBC/pgvector depuis S-440, `persistence` est un
+  plugin JHipster tiers — session dédiée).
+* `conventions 0.0.50` reste le pin de `codebase` (0.0.51 est une corrective
+  train, sans impact sur cette garde) ; re-pin à la prochaine vague.

@@ -1,15 +1,15 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 297 TERMINÉE → 298
-:session: 298
-:date: 2026-12-19
+= Prompt de Reprise — Codebase (Queens N1) — Session 298 TERMINÉE → 299
+:session: 299
+:date: 2026-12-20
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-297 — **GBL-034 US-5** : façade `VectorStore` supprimée, appelants/tests sur `CodeIndexStore`, POM sans JDBC/pgvector ; ADR PostgreSQL=R2DBC livrée ; **CI 50521053891** verte. Reste US-7 activation (train conventions).
+:etat: ✅ S-298 — **GBL-034 US-7** : `conventions 0.0.32 → 0.0.50`, `education.cccp.build.jdbc` appliqué, `jdbcConventions { enabled = true }` (garde câblée à `check`) ; **CI 50653960552 verte** (re-run du shard `core-misc` après flake Plugin Portal).
 
-== Mission S-298
+== Mission S-299
 
-. **GBL-034 US-7** : après le train qui publie `conventions` avec
-   `education.cccp.build.jdbc`, re-pin codebase, appliquer
-   `jdbcConventions { enabled = true }` et prouver `verifyNoJdbc` en CI.
-. **Maintenance** : le POM 0.0.19 a changé de surface (dépendances retirées) ⇒
+. **GBL-034 US-7 (suite)** : re-pin `conventions 0.0.52` à la prochaine vague,
+   puis activer `jdbcConventions` chez les consommateurs migrés (jhipster
+   `persistence` = session dédiée).
+. **Maintenance** : le POM `0.0.19` a changé de surface (dépendances retirées) ⇒
    candidat train MEMPHIS ; ne pas publier hors train (GBL-017 D12).
 . Aucun bump de version par session ; surveiller la CI `codebase` et le guard
    `CodebasePluginPublicationTest`.
@@ -24,7 +24,8 @@
   `ADR_GBL_034_POSTGRESQL_R2DBC.adoc`.
 * US-6 ✅ MEMPHIS S-440 : BOM/catalogue sans `postgresql-jdbc` (2 projections +
   READMEs) ; jhipster `assistant` sans JDBC/pgvector (placeholder SNAPSHOT).
-* US-7 : ADR ✅ ; activation différée (release conventions + re-pin).
+* US-7 ✅ S-298 : ADR + `conventions 0.0.50` + `jdbcConventions { enabled = true }`
+  câblé à `check` ; `verifyNoJdbc` VERT localement et en CI.
 
 == Preuves S-297
 
