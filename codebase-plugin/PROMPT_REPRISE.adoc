@@ -1,24 +1,25 @@
 = Prompt de Reprise — Codebase (Queens N1)
-:session: 298
-:date: 2026-12-19
-:etat: ✅ S-297 — GBL-034 US-5 : façade `VectorStore` supprimée, POM sans JDBC, ADR PostgreSQL=R2DBC ; CI `50521053891` verte. Reste US-7 activation (train conventions).
+:session: 299
+:date: 2026-12-28
+:etat: ✅ S-299 — CB-I18N-SAFETY 3/4 US : `TranslationSafetyWrapper` + câblage `LlmTranslator` + `ResilientTranslationService` ; unit + BDD `@translation_safety`. Reste CB-SAFE-4 adoption N2 (document `DOC-OUT-3`).
 
 Ce fichier est un **pointeur**. Document opératoire :
 **`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-== Résumé S-297
+== Résumé S-299
 
-* `codebase.rag.VectorStore` supprimé ; appelants/tests sur `CodeIndexStore`
-  (`fromUrl`, `*Blocking`), `VectorStoreTest` → `CodeIndexStoreBehaviorTest`.
-* POM `0.0.19` sans `langchain4j-pgvector`/`postgresql-jdbc`/testcontainers ;
-  seul `r2dbc-postgresql`.
-* ADR racine `ADR_GBL_034_POSTGRESQL_R2DBC.adoc`.
-* Preuves : `compile`, `ktlint`, `publishToMavenLocal` VERTS ; CI `50521053891` ;
-  `rg 'java.sql|DriverManager|jdbc:postgresql' src/` = 0.
-* Rapport `.agents/sessions/297-gbl-034-us5-no-jdbc.adoc`.
+* `TranslationSafetyVerdict` / `TranslationSafetyReason` (6 codes) +
+  `TranslationSafetyWrapper` (pur : refus, langue, placeholder, troncature,
+  `PreserveRule` N0).
+* `LlmTranslator.guardOutput` : rejet → `TranslationResult.Failure`.
+* `TranslationRetryPolicy(1..5)` + `ResilientTranslationService` (retry borné).
+* Unit 13 + 5 + 2 UT ; BDD `@translation_safety` 6 scénarios
+  (`cucumberTestTranslationSafety`, shard CI `session-protocol`).
+* Preuves : compiles + `ktlintCheck` + `publishToMavenLocal` VERTS ; CI à
+  consigner.
+* Rapport `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`.
 
-== Prochaine session (298)
+== Prochaine session (300)
 
-GBL-034 US-7 : après release conventions `0.0.50` (`build.jdbc`), re-pin et
-activer `jdbcConventions { enabled = true }`. Détail :
-`.agents/PROMPT_REPRISE.adoc`.
+CB-SAFE-4 adoption N2 = **document** `DOC-OUT-3` (statut réel `PENDING`), puis
+`DOC-OUT-4`. Détail : `.agents/PROMPT_REPRISE.adoc`.

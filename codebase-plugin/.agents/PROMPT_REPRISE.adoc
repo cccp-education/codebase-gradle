@@ -1,48 +1,49 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 298 TERMINÉE → 299
-:session: 299
-:date: 2026-12-20
+= Prompt de Reprise — Codebase (Queens N1) — Session 299 TERMINÉE → 300
+:session: 300
+:date: 2026-12-28
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-298 — **GBL-034 US-7** : `conventions 0.0.32 → 0.0.50`, `education.cccp.build.jdbc` appliqué, `jdbcConventions { enabled = true }` (garde câblée à `check`) ; **CI 50653960552 verte** (re-run du shard `core-misc` après flake Plugin Portal).
+:etat: ✅ S-299 — **CB-I18N-SAFETY 3/4 US** : `TranslationSafetyWrapper` + câblage `LlmTranslator` + `ResilientTranslationService` ; unit + BDD `@translation_safety` ; CI à confirmer.
 
-== Mission S-299
+== Mission S-300
 
+. **CB-SAFE-4 (suite)** : l'adoption N2 appartient à **document** (`DOC-OUT-3` :
+   brancher le verdict `TranslationSafetyWrapper` sur les 3 chemins d'écriture
+   → statut réel `PENDING`/`TRANSLATED`, jamais de faux vert). Côté codebase,
+   vérifier que la surface N1 (`codebase.i18n.*`) est consommable par document
+   (dépendance `codebase-plugin` 0.0.19 mavenLocal/CI) et préparer le train MEMPHIS
+   (surface publique élargie : `TranslationSafetyVerdict`, `TranslationSafetyReason`,
+   `TranslationSafetyWrapper`, `TranslationRetryPolicy`, `ResilientTranslationService`).
 . **GBL-034 US-7 (suite)** : re-pin `conventions 0.0.52` à la prochaine vague,
-   puis activer `jdbcConventions` chez les consommateurs migrés (jhipster
+   activer `jdbcConventions` chez les autres consommateurs migrés (jhipster
    `persistence` = session dédiée).
-. **Maintenance** : le POM `0.0.19` a changé de surface (dépendances retirées) ⇒
-   candidat train MEMPHIS ; ne pas publier hors train (GBL-017 D12).
 . Aucun bump de version par session ; surveiller la CI `codebase` et le guard
    `CodebasePluginPublicationTest`.
 
-== État GBL-034
+== État CB-I18N-SAFETY
 
-* US-0 cadrage ✅ ; US-1 garde `verifyNoJdbc` opt-in côté conventions (S-088).
-* US-2/3 ✅ S-295 : `CodeIndexStore`/`CodeIndexStatements` R2DBC, façade sans JDBC.
-* US-4 ✅ S-296 : tests Cucumber + fixture en R2DBC.
-* US-5 ✅ S-297 : façade supprimée, `CodeIndexStore.fromUrl`, POM sans
-  `langchain4j-pgvector`/`postgresql-jdbc`/testcontainers ; ADR racine
-  `ADR_GBL_034_POSTGRESQL_R2DBC.adoc`.
-* US-6 ✅ MEMPHIS S-440 : BOM/catalogue sans `postgresql-jdbc` (2 projections +
-  READMEs) ; jhipster `assistant` sans JDBC/pgvector (placeholder SNAPSHOT).
-* US-7 ✅ S-298 : ADR + `conventions 0.0.50` + `jdbcConventions { enabled = true }`
-  câblé à `check` ; `verifyNoJdbc` VERT localement et en CI.
+* CB-SAFE-1 ✅ S-299 : `TranslationSafetyVerdict`/`TranslationSafetyReason` (6
+  codes) + `TranslationSafetyWrapper` (`check`/`guard`, pur, zéro I/O).
+* CB-SAFE-2 ✅ S-299 : `LlmTranslator.guardOutput` (rejet → `Failure`
+  `translation safety [code]`).
+* CB-SAFE-3 ✅ S-299 : `TranslationRetryPolicy(1..5)` + `ResilientTranslationService`.
+* CB-SAFE-4 🟡 partiel S-299 : unit 13+5+2 UT + BDD `@translation_safety` 6
+  scénarios ; **reste adoption N2 document (`DOC-OUT-3`)**.
 
-== Preuves S-297
+== Preuves S-299
 
-* `compileKotlin`/`compileTestKotlin`, `ktlintCheck`, `publishToMavenLocal` VERTS.
-* POM 0.0.19 : seul `org.postgresql:r2dbc-postgresql` (R2DBC), 0 JDBC.
-* `rg 'java.sql|DriverManager|jdbc:postgresql|org.postgresql.' src/` = 0.
-* CI `50521053891` verte (Fast, Unit, 7 shards BDD, OCR).
-* Rapport `.agents/sessions/297-gbl-034-us5-no-jdbc.adoc`.
+* `compileKotlin` / `compileTestKotlin` / `ktlintCheck` / `publishToMavenLocal`
+  VERTS (1m 28s).
+* CI `test.yml` (`workflow_dispatch`) : à déclencher / consigner.
+* Rapport `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`.
 
 == Contexte technique
 
 * Build autonome : `cd codebase-plugin && ./gradlew …` (JDK 25).
-* Version locale **0.0.19** ; conventions **0.0.32** ; BOM/catalogue Central
+* Version locale **0.0.19** ; conventions **0.0.50** ; BOM/catalogue Central
   `0.0.251`, JitPack `0.0.136`.
-* Deux stores : `CodeIndexStore` (code source) et `RagVectorStore` (corpus).
-* CI `test.yml` : `fast-tests` ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) →
-  `publish` (tags). Déclenchement **manuel** (`gh workflow run`).
+* CI `test.yml` : `fast-tests` (inclut `cucumberTestTranslationSafety` timeout 8)
+  ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) → `publish` (tags). Déclenchement
+  **manuel** (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
 
 == Règles absolues
 
@@ -54,7 +55,5 @@
 
 == Références
 
-* `.agents/sessions/295-gbl-034-us2-store-r2dbc.adoc`
-* `.agents/sessions/296-gbl-034-us4-tests-r2dbc.adoc`
-* `.agents/sessions/297-gbl-034-us5-no-jdbc.adoc`
-* `ADR_GBL_034_POSTGRESQL_R2DBC.adoc` (racine)
+* `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`
+* `.agents/sessions/298-gbl-034-us7-verify-no-jdbc.adoc`

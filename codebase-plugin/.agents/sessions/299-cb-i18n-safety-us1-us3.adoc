@@ -1,0 +1,68 @@
+= Session 299 — CB-I18N-SAFETY : TranslationSafetyWrapper + câblage LlmTranslator + retry borné
+
+*Date* : 2026-12-28
+*Borough* : Queens — codebase-gradle (N1)
+*Type* : feat (CB-SAFE-1/2/3) + preuve unit/BDD (CB-SAFE-4 partiel) — zéro bump
+
+== Contexte
+
+Déblocage de `DOC-I18N-OUTPUT` (document-gradle) : `DOC-OUT-3` attendait
+`CB-I18N-SAFETY` (codebase N1). Livraison du wrapper pur de validation de sortie
+LLM, de son câblage dans `LlmTranslator` (TRAD) et d'une politique de retry borné
+réutilisable, avec preuves unit + BDD.
+
+== Livré (baby-step DDD/TDD/BDD)
+
+* *CB-SAFE-1* — `codebase.i18n.TranslationSafetyVerdict`
+  (`TranslationSafetyReason` : `EMPTY_OUTPUT`, `REFUSAL`, `LANGUAGE_MISMATCH`,
+  `PLACEHOLDER_MISSING`, `TRUNCATED`, `PRESERVE_RULE_VIOLATION` ; verdict sealed
+  `Safe` / `Rejected(reason, detail)`) + `TranslationSafetyWrapper` (objet pur,
+  zéro I/O, zéro logging Gradle) :
+  - refus LLM mesurés (FR/EN/ES/DE/IT) ;
+  - langue source résiduelle (profils `fr`/`en` par mots-outils ≥ 0,30 ; scripts
+    non latins `ar fa ur zh ko ru hi bn th el` exigés en sortie) ;
+  - placeholder perdu (`@@PRESERVE_n@@`, `__PLT_n__`) ;
+  - troncature (backticks non balancés, ratio de longueur < 0,35 sur langues
+    latines, source ≥ 40 caractères) ;
+  - violation `PreserveRule` N0 (`PreserveCatalog.mask` — macro, fence/anchor,
+    attribut, code inline, URL) ;
+  - `guard(request, translatedText)` : `Rejected` → `TranslationResult.Failure`
+    `translation safety [<code>]: <detail>`.
+* *CB-SAFE-2* — `LlmTranslator.guardOutput` : chaque réponse passe le wrapper ;
+  un `Rejected` devient `TranslationResult.Failure` (plus jamais un succès).
+* *CB-SAFE-3* — `TranslationRetryPolicy(maxAttempts = 2, borné 1..5)` +
+  `ResilientTranslationService` (décorateur `TranslationService` : retry borné
+  sur `Failure`, retourne le dernier échec tel quel — jamais de faux succès ;
+  réutilisable par document/bakery/plantuml).
+* *CB-SAFE-4 (partiel)* — unit : `TranslationSafetyWrapperTest` (13 tests),
+  `ResilientTranslationServiceTest` (5 tests), `LlmTranslatorTest` +2 (refus,
+  langue) ; BDD `translation_safety.feature` `@translation_safety` (6 scénarios)
+  + `TranslationSafetyCucumberRunner` + `cucumberTestTranslationSafety`
+  (timeout 8 → tourne dans `testFast`) + feature ajoutée au shard CI
+  `session-protocol` (partition gardée par `CodebaseCucumberShardCoverageTest`).
+
+Reste CB-SAFE-4 : **adoption prouvée par un N2** → session suivante document
+`DOC-OUT-3` (statut réel de sortie → `PENDING`, branchement du verdict sur les
+3 chemins d'écriture).
+
+== Vérifications locales (Local = Build, sans tests)
+
+[source,shell]
+----
+cd codebase-plugin
+./gradlew compileKotlin compileTestKotlin ktlintCheck publishToMavenLocal \
+  --no-daemon --console=plain
+# BUILD SUCCESSFUL in 1m 28s
+----
+
+* `publishToMavenLocal` VERT (Règle 0). Aucun fichier lock/verification modifié.
+* Zéro secret. Version inchangée (`0.0.19`) — aucune publication.
+* Preuve CI : `test.yml` (`workflow_dispatch`) sur le commit poussé.
+
+== Suivi
+
+* Session suivante (document, New Orleans) : `DOC-OUT-3` — consommer
+  `TranslationSafetyWrapper` (raison pour marquer `PENDING`) + `ResilientTranslationService`
+  dans l'adapter d'Ollama de document ; puis `DOC-OUT-4`.
+* Version codebase `0.0.19` : surface publique élargie (nouveaux types N1) →
+  candidat train MEMPHIS à la prochaine vague de release.
