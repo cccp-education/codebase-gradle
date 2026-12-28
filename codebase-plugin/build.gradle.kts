@@ -65,8 +65,8 @@ dependencies {
     // build-time only; every dependency above is explicitly versioned, so the
     // published POM stays valid without importing the platform.
     if (centralChannel) {
-        compileOnly(platform("education.cccp:workspace-bom:0.0.251"))
-        testImplementation(platform("education.cccp:workspace-bom:0.0.251"))
+        compileOnly(platform("education.cccp:workspace-bom:0.0.265"))
+        testImplementation(platform("education.cccp:workspace-bom:0.0.265"))
     } else {
         compileOnly(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
         testImplementation(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
