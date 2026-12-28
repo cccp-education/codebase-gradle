@@ -7,6 +7,11 @@
   `postgresql-jdbc`/`langchain4j-pgvector`/testcontainers (S-297).
 * [x] **GBL-034 US-6** : BOM/catalogue sans `postgresql-jdbc` + jhipster sans
   JDBC (S-440 MEMPHIS ; CI `50522690683` verte).
-* [ ] **GBL-034 US-7** : ADR ✅ (`ADR_GBL_034_POSTGRESQL_R2DBC.adoc`) ; reste la
-  release conventions `build.jdbc` + activation `verifyNoJdbc` chez les
-  consommateurs (train).
+* [x] **GBL-034 US-7** : ADR ✅ (`ADR_GBL_034_POSTGRESQL_R2DBC.adoc`) ; release
+  conventions `build.jdbc` ✅ + `jdbcConventions { enabled = true }` / `verifyNoJdbc`
+  câblé à `check` (S-298) ; reste activation chez les autres consommateurs (train).
+* [x] **CB-I18N-SAFETY CB-SAFE-1/2/3** : `TranslationSafetyWrapper` +
+  `TranslationSafetyVerdict`, câblage `LlmTranslator`, `TranslationRetryPolicy` +
+  `ResilientTranslationService`, unit + BDD `@translation_safety` (S-299).
+* [ ] **CB-I18N-SAFETY CB-SAFE-4** : adoption N2 prouvée — document `DOC-OUT-3`
+  (brancher le verdict safety sur les 3 chemins d'écriture → `PENDING`).

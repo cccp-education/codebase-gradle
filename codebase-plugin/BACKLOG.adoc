@@ -1007,7 +1007,7 @@ un borough en exprime le besoin.
 
 '''
 
-== 🟡 EPIC CB-I18N-SAFETY — Validation de sortie LLM partagée (N1) (CADRÉ S-077, revue i18n S-263)
+== 🟡 EPIC CB-I18N-SAFETY — Validation de sortie LLM partagée (N1) (CADRÉ S-077, revue i18n S-263) — 3/4 US (S-299)
 
 *Source* : revue externe `foundry/public/bakery-gradle/bakery-plugin/.agents/i18n_review.adoc`
 (S-263) ; mesure cheroliv.com S-077 (`language-refusal` 124, `wrong-script` 35,
@@ -1036,31 +1036,33 @@ Gradle) ; les N2 l'appellent dans leurs adapters. Le contrat N0
   LLM, placeholder non restitué, sortie vide/tronquée, règle `PreserveRule`
   violée ; aucun logging Gradle, aucune I/O
 | 3
-| 🟡 À FAIRE
+| ✅ S-299 — `TranslationSafetyVerdict` (`TranslationSafetyReason` 6 codes) + `TranslationSafetyWrapper.check/guard` ; 13 UT `TranslationSafetyWrapperTest`
 
 | CB-SAFE-2
 | **Câblage `LlmTranslator` (TRAD)** — le wrapper s'applique à chaque réponse ;
   un `Rejected` devient `TranslationResult.Failure` (le fallback silencieux
   FR de S-052/S-063 reste interdit)
 | 2
-| 🟡 À FAIRE
+| ✅ S-299 — `LlmTranslator.guardOutput` (rejet → `Failure` `translation safety [code]`, log warn) ; +2 UT `LlmTranslatorTest`
 
 | CB-SAFE-3
 | **Résilience partagée** — politique de retry borné + dégradation explicite
   (jamais de faux `TRANSLATED`) réutilisable par bakery/document/plantuml ;
   le candidat `LLM-RESILIENCE` capsule reste capsule-scoped (S-162)
 | 2
-| 🟡 À FAIRE
+| ✅ S-299 — `TranslationRetryPolicy(maxAttempts 1..5)` + `ResilientTranslationService` (retry borné, dernier échec retourné tel quel) ; 5 UT
 
 | CB-SAFE-4
 | **Preuve** — unit (refus, langue, placeholder, troncature, preserve) + BDD
   `@translation-safety` + adoption prouvée par au moins un N2 (document ou site)
 | 1
-| 🟡 À FAIRE
+| 🟡 PARTIEL S-299 — unit + BDD `@translation_safety` (6 scénarios, `cucumberTestTranslationSafety`, shard session-protocol) ✅ ; reste **adoption N2** = document `DOC-OUT-3` (session suivante)
 |===
 
-*Total* : 4 US ~8 pts. *Dépend de* : `EPIC TRAD` (✅), `MEM-I18N-PRESERVE` (N0).
+*Total* : 4 US ~8 pts — **3/4 US livrées S-299** ; reste CB-SAFE-4 adoption N2
+(document `DOC-OUT-3`). *Dépend de* : `EPIC TRAD` (✅), `MEM-I18N-PRESERVE` (N0).
 *Doc* : `.agents/i18n_review.adoc` (S-263), `CADRAGE_EPIC_GBL_010_ARBRE_TRADUCTION_SITE.adoc`.
+*Rapport* : `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`.
 
 == EPIC PUB — Publication Maven Central + Plugin Portal
 
