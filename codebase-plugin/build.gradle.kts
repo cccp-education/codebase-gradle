@@ -331,6 +331,12 @@ val cucumberTaskSpecs =
             "Runs Cucumber BDD tests — EPIC TRAD (TranslationService cross-borough) only",
             "codebase.scenarios.EpicTranslationCucumberRunner",
         ),
+        CucumberTaskSpec(
+            "cucumberTestTranslationSafety",
+            "Runs Cucumber BDD tests — CB-I18N-SAFETY (shared translation output validation) only",
+            "codebase.scenarios.TranslationSafetyCucumberRunner",
+            8,
+        ),
         CucumberTaskSpec("cucumberTestEpicV93", "Runs Cucumber BDD tests — EPIC V-9.3 (ScanAgent) only", "codebase.scenarios.EpicV93CucumberRunner"),
         CucumberTaskSpec("cucumberTestEpicV95", "Runs Cucumber BDD tests — EPIC V-9.5 (ChunkValidator) only", "codebase.scenarios.EpicV95CucumberRunner"),
         CucumberTaskSpec(

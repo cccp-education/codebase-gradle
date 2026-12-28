@@ -35,11 +35,38 @@ class LlmTranslator(
             if (cleaned.isBlank()) {
                 TranslationResult.Failure("LLM returned blank response")
             } else {
-                TranslationResult.Success(cleaned)
+                guardOutput(request, cleaned)
             }
         } catch (e: Exception) {
             log.warn("[LlmTranslator] LLM call failed: {}", e.message)
             TranslationResult.Failure(e.message ?: "LLM call failed")
+        }
+    }
+
+    private fun guardOutput(
+        request: TranslationRequest,
+        cleaned: String,
+    ): TranslationResult {
+        val verdict =
+            TranslationSafetyWrapper.check(
+                sourceText = request.sourceText,
+                translatedText = cleaned,
+                sourceLanguage = request.sourceLanguage,
+                targetLanguage = request.targetLanguage,
+            )
+        return when (verdict) {
+            TranslationSafetyVerdict.Safe -> TranslationResult.Success(cleaned)
+            is TranslationSafetyVerdict.Rejected -> {
+                val suffix = if (verdict.detail.isBlank()) "" else ": ${verdict.detail}"
+                val reason = "translation safety [${verdict.reason.code}]$suffix"
+                log.warn(
+                    "[LlmTranslator] rejected {}→{}: {}",
+                    request.sourceLanguage,
+                    request.targetLanguage,
+                    reason,
+                )
+                TranslationResult.Failure(reason)
+            }
         }
     }
 

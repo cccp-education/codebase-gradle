@@ -30,6 +30,7 @@ import org.junit.platform.suite.api.Suite
 @SelectClasspathResource("features/autonomous_session.feature")
 @SelectClasspathResource("features/epic_sld8_llm_service.feature")
 @SelectClasspathResource("features/epic_translation.feature")
+@SelectClasspathResource("features/translation_safety.feature")
 @ConfigurationParameter(
     key = FEATURES_PROPERTY_NAME,
     value =
@@ -37,7 +38,7 @@ import org.junit.platform.suite.api.Suite
             "src/test/features/epic_sp_3_lifecycle.feature,src/test/features/epic_sp_4_e2e.feature," +
             "src/test/features/epic_sp_5_event_stream.feature,src/test/features/epic_sp_6_live_context.feature," +
             "src/test/features/autonomous_session.feature,src/test/features/epic_sld8_llm_service.feature," +
-            "src/test/features/epic_translation.feature",
+            "src/test/features/epic_translation.feature,src/test/features/translation_safety.feature",
 )
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "codebase.scenarios")
 @ConfigurationParameter(

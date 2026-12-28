@@ -81,4 +81,32 @@ class LlmTranslatorTest {
             TranslationRequest("  ", "fr", "en")
         }
     }
+
+    @Test
+    fun `translate LLM refusal yields safety failure`() {
+        val llm =
+            FakeLlmProvider().apply {
+                nextResponse = "I'm sorry, I cannot translate this text."
+            }
+        val translator = LlmTranslator(llm)
+
+        val result = translator.translate(TranslationRequest("Bonjour le monde", "fr", "en"))
+
+        assertIs<TranslationResult.Failure>(result)
+        assertTrue(result.reason.contains("refusal"), "reason should mention refusal: ${result.reason}")
+    }
+
+    @Test
+    fun `translate source-language residue yields safety failure`() {
+        val llm =
+            FakeLlmProvider().apply {
+                nextResponse = "Le chat est dans la maison"
+            }
+        val translator = LlmTranslator(llm)
+
+        val result = translator.translate(TranslationRequest("Le chat dort dans la maison", "fr", "en"))
+
+        assertIs<TranslationResult.Failure>(result)
+        assertTrue(result.reason.contains("language-mismatch"), "reason should mention language-mismatch: ${result.reason}")
+    }
 }
