@@ -57,7 +57,15 @@ cd codebase-plugin
 
 * `publishToMavenLocal` VERT (Règle 0). Aucun fichier lock/verification modifié.
 * Zéro secret. Version inchangée (`0.0.19`) — aucune publication.
-* Preuve CI : `test.yml` (`workflow_dispatch`) sur le commit poussé.
+* Preuve CI : `test.yml` (`workflow_dispatch`) run **`52314134126`** sur le
+  commit `b9fa588` — **conclusion `success`** après re-run ciblé `--failed` du
+  seul job `BDD · epic9` (flake de résolution Plugin Portal
+  `com.gradleup.nmcp.settings:1.5.0`, déjà vu S-298, sans rapport avec le delta).
+  Tous les jobs verts : Fast Tests (incl. `cucumberTestTranslationSafety` 6/6
+  scénarios PASSED), Unit Tests (`TranslationSafetyWrapperTest` +
+  `ResilientTranslationServiceTest` + `LlmTranslatorTest` PASSED), Unit Tests
+  (Ollama), 7 shards BDD (dont `session-protocol` avec `@translation_safety`),
+  Publish skipped.
 
 == Suivi
 

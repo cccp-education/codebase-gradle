@@ -15,8 +15,8 @@ Ce fichier est un **pointeur**. Document opératoire :
 * `TranslationRetryPolicy(1..5)` + `ResilientTranslationService` (retry borné).
 * Unit 13 + 5 + 2 UT ; BDD `@translation_safety` 6 scénarios
   (`cucumberTestTranslationSafety`, shard CI `session-protocol`).
-* Preuves : compiles + `ktlintCheck` + `publishToMavenLocal` VERTS ; CI à
-  consigner.
+* Preuves : compiles + `ktlintCheck` + `publishToMavenLocal` VERTS ; CI
+  `52314134126` verte.
 * Rapport `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`.
 
 == Prochaine session (300)

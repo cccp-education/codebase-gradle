@@ -1,5 +1,19 @@
 = Archive des tâches complétées — Décembre 2026
 
+== Session 299 — 2026-12-28 — CB-I18N-SAFETY (CB-SAFE-1/2/3)
+
+=== Fait
+* `TranslationSafetyVerdict` + `TranslationSafetyWrapper` (pur) : refus, langue,
+  placeholder, troncature, `PreserveRule` N0.
+* `LlmTranslator` câblé (rejet → `TranslationResult.Failure`).
+* `TranslationRetryPolicy` + `ResilientTranslationService` (retry borné).
+* Unit 13 + 5 + 2 UT ; BDD `@translation_safety` 6 scénarios.
+* CI `test.yml` run `52314134126` verte (re-run ciblé flake Plugin Portal).
+
+=== Prochaine session
+* CB-SAFE-4 adoption N2 : document `DOC-OUT-3` (statut `PENDING`) + release/train
+  N1 codebase (nouvelle surface publique).
+
 == Session 297 — 2026-12-19 — GBL-034 US-5 (façade JDBC supprimée)
 
 === Fait

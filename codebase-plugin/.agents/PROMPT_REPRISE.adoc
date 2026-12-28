@@ -2,7 +2,7 @@
 :session: 300
 :date: 2026-12-28
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-299 — **CB-I18N-SAFETY 3/4 US** : `TranslationSafetyWrapper` + câblage `LlmTranslator` + `ResilientTranslationService` ; unit + BDD `@translation_safety` ; CI à confirmer.
+:etat: ✅ S-299 — **CB-I18N-SAFETY 3/4 US** : `TranslationSafetyWrapper` + câblage `LlmTranslator` + `ResilientTranslationService` ; unit + BDD `@translation_safety` ; **CI `52314134126` verte**.
 
 == Mission S-300
 
@@ -33,7 +33,11 @@
 
 * `compileKotlin` / `compileTestKotlin` / `ktlintCheck` / `publishToMavenLocal`
   VERTS (1m 28s).
-* CI `test.yml` (`workflow_dispatch`) : à déclencher / consigner.
+* CI `test.yml` run `52314134126` **verte** (commit `b9fa588` ; re-run ciblé
+  `BDD · epic9` flake Plugin Portal `nmcp.settings 1.5.0` ; BDD 6/6 PASSED).
+* Consommation N2 (document `DOC-OUT-3`) : nécessite la **release N1**
+  (codebase-plugin > 0.0.19 avec `codebase.i18n.TranslationSafetyWrapper`)
+  publiée par train MEMPHIS + ajout de la dépendance dans document.
 * Rapport `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`.
 
 == Contexte technique
