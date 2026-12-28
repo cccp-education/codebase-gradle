@@ -1007,7 +1007,7 @@ un borough en exprime le besoin.
 
 '''
 
-== 🟡 EPIC CB-I18N-SAFETY — Validation de sortie LLM partagée (N1) (CADRÉ S-077, revue i18n S-263) — 3/4 US (S-299)
+== ✅ EPIC CB-I18N-SAFETY — Validation de sortie LLM partagée (N1) (CADRÉ S-077, revue i18n S-263) — 4/4 US TERMINÉ (S-299 + adoption N2 S-342)
 
 *Source* : revue externe `foundry/public/bakery-gradle/bakery-plugin/.agents/i18n_review.adoc`
 (S-263) ; mesure cheroliv.com S-077 (`language-refusal` 124, `wrong-script` 35,
@@ -1056,11 +1056,14 @@ Gradle) ; les N2 l'appellent dans leurs adapters. Le contrat N0
 | **Preuve** — unit (refus, langue, placeholder, troncature, preserve) + BDD
   `@translation-safety` + adoption prouvée par au moins un N2 (document ou site)
 | 1
-| 🟡 PARTIEL S-299 — unit + BDD `@translation_safety` (6 scénarios, `cucumberTestTranslationSafety`, shard session-protocol) ✅ ; reste **adoption N2** = document `DOC-OUT-3` (session suivante)
+| ✅ TERMINÉ (S-299 unit + BDD `@translation_safety` 6 scénarios ; **adoption N2 document S-342** `DOC-OUT-3` : `GuardedTranslationService` + adapters Ollama câblés sur `TranslationSafetyWrapper.guard`, `TranslationSafetyTest` 8 UT dont preuve `PENDING`, CI `52401747889` verte)
 |===
 
-*Total* : 4 US ~8 pts — **3/4 US livrées S-299** ; reste CB-SAFE-4 adoption N2
-(document `DOC-OUT-3`). *Dépend de* : `EPIC TRAD` (✅), `MEM-I18N-PRESERVE` (N0).
+*Total* : 4 US ~8 pts — **4/4 US TERMINÉ** (S-299 + adoption document S-342).
+*Release* : `codebase-plugin 0.0.20` (train MEMPHIS `0.0.265`, tag `v0.0.20`,
+commit `657f1f3`, CI `52394267629` verte, Central bundle `e9084a71…` + Portal,
+propagation 200 ; catalogue/BOM `0.0.265`, lock `03871ae`).
+*Dépend de* : `EPIC TRAD` (✅), `MEM-I18N-PRESERVE` (N0).
 *Doc* : `.agents/i18n_review.adoc` (S-263), `CADRAGE_EPIC_GBL_010_ARBRE_TRADUCTION_SITE.adoc`.
 *Rapport* : `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`.
 

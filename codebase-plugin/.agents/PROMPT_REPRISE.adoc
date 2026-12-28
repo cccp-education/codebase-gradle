@@ -2,20 +2,18 @@
 :session: 300
 :date: 2026-12-28
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-299 — **CB-I18N-SAFETY 3/4 US** : `TranslationSafetyWrapper` + câblage `LlmTranslator` + `ResilientTranslationService` ; unit + BDD `@translation_safety` ; **CI `52314134126` verte**.
+:etat: ✅ S-299 — **CB-I18N-SAFETY 4/4 TERMINÉ** : surface N1 livrée, publiée `codebase-plugin 0.0.20` (train MEMPHIS `0.0.265`), adoptée par document (`DOC-OUT-3`).
 
 == Mission S-300
 
-. **CB-SAFE-4 (suite)** : l'adoption N2 appartient à **document** (`DOC-OUT-3` :
-   brancher le verdict `TranslationSafetyWrapper` sur les 3 chemins d'écriture
-   → statut réel `PENDING`/`TRANSLATED`, jamais de faux vert). Côté codebase,
-   vérifier que la surface N1 (`codebase.i18n.*`) est consommable par document
-   (dépendance `codebase-plugin` 0.0.19 mavenLocal/CI) et préparer le train MEMPHIS
-   (surface publique élargie : `TranslationSafetyVerdict`, `TranslationSafetyReason`,
-   `TranslationSafetyWrapper`, `TranslationRetryPolicy`, `ResilientTranslationService`).
+. **CB-I18N-SAFETY ✅ 4/4** — rien ne reste : `CB-SAFE-1/2/3` S-299, `CB-SAFE-4`
+   adoption N2 prouvée par document S-342 (`GuardedTranslationService` +
+   adapters Ollama → `PENDING`, CI `52401747889`).
 . **GBL-034 US-7 (suite)** : re-pin `conventions 0.0.52` à la prochaine vague,
    activer `jdbcConventions` chez les autres consommateurs migrés (jhipster
    `persistence` = session dédiée).
+. **BKY-N8N** (bakery) : consommateur potentiel des contrats N1 ; aucune action
+   codebase immédiate.
 . Aucun bump de version par session ; surveiller la CI `codebase` et le guard
    `CodebasePluginPublicationTest`.
 
@@ -26,8 +24,7 @@
 * CB-SAFE-2 ✅ S-299 : `LlmTranslator.guardOutput` (rejet → `Failure`
   `translation safety [code]`).
 * CB-SAFE-3 ✅ S-299 : `TranslationRetryPolicy(1..5)` + `ResilientTranslationService`.
-* CB-SAFE-4 🟡 partiel S-299 : unit 13+5+2 UT + BDD `@translation_safety` 6
-  scénarios ; **reste adoption N2 document (`DOC-OUT-3`)**.
+* CB-SAFE-4 ✅ S-299 (unit + BDD) + S-342 (adoption document `DOC-OUT-3`).
 
 == Preuves S-299
 
@@ -35,19 +32,22 @@
   VERTS (1m 28s).
 * CI `test.yml` run `52314134126` **verte** (commit `b9fa588` ; re-run ciblé
   `BDD · epic9` flake Plugin Portal `nmcp.settings 1.5.0` ; BDD 6/6 PASSED).
-* Consommation N2 (document `DOC-OUT-3`) : nécessite la **release N1**
-  (codebase-plugin > 0.0.19 avec `codebase.i18n.TranslationSafetyWrapper`)
-  publiée par train MEMPHIS + ajout de la dépendance dans document.
-* Rapport `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`.
+* Release `codebase-plugin 0.0.20` : re-pin catalogue/BOM `0.0.265` (commit
+  `657f1f3`, tag `v0.0.20`), CI `52394267629` **verte**, Central bundle
+  `e9084a71-46d9-4f8f-ab40-12464c54447c` + Portal (`publishPlugins`), propagation
+  POM/JAR/module 200 ; MEMPHIS S-456 train `0.0.265` (CI `52399142917` verte).
+* Adoption N2 : document S-342 `DOC-OUT-3` (commit `cb991ed`/`3c64d3b`, CI
+  `52401747889` verte) ; bakery aligné document `0.1.0` + workspace `0.0.265`
+  (S-359, CI `52405423750` verte).
 
 == Contexte technique
 
 * Build autonome : `cd codebase-plugin && ./gradlew …` (JDK 25).
-* Version locale **0.0.19** ; conventions **0.0.50** ; BOM/catalogue Central
-  `0.0.251`, JitPack `0.0.136`.
-* CI `test.yml` : `fast-tests` (inclut `cucumberTestTranslationSafety` timeout 8)
-  ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) → `publish` (tags). Déclenchement
-  **manuel** (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
+* Version locale **0.0.20** ; conventions **0.0.50** ; BOM/catalogue Central
+  `0.0.265`, JitPack `0.0.136`.
+* CI `test.yml` : `fast-tests` ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) →
+  `publish` (tags). Déclenchement **manuel**
+  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
 
 == Règles absolues
 

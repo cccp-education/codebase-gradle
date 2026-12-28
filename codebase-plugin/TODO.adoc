@@ -13,5 +13,7 @@
 * [x] **CB-I18N-SAFETY CB-SAFE-1/2/3** : `TranslationSafetyWrapper` +
   `TranslationSafetyVerdict`, câblage `LlmTranslator`, `TranslationRetryPolicy` +
   `ResilientTranslationService`, unit + BDD `@translation_safety` (S-299).
-* [ ] **CB-I18N-SAFETY CB-SAFE-4** : adoption N2 prouvée — document `DOC-OUT-3`
-  (brancher le verdict safety sur les 3 chemins d'écriture → `PENDING`).
+* [x] **CB-I18N-SAFETY CB-SAFE-4** : adoption N2 prouvée — document `DOC-OUT-3`
+  (S-342 : `GuardedTranslationService` + adapters Ollama → `PENDING`, CI
+  `52401747889` verte) ; release `codebase-plugin 0.0.20` par train MEMPHIS
+  `0.0.265` (CI `52394267629`).

@@ -69,8 +69,14 @@ cd codebase-plugin
 
 == Suivi
 
-* Session suivante (document, New Orleans) : `DOC-OUT-3` — consommer
-  `TranslationSafetyWrapper` (raison pour marquer `PENDING`) + `ResilientTranslationService`
-  dans l'adapter d'Ollama de document ; puis `DOC-OUT-4`.
-* Version codebase `0.0.19` : surface publique élargie (nouveaux types N1) →
-  candidat train MEMPHIS à la prochaine vague de release.
+* Release `codebase-plugin 0.0.20` : re-pin catalogue/BOM `0.0.265` (commit
+  `657f1f3`, tag `v0.0.20`), CI `52394267629` **verte**, Central bundle
+  `e9084a71-46d9-4f8f-ab40-12464c54447c` + Portal (`publishPlugins`), propagation
+  POM/JAR/module 200 ; train MEMPHIS `0.0.265` (`workspace-bom`, lock `03871ae`,
+  tag `v0.0.265`, CI `52399142917` verte).
+* Adoption N2 **document S-342 `DOC-OUT-3`** (commit `cb991ed`/`3c64d3b`, CI
+  `52401747889` verte) : `GuardedTranslationService` + adapters Ollama câblés
+  sur `TranslationSafetyWrapper.guard` → bloc `PENDING`, jamais `TRANSLATED` ;
+  `TranslationSafetyTest` 8 UT. **CB-I18N-SAFETY ✅ 4/4 TERMINÉ.**
+* Bakery S-359 aligné sur document `0.1.0` + workspace `0.0.265` (CI
+  `52405423750` verte).
