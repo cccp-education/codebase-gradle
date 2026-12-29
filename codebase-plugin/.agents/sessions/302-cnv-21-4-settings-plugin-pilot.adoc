@@ -1,0 +1,26 @@
+= Session 302 — CNV-21-4 pilote : settings plugin `build.workspace`
+:session: 302
+:date: 2026-12-29
+:borough: Queens — codebase-gradle (N1)
+:type: adoption pilote (conventions 0.0.57, catalogue 0.0.268)
+
+== Livré
+
+* Conventions `0.0.57`, catalogue/BOM workspace `0.0.267 → 0.0.268`
+  (`settings`, plateforme centrale, branche JitPack legacy `0.0.136` conservée).
+* **Settings plugin** `education.cccp.build.workspace` (CNV-20.6) :
+  `settings.gradle.kts` réduit au bootstrap `pluginManagement`, aux plugins
+  externes (`foojay`, `nmcp.settings`, `workspace`) et au bloc de données
+  `workspaceConventions { catalogVersion = "0.0.268"; jitpackCatalogVersion =
+  "0.0.136"; jitpackConventionsVersion = "0.0.19"; projectName = "codebase-plugin" }`.
+  Canal, repos DRM, catalogue `ws` et dépôt JitPack vivent dans le plugin.
+* Plugins `education.cccp.build.*` et `org.jetbrains.kotlinx.kover` déclarés
+  **sans version** : classes déjà sur le classpath via le settings plugin
+  (unique source de version = `settings.gradle.kts`).
+
+== Vérifications locales (Local = Build, aucun test local)
+
+* `compileKotlin` / `compileTestKotlin` VERT.
+* `ktlintCheck` + `validatePlugins` + `verifyPublishedPin` VERTS.
+* Zéro secret, zéro bump, zéro publication, zéro tag.
+* Surface consommateur : **non** (pilote interne).

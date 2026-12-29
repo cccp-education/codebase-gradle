@@ -95,3 +95,9 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * Ré-pin central 0.0.267 + `verifyPublishedPin` (PUBLISHED PIN OK 0.0.20).
 * Aucun bump/publication/tag ; surface consommateur non modifiée.
 * Rapport `.agents/sessions/301-cnv-21-3-adoption-guards.adoc`.
+
+== Session 302 (2026-12-29) — CNV-21-4 pilote settings plugin build.workspace
+
+* Conventions 0.0.57, catalogue 0.268, `workspaceConventions`.
+* Aucun test modifié ; compiles + gates statiques VERTS.
+* Rapport `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`.

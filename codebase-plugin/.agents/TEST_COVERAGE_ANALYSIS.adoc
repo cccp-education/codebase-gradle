@@ -858,3 +858,7 @@ Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`
 == Session 301 — CNV-21-3 adoption verifyPublishedPin + catalogue 0.0.267 ✅
 
 * Garde statique conventions ajoutée (`verifyPublishedPin`), aucun test modifié.
+
+== Session 302 — CNV-21-4 pilote settings plugin build.workspace ✅
+
+* Aucun test modifié ; gates statiques locaux VERTS.

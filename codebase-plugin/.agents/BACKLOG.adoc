@@ -802,3 +802,7 @@ publication, zéro tag. Rapport
 == ✅ S-301 — CNV-21-3 adoption verifyPublishedPin + catalogue 0.0.267
 
 * Ré-pin `0.0.267`, `verifyPublishedPin` adopté (PUBLISHED PIN OK 0.0.20).
+
+== ✅ S-302 — CNV-21-4 pilote settings plugin `build.workspace`
+
+* `settings.gradle.kts` factorisé, conventions 0.0.57, catalogue 0.268.

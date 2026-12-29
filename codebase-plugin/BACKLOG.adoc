@@ -1413,3 +1413,8 @@ domaines (code-index vs corpus) restent distincts (CB-STORE-UNIFY maintenu).
 
 * Ré-pin `0.0.267`, `verifyPublishedPin` adopté, gardes locales conservées.
   Rapport `.agents/sessions/301-cnv-21-3-adoption-guards.adoc`.
+
+== ✅ S-302 — CNV-21-4 pilote settings plugin `build.workspace` (2026-12-29)
+
+* `settings.gradle.kts` factorisé, conventions 0.0.57, catalogue 0.268.
+  Rapport `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`.
