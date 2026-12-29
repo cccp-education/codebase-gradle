@@ -9,7 +9,7 @@ import java.io.File
  * Pattern aligné sur `CapsuleConfigMerger` (capsule) / `ValidationConfig`.
  * Each higher-priority source overrides the same key from lower-priority sources.
  */
-object FineTuningConfigMerger {
+public object FineTuningConfigMerger {
     /**
      * Merges configuration from all four sources.
      *
@@ -20,7 +20,7 @@ object FineTuningConfigMerger {
      *                   When false, YAML values are ignored and props/ENV take precedence.
      * @return The merged FineTuningConfig with all sources resolved
      */
-    fun merge(
+    public fun merge(
         projectDir: File,
         yamlConfig: FineTuningConfig,
         cliParams: Map<String, Any?>,

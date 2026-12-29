@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-data class DilutionResult(
+public data class DilutionResult(
     val documentPath: String,
     val sectionInjected: String,
     val success: Boolean,
@@ -14,14 +14,14 @@ data class DilutionResult(
     val error: String?,
 )
 
-class DilutionExecutor(
+public class DilutionExecutor(
     private val workspaceRoot: String,
     private val dryRun: Boolean = false,
 ) {
     private val log = LoggerFactory.getLogger(DilutionExecutor::class.java)
     private val dateFmt = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.FRENCH)
 
-    fun execute(record: DilutionRecord): DilutionResult {
+    public fun execute(record: DilutionRecord): DilutionResult {
         val target = record.dilutionTarget
         if (target == null) {
             return DilutionResult(

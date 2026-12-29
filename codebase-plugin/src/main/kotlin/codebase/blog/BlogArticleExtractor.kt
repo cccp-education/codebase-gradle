@@ -2,7 +2,7 @@ package codebase.blog
 
 import java.io.File
 
-data class BlogArticleData(
+public data class BlogArticleData(
     val sessionNumber: String,
     val sessionTitle: String,
     val sessionDate: String,
@@ -13,8 +13,8 @@ data class BlogArticleData(
     val nextSession: String,
 )
 
-class BlogArticleExtractor {
-    fun extract(foundryDir: File): List<BlogArticleData> {
+public class BlogArticleExtractor {
+    public fun extract(foundryDir: File): List<BlogArticleData> {
         val results = mutableListOf<BlogArticleData>()
 
         foundryDir.listFiles()?.forEach { visibilityDir ->

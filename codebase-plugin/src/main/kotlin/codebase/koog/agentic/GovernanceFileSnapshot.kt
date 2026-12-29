@@ -2,22 +2,22 @@ package codebase.koog.agentic
 
 import java.security.MessageDigest
 
-data class ScannedFileEntry(
+public data class ScannedFileEntry(
     val relativePath: String,
     val checksum: String,
 )
 
-data class GovernanceFileSnapshot(
+public data class GovernanceFileSnapshot(
     val entries: List<ScannedFileEntry>,
 ) {
-    fun paths(): Set<String> = entries.map { it.relativePath }.toSet()
+    public fun paths(): Set<String> = entries.map { it.relativePath }.toSet()
 
-    fun checksumOf(path: String): String? = entries.firstOrNull { it.relativePath == path }?.checksum
+    public fun checksumOf(path: String): String? = entries.firstOrNull { it.relativePath == path }?.checksum
 
-    companion object {
-        fun empty(): GovernanceFileSnapshot = GovernanceFileSnapshot(emptyList())
+    public companion object {
+        public fun empty(): GovernanceFileSnapshot = GovernanceFileSnapshot(emptyList())
 
-        fun fromScanned(files: List<ScannedFile>): GovernanceFileSnapshot =
+        public fun fromScanned(files: List<ScannedFile>): GovernanceFileSnapshot =
             GovernanceFileSnapshot(files.map { ScannedFileEntry(it.relativePath, sha256(it.content)) })
 
         private fun sha256(input: String): String {

@@ -32,20 +32,20 @@ private data class ExpertJson(
 )
 
 @DisableCachingByDefault(because = "Expert exposure — génération non-déterministe, dépend du registre runtime")
-abstract class ExpertExposureTask : DefaultTask() {
+public abstract class ExpertExposureTask : DefaultTask() {
     @get:Internal
-    var expertRegistry: ExpertRegistry = ExpertRegistry()
+    public var expertRegistry: ExpertRegistry = ExpertRegistry()
 
     @get:Input
     @get:Optional
-    abstract val domains: ListProperty<String>
+    public abstract val domains: ListProperty<String>
 
     @get:Input
     @get:Optional
-    abstract val anonymizeEndpoints: Property<Boolean>
+    public abstract val anonymizeEndpoints: Property<Boolean>
 
     @get:OutputFile
-    abstract val outputFile: RegularFileProperty
+    public abstract val outputFile: RegularFileProperty
 
     init {
         group = "generate"
@@ -55,7 +55,7 @@ abstract class ExpertExposureTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executeExposure() {
+    public fun executeExposure() {
         val allRegistrations =
             expertRegistry.listDomains().mapNotNull { domain ->
                 expertRegistry.resolve(domain)

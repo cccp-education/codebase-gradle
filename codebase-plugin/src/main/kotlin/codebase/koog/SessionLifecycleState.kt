@@ -1,6 +1,6 @@
 package codebase.koog
 
-data class SessionLifecycleState(
+public data class SessionLifecycleState(
     val sessionId: String,
     val prompt: String,
     val model: String?,
@@ -11,7 +11,7 @@ data class SessionLifecycleState(
     val updatedAt: java.time.Instant,
 )
 
-enum class LifecycleStatus {
+public enum class LifecycleStatus {
     CREATED,
     RUNNING,
     CLOSED,

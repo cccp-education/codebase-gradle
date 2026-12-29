@@ -16,17 +16,17 @@ import java.security.MessageDigest
  * - Checksum: SHA-256 of SQL content (detects tampering, not enforced yet)
  * - Undo files (V{n}__undo.sql) are ignored by the runner
  */
-class MigrationRunner(
+public class MigrationRunner(
     private val connectionFactory: ConnectionFactory,
 ) {
-    data class Migration(
+    public data class Migration(
         val version: String,
         val description: String,
         val sql: String,
         val checksum: String,
     )
 
-    suspend fun migrate() {
+    public suspend fun migrate() {
         withConnection { conn ->
             ensureSchemaVersionTable(conn)
             val applied = getAppliedVersions(conn)

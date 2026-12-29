@@ -6,7 +6,7 @@ import java.time.Instant
  * Implémentation en mémoire du port [InvalidChunkRepository].
  * Utilisée pour les tests et le fallback quand aucune base pgvector n'est disponible.
  */
-class InMemoryInvalidChunkRepository : InvalidChunkRepository {
+public class InMemoryInvalidChunkRepository : InvalidChunkRepository {
     private val quarantined = mutableListOf<InvalidChunk>()
 
     override suspend fun insertQuarantine(

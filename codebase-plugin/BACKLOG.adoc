@@ -1418,3 +1418,17 @@ domaines (code-index vs corpus) restent distincts (CB-STORE-UNIFY maintenu).
 
 * `settings.gradle.kts` factorisé, conventions 0.0.57, catalogue 0.268.
   Rapport `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`.
+
+== ✅ CNV-21-4 — Convention gelée `education.cccp.build.quality` (TERMINÉ S-303, 2026-12-29)
+
+* Périmètre : `codebase-plugin` — `id("education.cccp.build.quality")`
+  (conventions `0.0.57`), explicit API strict sur `src/main/kotlin` (229 fichiers
+  `codebase.*`, 1 124 visibilités `public` + 27 types explicites), warnings-as-errors
+  (`main` + `test`), `api/codebase-plugin.api` (`updateKotlinAbi`, 5 259 lignes),
+  `gradle.lockfile` + `settings-gradle.lockfile`, gardes locales et
+  `verifyPublishedPin` préservés.
+* Priorité : P1 (vague 2 CNV-21-4, après les pilotes bureau-gradle session 009,
+  document-gradle session 347, graphify-gradle session 045, slider-gradle session 174).
+* Cadrage : `.agents/CADRAGE_CNV_21_4_QUALITY.adoc`.
+* Statut : ✅ TERMINÉ (session 303) — aucun bump/publication/tag, surface
+  consommateur **non modifiée**. Rapport `.agents/sessions/303-cnv-21-4-quality-adoption.adoc`.

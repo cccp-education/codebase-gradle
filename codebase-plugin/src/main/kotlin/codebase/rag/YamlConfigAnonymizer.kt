@@ -1,6 +1,6 @@
 package codebase.rag
 
-object YamlConfigAnonymizer {
+public object YamlConfigAnonymizer {
     private val sensitiveFragments =
         listOf(
             "key",
@@ -14,7 +14,7 @@ object YamlConfigAnonymizer {
             "auth",
         )
 
-    fun anonymizeYaml(text: String): String =
+    public fun anonymizeYaml(text: String): String =
         text.lineSequence().joinToString("\n") { line ->
             val trimmed = line.trimStart()
             when {
@@ -37,7 +37,7 @@ object YamlConfigAnonymizer {
             }
         }
 
-    fun anonymizeJson(text: String): String =
+    public fun anonymizeJson(text: String): String =
         text.replace(
             Regex(""""([^"]*)"\s*:\s*"([^"]*)""""),
         ) { match ->
@@ -54,7 +54,7 @@ object YamlConfigAnonymizer {
             }
         }
 
-    fun anonymize(
+    public fun anonymize(
         text: String,
         extension: String,
     ): String =
@@ -64,7 +64,7 @@ object YamlConfigAnonymizer {
             else -> text
         }
 
-    fun verifyNoSecrets(text: String): List<String> {
+    public fun verifyNoSecrets(text: String): List<String> {
         val findings = mutableListOf<String>()
         for (line in text.lines()) {
             val trimmed = line.trim()

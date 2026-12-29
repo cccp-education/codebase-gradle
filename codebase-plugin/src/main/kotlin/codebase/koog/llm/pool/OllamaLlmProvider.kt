@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * Timeout : 60s max par appel LLM.
  */
-class OllamaLlmProvider(
+public class OllamaLlmProvider(
     private val pool: LlmInstancePool,
 ) : LlmProvider {
     private val log = LoggerFactory.getLogger(OllamaLlmProvider::class.java)

@@ -23,25 +23,25 @@ import org.gradle.api.provider.Property
  * ./gradlew ingestGovernance -Pcodebase.governance.chunkIncremental=true
  * ```
  */
-abstract class CodebaseGovernanceExtension {
+public abstract class CodebaseGovernanceExtension {
     /**
      * Fait échouer `ingestGovernance` si des chunks invalides sont détectés.
      * Défaut : `false` (rétrocompatible).
      */
-    abstract val strictValidation: Property<Boolean>
+    public abstract val strictValidation: Property<Boolean>
 
     /**
      * Active l'écriture du rapport JSON sur disque.
      * Défaut : `true`.
      */
-    abstract val outputEnabled: Property<Boolean>
+    public abstract val outputEnabled: Property<Boolean>
 
     /**
      * Format du rapport produit.
      * Valeurs supportées : `"json"`.
      * Défaut : `"json"`.
      */
-    abstract val reportFormat: Property<String>
+    public abstract val reportFormat: Property<String>
 
     /**
      * Active le mode incrémental : ne retraiter que les fichiers de gouvernance
@@ -49,7 +49,7 @@ abstract class CodebaseGovernanceExtension {
      * précédent est persistée dans `build/governance/governance-state.json`.
      * Défaut : `false` (rétrocompatible — retraite tous les fichiers).
      */
-    abstract val incremental: Property<Boolean>
+    public abstract val incremental: Property<Boolean>
 
     /**
      * Active le mode incrémental au niveau chunk : compare les checksums des
@@ -59,12 +59,12 @@ abstract class CodebaseGovernanceExtension {
      * `build/governance/chunk-state.json`.
      * Défaut : `false` (rétrocompatible).
      */
-    abstract val chunkIncremental: Property<Boolean>
+    public abstract val chunkIncremental: Property<Boolean>
 
     /**
      * Expose une snapshot immuable du DSL sous forme de modèle DDD.
      */
-    fun toConfig(): GovernanceSummaryConfig =
+    public fun toConfig(): GovernanceSummaryConfig =
         GovernanceSummaryConfig(
             strictValidation = strictValidation.getOrElse(false),
             outputEnabled = outputEnabled.getOrElse(true),

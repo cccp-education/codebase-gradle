@@ -1,81 +1,59 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 302 TERMINÉE → 303
-:session: 303
+= Prompt de Reprise — Codebase (Queens N1) — Session 303 TERMINÉE → 304
+:session: 304
 :date: 2026-12-29
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-302 — **CNV-21-4 pilote** : settings plugin `build.workspace` adopté, conventions `0.0.57`, catalogue/BOM `0.0.268` ; CI `52448374651` verte. Zéro bump/publication, surface non modifiée.
+:etat: ✅ S-303 — **CNV-21-4 TERMINÉ** : convention gelée `education.cccp.build.quality` (0.0.57) adoptée — explicit API strict sur 229 fichiers, `api/codebase-plugin.api`, `gradle.lockfile` + `settings-gradle.lockfile` ; gates locales VERTS ; surface consommateur **non** modifiée.
+
+== Session 303 (CLÔTURÉE) — CNV-21-4 convention `education.cccp.build.quality`
+
+* `codebase-plugin/build.gradle.kts` : ajout de
+  `id("education.cccp.build.quality")` dans `plugins {}` (aucun autre changement).
+  La convention active `allWarningsAsErrors`, `-Xexplicit-api=strict` sur
+  `compileKotlin`, `abiValidation()` et `dependencyLocking.lockAllConfigurations()`.
+* Explicit API strict : **1 151 erreurs** corrigées sur **229 fichiers**
+  `codebase.*` — 1 124 visibilités `public` explicites + 27 types explicites
+  (retour/propriété). Comportement identique. 0 warning, 0 violation ktlint.
+* `api/codebase-plugin.api` (5 259 lignes) généré par `updateKotlinAbi`.
+* `gradle.lockfile` (577 lignes) + `settings-gradle.lockfile` (5 lignes)
+  générés par `dependencies --write-locks` (création seule, aucun lockfile
+  étranger réécrit ; `help --write-locks` non nécessaire).
+* Pas de source set `functionalTest` (`compileFunctionalTestKotlin` absent).
+* Vérifs locales (Local = Build) : `compileKotlin`, `compileTestKotlin`,
+  `ktlintCheck`, `validatePlugins`, `checkKotlinAbi`, `verifyPublishedPin`
+  VERTS. Aucun test local, zéro secret.
+* Aucun bump, aucune publication, aucun tag. Surface consommateur : **non**.
+  Rapport `.agents/sessions/303-cnv-21-4-quality-adoption.adoc`.
 
 == Session 302 (CLÔTURÉE) — CNV-21-4 pilote settings plugin `build.workspace`
 
-* Conventions `0.0.57`, catalogue/BOM `0.0.267 → 0.0.268` (branche JitPack
-  legacy `0.0.136` conservée).
-* `settings.gradle.kts` factorisé via `education.cccp.build.workspace` :
-  bootstrap `pluginManagement` + plugins externes + `workspaceConventions
-  { catalogVersion = "0.0.268"; jitpackCatalogVersion = "0.0.136";
-  jitpackConventionsVersion = "0.0.19"; projectName = "codebase-plugin" }`.
-* Plugins `education.cccp.build.*` et `org.jetbrains.kotlinx.kover` sans version.
-* Vérifs locales : compileKotlin + compileTestKotlin + ktlintCheck +
-  validatePlugins + verifyPublishedPin VERTS. Aucun test local, zéro secret.
-* Aucun bump, aucune publication, aucun tag. Surface consommateur : **non**.
-  Rapport `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`.
+* Conventions `0.0.57`, catalogue/BOM `0.0.268` ; `settings.gradle.kts`
+  factorisé via `education.cccp.build.workspace` ; plugins conventions et kover
+  sans version. CI `52448374651` verte. Rapport
+  `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`.
 
 == Session 301 (CLÔTURÉE) — CNV-21-3 adoption `verifyPublishedPin` + catalogue 0.0.267
 
-* `settings.gradle.kts` catalogue central `0.0.265 → 0.0.267` ;
-  `build.gradle.kts` plateforme `workspace-bom` centrale `0.0.265 → 0.0.267`.
-* `publishingConventions` : `publishedPinArtifact = "codebase-plugin"`,
-  `publishedPinExpectedVersion = ws.versions.codebase.plugin.get()`,
-  `publishedPinPluginId = "education.cccp.codebase"` ; `verifyPublishedPin`
-  VERT (`PUBLISHED PIN OK: codebase-plugin == 0.0.20`).
-* `verifyPublishedPom` non activé (issue #5) ; `verifyShardCoverage` non
-  activé (pas de convention `.cucumber`, shards locaux) ; gardes locales
-  conservées (invariants non couverts).
-* Vérifs locales : compileKotlin + compileTestKotlin + ktlintCheck +
-  validatePlugins + verifyPublishedPin VERTS. Aucun test local, zéro secret.
-* Aucun bump, aucune publication, aucun tag. Surface consommateur : **non**.
-  Rapport `.agents/sessions/301-cnv-21-3-adoption-guards.adoc`.
+* `verifyPublishedPin` adopté (`PUBLISHED PIN OK: codebase-plugin == 0.0.20`),
+  gardes locales conservées. Rapport `.agents/sessions/301-cnv-21-3-adoption-guards.adoc`.
 
-== Mission S-302
+== Mission S-304
 
-. **GBL-034 US-7 (suite)** : re-pin `conventions 0.0.56` à la prochaine vague,
-   activer `jdbcConventions` chez les autres consommateurs migrés (jhipster
-   `persistence` = session dédiée).
-. **BKY-N8N** (bakery) : consommateur potentiel des contrats N1 ; aucune action
-   codebase immédiate.
-. Aucun bump de version par session ; surveiller la CI `codebase` et le guard
-   `CodebasePluginPublicationTest`.
-
-== État CNV-21-2
-
-* `codebase-plugin/build.gradle.kts` : 4 pins conventions `0.0.50 → 0.0.56`
-  (`gradle-plugin`, `publishing`, `lint`, `jdbc`).
-* `jvmArgs("-XX:+EnableDynamicAgentLoading")` retiré (redondant, fourni par les
-  conventions) ; arguments GC `isCI()`/local conservés.
-* Surface consommateur **non modifiée** → aucun bump, aucune publication, aucun tag.
-* Commit `4c839cd` (déjà poussé sur `main`).
-
-== Preuves S-300
-
-* `compileKotlin` / `validatePlugins` **VERTS** (Local = Build).
-* Aucun test lancé en local (règle EAGER Local = Build, Tests = CI).
-* Rapport `.agents/sessions/300-cnv-21-2-rollout-conventions-0.0.56.adoc`.
-
-== État CB-I18N-SAFETY
-
-* CB-SAFE-1 ✅ S-299 : `TranslationSafetyVerdict`/`TranslationSafetyReason` (6
-  codes) + `TranslationSafetyWrapper` (`check`/`guard`, pur, zéro I/O).
-* CB-SAFE-2 ✅ S-299 : `LlmTranslator.guardOutput` (rejet → `Failure`
-  `translation safety [code]`).
-* CB-SAFE-3 ✅ S-299 : `TranslationRetryPolicy(1..5)` + `ResilientTranslationService`.
-* CB-SAFE-4 ✅ S-299 (unit + BDD) + S-342 (adoption document `DOC-OUT-3`).
+* Surveiller la CI `codebase` (run manuel `test.yml`) et les gardes locales
+  (`CodebasePluginPublicationTest`, couverture des shards Cucumber) après
+  l'adoption de `quality` (les lockfiles peuvent nécessiter un re-pin au
+  prochain train catalogue).
+* Aucune US codebase immédiate ; aucun bump de version par session.
 
 == Contexte technique
 
 * Build autonome : `cd codebase-plugin && ./gradlew …` (JDK 25).
-* Version locale **0.0.20** ; conventions **0.0.56** ; BOM/catalogue Central
-  `0.0.265`, JitPack `0.0.136`.
+* Version locale **0.0.20** ; conventions **0.0.57** ; BOM/catalogue Central
+  `0.0.268`, JitPack legacy `0.0.136`.
 * CI `test.yml` : `fast-tests` ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) →
   `publish` (tags). Déclenchement **manuel**
   (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
+* Qualité active : explicit API strict, warnings-as-errors, ABI
+  `api/codebase-plugin.api`, locks `gradle.lockfile`/`settings-gradle.lockfile`.
 
 == Règles absolues
 
@@ -87,5 +65,6 @@
 
 == Références
 
-* `.agents/sessions/300-cnv-21-2-rollout-conventions-0.0.56.adoc`
-* `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`
+* `.agents/sessions/303-cnv-21-4-quality-adoption.adoc`
+* `.agents/CADRAGE_CNV_21_4_QUALITY.adoc`
+* `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`

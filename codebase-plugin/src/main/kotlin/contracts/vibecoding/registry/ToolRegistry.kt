@@ -7,12 +7,12 @@ import java.io.File
 import java.nio.file.Paths
 import java.time.Instant
 
-data class ToolInfo(
+public data class ToolInfo(
     val name: String,
     val description: String,
 )
 
-data class AuditEntry(
+public data class AuditEntry(
     val timestamp: Instant,
     val tool: String,
     val arguments: Map<String, String>,
@@ -27,7 +27,7 @@ data class AuditEntry(
  * Exécution pure, sans dépendance Gradle.
  * Extraite de codebase.koog dans N0 pour partage N1→N2 sans violation DAG.
  */
-typealias ToolHandler = (toolName: String, arguments: Map<String, String>, workspaceRoot: String) -> String
+public typealias ToolHandler = (toolName: String, arguments: Map<String, String>, workspaceRoot: String) -> String
 
 /**
  * Hook optionnel appele avant toute execution d'outil.
@@ -35,18 +35,18 @@ typealias ToolHandler = (toolName: String, arguments: Map<String, String>, works
  * Permet a un moteur N1 (ex: AgenticExecutor) d'interdire nativement
  * exec_shell / exec_gradle sans dependance N0 -> N1.
  */
-typealias EnforcementHook = (toolName: String, arguments: Map<String, String>) -> String?
+public typealias EnforcementHook = (toolName: String, arguments: Map<String, String>) -> String?
 
-class ToolRegistry(
+public class ToolRegistry(
     private val tools: MutableMap<String, ToolInfo> = mutableMapOf(),
     private val auditTrail: MutableList<AuditEntry> = mutableListOf(),
     private val handlers: MutableMap<String, ToolHandler> = mutableMapOf(),
     private val enforcementHook: EnforcementHook? = null,
 ) {
-    companion object {
-        const val MAX_READ_FILE_SIZE: Long = 10 * 1024 * 1024 // 10 MB
-        const val MAX_OUTPUT_CHARS: Int = 8000
-        const val MAX_WRITE_CHARS: Int = 1_000_000 // ~1 MB
+    public companion object {
+        public const val MAX_READ_FILE_SIZE: Long = 10 * 1024 * 1024 // 10 MB
+        public const val MAX_OUTPUT_CHARS: Int = 8000
+        public const val MAX_WRITE_CHARS: Int = 1_000_000 // ~1 MB
     }
 
     init {
@@ -59,30 +59,30 @@ class ToolRegistry(
         register(ToolInfo("exec_gradle", "Execute a Gradle task via ./gradlew. Returns EXIT code + stdout (max 8000 chars)."))
     }
 
-    fun register(tool: ToolInfo) {
+    public fun register(tool: ToolInfo) {
         tools[tool.name] = tool
     }
 
-    fun registerHandler(
+    public fun registerHandler(
         toolName: String,
         handler: ToolHandler,
     ) {
         handlers[toolName] = handler
     }
 
-    fun get(name: String): ToolInfo = tools[name] ?: throw ToolkitIsMissingException(name)
+    public fun get(name: String): ToolInfo = tools[name] ?: throw ToolkitIsMissingException(name)
 
-    fun toolCount(): Int = tools.size
+    public fun toolCount(): Int = tools.size
 
-    fun toolNames(): List<String> = tools.keys.toList()
+    public fun toolNames(): List<String> = tools.keys.toList()
 
-    fun auditEntries(): List<AuditEntry> = auditTrail.toList()
+    public fun auditEntries(): List<AuditEntry> = auditTrail.toList()
 
-    fun clearAudit() {
+    public fun clearAudit() {
         auditTrail.clear()
     }
 
-    fun execute(
+    public fun execute(
         toolName: String,
         arguments: Map<String, String>,
         workspaceRoot: String,

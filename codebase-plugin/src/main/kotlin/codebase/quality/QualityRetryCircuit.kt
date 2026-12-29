@@ -1,13 +1,13 @@
 package codebase.quality
 
-data class QualityAttempt(
+public data class QualityAttempt(
     val attempt: Int,
     val output: String,
     val prompt: String,
     val qualityAssessment: QualityAssessment,
 )
 
-data class QualityResult(
+public data class QualityResult(
     val bestOutput: String?,
     val attempts: Int,
     val passed: Boolean,
@@ -25,7 +25,7 @@ data class QualityResult(
  * inline, so the suspend LLM call is still allowed; a passed state short-circuits
  * the remaining attempts by returning the accumulated state unchanged.
  */
-class QualityRetryCircuit(
+public class QualityRetryCircuit(
     private val llm: suspend (String) -> String,
     private val gate: QualityGate,
     private val domain: Domain,
@@ -39,7 +39,7 @@ class QualityRetryCircuit(
         val passed: Boolean,
     )
 
-    suspend fun invoke(initialPrompt: String): QualityResult {
+    public suspend fun invoke(initialPrompt: String): QualityResult {
         val totalAttempts = maxRetries + 1
 
         val finalState =

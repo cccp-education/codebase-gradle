@@ -21,12 +21,12 @@ import org.slf4j.LoggerFactory
  * Produit un résumé console + format structuré via dashboard.summary().
  */
 @DisableCachingByDefault(because = "Dashboard queries live data — non-cacheable")
-abstract class DashboardTask : DefaultTask() {
+public abstract class DashboardTask : DefaultTask() {
     private val log = LoggerFactory.getLogger(DashboardTask::class.java)
 
     /** ConnectionFactory injectable pour le SessionRepository. */
     @get:Internal
-    var connectionFactory: ConnectionFactory? = null
+    public var connectionFactory: ConnectionFactory? = null
 
     init {
         group = "tracking"
@@ -34,7 +34,7 @@ abstract class DashboardTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executeDashboard() {
+    public fun executeDashboard() {
         val cf =
             connectionFactory
                 ?: throw IllegalStateException(

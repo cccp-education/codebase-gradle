@@ -1,18 +1,18 @@
 package codebase.walker
 
-data class WorkspaceFile(
+public data class WorkspaceFile(
     val fileName: String,
     val filePath: String,
     val fileSize: Long,
     val extension: String,
 )
 
-class WorkspaceWalker(
+public class WorkspaceWalker(
     private val rootDir: java.io.File,
 ) {
     private val skipDirs = setOf("build", ".git", ".gradle", "node_modules", ".kotlin")
 
-    fun walk(): List<WorkspaceFile> {
+    public fun walk(): List<WorkspaceFile> {
         val results = mutableListOf<WorkspaceFile>()
         walkRecursive(rootDir, results)
         return results.sortedBy { it.filePath }

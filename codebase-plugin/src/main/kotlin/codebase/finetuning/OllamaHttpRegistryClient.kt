@@ -26,7 +26,7 @@ import java.time.Duration
  * @param timeoutSeconds timeout HTTP par requête (défaut 120s —
  *        fine-tuning lourd).
  */
-class OllamaHttpRegistryClient(
+public class OllamaHttpRegistryClient(
     private val baseUrl: String = "http://localhost:11437",
     private val timeoutSeconds: Long = 120,
 ) : OllamaRegistryClient {

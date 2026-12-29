@@ -6,7 +6,7 @@ package codebase.koog.agentic
  * Port pur (Pas de Gradle) : peut être instancié et testé sans Project/Task.
  * Valeurs par défaut rétrocompatibles : strictValidation désactivé.
  */
-data class GovernanceSummaryConfig(
+public data class GovernanceSummaryConfig(
     val strictValidation: Boolean = false,
     val outputEnabled: Boolean = true,
     val reportFormat: String = "json",

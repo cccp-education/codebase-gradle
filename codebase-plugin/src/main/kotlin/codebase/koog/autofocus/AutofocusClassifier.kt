@@ -2,7 +2,7 @@ package codebase.koog.autofocus
 
 import codebase.koog.llm.LlmProvider
 
-object AutofocusClassifier {
+public object AutofocusClassifier {
     private val patterns: Map<Regex, AutofocusLevel> =
         mapOf(
             Regex("""compilation\s+error""", RegexOption.IGNORE_CASE) to AutofocusLevel.IMPLEMENTATION,
@@ -28,7 +28,7 @@ object AutofocusClassifier {
             Regex("""session\s+\d+""", RegexOption.IGNORE_CASE) to AutofocusLevel.BIG_PICTURE,
         )
 
-    fun classifySync(
+    public fun classifySync(
         intention: String,
         buildOutput: String? = null,
     ): AutofocusLevel? {
@@ -39,7 +39,7 @@ object AutofocusClassifier {
         return null
     }
 
-    suspend fun classify(
+    public suspend fun classify(
         intention: String,
         buildOutput: String? = null,
         llmProvider: LlmProvider,

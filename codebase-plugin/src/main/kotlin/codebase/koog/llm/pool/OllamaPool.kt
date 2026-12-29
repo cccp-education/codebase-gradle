@@ -14,7 +14,7 @@ import contracts.llmpool.RotationStrategy
  * @param instances liste d'instances Ollama (ports 11437→11465+)
  * @param rotationStrategy stratégie de rotation (ROUND_ROBIN par défaut)
  */
-class OllamaPool(
+public class OllamaPool(
     private val instances: List<LlmInstance>,
     private val rotationStrategy: RotationStrategy = RotationStrategy.ROUND_ROBIN,
 ) : LlmInstancePool {

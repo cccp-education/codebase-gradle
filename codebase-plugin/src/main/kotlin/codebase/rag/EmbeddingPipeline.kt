@@ -4,14 +4,14 @@ import codebase.store.CodeIndexStore
 import dev.langchain4j.data.segment.TextSegment
 import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel
 
-class EmbeddingPipeline(
+public class EmbeddingPipeline(
     private val vectorStore: CodeIndexStore,
 ) {
-    val model: AllMiniLmL6V2EmbeddingModel by lazy { AllMiniLmL6V2EmbeddingModel() }
+    public val model: AllMiniLmL6V2EmbeddingModel by lazy { AllMiniLmL6V2EmbeddingModel() }
 
-    fun dimension() = model.dimension()
+    public fun dimension(): Int = model.dimension()
 
-    fun embedAndStore(
+    public fun embedAndStore(
         chunkId: Long,
         text: String,
     ) {
@@ -19,13 +19,13 @@ class EmbeddingPipeline(
         vectorStore.updateEmbeddingBlocking(chunkId, embedding.vector().joinToString(",", "[", "]"))
     }
 
-    fun embedAll(chunks: List<Pair<Long, String>>) {
+    public fun embedAll(chunks: List<Pair<Long, String>>) {
         for ((id, text) in chunks) {
             embedAndStore(id, text)
         }
     }
 
-    fun embedQuery(text: String): String {
+    public fun embedQuery(text: String): String {
         val embedding = model.embed(TextSegment.from(text)).content()
         return embedding.vector().joinToString(",", "[", "]")
     }

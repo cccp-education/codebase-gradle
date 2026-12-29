@@ -18,12 +18,12 @@ import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 import java.io.File
 
-class KoogAugmentedContextGraph(
-    val plannerPort: PlannerPort = PlannerPort.NoOp,
+public class KoogAugmentedContextGraph(
+    public val plannerPort: PlannerPort = PlannerPort.NoOp,
 ) {
     private val log = LoggerFactory.getLogger(KoogAugmentedContextGraph::class.java)
 
-    val graph: AIAgentGraphStrategy<AugmentedState, AugmentedState> =
+    public val graph: AIAgentGraphStrategy<AugmentedState, AugmentedState> =
         strategy<AugmentedState, AugmentedState>(
             name = "augmented-planning",
             toolSelectionStrategy = ToolSelectionStrategy.NONE,
@@ -46,7 +46,7 @@ class KoogAugmentedContextGraph(
             edge(plan forwardTo nodeFinish onCondition { _ -> true } transformed { it })
         }
 
-    fun execute(initialState: AugmentedState): AugmentedState {
+    public fun execute(initialState: AugmentedState): AugmentedState {
         var state =
             try {
                 buildContextNode(initialState)
@@ -77,7 +77,7 @@ class KoogAugmentedContextGraph(
         return state
     }
 
-    fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
+    public fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
 
     private fun buildContextNode(state: AugmentedState): AugmentedState {
         val context = buildCompositeContext(state.workspaceRoot, state.intention)

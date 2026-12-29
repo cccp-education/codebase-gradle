@@ -4,11 +4,11 @@ import codebase.rag.AnonymizationExpert
 import codebase.rag.AnonymizationRequest
 import codebase.rag.DeterministicExpert
 
-class ExpertCallPipeline(
+public class ExpertCallPipeline(
     private val dispatcher: DispatcherAgent,
     private val anonymizationExpert: AnonymizationExpert = DeterministicExpert,
 ) {
-    suspend fun execute(
+    public suspend fun execute(
         taskId: String,
         prompt: String,
         domainHints: List<ExpertDomain> = emptyList(),
@@ -42,7 +42,7 @@ class ExpertCallPipeline(
             prompt
         }
 
-    data class ExpertCallPipelineResult(
+    public data class ExpertCallPipelineResult(
         val taskId: String,
         val originalPrompt: String,
         val anonymizedPrompt: String,

@@ -2,14 +2,14 @@ package codebase.koog.discovery
 
 import contracts.vibecoding.registry.ToolInfo
 
-data class TaskSchema(
+public data class TaskSchema(
     val name: String,
     val description: String,
     val group: String,
     val type: String,
     val options: List<TaskOption>,
 ) {
-    fun toToolInfo(): ToolInfo =
+    public fun toToolInfo(): ToolInfo =
         ToolInfo(
             name = "gradle_$name",
             description =
@@ -23,7 +23,7 @@ data class TaskSchema(
         )
 }
 
-data class TaskOption(
+public data class TaskOption(
     val name: String,
     val description: String,
     val required: Boolean,

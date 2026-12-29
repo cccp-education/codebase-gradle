@@ -8,7 +8,7 @@ package codebase.koog.agentic
  * [IncrementalReport] (niveau fichier), ce rapport descend jusqu'au contenu
  * des chunks pour détecter les modifications intra-fichier.
  */
-data class ChunkIncrementalReport(
+public data class ChunkIncrementalReport(
     val chunksAdded: List<String>,
     val chunksModified: List<String>,
     val chunksRemoved: List<String>,
@@ -22,10 +22,10 @@ data class ChunkIncrementalReport(
 
     val chunksUnchangedCount: Int get() = chunksUnchanged.size
 
-    fun hasChanges(): Boolean = chunksAdded.isNotEmpty() || chunksModified.isNotEmpty() || chunksRemoved.isNotEmpty()
+    public fun hasChanges(): Boolean = chunksAdded.isNotEmpty() || chunksModified.isNotEmpty() || chunksRemoved.isNotEmpty()
 
-    companion object {
-        fun from(diff: ChunkDiff): ChunkIncrementalReport =
+    public companion object {
+        public fun from(diff: ChunkDiff): ChunkIncrementalReport =
             ChunkIncrementalReport(
                 chunksAdded = diff.added,
                 chunksModified = diff.modified,

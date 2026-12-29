@@ -2,15 +2,15 @@ package codebase.koog.agentic
 
 import java.io.File
 
-interface ChunkStateStore {
-    fun load(): ChunkSnapshot?
+public interface ChunkStateStore {
+    public fun load(): ChunkSnapshot?
 
-    fun save(snapshot: ChunkSnapshot)
+    public fun save(snapshot: ChunkSnapshot)
 
-    fun clear()
+    public fun clear()
 }
 
-class JsonChunkStateStore(
+public class JsonChunkStateStore(
     private val stateFile: File,
 ) : ChunkStateStore {
     override fun load(): ChunkSnapshot? {

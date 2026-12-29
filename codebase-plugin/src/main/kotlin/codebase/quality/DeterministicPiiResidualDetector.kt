@@ -1,6 +1,6 @@
 package codebase.quality
 
-class DeterministicPiiResidualDetector : QualityChecker {
+public class DeterministicPiiResidualDetector : QualityChecker {
     override fun check(
         output: String,
         config: QualityGateConfig,
@@ -83,7 +83,7 @@ class DeterministicPiiResidualDetector : QualityChecker {
         val confidence: Double,
     )
 
-    companion object {
+    public companion object {
         private val patterns =
             listOf(
                 PiiPattern(

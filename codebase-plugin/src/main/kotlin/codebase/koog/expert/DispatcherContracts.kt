@@ -1,6 +1,6 @@
 package codebase.koog.expert
 
-data class DispatcherSubtask(
+public data class DispatcherSubtask(
     val id: String,
     val domainName: String,
     val subtaskType: String,
@@ -10,7 +10,7 @@ data class DispatcherSubtask(
     val priority: Int = 1,
 )
 
-data class DispatcherDecomposition(
+public data class DispatcherDecomposition(
     val taskId: String,
     val originalPrompt: String,
     val subtasks: List<DispatcherSubtask>,

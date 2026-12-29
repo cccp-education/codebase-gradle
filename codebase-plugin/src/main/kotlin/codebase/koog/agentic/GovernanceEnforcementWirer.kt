@@ -13,8 +13,8 @@ import java.io.File
  *
  * Cet objet est testable unitairement car il ne dépend pas du Gradle Project.
  */
-object GovernanceEnforcementWirer {
-    fun wire(
+public object GovernanceEnforcementWirer {
+    public fun wire(
         toolRegistry: ToolRegistry,
         workspaceRoot: File,
         validator: ChunkValidator = ChunkValidator(),

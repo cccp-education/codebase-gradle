@@ -37,9 +37,9 @@ import org.slf4j.LoggerFactory
  * @param graph      the koog strategy built from [definition] (see
  *                   [pipelineGraph]).
  */
-class PipelineGraph<S : Any>(
-    val definition: PipelineDefinition<S>,
-    val graph: AIAgentGraphStrategy<S, S>,
+public class PipelineGraph<S : Any>(
+    public val definition: PipelineDefinition<S>,
+    public val graph: AIAgentGraphStrategy<S, S>,
 ) {
     private val log = LoggerFactory.getLogger(PipelineGraph::class.java)
 
@@ -48,7 +48,7 @@ class PipelineGraph<S : Any>(
      * Each node is wrapped in try/catch; a thrown failure surfaces as the
      * state returned by the definition's failure mapper.
      */
-    fun execute(initialState: S): S {
+    public fun execute(initialState: S): S {
         var state =
             try {
                 definition.propose(initialState)
@@ -70,7 +70,7 @@ class PipelineGraph<S : Any>(
         }
     }
 
-    fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
+    public fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
 }
 
 /**
@@ -83,7 +83,7 @@ class PipelineGraph<S : Any>(
  * (e.g. the adopting N2 graphs) pass a `PipelineDefinition<ConcreteState>` and
  * let `S` be inferred.
  */
-inline fun <reified S : Any> pipelineGraph(definition: PipelineDefinition<S>): PipelineGraph<S> {
+public inline fun <reified S : Any> pipelineGraph(definition: PipelineDefinition<S>): PipelineGraph<S> {
     val graph =
         strategy<S, S>(
             name = definition.name,

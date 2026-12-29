@@ -34,7 +34,7 @@ package codebase.finetuning
  * @param error               pipeline error message; null unless [stage] is FAILED.
  * @param stage               current [FineTuningStage] — defaults to [FineTuningStage.INITIALIZED].
  */
-data class FineTuningState(
+public data class FineTuningState(
     val request: FineTuningRequest,
     val config: FineTuningConfig = FineTuningConfig(),
     val proposal: String = "",

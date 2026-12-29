@@ -1,6 +1,6 @@
 package codebase.ocr
 
-data class OcrMetrics(
+public data class OcrMetrics(
     val fileName: String,
     val fileSizeBytes: Long,
     val isImage: Boolean,

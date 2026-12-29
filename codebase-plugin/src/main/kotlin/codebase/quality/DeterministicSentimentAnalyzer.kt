@@ -1,6 +1,6 @@
 package codebase.quality
 
-class DeterministicSentimentAnalyzer : QualityChecker {
+public class DeterministicSentimentAnalyzer : QualityChecker {
     override fun check(
         output: String,
         config: QualityGateConfig,
@@ -42,7 +42,7 @@ class DeterministicSentimentAnalyzer : QualityChecker {
 
     private fun countNegative(text: String): Int = negativeKeywords.sumOf { kw -> kw.toRegex().findAll(text).count() * kw.length }
 
-    companion object {
+    public companion object {
         private val positiveKeywords =
             listOf(
                 "excellent",

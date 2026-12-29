@@ -19,7 +19,7 @@ import contracts.context.CompositeContext
  * so the pipeline degrades cleanly (resilient mode, no crash) when no
  * adapter is registered — testable without LLM.
  */
-fun interface PlannerPort {
+public fun interface PlannerPort {
     /**
      * Decomposes an [intention] into a [Plan] using the augmented
      * [context] (EAGER + RAG + Graphify + Docs channels).
@@ -29,18 +29,18 @@ fun interface PlannerPort {
      * unexpected exceptions propagate — the calling graph owns the
      * degraded fallback.
      */
-    fun plan(
+    public fun plan(
         intention: String,
         context: CompositeContext,
     ): PlanState
 
-    companion object {
+    public companion object {
         /**
          * Default port when no planner adapter is wired: returns a
          * failed [PlanState] — degraded, never crashes, never produces
          * a plan.
          */
-        val NoOp: PlannerPort =
+        public val NoOp: PlannerPort =
             PlannerPort { intention, context ->
                 PlanState(
                     intention = intention,

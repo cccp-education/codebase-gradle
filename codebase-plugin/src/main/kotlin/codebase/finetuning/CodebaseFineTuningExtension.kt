@@ -20,17 +20,17 @@ import org.gradle.api.provider.Property
  * The [toConfig] / [toRequest] helpers bridge the Gradle properties back to the
  * pure domain objects so tasks can stay thin.
  */
-abstract class CodebaseFineTuningExtension {
-    abstract val baseModel: Property<String>
-    abstract val dataset: ListProperty<String>
-    abstract val outputModelName: Property<String>
-    abstract val corpusRatio: Property<Double>
-    abstract val maxIterations: Property<Int>
-    abstract val epochs: Property<Int>
-    abstract val learningRate: Property<Double>
-    abstract val batchSize: Property<Int>
-    abstract val corpusGlobs: ListProperty<String>
-    abstract val validationThreshold: Property<Double>
+public abstract class CodebaseFineTuningExtension {
+    public abstract val baseModel: Property<String>
+    public abstract val dataset: ListProperty<String>
+    public abstract val outputModelName: Property<String>
+    public abstract val corpusRatio: Property<Double>
+    public abstract val maxIterations: Property<Int>
+    public abstract val epochs: Property<Int>
+    public abstract val learningRate: Property<Double>
+    public abstract val batchSize: Property<Int>
+    public abstract val corpusGlobs: ListProperty<String>
+    public abstract val validationThreshold: Property<Double>
 
     init {
         baseModel.convention("")
@@ -49,7 +49,7 @@ abstract class CodebaseFineTuningExtension {
      * Maps the hyperparameter fields to a pure [FineTuningConfig].
      * Used by `fineTuneExpert` to build the [FineTuningState].
      */
-    fun toConfig(): FineTuningConfig =
+    public fun toConfig(): FineTuningConfig =
         FineTuningConfig(
             epochs = epochs.get(),
             learningRate = learningRate.get(),
@@ -68,7 +68,7 @@ abstract class CodebaseFineTuningExtension {
      *         is blank, or both `dataset` and `corpusGlobs` are empty — delegated
      *         to [FineTuningRequest] invariants.
      */
-    fun toRequest(): FineTuningRequest {
+    public fun toRequest(): FineTuningRequest {
         val resolvedDataset = dataset.get().ifEmpty { corpusGlobs.get() }
         return FineTuningRequest(
             baseModel = baseModel.get(),

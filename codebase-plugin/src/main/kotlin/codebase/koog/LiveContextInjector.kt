@@ -4,8 +4,8 @@ import codebase.koog.state.VibecodingState
 import contracts.session.AgentContext
 import contracts.vibecoding.registry.AuditEntry
 
-class LiveContextInjector {
-    fun injectLiveContext(
+public class LiveContextInjector {
+    public fun injectLiveContext(
         state: VibecodingState,
         auditEntries: List<AuditEntry>,
         staticContext: AgentContext? = null,

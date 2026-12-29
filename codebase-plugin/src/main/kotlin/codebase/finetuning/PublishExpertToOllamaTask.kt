@@ -38,29 +38,29 @@ import org.gradle.work.DisableCachingByDefault
  * @see ExpertExposureTask — delegated manifest generation.
  */
 @DisableCachingByDefault(because = "Expert exposure — génération non-déterministe, dépend du registre runtime")
-abstract class PublishExpertToOllamaTask : DefaultTask() {
+public abstract class PublishExpertToOllamaTask : DefaultTask() {
     @get:Input
-    abstract val outputModelName: Property<String>
+    public abstract val outputModelName: Property<String>
 
     @get:Input
-    abstract val domainName: Property<String>
-
-    @get:Input
-    @get:Optional
-    abstract val domainLabel: Property<String>
-
-    @get:Input
-    abstract val baseUrl: Property<String>
+    public abstract val domainName: Property<String>
 
     @get:Input
     @get:Optional
-    abstract val anonymizeEndpoints: Property<Boolean>
+    public abstract val domainLabel: Property<String>
+
+    @get:Input
+    public abstract val baseUrl: Property<String>
+
+    @get:Input
+    @get:Optional
+    public abstract val anonymizeEndpoints: Property<Boolean>
 
     @get:OutputFile
-    abstract val manifestOutput: RegularFileProperty
+    public abstract val manifestOutput: RegularFileProperty
 
     @get:Internal
-    var expertRegistry: ExpertRegistry = ExpertRegistry()
+    public var expertRegistry: ExpertRegistry = ExpertRegistry()
 
     init {
         group = "finetuning"
@@ -73,7 +73,7 @@ abstract class PublishExpertToOllamaTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executePublish() {
+    public fun executePublish() {
         val modelName = outputModelName.get().trim()
         val domain = domainName.get().trim()
         val label = domainLabel.get().trim().ifEmpty { domain }

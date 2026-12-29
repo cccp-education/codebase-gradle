@@ -11,9 +11,9 @@ import java.io.File
  * compatibility confirmed by the US-0 audit (S-213). Pure loader: no
  * state, no network, single responsibility (file → typed chunks).
  */
-object CorpusChunksLoader {
+public object CorpusChunksLoader {
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Parses the chunks file (JSON array of [DocumentChunk]). */
-    fun load(file: File): List<DocumentChunk> = json.decodeFromString<List<DocumentChunk>>(file.readText())
+    public fun load(file: File): List<DocumentChunk> = json.decodeFromString<List<DocumentChunk>>(file.readText())
 }

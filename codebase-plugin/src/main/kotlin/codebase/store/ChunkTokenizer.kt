@@ -1,7 +1,7 @@
 package codebase.store
 
-object ChunkTokenizer {
-    fun splitIntoSentenceLevelChunks(
+public object ChunkTokenizer {
+    public fun splitIntoSentenceLevelChunks(
         text: String,
         maxTokens: Int = 512,
         overlapTokens: Int = 50,
@@ -28,7 +28,7 @@ object ChunkTokenizer {
         return results
     }
 
-    fun splitIntoSegments(text: String): List<String> {
+    public fun splitIntoSegments(text: String): List<String> {
         val lines = text.split("\n")
         val segments = mutableListOf<String>()
         val buf = StringBuilder()
@@ -47,7 +47,7 @@ object ChunkTokenizer {
         return segments
     }
 
-    fun buildOverlap(
+    public fun buildOverlap(
         text: String,
         overlapTokens: Int,
     ): String {
@@ -56,5 +56,5 @@ object ChunkTokenizer {
         return words.takeLast(overlapWords.coerceAtLeast(1)).joinToString(" ") + "\n\n"
     }
 
-    fun estimateTokenCount(text: String): Int = (text.trim().length / 3.5).toInt().coerceAtLeast(1)
+    public fun estimateTokenCount(text: String): Int = (text.trim().length / 3.5).toInt().coerceAtLeast(1)
 }

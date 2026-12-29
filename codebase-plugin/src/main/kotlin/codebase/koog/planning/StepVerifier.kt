@@ -8,7 +8,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.slf4j.LoggerFactory
 
-class StepVerifier(
+public class StepVerifier(
     private val llmProvider: LlmProvider? = null,
     private val tokenTracker: TokenTracker = TokenTracker(),
     private val llmTimeoutMs: Long = DEFAULT_LLM_TIMEOUT_MS,
@@ -16,7 +16,7 @@ class StepVerifier(
     private val log = LoggerFactory.getLogger(StepVerifier::class.java)
     private val resultVerifier = TaskResultVerifier()
 
-    fun verifyAndAdapt(
+    public fun verifyAndAdapt(
         state: VibecodingState,
         step: VibecodingStep,
     ): VibecodingState {
@@ -107,7 +107,7 @@ class StepVerifier(
             appendLine("Suggest a different Gradle task, file edit, or approach. Keep it short.")
         }
 
-    companion object {
-        const val DEFAULT_LLM_TIMEOUT_MS: Long = 30_000L
+    public companion object {
+        public const val DEFAULT_LLM_TIMEOUT_MS: Long = 30_000L
     }
 }

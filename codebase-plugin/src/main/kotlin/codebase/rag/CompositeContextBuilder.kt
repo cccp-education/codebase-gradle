@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.Locale
 
-class CompositeContextBuilder(
+public class CompositeContextBuilder(
     private val workspaceRoot: File,
     private val vectorStore: CodeIndexStore,
     private val embeddingPipeline: EmbeddingPipeline,
@@ -23,14 +23,14 @@ class CompositeContextBuilder(
     private val graphifyProvider = GraphifyContextProvider(graphFile ?: workspaceRoot.resolve("office/graph.json"))
 
     /** Excludes doubtful chunks from the Docs channel (EPIC OCR-QUALITY US-4). */
-    var excludeDoubtfulDocs: Boolean = false
+    public var excludeDoubtfulDocs: Boolean = false
 
-    fun build(ragQuestion: String): CompositeContext {
+    public fun build(ragQuestion: String): CompositeContext {
         val eagerContent = collectEagerFiles()
         return assembleContext(eagerContent, ragQuestion)
     }
 
-    fun buildScoped(
+    public fun buildScoped(
         boroughName: String,
         ragQuestion: String,
     ): CompositeContext {

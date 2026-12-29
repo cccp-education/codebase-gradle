@@ -40,36 +40,36 @@ import java.nio.file.Path
  * @see PublishExpertToOllamaTask — successor (registers expert + manifest).
  */
 @DisableCachingByDefault(because = "Fine-tuning — non-déterministe, dépend du registre Ollama runtime")
-abstract class FineTuneExpertTask : DefaultTask() {
+public abstract class FineTuneExpertTask : DefaultTask() {
     @get:Input
-    abstract val baseModel: Property<String>
+    public abstract val baseModel: Property<String>
 
     @get:Input
     @get:Optional
-    abstract val dataset: ListProperty<String>
+    public abstract val dataset: ListProperty<String>
 
     @get:Input
     @get:Optional
-    abstract val corpusGlobs: ListProperty<String>
+    public abstract val corpusGlobs: ListProperty<String>
 
     @get:Input
-    abstract val outputModelName: Property<String>
+    public abstract val outputModelName: Property<String>
 
     @get:Input
-    abstract val corpusRatio: Property<Double>
+    public abstract val corpusRatio: Property<Double>
 
     @get:Input
     @get:Optional
-    abstract val ollamaBaseUrl: Property<String>
+    public abstract val ollamaBaseUrl: Property<String>
 
     @get:OutputFile
-    abstract val outputReport: RegularFileProperty
+    public abstract val outputReport: RegularFileProperty
 
     @get:OutputDirectory
-    abstract val ggufOutputDir: DirectoryProperty
+    public abstract val ggufOutputDir: DirectoryProperty
 
     @get:Internal
-    var pipeline: FineTuningPipeline? = null
+    public var pipeline: FineTuningPipeline? = null
 
     init {
         group = "finetuning"
@@ -83,7 +83,7 @@ abstract class FineTuneExpertTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executeFineTune() {
+    public fun executeFineTune() {
         val resolvedBaseModel = baseModel.get().trim()
         val resolvedOutputName = outputModelName.get().trim()
         val resolvedDataset = dataset.get().ifEmpty { corpusGlobs.get() }

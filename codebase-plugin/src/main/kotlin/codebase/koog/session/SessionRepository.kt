@@ -9,22 +9,22 @@ import reactor.core.publisher.Mono
 import java.time.Instant
 import java.util.UUID
 
-interface SessionRepository {
-    suspend fun initSchema(): Unit = error("Not supported")
+public interface SessionRepository {
+    public suspend fun initSchema(): Unit = error("Not supported")
 
-    suspend fun createSession(
+    public suspend fun createSession(
         state: VibecodingState,
         confidentialityLevel: String = "INTERNAL",
     ): String = error("Not supported")
 
-    suspend fun updateSession(
+    public suspend fun updateSession(
         id: String,
         state: VibecodingState,
         model: String = "unknown",
         tokenTracker: codebase.koog.tracking.TokenTracker = codebase.koog.tracking.TokenTracker(),
     ): Boolean = error("Not supported")
 
-    suspend fun addStep(
+    public suspend fun addStep(
         sessionId: String,
         stepType: String,
         toolName: String?,
@@ -33,29 +33,29 @@ interface SessionRepository {
         error: String?,
     ): Long = error("Not supported")
 
-    suspend fun getSession(id: String): SessionRecord? = error("Not supported")
+    public suspend fun getSession(id: String): SessionRecord? = error("Not supported")
 
-    suspend fun listSessions(limit: Int = 20): List<SessionRecord> = error("Not supported")
+    public suspend fun listSessions(limit: Int = 20): List<SessionRecord> = error("Not supported")
 
-    suspend fun listSessionsByConfidentiality(
+    public suspend fun listSessionsByConfidentiality(
         level: String,
         limit: Int = 20,
     ): List<SessionRecord> = error("Not supported")
 
-    suspend fun deleteSession(id: String): Boolean = error("Not supported")
+    public suspend fun deleteSession(id: String): Boolean = error("Not supported")
 
-    suspend fun costByConfidentialityLevel(): Map<String, Double> = error("Not supported")
+    public suspend fun costByConfidentialityLevel(): Map<String, Double> = error("Not supported")
 
-    suspend fun allSessions(): List<SessionRecord> = listSessions(Int.MAX_VALUE)
+    public suspend fun allSessions(): List<SessionRecord> = listSessions(Int.MAX_VALUE)
 
-    suspend fun sessionsSince(since: Instant): List<SessionRecord> = allSessions().filter { (it.endTime ?: it.startTime) >= since }
+    public suspend fun sessionsSince(since: Instant): List<SessionRecord> = allSessions().filter { (it.endTime ?: it.startTime) >= since }
 
-    suspend fun countSessions(): Int = allSessions().size
+    public suspend fun countSessions(): Int = allSessions().size
 
-    suspend fun countSessionsSince(since: Instant): Int = sessionsSince(since).size
+    public suspend fun countSessionsSince(since: Instant): Int = sessionsSince(since).size
 
-    companion object {
-        operator fun invoke(connectionFactory: ConnectionFactory): SessionRepository = R2dbcSessionRepository(connectionFactory)
+    public companion object {
+        public operator fun invoke(connectionFactory: ConnectionFactory): SessionRepository = R2dbcSessionRepository(connectionFactory)
     }
 }
 

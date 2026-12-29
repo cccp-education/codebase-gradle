@@ -27,7 +27,7 @@ package codebase.graph
  * )
  * ```
  */
-data class LensConfig(
+public data class LensConfig(
     /** Lens scope: SUBGRAPH (filtered), FULL (whole graph), SEMANTIC_ONLY (RAG only) */
     var scope: LensScope = LensScope.SUBGRAPH,
     /** Communities to include in the subgraph (ex: ["bakery-gradle", "codebase-gradle"]) */
@@ -48,7 +48,7 @@ data class LensConfig(
  * - FULL: uses the whole graph (for debug or small workspaces)
  * - SEMANTIC_ONLY: ignores the graph, uses RAG only
  */
-enum class LensScope {
+public enum class LensScope {
     SUBGRAPH,
     FULL,
     SEMANTIC_ONLY,

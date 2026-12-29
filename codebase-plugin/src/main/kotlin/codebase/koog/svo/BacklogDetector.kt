@@ -10,12 +10,12 @@ package codebase.koog.svo
  * real remaining work item apart from an unchecked-but-archived checklist
  * entry (the recurrent BACKLOG-sync drift, see SESSION_CHECKLIST step 7).
  */
-data class BacklogItem(
+public data class BacklogItem(
     val line: String,
     val done: Boolean,
     val stale: Boolean,
 ) {
-    fun summary(): String =
+    public fun summary(): String =
         when {
             line.startsWith("|") -> {
                 val cells = line.trim('|').split('|').map { it.trim() }
@@ -36,7 +36,7 @@ data class BacklogItem(
  * Supports both BACKLOG formats found in real boroughs (dogfooding S-257):
  * checkboxes (`* [ ]`) and AsciiDoc US tables (`| US | desc | pts | Statut |`).
  */
-object BacklogDetector {
+public object BacklogDetector {
     private val CHECKBOX = Regex("^\\*\\s*\\[( |x|X)\\]\\s*(.*)$")
 
     private val HEADING = Regex("^(=+)\\s+(.*)$")
@@ -56,7 +56,7 @@ object BacklogDetector {
     private val TABLE_ROW =
         Regex("^\\|\\s*(\\S[^|]*?)\\s*\\|\\s*(\\S[^|]*?)\\s*\\|\\s*[^|]*\\|\\s*([^|]*?)\\s*\\|?\\s*$")
 
-    fun parse(lines: List<String>): List<BacklogItem> {
+    public fun parse(lines: List<String>): List<BacklogItem> {
         val items = mutableListOf<BacklogItem>()
         var stale = false
         var inCodeBlock = false
@@ -120,7 +120,7 @@ object BacklogDetector {
         return items
     }
 
-    fun openItems(items: List<BacklogItem>): List<BacklogItem> = items.filter { !it.done && !it.stale }
+    public fun openItems(items: List<BacklogItem>): List<BacklogItem> = items.filter { !it.done && !it.stale }
 
-    fun isComplete(items: List<BacklogItem>): Boolean = openItems(items).isEmpty()
+    public fun isComplete(items: List<BacklogItem>): Boolean = openItems(items).isEmpty()
 }

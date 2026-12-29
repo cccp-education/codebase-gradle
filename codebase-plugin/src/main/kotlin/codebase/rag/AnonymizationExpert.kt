@@ -6,13 +6,13 @@ import dev.langchain4j.service.SystemMessage
 import dev.langchain4j.service.UserMessage
 import java.time.Duration
 
-data class ExpertConfig(
+public data class ExpertConfig(
     val baseUrl: String = "http://localhost:11437",
     val modelName: String = "gpt-oss:120b-cloud",
     val timeoutSeconds: Long = 120,
 )
 
-interface AnonymizationExpert {
+public interface AnonymizationExpert {
     @SystemMessage(
         """
         Tu es un expert RGPD spécialisé en protection des données personnelles.
@@ -55,13 +55,13 @@ interface AnonymizationExpert {
         Retourne UNIQUEMENT le JSON d'anonymisation. Aucun autre texte.
         """,
     )
-    fun anonymizeRequest(request: AnonymizationRequest): AnonymizationResult
+    public fun anonymizeRequest(request: AnonymizationRequest): AnonymizationResult
 }
 
-object AnonymizationExpertFactory {
+public object AnonymizationExpertFactory {
     private val log = System.err
 
-    fun create(config: ExpertConfig = ExpertConfig()): AnonymizationExpert =
+    public fun create(config: ExpertConfig = ExpertConfig()): AnonymizationExpert =
         try {
             val model =
                 OllamaChatModel
@@ -85,7 +85,7 @@ object AnonymizationExpertFactory {
         }
 }
 
-object DeterministicExpert : AnonymizationExpert {
+public object DeterministicExpert : AnonymizationExpert {
     override fun anonymizeRequest(request: AnonymizationRequest): AnonymizationResult {
         val result = YamlConfigAnonymizer.anonymize(request.content, request.targetFormat)
 

@@ -4,11 +4,11 @@ import codebase.store.ChunkTokenizer
 import codebase.walker.WorkspaceWalker
 import org.slf4j.LoggerFactory
 
-object CodebaseIndexerMain {
+public object CodebaseIndexerMain {
     private val log = LoggerFactory.getLogger(CodebaseIndexerMain::class.java)
 
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val cfg = PgVectorConfig.fromEnv()
 
         log.info("Connecting to pgvector at ${cfg.jdbcUrl.replace(Regex("password=.*"), "password=***")}")

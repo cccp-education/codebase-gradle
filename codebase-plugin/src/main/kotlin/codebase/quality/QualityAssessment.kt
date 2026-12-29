@@ -1,6 +1,6 @@
 package codebase.quality
 
-data class QualityAssessment(
+public data class QualityAssessment(
     val overallVerdict: QualityVerdict,
     val results: List<QualityCheckResult>,
     val domain: Domain,

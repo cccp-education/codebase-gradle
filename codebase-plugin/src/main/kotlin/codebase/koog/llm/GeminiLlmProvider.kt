@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory
  * RÈGLE ABSOLUE : la clé API n'est jamais loggée.
  * Le logger est limité à INFO et ne doit jamais afficher la clé.
  */
-class GeminiLlmProvider(
+public class GeminiLlmProvider(
     private val config: GeminiConfig,
 ) : LlmProvider {
     private val log = LoggerFactory.getLogger(GeminiLlmProvider::class.java)

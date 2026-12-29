@@ -13,7 +13,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Base64
 
-class OllamaOcrProvider(
+public class OllamaOcrProvider(
     private val baseUrl: String = "http://localhost:11437",
     private val model: String = "gpt-oss:120b-cloud",
     private val timeoutSeconds: Long = 120,

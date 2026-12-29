@@ -20,8 +20,8 @@ import java.time.Instant
  * - [ArtifactType.CONSTRAINT_CHECK] → tâche `enforceRule_<id>`
  * - [ArtifactType.VALIDATION]       → tâche `validate_<id>`
  */
-class AgenticGradleTaskRegistrar {
-    fun register(
+public class AgenticGradleTaskRegistrar {
+    public fun register(
         project: Project,
         executables: List<ExecutableArtifact>,
     ): List<String> {
@@ -67,14 +67,14 @@ class AgenticGradleTaskRegistrar {
     }
 
     @UntrackedTask(because = "governance executable marker — not cacheable")
-    abstract class GovernanceExecutableTask : DefaultTask() {
+    public abstract class GovernanceExecutableTask : DefaultTask() {
         private val log = LoggerFactory.getLogger(GovernanceExecutableTask::class.java)
 
         @get:OutputFile
-        abstract val markerFile: RegularFileProperty
+        public abstract val markerFile: RegularFileProperty
 
         @TaskAction
-        fun execute() {
+        public fun execute() {
             val file = markerFile.get().asFile
             file.parentFile.mkdirs()
             file.writeText("executed at ${Instant.now()}")

@@ -18,24 +18,24 @@ import org.gradle.work.DisableCachingByDefault
 import java.io.File
 
 @DisableCachingByDefault(because = "LLM-based RAG context generation is probabilistic")
-abstract class PrepareContextTask : DefaultTask() {
+public abstract class PrepareContextTask : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val workspaceRoot: DirectoryProperty
+    public abstract val workspaceRoot: DirectoryProperty
 
     @get:OutputFile
-    abstract val outputFile: RegularFileProperty
+    public abstract val outputFile: RegularFileProperty
 
     @get:Input
     @get:Optional
-    abstract val ragQuestion: Property<String>
+    public abstract val ragQuestion: Property<String>
 
     @get:Input
     @get:Optional
-    abstract val projectName: Property<String>
+    public abstract val projectName: Property<String>
 
     @TaskAction
-    fun execute() {
+    public fun execute() {
         val rootDir = workspaceRoot.get().asFile
         val question = ragQuestion.getOrElse("architecture du workspace")
         val name = projectName.getOrElse(rootDir.name)

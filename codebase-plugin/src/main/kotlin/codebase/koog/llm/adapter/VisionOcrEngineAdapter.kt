@@ -23,7 +23,7 @@ import java.time.Instant
  * @param model vision model identifier forwarded to the provider
  * @param maxTokens maximum tokens forwarded to the provider
  */
-class VisionOcrEngineAdapter(
+public class VisionOcrEngineAdapter(
     private val provider: VisionProvider,
     private val model: String = "gemini-2.5-flash",
     private val maxTokens: Int = 8192,

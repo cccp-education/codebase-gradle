@@ -22,7 +22,7 @@ import reactor.core.publisher.Flux
  * Gradle task boundary explicit (`runBlocking` never leaks into the domain).
  * PostgreSQL access is R2DBC-only (pilot decision 2026-12-19).
  */
-open class CodeIndexStore(
+public open class CodeIndexStore(
     private val host: String = "localhost",
     private val port: Int = 5432,
     private val database: String = "codebase_rag",
@@ -31,23 +31,23 @@ open class CodeIndexStore(
 ) {
     private val log = LoggerFactory.getLogger(CodeIndexStore::class.java)
 
-    fun initSchema(): Unit = runBlocking { ensureSchema() }
+    public fun initSchema(): Unit = runBlocking { ensureSchema() }
 
-    fun clean(): Unit = runBlocking { reset() }
+    public fun clean(): Unit = runBlocking { reset() }
 
-    suspend fun ensureSchema() {
+    public suspend fun ensureSchema() {
         withConnection { conn ->
             CodeIndexStatements.schema().forEach { conn.createStatement(it).execute().awaitFirst() }
         }
     }
 
-    suspend fun reset() {
+    public suspend fun reset() {
         withConnection { conn ->
             CodeIndexStatements.clean().forEach { conn.createStatement(it).execute().awaitFirst() }
         }
     }
 
-    fun insertDocumentBlocking(
+    public fun insertDocumentBlocking(
         fileName: String,
         filePath: String,
         fileSize: Long,
@@ -60,7 +60,7 @@ open class CodeIndexStore(
             insertDocument(fileName, filePath, fileSize, chunks, packageName, className, repoName)
         }
 
-    open suspend fun insertDocument(
+    public open suspend fun insertDocument(
         fileName: String,
         filePath: String,
         fileSize: Long,
@@ -101,12 +101,12 @@ open class CodeIndexStore(
             docId
         }
 
-    fun updateEmbeddingBlocking(
+    public fun updateEmbeddingBlocking(
         chunkId: Long,
         vector: String,
     ): Unit = runBlocking { updateEmbedding(chunkId, vector) }
 
-    open suspend fun updateEmbedding(
+    public open suspend fun updateEmbedding(
         chunkId: Long,
         vector: String,
     ) {
@@ -115,9 +115,9 @@ open class CodeIndexStore(
         }
     }
 
-    fun fetchAllChunksBlocking(): List<Pair<Long, String>> = runBlocking { fetchAllChunks() }
+    public fun fetchAllChunksBlocking(): List<Pair<Long, String>> = runBlocking { fetchAllChunks() }
 
-    open suspend fun fetchAllChunks(): List<Pair<Long, String>> =
+    public open suspend fun fetchAllChunks(): List<Pair<Long, String>> =
         withConnection { conn ->
             val result =
                 conn
@@ -133,13 +133,13 @@ open class CodeIndexStore(
                 .awaitFirst()
         }
 
-    fun querySimilarBlocking(
+    public fun querySimilarBlocking(
         queryVector: String,
         topK: Int = 5,
         fileExtension: String? = null,
     ): List<CodeIndexMatch> = runBlocking { querySimilar(queryVector, topK, fileExtension) }
 
-    open suspend fun querySimilar(
+    public open suspend fun querySimilar(
         queryVector: String,
         topK: Int = 5,
         fileExtension: String? = null,
@@ -168,15 +168,15 @@ open class CodeIndexStore(
                 .awaitFirst()
         }
 
-    fun countDocuments(): Int = runBlocking { scalarLong(CodeIndexStatements.countDocuments()).toInt() }
+    public fun countDocuments(): Int = runBlocking { scalarLong(CodeIndexStatements.countDocuments()).toInt() }
 
-    fun countChunks(): Int = runBlocking { scalarLong(CodeIndexStatements.countChunks()).toInt() }
+    public fun countChunks(): Int = runBlocking { scalarLong(CodeIndexStatements.countChunks()).toInt() }
 
-    fun hasOrphanChunks(): Boolean = runBlocking { scalarLong(CodeIndexStatements.orphanChunks()) > 0 }
+    public fun hasOrphanChunks(): Boolean = runBlocking { scalarLong(CodeIndexStatements.orphanChunks()) > 0 }
 
-    fun allEmbeddingsNonNull(): Boolean = runBlocking { scalarLong(CodeIndexStatements.nullEmbeddings()) == 0L }
+    public fun allEmbeddingsNonNull(): Boolean = runBlocking { scalarLong(CodeIndexStatements.nullEmbeddings()) == 0L }
 
-    fun allEmbeddingsDimension(expectedDim: Int): Boolean =
+    public fun allEmbeddingsDimension(expectedDim: Int): Boolean =
         runBlocking {
             withConnection { conn ->
                 val result =
@@ -191,9 +191,9 @@ open class CodeIndexStore(
             } == 0L
         }
 
-    fun findByPackageBlocking(packageName: String): List<CodeIndexDocument> = runBlocking { findByPackage(packageName) }
+    public fun findByPackageBlocking(packageName: String): List<CodeIndexDocument> = runBlocking { findByPackage(packageName) }
 
-    open suspend fun findByPackage(packageName: String): List<CodeIndexDocument> =
+    public open suspend fun findByPackage(packageName: String): List<CodeIndexDocument> =
         withConnection { conn ->
             val result =
                 conn
@@ -246,14 +246,14 @@ open class CodeIndexStore(
             block(connection)
         }
 
-    companion object {
+    public companion object {
         /**
          * GBL-034 — URL-based construction kept for the Gradle/CLI boundary. The
          * scheme is irrelevant (`r2dbc:` or the historical `jdbc:`): only the
          * authority and database are read. PostgreSQL is R2DBC-only; no JDBC
          * driver is involved.
          */
-        fun fromUrl(
+        public fun fromUrl(
             url: String,
             username: String,
             password: String,
@@ -274,7 +274,7 @@ open class CodeIndexStore(
     }
 }
 
-data class CodeIndexDocument(
+public data class CodeIndexDocument(
     val id: Long,
     val fileName: String,
     val filePath: String,
@@ -284,7 +284,7 @@ data class CodeIndexDocument(
     val repoName: String? = null,
 )
 
-data class CodeIndexMatch(
+public data class CodeIndexMatch(
     val chunkId: Long,
     val text: String,
     val similarity: Double,

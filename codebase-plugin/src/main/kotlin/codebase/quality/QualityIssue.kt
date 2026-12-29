@@ -1,6 +1,6 @@
 package codebase.quality
 
-data class QualityIssue(
+public data class QualityIssue(
     val category: String,
     val description: String,
     val confidence: Double,

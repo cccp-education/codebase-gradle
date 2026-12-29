@@ -17,13 +17,13 @@ import java.io.File
  * File I/O only — no Gradle, no network. Injectable [File] + [LensConfig]
  * for full testability.
  */
-class GraphifyContextProvider(
+public class GraphifyContextProvider(
     private val graphFile: File,
     private val lensConfig: LensConfig = LensConfig(),
 ) {
     private val extractor = SubgraphExtractor()
 
-    fun provide(): String {
+    public fun provide(): String {
         if (!graphFile.isFile) return "[Graphify] graph.json non trouve dans office/"
 
         val graphModel =

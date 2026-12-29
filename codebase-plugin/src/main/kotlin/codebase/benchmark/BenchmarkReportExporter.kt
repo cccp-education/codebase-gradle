@@ -5,7 +5,7 @@ import kotlinx.serialization.json.Json
 import java.time.Instant
 
 @Serializable
-data class BenchmarkReport(
+public data class BenchmarkReport(
     val scenario: String = "",
     val channels: List<String> = emptyList(),
     val summary: String = "",
@@ -13,7 +13,7 @@ data class BenchmarkReport(
 )
 
 @Serializable
-data class ThresholdData(
+public data class ThresholdData(
     val threshold: String = "",
     val totalSamples: Int = 0,
     val errorRate: Double = 0.0,
@@ -21,7 +21,7 @@ data class ThresholdData(
 )
 
 @Serializable
-data class CrossingData(
+public data class CrossingData(
     val documentId: String = "",
     val expectedCircle: Int = 0,
     val actualCircle: Int = 0,
@@ -29,26 +29,26 @@ data class CrossingData(
     val excerpt: String = "",
 )
 
-data class Crossing(
+public data class Crossing(
     val documentId: String,
     val expectedCircle: Int,
     val actualCircle: Int,
     val confidenceScore: Double,
 )
 
-data class ThresholdResult(
+public data class ThresholdResult(
     val threshold: String,
     val totalSamples: Int,
     val errorRate: Double,
     val crossings: List<Crossing>,
 )
 
-object BenchmarkReportExporter {
+public object BenchmarkReportExporter {
     private val json = Json { ignoreUnknownKeys = true }
 
     internal fun parseObject(jsonString: String): BenchmarkReport = json.decodeFromString<BenchmarkReport>(jsonString)
 
-    fun exportAsciiDoc(
+    public fun exportAsciiDoc(
         jsonReport: String,
         scenarioId: String,
     ): String {

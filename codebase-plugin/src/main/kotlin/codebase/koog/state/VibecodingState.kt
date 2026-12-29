@@ -7,7 +7,7 @@ import contracts.context.CompositeContext
  * État mutable du vibecoding agent.
  * Data class pure — extraite de codebase.koog dans N0 pour partage N1→N2 sans violation DAG.
  */
-data class VibecodingState(
+public data class VibecodingState(
     val intention: String,
     val workspaceRoot: String,
     val dryRun: Boolean = false,
@@ -38,25 +38,25 @@ data class VibecodingState(
 ) {
     val isFinal: Boolean get() = finished || iteration >= maxActions
 
-    fun nextIteration(): VibecodingState = copy(iteration = iteration + 1)
+    public fun nextIteration(): VibecodingState = copy(iteration = iteration + 1)
 
-    fun withPlan(
+    public fun withPlan(
         planJson: String,
         plan: Plan?,
         classification: String,
     ): VibecodingState = copy(planJson = planJson, plan = plan, classification = classification)
 
-    fun finish(): VibecodingState = copy(finished = true)
+    public fun finish(): VibecodingState = copy(finished = true)
 
     /** V-6: avec retryCount, l'erreur est récupérable (ne force pas finished) */
-    fun withRecoverableError(error: String): VibecodingState = copy(error = error, retryCount = retryCount + 1, finished = false)
+    public fun withRecoverableError(error: String): VibecodingState = copy(error = error, retryCount = retryCount + 1, finished = false)
 
     /** Erreur fatale: termine la session */
-    fun withError(error: String): VibecodingState = copy(error = error, finished = true)
+    public fun withError(error: String): VibecodingState = copy(error = error, finished = true)
 
     /** V-6: clear l'erreur après un retry réussi */
-    fun clearError(): VibecodingState = copy(error = null)
+    public fun clearError(): VibecodingState = copy(error = null)
 
     /** V-6: incrémente le compteur de retry sans erreur (comptabilité) */
-    fun incrementRetry(): VibecodingState = copy(retryCount = retryCount + 1)
+    public fun incrementRetry(): VibecodingState = copy(retryCount = retryCount + 1)
 }

@@ -7,7 +7,7 @@ import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import java.io.File
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-data class GraphNode(
+public data class GraphNode(
     val id: String,
     val label: String,
     val type: String,
@@ -16,7 +16,7 @@ data class GraphNode(
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-data class GraphEdge(
+public data class GraphEdge(
     val source: String,
     val target: String,
     val type: String,
@@ -24,20 +24,20 @@ data class GraphEdge(
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-data class GraphModel(
+public data class GraphModel(
     val nodes: List<GraphNode> = emptyList(),
     val edges: List<GraphEdge> = emptyList(),
 )
 
-object GraphContextBuilder {
+public object GraphContextBuilder {
     private val mapper = ObjectMapper().registerKotlinModule()
 
-    fun load(graphFile: File): GraphModel {
+    public fun load(graphFile: File): GraphModel {
         if (!graphFile.exists()) return GraphModel()
         return mapper.readValue<GraphModel>(graphFile)
     }
 
-    fun neighborhood(
+    public fun neighborhood(
         model: GraphModel,
         nodeId: String,
         maxDepth: Int = 2,

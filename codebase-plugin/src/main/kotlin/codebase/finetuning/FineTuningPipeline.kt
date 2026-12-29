@@ -20,12 +20,12 @@ package codebase.finetuning
  * opérationnel — elle retourne `FineTuningResult.Failure` afin que
  * le caller garde un état valide (economy of ink).
  */
-fun interface FineTuningPipeline {
+public fun interface FineTuningPipeline {
     /**
      * Exécute un fine-tuning pour la [request].
      *
      * @return [FineTuningResult.Success] en cas de succès,
      *         [FineTuningResult.Failure] en mode degraded.
      */
-    fun fineTune(request: FineTuningRequest): FineTuningResult
+    public fun fineTune(request: FineTuningRequest): FineTuningResult
 }

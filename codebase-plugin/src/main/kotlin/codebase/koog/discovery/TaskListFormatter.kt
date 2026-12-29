@@ -1,8 +1,8 @@
 package codebase.koog.discovery
 
-class TaskListFormatter {
-    companion object {
-        fun format(
+public class TaskListFormatter {
+    public companion object {
+        public fun format(
             schemas: List<TaskSchema>,
             group: String? = null,
             keyword: String? = null,

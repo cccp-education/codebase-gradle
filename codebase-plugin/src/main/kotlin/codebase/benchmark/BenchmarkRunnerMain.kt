@@ -4,11 +4,11 @@ import codebase.rag.PgVectorConfig
 import org.slf4j.LoggerFactory
 import java.io.File
 
-object BenchmarkRunnerMain {
+public object BenchmarkRunnerMain {
     private val log = LoggerFactory.getLogger(BenchmarkRunnerMain::class.java)
 
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val scenarioId = if (args.isNotEmpty()) args[0] else "BASELINE"
 
         val pgCfg = PgVectorConfig.fromEnv()
@@ -45,7 +45,7 @@ object BenchmarkRunnerMain {
         log.info("AsciiDoc written: {}", adocFile.absolutePath)
     }
 
-    data class ChannelConfig(
+    public data class ChannelConfig(
         val channels: List<String>,
         val graphPath: String? = null,
         val scopeFilter: String? = null,

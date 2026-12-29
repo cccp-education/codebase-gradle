@@ -18,7 +18,7 @@ package codebase.finetuning
  *        pre-training (0.0..1.0, défaut `0.10` — méthode ACL 2024
  *        arXiv 2311.08545, référencée `BenchmarkRunner.kt:195`).
  */
-data class FineTuningRequest(
+public data class FineTuningRequest(
     val baseModel: String,
     val dataset: List<String>,
     val outputModelName: String,

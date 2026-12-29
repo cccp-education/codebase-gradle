@@ -1,6 +1,6 @@
 package codebase.koog.agentic
 
-enum class GovernanceSection {
+public enum class GovernanceSection {
     RULES_ABSOLUES,
     ETAT_EPICS,
     BACKLOG_ITEMS,
@@ -10,8 +10,8 @@ enum class GovernanceSection {
     UNKNOWN,
 }
 
-class GovernanceOntologizer {
-    fun classify(chunk: AgenticChunk): GovernanceSection {
+public class GovernanceOntologizer {
+    public fun classify(chunk: AgenticChunk): GovernanceSection {
         val filename = chunk.sourceFile.substringAfterLast('/')
         return when (filename) {
             "AGENT.adoc" -> GovernanceSection.RULES_ABSOLUES

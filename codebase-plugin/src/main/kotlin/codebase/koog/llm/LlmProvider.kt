@@ -5,6 +5,6 @@ package codebase.koog.llm
  * Permet d'injecter un vrai modèle (Gemini/Ollama) en production
  * et un FakeLlmProvider en test, sans clé API.
  */
-fun interface LlmProvider {
-    suspend fun call(prompt: String): String
+public fun interface LlmProvider {
+    public suspend fun call(prompt: String): String
 }

@@ -2,12 +2,12 @@ package codebase.koog.expert
 
 import codebase.koog.llm.LlmProvider
 
-class DispatcherAgent(
+public class DispatcherAgent(
     private val dispatcherLlm: LlmProvider,
     private val expertRegistry: ExpertRegistry,
     private val expertAgentFactory: (ExpertRegistration) -> ExpertAgent,
 ) {
-    suspend fun execute(
+    public suspend fun execute(
         taskId: String,
         prompt: String,
         domainHints: List<ExpertDomain> = expertRegistry.listDomains(),
@@ -212,14 +212,14 @@ class DispatcherAgent(
         }
     }
 
-    data class DispatcherResult(
+    public data class DispatcherResult(
         val taskId: String,
         val decomposition: DispatcherDecomposition,
         val expertResponses: List<ExpertCallResponse>,
         val synthesis: String,
     )
 
-    companion object {
+    public companion object {
         internal fun splitJsonArray(json: String): List<String> {
             val items = mutableListOf<String>()
             var depth = 0

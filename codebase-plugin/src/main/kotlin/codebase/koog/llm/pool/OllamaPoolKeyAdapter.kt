@@ -14,7 +14,7 @@ import contracts.llmpool.LlmInstancePool
  *
  * Ce wrapper ne contient pas de logique LLM — il délègue l'appel via [call].
  */
-class OllamaPoolKeyAdapter(
+public class OllamaPoolKeyAdapter(
     private val pool: LlmInstancePool,
 ) : LlmInstancePool by pool {
     private val inactive = mutableSetOf<String>()
@@ -64,7 +64,7 @@ class OllamaPoolKeyAdapter(
      * @return résultat de [block]
      * @throws IllegalStateException si toutes les instances sont épuisées
      */
-    fun <T> callWithRotation(block: (LlmInstance) -> T): T {
+    public fun <T> callWithRotation(block: (LlmInstance) -> T): T {
         val errors = mutableListOf<Pair<String, String>>()
         repeat(pool.size()) {
             val instance =
@@ -98,12 +98,12 @@ class OllamaPoolKeyAdapter(
     }
 
     /** Réactive toutes les instances précédemment marquées inactives. */
-    fun resetInactive() {
+    public fun resetInactive() {
         inactive.clear()
     }
 
     /** True si l'instance est marquée inactive. */
-    fun isInactive(instanceId: String): Boolean = instanceId in inactive
+    public fun isInactive(instanceId: String): Boolean = instanceId in inactive
 
     private fun isQuotaError(message: String): Boolean =
         message.contains("quota", ignoreCase = true) ||

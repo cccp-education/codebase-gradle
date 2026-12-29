@@ -15,52 +15,52 @@ import org.slf4j.LoggerFactory
 import java.io.File
 
 @DisableCachingByDefault(because = "Ingest governance — in-memory stub, non-deterministic chunk ids")
-abstract class IngestGovernanceTask : DefaultTask() {
+public abstract class IngestGovernanceTask : DefaultTask() {
     private val log = LoggerFactory.getLogger(IngestGovernanceTask::class.java)
 
     @get:Internal
-    abstract val workspaceRoot: RegularFileProperty
+    public abstract val workspaceRoot: RegularFileProperty
 
     @get:OutputFile
     @get:Optional
     @get:Option(option = "outputFile", description = "Fichier de sortie rapport ingestion JSON")
-    abstract val outputFile: RegularFileProperty
+    public abstract val outputFile: RegularFileProperty
 
     @get:Internal
     @get:Option(option = "strictValidation", description = "Échoue la tâche si des chunks invalides sont détectés")
-    abstract val strictValidation: Property<Boolean>
+    public abstract val strictValidation: Property<Boolean>
 
     @get:Internal
-    abstract val governanceConfig: Property<GovernanceSummaryConfig>
+    public abstract val governanceConfig: Property<GovernanceSummaryConfig>
 
     @get:Internal
-    var lastIngestionReport: IngestionReport? = null
+    public var lastIngestionReport: IngestionReport? = null
 
     @get:Internal
-    var chunkValidator: ChunkValidator = ChunkValidator()
+    public var chunkValidator: ChunkValidator = ChunkValidator()
         internal set
 
     @get:Internal
-    var lastExecutor: AgenticExecutor? = null
+    public var lastExecutor: AgenticExecutor? = null
         private set
 
     @get:Internal
-    var lastRegisteredTaskNames: List<String> = emptyList()
+    public var lastRegisteredTaskNames: List<String> = emptyList()
         private set
 
     @get:Internal
-    var lastIncrementalReport: IncrementalReport? = null
+    public var lastIncrementalReport: IncrementalReport? = null
         private set
 
     @get:Internal
-    var lastChunkIncrementalReport: ChunkIncrementalReport? = null
+    public var lastChunkIncrementalReport: ChunkIncrementalReport? = null
         private set
 
     /**
      * Hook de blocage utilisable par [contracts.vibecoding.registry.ToolRegistry].
      * Retourne `null` tant que l'ingestion n'a pas produit d'executables PRE_HOOK.
      */
-    fun buildEnforcementHook(): EnforcementHook? {
+    public fun buildEnforcementHook(): EnforcementHook? {
         val executor = lastExecutor ?: return null
         return { toolName, arguments ->
             val result = executor.check(toolName, arguments)
@@ -82,7 +82,7 @@ abstract class IngestGovernanceTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executeIngest() {
+    public fun executeIngest() {
         val root =
             workspaceRoot.asFile.getOrNull()
                 ?: error("workspaceRoot must be set")
@@ -107,7 +107,7 @@ abstract class IngestGovernanceTask : DefaultTask() {
      * Version rétrocompatible sans [GovernanceSummaryConfig] : strictValidation est lu
      * depuis la propriété Gradle interne.
      */
-    fun executeIngest(
+    public fun executeIngest(
         root: File,
         output: File?,
     ) {
@@ -123,7 +123,7 @@ abstract class IngestGovernanceTask : DefaultTask() {
      * Enregistre les artefacts compilés comme tâches Gradle dynamiques.
      * Exposé pour tests et pour câblage dans [CodebasePlugin].
      */
-    fun registerCompiledTasks(executables: List<ExecutableArtifact>): List<String> {
+    public fun registerCompiledTasks(executables: List<ExecutableArtifact>): List<String> {
         val registrar = AgenticGradleTaskRegistrar()
         val names = registrar.register(project, executables)
         lastRegisteredTaskNames = names

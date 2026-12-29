@@ -2,8 +2,8 @@ package codebase.koog.autofocus
 
 import contracts.context.CompositeContext
 
-class ContextZoomer {
-    fun zoom(
+public class ContextZoomer {
+    public fun zoom(
         target: AutofocusLevel,
         context: CompositeContext,
     ): CompositeContext =

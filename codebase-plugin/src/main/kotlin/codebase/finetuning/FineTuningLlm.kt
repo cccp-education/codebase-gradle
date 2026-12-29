@@ -14,16 +14,16 @@ package codebase.finetuning
  *
  * EPIC FT-PIPELINE US-3 (pattern `slider.pipeline.DeckLlm`).
  */
-interface FineTuningLlm {
+public interface FineTuningLlm {
     /**
      * Calls the LLM with the propose prompt; returns the proposal string
      * (e.g. a corpus-ratio tweak, an adjusted hyperparameter).
      */
-    fun propose(prompt: String): String
+    public fun propose(prompt: String): String
 
     /**
      * Calls the LLM with the validate prompt; returns a quality score
      * in `[0.0, 1.0]` for the fine-tuned model.
      */
-    fun validate(prompt: String): Double
+    public fun validate(prompt: String): Double
 }

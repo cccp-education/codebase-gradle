@@ -8,7 +8,7 @@ import java.io.File
 import java.time.Instant
 import java.util.UUID
 
-class SessionProtocolLifecycleManager(
+public class SessionProtocolLifecycleManager(
     private val storageDir: File,
 ) {
     private val log = LoggerFactory.getLogger(SessionProtocolLifecycleManager::class.java)
@@ -40,7 +40,7 @@ class SessionProtocolLifecycleManager(
         mapper.writerWithDefaultPrettyPrinter().writeValue(sessionsFile, sessions)
     }
 
-    fun create(
+    public fun create(
         prompt: String,
         model: String? = null,
         sessionId: String? = null,
@@ -64,7 +64,7 @@ class SessionProtocolLifecycleManager(
         return state
     }
 
-    fun resume(sessionId: String): SessionLifecycleState {
+    public fun resume(sessionId: String): SessionLifecycleState {
         val sessions = readAll()
         val existing =
             sessions[sessionId]
@@ -85,7 +85,7 @@ class SessionProtocolLifecycleManager(
         return resumed
     }
 
-    fun close(sessionId: String) {
+    public fun close(sessionId: String) {
         val sessions = readAll()
         val existing =
             sessions[sessionId]
@@ -100,13 +100,13 @@ class SessionProtocolLifecycleManager(
         log.info("[Lifecycle] Closed session {}", sessionId)
     }
 
-    fun get(sessionId: String): SessionLifecycleState? = readAll()[sessionId]
+    public fun get(sessionId: String): SessionLifecycleState? = readAll()[sessionId]
 
-    fun list(): List<SessionLifecycleState> = readAll().values.sortedByDescending { it.createdAt }
+    public fun list(): List<SessionLifecycleState> = readAll().values.sortedByDescending { it.createdAt }
 
-    fun listByStatus(status: LifecycleStatus): List<SessionLifecycleState> = list().filter { it.status == status }
+    public fun listByStatus(status: LifecycleStatus): List<SessionLifecycleState> = list().filter { it.status == status }
 
-    fun updateResponse(
+    public fun updateResponse(
         sessionId: String,
         responseJson: String,
     ) {
@@ -126,7 +126,7 @@ class SessionProtocolLifecycleManager(
         log.debug("[Lifecycle] Updated response for session {}", sessionId)
     }
 
-    fun delete(sessionId: String): Boolean {
+    public fun delete(sessionId: String): Boolean {
         val sessions = readAll()
         val removed = sessions.remove(sessionId) != null
         if (removed) {

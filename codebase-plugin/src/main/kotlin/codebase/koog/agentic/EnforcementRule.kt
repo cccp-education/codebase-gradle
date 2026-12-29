@@ -1,6 +1,6 @@
 package codebase.koog.agentic
 
-data class EnforcementRule(
+public data class EnforcementRule(
     val sourceChunkId: String,
     val verb: TaxonomyVerb,
     val forbiddenPattern: String,
@@ -9,17 +9,17 @@ data class EnforcementRule(
     val description: String,
 )
 
-data class EnforcementResult(
+public data class EnforcementResult(
     val allowed: Boolean,
     val blockedBy: String?,
     val reason: String?,
 ) {
-    companion object {
-        fun allowed() = EnforcementResult(true, null, null)
+    public companion object {
+        public fun allowed(): EnforcementResult = EnforcementResult(true, null, null)
 
-        fun blocked(
+        public fun blocked(
             ruleId: String,
             reason: String,
-        ) = EnforcementResult(false, ruleId, reason)
+        ): EnforcementResult = EnforcementResult(false, ruleId, reason)
     }
 }

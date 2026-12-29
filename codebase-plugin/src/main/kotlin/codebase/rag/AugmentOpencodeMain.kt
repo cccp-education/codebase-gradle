@@ -7,11 +7,11 @@ import contracts.context.CompositeContextConfig
 import org.slf4j.LoggerFactory
 import java.io.File
 
-object AugmentOpencodeMain {
+public object AugmentOpencodeMain {
     private val log = LoggerFactory.getLogger(AugmentOpencodeMain::class.java)
 
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val ragQuestion = if (args.isNotEmpty()) args[0] else "architecture du workspace"
         val cfg = PgVectorConfig.fromEnv()
         val workspaceRoot =

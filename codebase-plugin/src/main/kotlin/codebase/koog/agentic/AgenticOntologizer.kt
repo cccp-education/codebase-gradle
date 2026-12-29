@@ -1,7 +1,7 @@
 package codebase.koog.agentic
 
-class AgenticOntologizer {
-    fun ontologize(chunks: List<AgenticChunk>): List<OntologizedChunk> {
+public class AgenticOntologizer {
+    public fun ontologize(chunks: List<AgenticChunk>): List<OntologizedChunk> {
         if (chunks.isEmpty()) return emptyList()
 
         val ontologized = mutableListOf<OntologizedChunk>()

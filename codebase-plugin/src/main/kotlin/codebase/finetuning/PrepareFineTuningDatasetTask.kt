@@ -31,26 +31,26 @@ import org.gradle.work.DisableCachingByDefault
  *      `outputModelName` non-blank, `corpusRatio` in `[0.0, 1.0]`.
  */
 @DisableCachingByDefault(because = "Dataset preparation — deterministic but cheap, no need for cache")
-abstract class PrepareFineTuningDatasetTask : DefaultTask() {
+public abstract class PrepareFineTuningDatasetTask : DefaultTask() {
     @get:Input
-    abstract val baseModel: Property<String>
+    public abstract val baseModel: Property<String>
 
     @get:Input
     @get:Optional
-    abstract val dataset: ListProperty<String>
+    public abstract val dataset: ListProperty<String>
 
     @get:Input
     @get:Optional
-    abstract val corpusGlobs: ListProperty<String>
+    public abstract val corpusGlobs: ListProperty<String>
 
     @get:Input
-    abstract val outputModelName: Property<String>
+    public abstract val outputModelName: Property<String>
 
     @get:Input
-    abstract val corpusRatio: Property<Double>
+    public abstract val corpusRatio: Property<Double>
 
     @get:OutputFile
-    abstract val outputFile: RegularFileProperty
+    public abstract val outputFile: RegularFileProperty
 
     init {
         group = "finetuning"
@@ -63,7 +63,7 @@ abstract class PrepareFineTuningDatasetTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executePrepare() {
+    public fun executePrepare() {
         val resolvedBaseModel = baseModel.get().trim()
         val resolvedOutputName = outputModelName.get().trim()
         val resolvedDataset = dataset.get().ifEmpty { corpusGlobs.get() }

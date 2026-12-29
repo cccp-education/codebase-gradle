@@ -1,29 +1,29 @@
 package codebase.koog.tracking
 
-class TokenTracker(
+public class TokenTracker(
     private val promptTokenEstimator: (String) -> Int = TokenTracker.Companion::defaultEstimateTokens,
     private val completionTokenEstimator: (String) -> Int = TokenTracker.Companion::defaultEstimateTokens,
 ) {
-    var promptTokens: Long = 0
+    public var promptTokens: Long = 0
         private set
-    var completionTokens: Long = 0
+    public var completionTokens: Long = 0
         private set
-    var totalCalls: Int = 0
+    public var totalCalls: Int = 0
         private set
 
-    fun reset() {
+    public fun reset() {
         promptTokens = 0
         completionTokens = 0
         totalCalls = 0
     }
 
-    fun trackPrompt(input: String): TokenTracker {
+    public fun trackPrompt(input: String): TokenTracker {
         promptTokens += promptTokenEstimator(input)
         totalCalls++
         return this
     }
 
-    fun <T> trackPromptAndCompletion(
+    public fun <T> trackPromptAndCompletion(
         input: String,
         block: (String) -> T,
     ): T {
@@ -35,26 +35,26 @@ class TokenTracker(
         return result
     }
 
-    fun trackCompletion(output: String) {
+    public fun trackCompletion(output: String) {
         completionTokens += completionTokenEstimator(output)
     }
 
-    fun estimatedCost(model: String): Double = Companion.costFor(model, promptTokens, completionTokens)
+    public fun estimatedCost(model: String): Double = Companion.costFor(model, promptTokens, completionTokens)
 
-    companion object {
-        fun defaultEstimateTokens(text: String): Int {
+    public companion object {
+        public fun defaultEstimateTokens(text: String): Int {
             if (text.isEmpty()) return 0
             return maxOf(1, text.length / 4)
         }
 
-        val COST_PER_MILLION: Map<String, Pair<Double, Double>> =
+        public val COST_PER_MILLION: Map<String, Pair<Double, Double>> =
             mapOf(
                 "gpt-oss" to (1.50 to 6.00),
                 "gemma4" to (0.30 to 1.20),
                 "qwen3" to (0.10 to 0.40),
             )
 
-        fun costFor(
+        public fun costFor(
             model: String,
             promptTokens: Long,
             completionTokens: Long,

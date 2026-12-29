@@ -1,6 +1,6 @@
 package codebase.quality
 
-data class QualityGateConfig(
+public data class QualityGateConfig(
     val minAcceptableScore: Double = 0.60,
     val maxRetries: Int = 3,
     val enableSentimentCheck: Boolean = true,

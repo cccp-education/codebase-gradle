@@ -16,9 +16,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.text.Charsets.UTF_8
 
-enum class TargetDocument(
-    val path: String,
-    val label: String,
+public enum class TargetDocument(
+    public val path: String,
+    public val label: String,
 ) {
     WORKSPACE_VISION("WORKSPACE_VISION.adoc", "Vision & Architecture"),
     WORKSPACE_AS_PRODUCT("WORKSPACE_AS_PRODUCT.adoc", "Produit & Business Model"),
@@ -26,13 +26,13 @@ enum class TargetDocument(
     WORKSPACE_ORGANIZATION("WORKSPACE_ORGANIZATION.adoc", "Organisation & Structure"),
 }
 
-data class DilutionTarget(
+public data class DilutionTarget(
     val targetDocument: TargetDocument,
     val suggestedSection: String,
     val rationale: String,
 )
 
-data class DilutionRecord(
+public data class DilutionRecord(
     val sectionId: String,
     val sectionTitle: String,
     val content: String,
@@ -43,7 +43,7 @@ data class DilutionRecord(
     val timestamp: LocalDateTime = now(),
 )
 
-data class StimulusCascadeReport(
+public data class StimulusCascadeReport(
     val source: String,
     val sourceHash: String,
     val sections: List<DilutionRecord> = emptyList(),
@@ -53,7 +53,7 @@ data class StimulusCascadeReport(
     val timestamp: LocalDateTime = now(),
 )
 
-class StimulusCascade(
+public class StimulusCascade(
     private val baseUrl: String = "http://localhost:11437",
     private val modelName: String = "gpt-oss:120b-cloud",
     private val timeoutSeconds: Long = 120,
@@ -94,13 +94,13 @@ Pour le contenu fourni, reponds UNIQUEMENT au format JSON (sans texte avant ni a
 }
         """.trimIndent()
 
-    data class ParsedSection(
+    public data class ParsedSection(
         val id: String,
         val title: String,
         val content: String,
     )
 
-    fun execute(brainDump: String): StimulusCascadeReport {
+    public fun execute(brainDump: String): StimulusCascadeReport {
         val sourceHash = sha256(brainDump)
         val timestamp = now()
 
@@ -330,7 +330,7 @@ Contenu : ${section.content.take(2000)}
         return archiveDir.absolutePath
     }
 
-    fun exportCascadeJson(report: StimulusCascadeReport): String {
+    public fun exportCascadeJson(report: StimulusCascadeReport): String {
         val sb = StringBuilder()
         sb.appendLine("{")
         sb.appendLine("  \"timestamp\": \"${report.timestamp.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)}\",")
@@ -364,7 +364,7 @@ Contenu : ${section.content.take(2000)}
         return sb.toString()
     }
 
-    fun exportCascadeAsciiDoc(report: StimulusCascadeReport): String {
+    public fun exportCascadeAsciiDoc(report: StimulusCascadeReport): String {
         val sb = StringBuilder()
         sb.appendLine("= EPIC 10 — STIMULUS Cascade Report")
         sb.appendLine(":toc: left")
@@ -470,7 +470,7 @@ Contenu : ${section.content.take(2000)}
         return sb.toString()
     }
 
-    fun dilutionResults(): List<DilutionResult> = dilutionResults.toList()
+    public fun dilutionResults(): List<DilutionResult> = dilutionResults.toList()
 
     internal fun sha256(input: String): String {
         val md = MessageDigest.getInstance("SHA-256")

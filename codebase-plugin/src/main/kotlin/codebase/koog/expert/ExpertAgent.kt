@@ -6,7 +6,7 @@ import dev.langchain4j.service.SystemMessage
 import dev.langchain4j.service.UserMessage
 import java.time.Duration
 
-interface ExpertAgent {
+public interface ExpertAgent {
     @SystemMessage(
         """
         {{systemPrompt}}
@@ -27,13 +27,13 @@ interface ExpertAgent {
         Return ONLY the requested output. No additional text.
         """,
     )
-    fun call(request: ExpertCallRequest): ExpertCallResponse
+    public fun call(request: ExpertCallRequest): ExpertCallResponse
 }
 
-object ExpertAgentFactory {
+public object ExpertAgentFactory {
     private val log = System.err
 
-    fun create(
+    public fun create(
         registration: ExpertRegistration,
         systemPrompt: String,
     ): ExpertAgent =

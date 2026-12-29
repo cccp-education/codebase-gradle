@@ -21,27 +21,27 @@ import java.io.File
 import java.time.Instant
 
 @DisableCachingByDefault(because = "LLM output is probabilistic — never cache")
-abstract class PlanIntentionTask : DefaultTask() {
+public abstract class PlanIntentionTask : DefaultTask() {
     @get:Input
-    abstract val intention: Property<String>
+    public abstract val intention: Property<String>
 
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val workspaceRoot: DirectoryProperty
+    public abstract val workspaceRoot: DirectoryProperty
 
     @get:OutputFile
-    abstract val outputFile: RegularFileProperty
+    public abstract val outputFile: RegularFileProperty
 
     @get:Input
     @get:Optional
-    abstract val ragQuestion: Property<String>
+    public abstract val ragQuestion: Property<String>
 
     /**
      * L-3 : délégué à [KoogAugmentedContextGraph] — le pipeline buildContext → classify → plan
      * est exécuté nativement par le wrapper koog+langchain4j. Zéro duplication avec les nœuds du graphe.
      */
     @TaskAction
-    fun execute() {
+    public fun execute() {
         val intent = intention.get()
         val rootDir = workspaceRoot.get().asFile
         val question = ragQuestion.getOrElse(intent)
@@ -206,7 +206,7 @@ abstract class PlanIntentionTask : DefaultTask() {
  * [PlanMetadata] migrées ici (seul consommateur) lors de la suppression
  * du pont planner N2 (inversion N1→N2 tuée, pattern S-096/S-199).
  */
-fun PlanState.toPlanMetadata(source: String = "codebase"): PlanMetadata? {
+public fun PlanState.toPlanMetadata(source: String = "codebase"): PlanMetadata? {
     if (error != null || plan == null) return null
     val p = plan
     return PlanMetadata(
@@ -222,7 +222,7 @@ fun PlanState.toPlanMetadata(source: String = "codebase"): PlanMetadata? {
     )
 }
 
-fun AugmentedState.toPlanMetadata(source: String = "codebase"): PlanMetadata? {
+public fun AugmentedState.toPlanMetadata(source: String = "codebase"): PlanMetadata? {
     if (error != null || plan == null) return null
     val p = plan
     return PlanMetadata(

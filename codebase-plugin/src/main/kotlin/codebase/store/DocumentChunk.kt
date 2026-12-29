@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
  * @property pages source page numbers of this chunk (EPIC CB-PAGE-PROVENANCE US-1)
  */
 @Serializable
-data class DocumentChunk(
+public data class DocumentChunk(
     val id: String,
     val sourceDocument: String,
     val sectionPath: String,

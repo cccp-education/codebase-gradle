@@ -1,6 +1,6 @@
 package codebase.koog.agentic
 
-enum class ArtifactType {
+public enum class ArtifactType {
     PRE_HOOK,
     POST_HOOK,
     CI_GATE,
@@ -11,7 +11,7 @@ enum class ArtifactType {
     CONSTRAINT_CHECK,
 }
 
-data class CompiledArtifact(
+public data class CompiledArtifact(
     val sourceChunkId: String,
     val artifactType: ArtifactType,
     val description: String,

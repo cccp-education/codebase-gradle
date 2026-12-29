@@ -10,13 +10,13 @@ import org.slf4j.LoggerFactory
 import java.io.File
 import java.time.Duration
 
-data class CircleClassification(
+public data class CircleClassification(
     val predictedCircle: Int = -1,
     val confidenceScore: Double = 0.0,
     val reasoning: String = "",
 )
 
-interface SpatialPerceptionExpert {
+public interface SpatialPerceptionExpert {
     @SystemMessage(
         """
         Tu es un classifieur de cercles de confiance dans un workspace structuré en 5 cercles concentriques.
@@ -54,21 +54,21 @@ interface SpatialPerceptionExpert {
         Retourne UNIQUEMENT le JSON avec predictedCircle (0-4), confidenceScore (0.0-1.0) et reasoning.
         """,
     )
-    fun classify(
+    public fun classify(
         @V("context") context: String,
         @V("documentExcerpt") documentExcerpt: String,
     ): CircleClassification
 }
 
-interface SpatialPerceptionExpertFactory {
-    fun create(
+public interface SpatialPerceptionExpertFactory {
+    public fun create(
         baseUrl: String,
         modelName: String,
         timeoutSeconds: Long,
     ): SpatialPerceptionExpert
 }
 
-object BenchmarkExpertFactory : SpatialPerceptionExpertFactory {
+public object BenchmarkExpertFactory : SpatialPerceptionExpertFactory {
     private val log = LoggerFactory.getLogger(BenchmarkExpertFactory::class.java)
 
     override fun create(
@@ -99,19 +99,19 @@ object BenchmarkExpertFactory : SpatialPerceptionExpertFactory {
         }
 }
 
-data class ClassificationRequest(
+public data class ClassificationRequest(
     val documentExcerpt: String = "",
     val context: String = "",
 )
 
-data class SampleDocument(
+public data class SampleDocument(
     val id: String = "",
     val expectedCircle: Int = 0,
     val content: String = "",
 )
 
-object BenchmarkFixtures {
-    val samples: List<SampleDocument> =
+public object BenchmarkFixtures {
+    public val samples: List<SampleDocument> =
         listOf(
             SampleDocument(
                 "C0-strategie",
@@ -192,8 +192,8 @@ object BenchmarkFixtures {
  * Simule un contexte EAGER (règles, backlog, historique) ou un contexte
  * RAG (chunks de code source) selon le scénario.
  */
-object ContextFiller {
-    fun technicalDocumentationParagraph(tokenCount: Int): String {
+public object ContextFiller {
+    public fun technicalDocumentationParagraph(tokenCount: Int): String {
         val sentences =
             listOf(
                 "Le système d'orchestration dispatcher+experts s'appuie sur LangChain4j 1.12.2 pour la communication avec les modèles LLM locaux via Ollama.",
@@ -225,9 +225,9 @@ object ContextFiller {
         return builder.toString()
     }
 
-    fun fillerForThreshold(targetTokens: Int): String = technicalDocumentationParagraph(targetTokens)
+    public fun fillerForThreshold(targetTokens: Int): String = technicalDocumentationParagraph(targetTokens)
 
-    fun eagerLazyContext(targetTokens: Int): String {
+    public fun eagerLazyContext(targetTokens: Int): String {
         val sb = StringBuilder()
         sb.appendLine("REGLES ABSOLUES (EAGER) :")
         sb.appendLine("  - REGLE 0 : publishToMavenLocal OBLIGATOIRE après modif source")
@@ -261,7 +261,7 @@ object ContextFiller {
         return sb.toString()
     }
 
-    fun ressourcesContext(targetTokens: Int): String {
+    public fun ressourcesContext(targetTokens: Int): String {
         val sb = StringBuilder()
         sb.appendLine("CORPUS METIER — office/metiers/ :")
         sb.appendLine("  - referentiels/RNCP_*.adoc : Referentiels metier")
@@ -291,7 +291,7 @@ object ContextFiller {
  * Exécute le benchmark de perception spatiale pour un scénario donné,
  * sur tous les seuils de tokens, et produit un BenchmarkReport.
  */
-class BenchmarkRunner(
+public class BenchmarkRunner(
     private val baseUrl: String = "http://localhost:11437",
     private val modelName: String = "gpt-oss:120b-cloud",
     private val timeoutSeconds: Long = 300,
@@ -303,7 +303,7 @@ class BenchmarkRunner(
 ) {
     private val log = LoggerFactory.getLogger(BenchmarkRunner::class.java)
 
-    fun run(
+    public fun run(
         scenarioId: String,
         scenarioChannels: List<String>,
     ): String {

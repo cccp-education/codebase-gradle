@@ -8,12 +8,12 @@ import java.io.File
  * [TRANSFERRED] — the CLI owner passed `--prompt`; [BOROUGH_DEFAULT] —
  * blank/absent CLI prompt, the borough governance files feed the session.
  */
-enum class SessionPromptSource { TRANSFERRED, BOROUGH_DEFAULT }
+public enum class SessionPromptSource { TRANSFERRED, BOROUGH_DEFAULT }
 
 /**
  * Resolved session prompt + its provenance (EPIC SVO-4, D6 step 1).
  */
-data class ResolvedSessionPrompt(
+public data class ResolvedSessionPrompt(
     val prompt: String,
     val source: SessionPromptSource,
 )
@@ -28,8 +28,8 @@ data class ResolvedSessionPrompt(
  * Pure function: file I/O only on the caller-provided [projectDir], no
  * Gradle, no LLM — unit-testable (pattern `BacklogDetector`).
  */
-object SessionPromptResolver {
-    fun resolve(
+public object SessionPromptResolver {
+    public fun resolve(
         cliPrompt: String?,
         borough: String,
         projectDir: File?,

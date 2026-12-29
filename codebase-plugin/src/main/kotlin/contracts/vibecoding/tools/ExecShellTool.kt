@@ -35,7 +35,7 @@ private val SHELL_DENYLIST =
         Regex(">\\s*/"),
     )
 
-object ExecShellTool : SimpleTool<ExecShellTool.Args>(
+public object ExecShellTool : SimpleTool<ExecShellTool.Args>(
     argsType = typeToken<Args>(),
     name = "__exec_shell__",
     description =
@@ -46,7 +46,7 @@ object ExecShellTool : SimpleTool<ExecShellTool.Args>(
             "deny-list second ride rejects rm, sudo, curl, wget, chmod 777, pipe to sh/bash, /etc/, /dev/, redirect to /.",
 ) {
     @Serializable
-    data class Args(
+    public data class Args(
         val command: String,
         val workingDir: String = ".",
     )
@@ -74,7 +74,7 @@ object ExecShellTool : SimpleTool<ExecShellTool.Args>(
         return "EXIT: ${process.exitValue()}\n$output"
     }
 
-    fun executeBlocking(
+    public fun executeBlocking(
         command: String,
         workingDir: String = ".",
     ): String {
@@ -82,7 +82,7 @@ object ExecShellTool : SimpleTool<ExecShellTool.Args>(
         return runBlocking { execute(Args(command, workingDir)) }
     }
 
-    fun executeBlocking(
+    public fun executeBlocking(
         command: String,
         workingDir: String,
         timeoutMs: Int,
@@ -109,7 +109,7 @@ object ExecShellTool : SimpleTool<ExecShellTool.Args>(
         }
     }
 
-    fun validateCommand(command: String) {
+    public fun validateCommand(command: String) {
         val allowed = SHELL_ALLOWLIST.any { it.containsMatchIn(command) }
         if (!allowed) {
             throw SecurityException(

@@ -32,7 +32,7 @@ import reactor.core.publisher.Flux
  * @property username PostgreSQL username (default: "codex")
  * @property password PostgreSQL password (default: "codex")
  */
-open class RagVectorStore(
+public open class RagVectorStore(
     private val host: String = "localhost",
     private val port: Int = 5432,
     private val database: String = "codex",
@@ -51,7 +51,7 @@ open class RagVectorStore(
      * @param topK number of results to return (default: 10)
      * @return list of [RetrieveResult] ordered by similarity descending
      */
-    open fun searchBlocking(
+    public open fun searchBlocking(
         query: String,
         topK: Int = 10,
     ): List<RetrieveResult> = runBlocking { search(query, topK) }
@@ -63,7 +63,7 @@ open class RagVectorStore(
      * @param topK number of results to return (default: 10)
      * @return list of [RetrieveResult] ordered by similarity descending
      */
-    open suspend fun search(
+    public open suspend fun search(
         query: String,
         topK: Int = 10,
     ): List<RetrieveResult> {
@@ -86,7 +86,7 @@ open class RagVectorStore(
      * @param batchLogger optional progress logger (defaults to no-op)
      * @return the number of documents ingested
      */
-    open suspend fun ingestWithDoubt(
+    public open suspend fun ingestWithDoubt(
         chunks: List<DoubtfulChunk>,
         batchLogger: (String) -> Unit = {},
     ): Int =
@@ -153,7 +153,7 @@ open class RagVectorStore(
      * @return list of [RetrieveResult] ordered by similarity descending,
      *         each carrying its `confidence` / `doubtful` metadata
      */
-    open fun searchWithDoubtBlocking(
+    public open fun searchWithDoubtBlocking(
         query: String,
         topK: Int = 10,
     ): List<RetrieveResult> = runBlocking { searchWithDoubt(query, topK) }
@@ -164,7 +164,7 @@ open class RagVectorStore(
      * columns so the augmented context can weight or exclude shaky
      * passages.
      */
-    open suspend fun searchWithDoubt(
+    public open suspend fun searchWithDoubt(
         query: String,
         topK: Int = 10,
     ): List<RetrieveResult> {

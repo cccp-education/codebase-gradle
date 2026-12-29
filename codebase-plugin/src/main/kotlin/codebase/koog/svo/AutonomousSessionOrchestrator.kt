@@ -10,7 +10,7 @@ import java.time.Instant
  * generated resumption prompt (SVO-2 planner) with its on-disk location
  * (`build/vibecoding/`), ready for the next session opener.
  */
-data class AutonomousSessionReport(
+public data class AutonomousSessionReport(
     val borough: String,
     val sessionsExecuted: Int,
     val stopReason: String,
@@ -36,12 +36,12 @@ data class AutonomousSessionReport(
  *
  * The chain loop itself is pure: the Gradle task is a thin adapter.
  */
-object AutonomousSessionOrchestrator {
-    const val STOP_BRAINSTORMING: String = "brainstorming"
-    const val STOP_MAX_SESSIONS: String = "maxChainedSessions"
-    const val STOP_ERROR: String = "sessionError"
+public object AutonomousSessionOrchestrator {
+    public const val STOP_BRAINSTORMING: String = "brainstorming"
+    public const val STOP_MAX_SESSIONS: String = "maxChainedSessions"
+    public const val STOP_ERROR: String = "sessionError"
 
-    fun orchestrate(
+    public fun orchestrate(
         borough: String,
         prompt: String?,
         projectDir: File,

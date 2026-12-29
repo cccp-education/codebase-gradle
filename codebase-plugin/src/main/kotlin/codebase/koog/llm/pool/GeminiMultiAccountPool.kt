@@ -14,17 +14,17 @@ import contracts.llmpool.LlmInstance
  *
  * @param accountPools map accountId → GeminiKeyPool
  */
-class GeminiMultiAccountPool(
+public class GeminiMultiAccountPool(
     private val accountPools: Map<String, GeminiKeyPool>,
 ) {
     private val accountIds = accountPools.keys.toList()
     private var currentAccountIndex = 0
 
-    fun accountCount(): Int = accountPools.size
+    public fun accountCount(): Int = accountPools.size
 
-    fun totalSize(): Int = accountPools.values.sumOf { it.size() }
+    public fun totalSize(): Int = accountPools.values.sumOf { it.size() }
 
-    fun nextInstance(): LlmInstance {
+    public fun nextInstance(): LlmInstance {
         if (accountPools.isEmpty()) {
             throw IllegalStateException("Gemini multi-account pool is empty — no accounts configured")
         }
@@ -34,7 +34,7 @@ class GeminiMultiAccountPool(
         return instance
     }
 
-    fun markRateLimited(instance: LlmInstance) {
+    public fun markRateLimited(instance: LlmInstance) {
         for (pool in accountPools.values) {
             if (pool.instances().any { it.id == instance.id }) {
                 pool.markRateLimited(instance)
@@ -43,23 +43,23 @@ class GeminiMultiAccountPool(
         }
     }
 
-    fun isRateLimited(instance: LlmInstance): Boolean =
+    public fun isRateLimited(instance: LlmInstance): Boolean =
         accountPools.values.any { pool ->
             pool.instances().any { it.id == instance.id } && pool.isRateLimited(instance)
         }
 
-    fun resetUsage() {
+    public fun resetUsage() {
         accountPools.values.forEach { it.resetUsage() }
         currentAccountIndex = 0
     }
 
-    companion object {
+    public companion object {
         private const val ENV_PREFIX = "GEMINI_ACCOUNT_"
         private const val ENV_KEY_SUFFIX = "_API_KEY_"
         private const val MAX_ACCOUNT_INDEX = 50
         private const val MAX_KEY_INDEX = 100
 
-        fun fromEnvVars(
+        public fun fromEnvVars(
             env: Map<String, String>,
             model: String = "gemini-2.5-flash",
         ): GeminiMultiAccountPool {

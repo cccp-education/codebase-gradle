@@ -1,24 +1,24 @@
 package codebase.koog.planning
 
-enum class TaskVerdict {
+public enum class TaskVerdict {
     SUCCESS,
     FAILED,
     BLOCKED,
     UNKNOWN,
 }
 
-data class TaskResult(
+public data class TaskResult(
     val verdict: TaskVerdict,
     val errorMessage: String = "",
 )
 
-class TaskResultVerifier {
-    fun verify(
+public class TaskResultVerifier {
+    public fun verify(
         stdout: String,
         stderr: String,
     ): TaskResult = verify(stdout, stderr, DEFAULT_EXPECTED_OUTPUT)
 
-    fun verify(
+    public fun verify(
         stdout: String,
         stderr: String,
         expectedOutput: String,
@@ -75,9 +75,9 @@ class TaskResultVerifier {
         }
     }
 
-    companion object {
-        const val DEFAULT_EXPECTED_OUTPUT = "BUILD SUCCESSFUL"
-        const val DEFAULT_EXPECTED_OUTPUT_LOWER = "build successful"
+    public companion object {
+        public const val DEFAULT_EXPECTED_OUTPUT: String = "BUILD SUCCESSFUL"
+        public const val DEFAULT_EXPECTED_OUTPUT_LOWER: String = "build successful"
         private val FAILED_PATTERN = Regex("\\bfailed\\b")
     }
 }

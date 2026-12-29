@@ -24,36 +24,36 @@ package codebase.koog.pipeline
  *
  * @param S the pipeline state type (e.g. `CapsuleState`, `DeckState`).
  */
-interface PipelineDefinition<S> {
+public interface PipelineDefinition<S> {
     /**
      * Strategy name exposed by the built koog graph (e.g.
      * `"capsule-pipeline"`, `"deck-pipeline"`).
      */
-    val name: String
+    public val name: String
 
     /** Runs the propose-context node against [state]. */
-    fun propose(state: S): S
+    public fun propose(state: S): S
 
     /** Runs the pure validate-context node against [state]. */
-    fun validate(state: S): S
+    public fun validate(state: S): S
 
     /** Runs the generate-artefact node against [state]. */
-    fun generate(state: S): S
+    public fun generate(state: S): S
 
     /** `true` when [state] passed validation and may reach [generate]. */
-    fun isValid(state: S): Boolean
+    public fun isValid(state: S): Boolean
 
     /** `true` when [state] is in a terminal failed state. */
-    fun isFailed(state: S): Boolean
+    public fun isFailed(state: S): Boolean
 
     /** Maps a [propose] failure (thrown [cause]) onto a failed [state]. */
-    fun onProposeFailure(
+    public fun onProposeFailure(
         state: S,
         cause: Throwable,
     ): S
 
     /** Maps a [generate] failure (thrown [cause]) onto a failed [state]. */
-    fun onGenerateFailure(
+    public fun onGenerateFailure(
         state: S,
         cause: Throwable,
     ): S

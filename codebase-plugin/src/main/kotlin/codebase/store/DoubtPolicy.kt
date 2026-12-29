@@ -12,15 +12,15 @@ package codebase.store
  *
  * Pure policy object — no I/O, no state, unit-testable in isolation.
  */
-object DoubtPolicy {
+public object DoubtPolicy {
     /** Stable OCR marker documented in `book-ocr-issues.json`. */
-    const val ILLISIBLE_MARKER = "[ILLISIBLE]"
+    public const val ILLISIBLE_MARKER: String = "[ILLISIBLE]"
 
     /** Doubtful chunks carry zero confidence (worst-case OCR page). */
-    const val ILLISIBLE_CONFIDENCE = 0.0
+    public const val ILLISIBLE_CONFIDENCE: Double = 0.0
 
     /** Derives the doubt metadata carried by a single chunk. */
-    fun derive(chunk: DocumentChunk): DoubtMetadata =
+    public fun derive(chunk: DocumentChunk): DoubtMetadata =
         if (isDoubtful(chunk)) {
             DoubtMetadata(confidence = ILLISIBLE_CONFIDENCE, doubtful = true)
         } else {
@@ -28,7 +28,7 @@ object DoubtPolicy {
         }
 
     /** Wraps every chunk with its derived doubt metadata. */
-    fun mark(chunks: List<DocumentChunk>): List<DoubtfulChunk> = chunks.map { DoubtfulChunk(chunk = it, doubt = derive(it)) }
+    public fun mark(chunks: List<DocumentChunk>): List<DoubtfulChunk> = chunks.map { DoubtfulChunk(chunk = it, doubt = derive(it)) }
 
     private fun isDoubtful(chunk: DocumentChunk): Boolean =
         chunk.content.contains(ILLISIBLE_MARKER) ||

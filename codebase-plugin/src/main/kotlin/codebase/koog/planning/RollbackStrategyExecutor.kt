@@ -4,13 +4,13 @@ import codebase.koog.state.VibecodingState
 import contracts.vibecoding.registry.ToolRegistry
 import org.slf4j.LoggerFactory
 
-class RollbackStrategyExecutor(
+public class RollbackStrategyExecutor(
     private val toolRegistry: ToolRegistry,
     private val workspaceRoot: String,
 ) {
     private val log = LoggerFactory.getLogger(RollbackStrategyExecutor::class.java)
 
-    fun execute(
+    public fun execute(
         state: VibecodingState,
         plan: VibecodingPlan,
         failedStep: VibecodingStep,

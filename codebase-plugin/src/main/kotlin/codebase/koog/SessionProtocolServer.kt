@@ -16,18 +16,18 @@ import java.io.PrintWriter
 import java.util.Scanner
 import java.util.UUID
 
-class SessionProtocolServer(
+public class SessionProtocolServer(
     private val workspaceRoot: String,
     private val toolRegistry: ToolRegistry = ToolRegistry(),
     private val llmProvider: LlmProvider? = null,
     private val eventStream: ToolEventStream? = null,
     private val liveContextInjector: LiveContextInjector? = null,
-    var lastAgentContext: contracts.session.AgentContext? = null,
+    public var lastAgentContext: contracts.session.AgentContext? = null,
 ) {
     private val log = LoggerFactory.getLogger(SessionProtocolServer::class.java)
     private val mapper = jacksonObjectMapper()
 
-    fun run(
+    public fun run(
         stdin: InputStream,
         stdout: OutputStream,
     ) {

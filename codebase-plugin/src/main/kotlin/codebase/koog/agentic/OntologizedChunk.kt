@@ -1,6 +1,6 @@
 package codebase.koog.agentic
 
-enum class TaxonomySection {
+public enum class TaxonomySection {
     PRINCIPES,
     TAXONOMIE,
     FORMAT_PIVOT,
@@ -15,7 +15,7 @@ enum class TaxonomySection {
     UNKNOWN,
 }
 
-data class OntologizedChunk(
+public data class OntologizedChunk(
     val chunk: AgenticChunk,
     val taxonomySection: TaxonomySection,
     val ontologyConfidence: Double,

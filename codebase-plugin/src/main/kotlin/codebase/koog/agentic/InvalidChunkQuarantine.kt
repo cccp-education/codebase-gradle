@@ -6,10 +6,10 @@ package codebase.koog.agentic
  * Découple la validation (ChunkValidator) du stockage (InvalidChunkRepository)
  * et fournit un point d'entrée unique pour l'AgenticIngestor.
  */
-class InvalidChunkQuarantine(
+public class InvalidChunkQuarantine(
     private val repository: InvalidChunkRepository,
 ) {
-    suspend fun quarantineIfInvalid(
+    public suspend fun quarantineIfInvalid(
         chunk: AgenticChunk,
         validationResult: ValidationResult,
     ): Boolean {
@@ -17,7 +17,7 @@ class InvalidChunkQuarantine(
         return repository.insertQuarantine(chunk, validationResult.errors)
     }
 
-    suspend fun quarantineChunk(
+    public suspend fun quarantineChunk(
         chunk: AgenticChunk,
         validator: ChunkValidator = ChunkValidator(),
     ): Boolean {
@@ -25,7 +25,7 @@ class InvalidChunkQuarantine(
         return quarantineIfInvalid(chunk, result)
     }
 
-    suspend fun listQuarantined(limit: Int = 100): List<InvalidChunk> = repository.listQuarantined(limit)
+    public suspend fun listQuarantined(limit: Int = 100): List<InvalidChunk> = repository.listQuarantined(limit)
 
-    suspend fun countQuarantined(): Int = repository.countQuarantined()
+    public suspend fun countQuarantined(): Int = repository.countQuarantined()
 }

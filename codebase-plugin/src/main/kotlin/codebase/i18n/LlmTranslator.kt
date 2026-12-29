@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory
  * Le prompt est minimal : "Translate from <src> to <tgt>:\n<text>".
  * Pas de glossaire, pas de few-shot — baby-step.
  */
-class LlmTranslator(
+public class LlmTranslator(
     private val llm: LlmProvider,
 ) : TranslationService {
     private val log = LoggerFactory.getLogger(LlmTranslator::class.java)

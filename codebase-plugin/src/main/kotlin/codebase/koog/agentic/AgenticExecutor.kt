@@ -1,6 +1,6 @@
 package codebase.koog.agentic
 
-class AgenticExecutor(
+public class AgenticExecutor(
     executables: List<ExecutableArtifact> = emptyList(),
 ) {
     private val hookArtifacts =
@@ -8,7 +8,7 @@ class AgenticExecutor(
             it.compiledArtifact.artifactType == ArtifactType.PRE_HOOK
         }
 
-    fun check(
+    public fun check(
         toolName: String,
         arguments: Map<String, String>,
     ): ExecutionResult {

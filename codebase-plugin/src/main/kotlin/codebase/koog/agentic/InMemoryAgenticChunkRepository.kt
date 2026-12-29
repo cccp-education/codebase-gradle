@@ -1,6 +1,6 @@
 package codebase.koog.agentic
 
-class InMemoryAgenticChunkRepository : AgenticChunkRepository {
+public class InMemoryAgenticChunkRepository : AgenticChunkRepository {
     private val chunks = mutableMapOf<String, OntologizedChunk>()
     private val relations = mutableListOf<ChunkRelation>()
     private var nextRelationId = 1L

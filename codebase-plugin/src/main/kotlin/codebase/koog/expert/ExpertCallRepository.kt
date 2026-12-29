@@ -6,30 +6,30 @@ import kotlinx.coroutines.reactive.awaitSingle
 import reactor.core.publisher.Mono
 import java.time.Instant
 
-interface ExpertCallRepository {
-    suspend fun initSchema()
+public interface ExpertCallRepository {
+    public suspend fun initSchema()
 
-    suspend fun saveCall(record: ExpertCallRecord): Boolean
+    public suspend fun saveCall(record: ExpertCallRecord): Boolean
 
-    suspend fun saveCalls(records: List<ExpertCallRecord>): Int
+    public suspend fun saveCalls(records: List<ExpertCallRecord>): Int
 
-    suspend fun getCall(id: String): ExpertCallRecord?
+    public suspend fun getCall(id: String): ExpertCallRecord?
 
-    suspend fun listCallsByTask(taskId: String): List<ExpertCallRecord>
+    public suspend fun listCallsByTask(taskId: String): List<ExpertCallRecord>
 
-    suspend fun listCallsByDomain(
+    public suspend fun listCallsByDomain(
         domainName: String,
         limit: Int = 50,
     ): List<ExpertCallRecord>
 
-    suspend fun countCalls(): Long
+    public suspend fun countCalls(): Long
 
-    suspend fun countCallsByDomain(): Map<String, Long>
+    public suspend fun countCallsByDomain(): Map<String, Long>
 
-    suspend fun callsSince(since: Instant): List<ExpertCallRecord>
+    public suspend fun callsSince(since: Instant): List<ExpertCallRecord>
 
-    companion object {
-        operator fun invoke(connectionFactory: ConnectionFactory): ExpertCallRepository = R2dbcExpertCallRepository(connectionFactory)
+    public companion object {
+        public operator fun invoke(connectionFactory: ConnectionFactory): ExpertCallRepository = R2dbcExpertCallRepository(connectionFactory)
     }
 }
 

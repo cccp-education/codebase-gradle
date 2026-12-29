@@ -5,7 +5,7 @@ import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-data class StimulusFile(
+public data class StimulusFile(
     val name: String,
     val path: String,
     val lastModified: LocalDateTime,
@@ -13,19 +13,19 @@ data class StimulusFile(
     val estimatedAgeDays: Long,
 )
 
-data class ActiveStimulus(
+public data class ActiveStimulus(
     val file: StimulusFile,
     val ageDays: Long,
     val stale: Boolean,
 )
 
-class StimulusDetector(
+public class StimulusDetector(
     private val workspaceRoot: String,
 ) {
     private val log = LoggerFactory.getLogger(StimulusDetector::class.java)
 
-    companion object {
-        val EXCLUDED_FILES =
+    public companion object {
+        public val EXCLUDED_FILES: Set<String> =
             setOf(
                 "WORKSPACE_VISION.adoc",
                 "WORKSPACE_AS_PRODUCT.adoc",
@@ -37,10 +37,10 @@ class StimulusDetector(
                 "AUGMENTED_CONTEXT_PIPELINE.adoc",
             )
 
-        val STALE_THRESHOLD_DAYS = 2L
+        public val STALE_THRESHOLD_DAYS: Long = 2L
     }
 
-    fun scan(): List<StimulusFile> {
+    public fun scan(): List<StimulusFile> {
         val wsDir = File(workspaceRoot)
 
         val adocFiles =
@@ -68,7 +68,7 @@ class StimulusDetector(
             }.sortedByDescending { it.lastModified }
     }
 
-    fun detectActive(): List<ActiveStimulus> {
+    public fun detectActive(): List<ActiveStimulus> {
         val files = scan()
         if (files.isEmpty()) return emptyList()
 
@@ -92,9 +92,9 @@ class StimulusDetector(
         }
     }
 
-    fun detectStale(): List<ActiveStimulus> = detectActive().filter { it.stale }
+    public fun detectStale(): List<ActiveStimulus> = detectActive().filter { it.stale }
 
-    fun reportAsciiDoc(stimuli: List<ActiveStimulus>): String {
+    public fun reportAsciiDoc(stimuli: List<ActiveStimulus>): String {
         val sb = StringBuilder()
 
         sb.appendLine("= Détection de Stimuli Actifs — EPIC 10")
@@ -149,7 +149,7 @@ class StimulusDetector(
         return sb.toString()
     }
 
-    fun exportStimuliJson(stimuli: List<ActiveStimulus>): String {
+    public fun exportStimuliJson(stimuli: List<ActiveStimulus>): String {
         val sb = StringBuilder()
         sb.appendLine("{")
         sb.appendLine("  \"timestamp\": \"${LocalDateTime.now()}\",")

@@ -101,3 +101,11 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * Conventions 0.0.57, catalogue 0.268, `workspaceConventions`.
 * Aucun test modifié ; compiles + gates statiques VERTS.
 * Rapport `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`.
+
+== Session 303 (2026-12-29) — CNV-21-4 : convention gelée `education.cccp.build.quality`
+
+* `id("education.cccp.build.quality")` (conventions 0.0.57) : allWarningsAsErrors,
+  explicit API strict (229 fichiers, 1 124 visibilités `public` + 27 types),
+  ABI `api/codebase-plugin.api`, `gradle.lockfile` + `settings-gradle.lockfile`.
+* Aucun test local, aucun bump/publication/tag ; surface consommateur non modifiée.
+* Rapport `.agents/sessions/303-cnv-21-4-quality-adoption.adoc`.

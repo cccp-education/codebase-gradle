@@ -2,9 +2,9 @@ package codebase.rag
 
 import java.io.File
 
-object AnonymizationExpertMain {
+public object AnonymizationExpertMain {
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         if (args.size < 1) {
             System.err.println("Usage: java ... AnonymizationExpertMain <inputFile> [outputFile]")
             return

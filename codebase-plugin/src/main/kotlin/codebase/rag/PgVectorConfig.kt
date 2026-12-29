@@ -2,12 +2,12 @@ package codebase.rag
 
 import codebase.store.CodeIndexStore
 
-data class PgVectorConfig(
+public data class PgVectorConfig(
     val jdbcUrl: String,
     val user: String,
     val password: String,
 ) {
-    companion object {
+    public companion object {
         private fun jdbcUrlWithTimeout(baseUrl: String): String {
             // Ajoute connectTimeout + socketTimeout pour éviter blocage
             // quand pgvector est hors-ligne (sinon TCP timeout OS ≈ 2 min)
@@ -15,7 +15,7 @@ data class PgVectorConfig(
             return "$baseUrl?connectTimeout=5&socketTimeout=5"
         }
 
-        fun fromEnv(): PgVectorConfig =
+        public fun fromEnv(): PgVectorConfig =
             PgVectorConfig(
                 jdbcUrl =
                     jdbcUrlWithTimeout(
@@ -26,5 +26,5 @@ data class PgVectorConfig(
             )
     }
 
-    fun toCodeIndexStore(): CodeIndexStore = CodeIndexStore.fromUrl(jdbcUrl, user, password)
+    public fun toCodeIndexStore(): CodeIndexStore = CodeIndexStore.fromUrl(jdbcUrl, user, password)
 }

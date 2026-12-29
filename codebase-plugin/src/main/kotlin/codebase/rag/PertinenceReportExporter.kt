@@ -1,7 +1,7 @@
 package codebase.rag
 
-object PertinenceReportExporter {
-    fun exportJson(report: PertinenceBenchmarkReport): String {
+public object PertinenceReportExporter {
+    public fun exportJson(report: PertinenceBenchmarkReport): String {
         val sb = StringBuilder()
         sb.appendLine("{")
         sb.appendLine("  \"executionTimestamp\": \"${report.executionTimestamp}\",")
@@ -43,7 +43,7 @@ object PertinenceReportExporter {
         return sb.toString()
     }
 
-    fun exportAsciiDoc(report: PertinenceBenchmarkReport): String {
+    public fun exportAsciiDoc(report: PertinenceBenchmarkReport): String {
         val sb = StringBuilder()
         sb.appendLine("= EPIC 9 (US-9.13) — Pertinence Benchmark (gate MVP0)")
         sb.appendLine(":toc: left")

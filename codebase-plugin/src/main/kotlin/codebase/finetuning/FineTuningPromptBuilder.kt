@@ -8,17 +8,17 @@ package codebase.finetuning
  *
  * EPIC FT-PIPELINE US-3 (pattern `slider.pipeline.DeckPromptBuilder`).
  */
-interface FineTuningPromptBuilder {
+public interface FineTuningPromptBuilder {
     /**
      * Prompt for the `propose` node — asks the LLM to suggest a corpus-ratio
      * adjustment (or other hyperparameter tweak) from the running [state].
      */
-    fun buildProposePrompt(state: FineTuningState): String
+    public fun buildProposePrompt(state: FineTuningState): String
 
     /**
      * Prompt for the `validate` node — asks the LLM (or a scoring model) to
      * evaluate the quality of the fine-tuned model described by [state].
      * Returns the prompt fed to the scorer.
      */
-    fun buildValidatePrompt(state: FineTuningState): String
+    public fun buildValidatePrompt(state: FineTuningState): String
 }

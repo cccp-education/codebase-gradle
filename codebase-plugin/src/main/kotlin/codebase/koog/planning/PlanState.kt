@@ -10,7 +10,7 @@ import contracts.context.CompositeContext
  * (agent-contracts). codebase no longer re-declares a local Plan — the
  * split-brain was eliminated by PLN-CONTRACTS-4 (fusion).
  */
-data class PlanState(
+public data class PlanState(
     val intention: String = "",
     val compositeContext: CompositeContext? = null,
     val classification: String = "",

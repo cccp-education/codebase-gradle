@@ -1,9 +1,9 @@
 package contracts.vibecoding.tools
 
-class ToolkitIsMissingException(
+public class ToolkitIsMissingException(
     toolName: String?,
 ) : Exception(buildMessage(toolName)) {
-    companion object {
+    public companion object {
         private fun buildMessage(toolName: String?): String =
             if (toolName == null) {
                 "Missing tool in the registry"

@@ -2,7 +2,7 @@ package codebase.rag
 
 import codebase.store.CodeIndexStore
 
-data class RelevantChunk(
+public data class RelevantChunk(
     val chunkId: Long,
     val text: String,
     val similarity: Double,
@@ -12,13 +12,13 @@ data class RelevantChunk(
     val repoName: String? = null,
 )
 
-class VectorQueryService(
+public class VectorQueryService(
     private val vectorStore: CodeIndexStore,
     private val embeddingPipeline: EmbeddingPipeline,
 ) {
     private val fileNameRegex = Regex("""^\((.+?)\) """)
 
-    fun query(
+    public fun query(
         text: String,
         topK: Int = 10,
         fileType: String? = null,

@@ -7,7 +7,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
 
-class ExpertManifestException(
+public class ExpertManifestException(
     message: String,
     cause: Throwable? = null,
 ) : RuntimeException(message, cause)
@@ -28,10 +28,10 @@ private data class ReaderExpertJson(
     val timeoutSeconds: Long,
 )
 
-object ExpertManifestReader {
+public object ExpertManifestReader {
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun read(file: File): ExpertExposureManifest {
+    public fun read(file: File): ExpertExposureManifest {
         val raw =
             try {
                 file.readText()
@@ -41,7 +41,7 @@ object ExpertManifestReader {
         return parse(raw)
     }
 
-    fun readOrEmpty(file: File): ExpertExposureManifest =
+    public fun readOrEmpty(file: File): ExpertExposureManifest =
         try {
             read(file)
         } catch (e: ExpertManifestException) {
@@ -74,4 +74,4 @@ object ExpertManifestReader {
     }
 }
 
-fun ExpertExposureManifest.findByDomain(name: String): ExpertExposureEntry? = experts.firstOrNull { it.domain.name == name }
+public fun ExpertExposureManifest.findByDomain(name: String): ExpertExposureEntry? = experts.firstOrNull { it.domain.name == name }

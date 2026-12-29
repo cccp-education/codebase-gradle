@@ -1,6 +1,6 @@
 package codebase.koog.agentic
 
-enum class ChunkType {
+public enum class ChunkType {
     RULE,
     CONCEPT,
     PROCEDURE,
@@ -8,7 +8,7 @@ enum class ChunkType {
     CONSTRAINT,
 }
 
-enum class TaxonomyVerb {
+public enum class TaxonomyVerb {
     GENERER,
     COLLECTER,
     TRANSFORMER,
@@ -17,8 +17,8 @@ enum class TaxonomyVerb {
     VALIDER,
 }
 
-enum class DagLevel(
-    val level: Int,
+public enum class DagLevel(
+    public val level: Int,
 ) {
     N0(0),
     N1(1),
@@ -27,15 +27,15 @@ enum class DagLevel(
     N4(4),
     ;
 
-    companion object {
-        fun fromString(s: String): DagLevel? =
+    public companion object {
+        public fun fromString(s: String): DagLevel? =
             entries.firstOrNull {
                 it.name.equals(s.trim(), ignoreCase = true)
             }
     }
 }
 
-data class AgenticChunk(
+public data class AgenticChunk(
     val id: String,
     val sourceFile: String,
     val sourceLines: String,

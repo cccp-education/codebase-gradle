@@ -20,6 +20,9 @@ plugins {
     id("education.cccp.build.lint")
     // GBL-034 US-7 — PostgreSQL access is R2DBC-only (ADR_GBL_034).
     id("education.cccp.build.jdbc")
+    // CNV-21-4 — frozen quality convention: allWarningsAsErrors, explicit API
+    // strict on `compileKotlin`, Kotlin ABI validation, dependency locking.
+    id("education.cccp.build.quality")
     // Self-application (dogfooding) — pinned to the *real* published version.
     // Single source: `gradle/libs.versions.toml` `codebase-plugin` (guard
     // `CodebasePluginPublicationTest`).

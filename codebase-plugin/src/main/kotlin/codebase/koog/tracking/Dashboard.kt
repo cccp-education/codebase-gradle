@@ -5,31 +5,31 @@ import codebase.koog.session.SessionRepository
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
-class Dashboard(
+public class Dashboard(
     private val repository: SessionRepository,
 ) {
-    suspend fun totalCost(): Double = repository.allSessions().sumOf { it.estimatedCost ?: 0.0 }
+    public suspend fun totalCost(): Double = repository.allSessions().sumOf { it.estimatedCost ?: 0.0 }
 
-    suspend fun totalSessions(): Int = repository.countSessions()
+    public suspend fun totalSessions(): Int = repository.countSessions()
 
-    suspend fun sessionsInLastDays(days: Int): Int {
+    public suspend fun sessionsInLastDays(days: Int): Int {
         val since = Instant.now().minus(days.toLong(), ChronoUnit.DAYS)
         return repository.countSessionsSince(since)
     }
 
-    suspend fun averageCostPerSession(): Double {
+    public suspend fun averageCostPerSession(): Double {
         val sessions = repository.allSessions()
         if (sessions.isEmpty()) return 0.0
         return sessions.sumOf { it.estimatedCost ?: 0.0 } / sessions.size
     }
 
-    suspend fun topExpensiveSessions(limit: Int = 5): List<SessionRecord> =
+    public suspend fun topExpensiveSessions(limit: Int = 5): List<SessionRecord> =
         repository
             .allSessions()
             .sortedByDescending { it.estimatedCost ?: 0.0 }
             .take(limit)
 
-    suspend fun summary(): DashboardSummary {
+    public suspend fun summary(): DashboardSummary {
         val sessions = repository.allSessions()
         val totalCost = sessions.sumOf { it.estimatedCost ?: 0.0 }
         val totalPrompt = sessions.sumOf { it.promptTokens }
@@ -61,22 +61,22 @@ class Dashboard(
         )
     }
 
-    suspend fun listSessions(limit: Int = 50): List<SessionRecord> = repository.allSessions().take(limit)
+    public suspend fun listSessions(limit: Int = 50): List<SessionRecord> = repository.allSessions().take(limit)
 
-    suspend fun costByConfidentialityLevel(): Map<String, Double> =
+    public suspend fun costByConfidentialityLevel(): Map<String, Double> =
         repository
             .allSessions()
             .groupBy { it.confidentialityLevel.ifEmpty { "unknown" } }
             .mapValues { (_, sessions) -> sessions.sumOf { s -> s.estimatedCost ?: 0.0 } }
 
-    suspend fun sessionsByConfidentialityLevel(): Map<String, Int> =
+    public suspend fun sessionsByConfidentialityLevel(): Map<String, Int> =
         repository
             .allSessions()
             .groupBy { it.confidentialityLevel.ifEmpty { "unknown" } }
             .mapValues { (_, sessions) -> sessions.size }
 }
 
-data class DashboardSummary(
+public data class DashboardSummary(
     val totalSessions: Int,
     val totalCost: Double,
     val totalPromptTokens: Long,

@@ -1,12 +1,12 @@
 package codebase.quality
 
-class QualityGate(
-    val sentimentAnalyzer: QualityChecker = DeterministicSentimentAnalyzer(),
-    val offTopicDetector: DeterministicOffTopicDetector = DeterministicOffTopicDetector(),
-    val piiDetector: QualityChecker = DeterministicPiiResidualDetector(),
-    val config: QualityGateConfig = QualityGateConfig(),
+public class QualityGate(
+    public val sentimentAnalyzer: QualityChecker = DeterministicSentimentAnalyzer(),
+    public val offTopicDetector: DeterministicOffTopicDetector = DeterministicOffTopicDetector(),
+    public val piiDetector: QualityChecker = DeterministicPiiResidualDetector(),
+    public val config: QualityGateConfig = QualityGateConfig(),
 ) {
-    fun evaluate(
+    public fun evaluate(
         output: String,
         domain: Domain,
     ): QualityAssessment {
@@ -32,7 +32,7 @@ class QualityGate(
         )
     }
 
-    fun buildFeedback(assessment: QualityAssessment): String {
+    public fun buildFeedback(assessment: QualityAssessment): String {
         if (assessment.passed) return ""
 
         val sb = StringBuilder()

@@ -5,8 +5,8 @@ package codebase.koog.llm
  *
  * Implemented by [GeminiVisionProvider] (real) and [FakeVisionProvider] (test).
  */
-interface VisionProvider {
-    suspend fun processImage(
+public interface VisionProvider {
+    public suspend fun processImage(
         imageBytes: ByteArray,
         mimeType: String,
         language: String = "fr",

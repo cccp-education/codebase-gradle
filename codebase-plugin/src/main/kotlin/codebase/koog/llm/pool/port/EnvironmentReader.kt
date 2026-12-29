@@ -5,6 +5,6 @@ package codebase.koog.llm.pool.port
  *
  * Permet de substituer un fake dans les tests sans muter `System.getenv`.
  */
-fun interface EnvironmentReader {
-    fun get(name: String): String?
+public fun interface EnvironmentReader {
+    public fun get(name: String): String?
 }

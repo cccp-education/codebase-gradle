@@ -14,12 +14,12 @@ import codebase.koog.llm.LlmProviderResolver.resolve
  *
  * Scope (US-8.1): codebase only, additive.
  */
-object LlmServiceResolver {
+public object LlmServiceResolver {
     /**
      * Resolves an [LlmProvider] for the given [model].
      *
      * Blank model falls back to Ollama (matches [LlmProviderResolver]
      * semantics — "ollama", "" → pool-backed Gemma4 Cloud).
      */
-    fun resolveProvider(model: String): LlmProvider = resolve(model)
+    public fun resolveProvider(model: String): LlmProvider = resolve(model)
 }

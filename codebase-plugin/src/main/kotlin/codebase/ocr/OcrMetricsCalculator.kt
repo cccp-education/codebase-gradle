@@ -2,7 +2,7 @@ package codebase.ocr
 
 import java.util.Locale
 
-object OcrMetricsCalculator {
+public object OcrMetricsCalculator {
     private const val CHARS_PER_TOKEN = 4.0
     private const val IMAGE_BASE_TOKENS = 258
 
@@ -19,7 +19,7 @@ object OcrMetricsCalculator {
         val outputPerMillion: Double,
     )
 
-    fun estimateInputTokens(
+    public fun estimateInputTokens(
         fileSizeBytes: Long,
         isImage: Boolean,
     ): Int {
@@ -29,12 +29,12 @@ object OcrMetricsCalculator {
         return (fileSizeBytes / CHARS_PER_TOKEN).toInt().coerceAtLeast(1)
     }
 
-    fun estimateOutputTokens(outputLengthChars: Int): Int {
+    public fun estimateOutputTokens(outputLengthChars: Int): Int {
         if (outputLengthChars == 0) return 0
         return (outputLengthChars / CHARS_PER_TOKEN).toInt().coerceAtLeast(1)
     }
 
-    fun estimateCostUsd(
+    public fun estimateCostUsd(
         model: String,
         inputTokens: Int,
         outputTokens: Int,
@@ -45,7 +45,7 @@ object OcrMetricsCalculator {
         return inputCost + outputCost
     }
 
-    fun buildMetrics(
+    public fun buildMetrics(
         fileName: String,
         fileSizeBytes: Long,
         isImage: Boolean,
@@ -77,7 +77,7 @@ object OcrMetricsCalculator {
         )
     }
 
-    fun mergeIngestMetrics(
+    public fun mergeIngestMetrics(
         ocrMetrics: OcrMetrics,
         chunkCount: Int,
         ingestDurationMs: Long,
@@ -89,7 +89,7 @@ object OcrMetricsCalculator {
             embeddingDurationMs = embeddingDurationMs,
         )
 
-    fun formatDurationMs(ms: Long): String {
+    public fun formatDurationMs(ms: Long): String {
         if (ms == 0L) return "0ms"
         if (ms < 1000) return "${ms}ms"
         if (ms < 60_000) return "${"%.1f".format(Locale.US, ms / 1000.0)}s"

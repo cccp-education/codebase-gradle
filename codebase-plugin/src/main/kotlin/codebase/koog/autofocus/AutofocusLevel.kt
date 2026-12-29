@@ -1,9 +1,9 @@
 package codebase.koog.autofocus
 
-enum class AutofocusLevel(
-    val tokenBudget: Int,
-    val filePattern: String,
-    val description: String,
+public enum class AutofocusLevel(
+    public val tokenBudget: Int,
+    public val filePattern: String,
+    public val description: String,
 ) {
     BIG_PICTURE(
         tokenBudget = 8000,
@@ -27,10 +27,10 @@ enum class AutofocusLevel(
     ),
     ;
 
-    companion object {
-        fun fromName(name: String): AutofocusLevel? = entries.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
+    public companion object {
+        public fun fromName(name: String): AutofocusLevel? = entries.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
 
-        fun metadataByLevel(): Map<AutofocusLevel, LevelMetadata> =
+        public fun metadataByLevel(): Map<AutofocusLevel, LevelMetadata> =
             mapOf(
                 BIG_PICTURE to
                     LevelMetadata(
@@ -68,7 +68,7 @@ enum class AutofocusLevel(
     }
 }
 
-data class LevelMetadata(
+public data class LevelMetadata(
     val contextSources: List<String>,
     val summarization: String,
 )

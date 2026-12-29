@@ -7,70 +7,70 @@ import kotlinx.coroutines.reactive.awaitSingle
 import reactor.core.publisher.Mono
 import java.time.Instant
 
-interface AgenticChunkRepository {
-    suspend fun initSchema(): Unit = error("Not supported")
+public interface AgenticChunkRepository {
+    public suspend fun initSchema(): Unit = error("Not supported")
 
-    suspend fun insertChunk(chunk: OntologizedChunk): Boolean = error("Not supported")
+    public suspend fun insertChunk(chunk: OntologizedChunk): Boolean = error("Not supported")
 
-    suspend fun insertChunks(chunks: List<OntologizedChunk>): Int = error("Not supported")
+    public suspend fun insertChunks(chunks: List<OntologizedChunk>): Int = error("Not supported")
 
-    suspend fun getChunk(id: String): OntologizedChunk? = error("Not supported")
+    public suspend fun getChunk(id: String): OntologizedChunk? = error("Not supported")
 
-    suspend fun listChunks(limit: Int = 100): List<OntologizedChunk> = error("Not supported")
+    public suspend fun listChunks(limit: Int = 100): List<OntologizedChunk> = error("Not supported")
 
-    suspend fun listChunksByDomain(
+    public suspend fun listChunksByDomain(
         domain: String,
         limit: Int = 100,
     ): List<OntologizedChunk> = error("Not supported")
 
-    suspend fun listChunksByVerb(
+    public suspend fun listChunksByVerb(
         verb: TaxonomyVerb,
         limit: Int = 100,
     ): List<OntologizedChunk> = error("Not supported")
 
-    suspend fun listChunksByDagLevel(
+    public suspend fun listChunksByDagLevel(
         level: DagLevel,
         limit: Int = 100,
     ): List<OntologizedChunk> = error("Not supported")
 
-    suspend fun listChunksByTaxonomySection(
+    public suspend fun listChunksByTaxonomySection(
         section: TaxonomySection,
         limit: Int = 100,
     ): List<OntologizedChunk> = error("Not supported")
 
-    suspend fun insertRelation(
+    public suspend fun insertRelation(
         sourceChunkId: String,
         targetChunkId: String,
         relationType: ChunkRelationType,
         confidence: Double = 0.5,
     ): Long = error("Not supported")
 
-    suspend fun insertRelations(relations: List<ChunkRelation>): Int = error("Not supported")
+    public suspend fun insertRelations(relations: List<ChunkRelation>): Int = error("Not supported")
 
-    suspend fun getRelations(sourceChunkId: String): List<ChunkRelation> = error("Not supported")
+    public suspend fun getRelations(sourceChunkId: String): List<ChunkRelation> = error("Not supported")
 
-    suspend fun updateEmbedding(
+    public suspend fun updateEmbedding(
         id: String,
         vectorStr: String,
     ): Boolean = error("Not supported")
 
-    suspend fun countChunks(): Int = error("Not supported")
+    public suspend fun countChunks(): Int = error("Not supported")
 
-    suspend fun countRelations(): Int = error("Not supported")
+    public suspend fun countRelations(): Int = error("Not supported")
 
-    companion object {
-        operator fun invoke(connectionFactory: ConnectionFactory): AgenticChunkRepository = R2dbcAgenticChunkRepository(connectionFactory)
+    public companion object {
+        public operator fun invoke(connectionFactory: ConnectionFactory): AgenticChunkRepository = R2dbcAgenticChunkRepository(connectionFactory)
     }
 }
 
-enum class ChunkRelationType {
+public enum class ChunkRelationType {
     ENFORCES,
     CONFLICTS_WITH,
     DEPENDS_ON,
     REFINES,
 }
 
-data class ChunkRelation(
+public data class ChunkRelation(
     val id: Long,
     val sourceChunkId: String,
     val targetChunkId: String,

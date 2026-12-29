@@ -14,7 +14,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Base64
 
-open class GeminiVisionProvider(
+public open class GeminiVisionProvider(
     private val config: GeminiConfig = GeminiConfig(),
     private val keyPool: GeminiKeyPool? = null,
 ) : VisionProvider {

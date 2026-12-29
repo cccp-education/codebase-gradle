@@ -12,13 +12,13 @@ import contracts.session.ToolCallRecord
 import contracts.vibecoding.registry.ToolRegistry
 import java.io.File
 
-class SessionProtocolEngine(
-    val toolRegistry: ToolRegistry,
-    val llmProvider: LlmProvider? = null,
-    val eventStream: ToolEventStream? = null,
-    val liveContextInjector: LiveContextInjector? = null,
+public class SessionProtocolEngine(
+    public val toolRegistry: ToolRegistry,
+    public val llmProvider: LlmProvider? = null,
+    public val eventStream: ToolEventStream? = null,
+    public val liveContextInjector: LiveContextInjector? = null,
 ) {
-    fun executeVibecoding(
+    public fun executeVibecoding(
         promptText: String,
         workspaceRootPath: String,
         maxActions: Int,
@@ -81,7 +81,7 @@ class SessionProtocolEngine(
         )
     }
 
-    fun resolveAgentContext(
+    public fun resolveAgentContext(
         context: AgentContext?,
         workspaceRootPath: String,
         onContextResolved: (AgentContext) -> Unit = {},
@@ -95,7 +95,7 @@ class SessionProtocolEngine(
             AgentContext()
         }
 
-    fun buildOutput(state: VibecodingState): String =
+    public fun buildOutput(state: VibecodingState): String =
         buildString {
             appendLine("=== Session Result ===")
             appendLine("Intention: ${state.intention}")

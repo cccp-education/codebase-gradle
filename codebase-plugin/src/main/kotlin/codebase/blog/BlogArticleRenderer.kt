@@ -2,10 +2,10 @@ package codebase.blog
 
 import java.io.File
 
-class BlogArticleRenderer(
-    val articleNumber: Int,
+public class BlogArticleRenderer(
+    public val articleNumber: Int,
 ) {
-    fun render(
+    public fun render(
         data: BlogArticleData,
         outputDir: File,
     ) {

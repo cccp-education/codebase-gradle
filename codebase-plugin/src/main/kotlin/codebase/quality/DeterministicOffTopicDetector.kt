@@ -1,7 +1,7 @@
 package codebase.quality
 
-class DeterministicOffTopicDetector {
-    fun check(
+public class DeterministicOffTopicDetector {
+    public fun check(
         output: String,
         domain: Domain,
         config: QualityGateConfig,
@@ -128,7 +128,7 @@ class DeterministicOffTopicDetector {
             Domain.CONTENT -> Domain.CODING
         }
 
-    companion object {
+    public companion object {
         private val offTopicKeywords =
             listOf(
                 "recette",

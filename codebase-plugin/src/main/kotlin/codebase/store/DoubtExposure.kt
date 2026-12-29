@@ -11,9 +11,9 @@ import java.util.Locale
  * Docs channel of the composite context so the LLM never cites shaky
  * OCR text unknowingly.
  */
-object DoubtExposure {
+public object DoubtExposure {
     /** Stable marker prepended to doubtful chunk lines. */
-    const val DOUBT_MARKER = "[DOUBTFUL"
+    public const val DOUBT_MARKER: String = "[DOUBTFUL"
 
     /**
      * Renders retrieved chunks into context lines, honoring the doubt
@@ -24,7 +24,7 @@ object DoubtExposure {
      *        instead of annotated (default: false — annotate and keep)
      * @return context lines, one per retained chunk
      */
-    fun expose(
+    public fun expose(
         results: List<RetrieveResult>,
         excludeDoubtful: Boolean = false,
     ): List<String> {

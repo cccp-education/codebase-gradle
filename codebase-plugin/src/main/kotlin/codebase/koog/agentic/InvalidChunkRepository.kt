@@ -5,7 +5,7 @@ import java.time.Instant
 /**
  * Représentation d'un chunk invalide mis en quarantaine.
  */
-data class InvalidChunk(
+public data class InvalidChunk(
     val id: String,
     val sourceFile: String,
     val sourceLines: String,
@@ -17,15 +17,15 @@ data class InvalidChunk(
 /**
  * Port DDD de stockage des chunks invalides.
  */
-interface InvalidChunkRepository {
-    suspend fun insertQuarantine(
+public interface InvalidChunkRepository {
+    public suspend fun insertQuarantine(
         chunk: AgenticChunk,
         errors: List<ChunkValidationError>,
     ): Boolean
 
-    suspend fun listQuarantined(limit: Int = 100): List<InvalidChunk>
+    public suspend fun listQuarantined(limit: Int = 100): List<InvalidChunk>
 
-    suspend fun countQuarantined(): Int
+    public suspend fun countQuarantined(): Int
 
-    suspend fun initSchema() {}
+    public suspend fun initSchema() {}
 }

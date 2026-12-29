@@ -14,9 +14,9 @@ package codebase.store
  * Les compteurs de binds (`*BindCount`) documentent le contrat de binding
  * R2DBC attendu par chaque template.
  */
-object StoreStatements {
+public object StoreStatements {
     /** DDL d'initialisation du schéma pgvector (extension + 2 tables). */
-    fun initSchema(): List<String> =
+    public fun initSchema(): List<String> =
         listOf(
             "CREATE EXTENSION IF NOT EXISTS vector",
             "CREATE TABLE IF NOT EXISTS codex_documents (id BIGSERIAL PRIMARY KEY, source_document TEXT NOT NULL, chunk_count INTEGER NOT NULL, license TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())",
@@ -32,7 +32,7 @@ object StoreStatements {
      * connu) restent lus comme "confiants" : avg_confidence=1.0,
      * confidence=1.0, doubtful=FALSE.
      */
-    fun doubtSchema(): List<String> =
+    public fun doubtSchema(): List<String> =
         listOf(
             "ALTER TABLE codex_documents ADD COLUMN IF NOT EXISTS avg_confidence DOUBLE PRECISION NOT NULL DEFAULT 1.0",
             "ALTER TABLE codex_chunks ADD COLUMN IF NOT EXISTS confidence DOUBLE PRECISION NOT NULL DEFAULT 1.0, ADD COLUMN IF NOT EXISTS doubtful BOOLEAN NOT NULL DEFAULT FALSE",
@@ -46,7 +46,7 @@ object StoreStatements {
      * `pages NULL` → `emptyList()` au retrieval. Représentation comma-joined
      * (`"40,41"`), alignée sur `training-gradle` (D2).
      */
-    fun provenanceSchema(): List<String> =
+    public fun provenanceSchema(): List<String> =
         listOf(
             "ALTER TABLE codex_chunks ADD COLUMN IF NOT EXISTS pages TEXT",
         )
@@ -55,7 +55,7 @@ object StoreStatements {
      * INSERT du document source avec RETURNING id.
      * Binds : (1=source_document, 2=chunk_count, 3=license).
      */
-    fun insertDocument(): String = "INSERT INTO codex_documents (source_document, chunk_count, license) VALUES ($1, $2, $3) RETURNING id"
+    public fun insertDocument(): String = "INSERT INTO codex_documents (source_document, chunk_count, license) VALUES ($1, $2, $3) RETURNING id"
 
     /**
      * INSERT d'un chunk avec métadonnées de doute et provenance de page
@@ -63,7 +63,7 @@ object StoreStatements {
      * Binds : (1=document_id, 2=chunk_index, 3=chunk_text, 4=section_path,
      * 5=heading_level, 6=confidence, 7=doubtful, 8=pages — comma-joined).
      */
-    fun insertChunkWithDoubt(): String =
+    public fun insertChunkWithDoubt(): String =
         "INSERT INTO codex_chunks (document_id, chunk_index, chunk_text, section_path, heading_level, confidence, doubtful, pages) VALUES (\$1, \$2, \$3, \$4, \$5, \$6, \$7, \$8) RETURNING id"
 
     /**
@@ -85,17 +85,17 @@ object StoreStatements {
      * @param chunkId l'id du chunk (Long généré par PostgreSQL, safe)
      * @return le SQL d'UPDATE de l'embedding
      */
-    fun updateEmbedding(
+    public fun updateEmbedding(
         vectorLiteral: String,
         chunkId: Long,
     ): String = "UPDATE codex_chunks SET embedding = '[${vectorLiteral.trim('[', ']')}]'::vector WHERE id = $chunkId"
 
     /** Nombre de binds attendus pour [insertDocument]. */
-    fun insertDocumentBindCount(): Int = 3
+    public fun insertDocumentBindCount(): Int = 3
 
     /** Nombre de binds attendus pour [insertChunkWithDoubt]. */
-    fun insertChunkWithDoubtBindCount(): Int = 8
+    public fun insertChunkWithDoubtBindCount(): Int = 8
 
     /** Nombre de binds attendus pour [updateEmbedding] (aucun — littéraux safe). */
-    fun updateEmbeddingBindCount(): Int = 0
+    public fun updateEmbeddingBindCount(): Int = 0
 }

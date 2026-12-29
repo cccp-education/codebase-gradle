@@ -9,7 +9,7 @@ import contracts.llmpool.LlmInstance
  * L'implémentation HTTP réelle est injectée ; un fake renvoie une liste
  * déterministe dans les tests unitaires.
  */
-fun interface InstanceScanner {
+public fun interface InstanceScanner {
     /**
      * Retourne les instances vivantes découvertes à l'adresse donnée.
      *
@@ -18,7 +18,7 @@ fun interface InstanceScanner {
      * @param model modèle attendu sur cette instance
      * @return l'instance si elle répond, sinon `null`
      */
-    suspend fun probe(
+    public suspend fun probe(
         baseUrl: String,
         port: Int,
         model: String,

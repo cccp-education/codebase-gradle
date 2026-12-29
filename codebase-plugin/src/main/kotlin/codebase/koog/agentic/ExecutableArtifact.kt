@@ -1,63 +1,63 @@
 package codebase.koog.agentic
 
-sealed class ArtifactPayload {
-    abstract val toolName: String?
+public sealed class ArtifactPayload {
+    public abstract val toolName: String?
 
-    data class PreHookPayload(
+    public data class PreHookPayload(
         override val toolName: String,
         val forbiddenPatterns: List<String>,
         val allowedPattern: String? = null,
     ) : ArtifactPayload()
 
-    data class PostHookPayload(
+    public data class PostHookPayload(
         override val toolName: String,
         val forbiddenPatterns: List<String>,
         val allowedPattern: String? = null,
     ) : ArtifactPayload()
 
-    data class GradleTaskPayload(
+    public data class GradleTaskPayload(
         override val toolName: String? = "exec_gradle",
         val taskName: String,
         val group: String? = null,
         val description: String? = null,
     ) : ArtifactPayload()
 
-    data class ValidationPayload(
+    public data class ValidationPayload(
         override val toolName: String? = "exec_gradle",
         val checkDescription: String,
     ) : ArtifactPayload()
 
-    data class ConstraintPayload(
+    public data class ConstraintPayload(
         override val toolName: String? = "exec_gradle",
         val constraintDescription: String,
         val maxTokens: Int? = null,
         val maxLines: Int? = null,
     ) : ArtifactPayload()
 
-    data class MetadataPayload(
+    public data class MetadataPayload(
         override val toolName: String? = null,
         val metadataKey: String,
         val metadataValue: String,
     ) : ArtifactPayload()
 
-    data class PromptTemplatePayload(
+    public data class PromptTemplatePayload(
         override val toolName: String? = null,
         val templateName: String,
         val promptText: String,
     ) : ArtifactPayload()
 }
 
-data class ExecutionResult(
+public data class ExecutionResult(
     val allowed: Boolean,
     val ruleId: String? = null,
     val reason: String? = null,
 )
 
-data class ExecutableArtifact(
+public data class ExecutableArtifact(
     val compiledArtifact: CompiledArtifact,
     val payload: ArtifactPayload,
 ) {
-    fun execute(
+    public fun execute(
         toolName: String,
         arguments: Map<String, String>,
     ): ExecutionResult =

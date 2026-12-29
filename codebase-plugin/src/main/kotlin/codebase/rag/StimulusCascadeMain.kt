@@ -5,11 +5,11 @@ import codebase.blog.BlogArticleRenderer
 import org.slf4j.LoggerFactory
 import java.io.File
 
-object StimulusCascadeMain {
+public object StimulusCascadeMain {
     private val log = LoggerFactory.getLogger(StimulusCascadeMain::class.java)
 
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val baseUrl = System.getenv("OLLAMA_BASE_URL") ?: "http://localhost:11437"
         val modelName = System.getenv("PERTINENCE_MODEL") ?: "gpt-oss:120b-cloud"
         val workspaceRoot = args.getOrNull(1) ?: System.getenv("WORKSPACE_ROOT") ?: ""

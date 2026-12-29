@@ -13,7 +13,7 @@ import java.time.Instant
  * Implémentation R2DBC du port [InvalidChunkRepository].
  * Persiste les chunks invalides dans la table `invalid_chunks`.
  */
-class R2dbcInvalidChunkRepository(
+public class R2dbcInvalidChunkRepository(
     private val connectionFactory: ConnectionFactory,
 ) : InvalidChunkRepository {
     override suspend fun initSchema() {

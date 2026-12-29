@@ -14,21 +14,21 @@ import java.time.Instant
     JsonSubTypes.Type(value = PlanMetadata::class, name = "Plan"),
     JsonSubTypes.Type(value = PDFMetadata::class, name = "PDF"),
 )
-sealed class Metadata {
-    abstract val source: String
-    abstract val type: String
-    abstract val version: String
-    abstract val generatedAt: String // ISO 8601 string
-    abstract val model: String
-    abstract val dependencies: List<String>
+public sealed class Metadata {
+    public abstract val source: String
+    public abstract val type: String
+    public abstract val version: String
+    public abstract val generatedAt: String // ISO 8601 string
+    public abstract val model: String
+    public abstract val dependencies: List<String>
 
-    companion object {
+    public companion object {
         private val mapper: ObjectMapper =
             ObjectMapper()
                 .registerKotlinModule()
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
 
-        fun fromJson(json: String): Metadata =
+        public fun fromJson(json: String): Metadata =
             try {
                 mapper.readValue(json)
             } catch (e: Exception) {
@@ -44,13 +44,13 @@ sealed class Metadata {
                 )
             }
 
-        fun fromFile(file: java.io.File): Metadata = fromJson(file.readText())
+        public fun fromFile(file: java.io.File): Metadata = fromJson(file.readText())
 
-        fun now(): String = Instant.now().toString()
+        public fun now(): String = Instant.now().toString()
     }
 }
 
-data class QuizMetadata(
+public data class QuizMetadata(
     override val source: String,
     override val version: String,
     override val generatedAt: String,
@@ -63,7 +63,7 @@ data class QuizMetadata(
     override val type: String = "Quiz"
 }
 
-data class PlanMetadata(
+public data class PlanMetadata(
     override val source: String,
     override val version: String,
     override val generatedAt: String,
@@ -77,7 +77,7 @@ data class PlanMetadata(
     override val type: String = "Plan"
 }
 
-data class PDFMetadata(
+public data class PDFMetadata(
     override val source: String,
     override val version: String,
     override val generatedAt: String,
@@ -90,7 +90,7 @@ data class PDFMetadata(
     override val type: String = "PDF"
 }
 
-data class UnknownMetadata(
+public data class UnknownMetadata(
     override val source: String,
     override val version: String,
     override val generatedAt: String,

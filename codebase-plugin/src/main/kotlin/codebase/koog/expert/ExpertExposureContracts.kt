@@ -1,13 +1,13 @@
 package codebase.koog.expert
 
-data class ExpertExposureEntry(
+public data class ExpertExposureEntry(
     val domain: ExpertDomain,
     val modelName: String,
     val baseUrl: String,
     val timeoutSeconds: Long,
 ) {
-    companion object {
-        fun from(registration: ExpertRegistration): ExpertExposureEntry =
+    public companion object {
+        public fun from(registration: ExpertRegistration): ExpertExposureEntry =
             ExpertExposureEntry(
                 domain = registration.domain,
                 modelName = registration.modelName,
@@ -16,18 +16,18 @@ data class ExpertExposureEntry(
             )
     }
 
-    fun anonymize(): ExpertExposureEntry = copy(baseUrl = "***anonymized***")
+    public fun anonymize(): ExpertExposureEntry = copy(baseUrl = "***anonymized***")
 }
 
-data class ExpertExposureManifest(
+public data class ExpertExposureManifest(
     val version: String,
     val generatedAt: String,
     val experts: List<ExpertExposureEntry>,
 ) {
-    fun anonymize(): ExpertExposureManifest = copy(experts = experts.map { it.anonymize() })
+    public fun anonymize(): ExpertExposureManifest = copy(experts = experts.map { it.anonymize() })
 }
 
-data class ExpertExposureConfig(
+public data class ExpertExposureConfig(
     val domains: List<String> = emptyList(),
     val outputFormat: String = "json",
     val anonymizeEndpoints: Boolean = true,

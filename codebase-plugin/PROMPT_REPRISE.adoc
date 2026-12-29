@@ -1,23 +1,26 @@
 = Prompt de Reprise — Codebase (Queens N1)
-:session: 300
+:session: 303
 :date: 2026-12-29
-:etat: ✅ S-300 — CNV-21-2 : conventions 0.0.56 adoptées (4 pins), jvmArgs redondant `EnableDynamicAgentLoading` retiré (GC conservés), commit `4c839cd` déjà poussé. Gouvernance pure — zéro bump/publication.
+:etat: ✅ S-303 — CNV-21-4 TERMINÉ : convention gelée `education.cccp.build.quality` (0.0.57) adoptée (explicit API strict 229 fichiers, ABI, lockfiles) ; gates locales VERTS.
 
 Ce fichier est un **pointeur**. Document opératoire :
 **`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-== Résumé S-300
+== Résumé S-303
 
-* `build.gradle.kts` : 4 pins `education.cccp.build.{gradle-plugin,publishing,lint,jdbc}`
-  `0.0.50 → 0.0.56` (CNV-21-2).
-* Suppression de `jvmArgs("-XX:+EnableDynamicAgentLoading")` (redondant, fourni
-  par les conventions) ; arguments GC `isCI()`/local conservés.
-* `compileKotlin` + `validatePlugins` VERTS ; aucune source métier modifiée.
-* Commit `4c839cd` (déjà poussé) ; surface consommateur **non modifiée** →
-  aucun bump, aucune publication, aucun tag.
-* Rapport `.agents/sessions/300-cnv-21-2-rollout-conventions-0.0.56.adoc`.
+* `build.gradle.kts` : `id("education.cccp.build.quality")` ajouté
+  (`allWarningsAsErrors`, explicit API strict, `abiValidation()`,
+  dependency locking).
+* Explicit API strict : 229 fichiers `codebase.*` — 1 124 visibilités `public`
+  + 27 types explicites ; 0 warning ; 0 violation ktlint.
+* `api/codebase-plugin.api` (5 259 lignes), `gradle.lockfile` (577 lignes),
+  `settings-gradle.lockfile` (5 lignes) générés et commités.
+* Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins
+  checkKotlinAbi verifyPublishedPin` VERTS ; aucun test local.
+* Aucun bump/publication/tag ; surface consommateur **non modifiée**.
+* Rapport `.agents/sessions/303-cnv-21-4-quality-adoption.adoc`.
 
-== Prochaine session (301)
+== Prochaine session (304)
 
-GBL-034 US-7 suite (conventions 0.0.56 / consommateurs `jdbcConventions`).
-Détail : `.agents/PROMPT_REPRISE.adoc`.
+Surveiller la CI `codebase` et les gardes locales ; aucune US codebase
+immédiate. Détail : `.agents/PROMPT_REPRISE.adoc`.

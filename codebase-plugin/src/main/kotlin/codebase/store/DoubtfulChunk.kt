@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
  * @property doubt the doubt metadata (confidence + doubtful flag)
  */
 @Serializable
-data class DoubtfulChunk(
+public data class DoubtfulChunk(
     val chunk: DocumentChunk,
     val doubt: DoubtMetadata = DoubtMetadata(),
 )

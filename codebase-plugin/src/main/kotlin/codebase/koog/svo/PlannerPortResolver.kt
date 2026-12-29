@@ -20,11 +20,11 @@ import org.gradle.api.services.BuildServiceRegistration
  * shape `gradle.sharedServices.registrations`); no Gradle instance needed
  * in unit tests (pattern `SessionPromptResolver`).
  */
-object PlannerPortResolver {
+public object PlannerPortResolver {
     /** Canonical shared-services name — mirrors `planning.adapter.PlannerPortBuildService.SERVICE_NAME`. */
-    const val CANONICAL_SERVICE_NAME: String = "plannerPortService"
+    public const val CANONICAL_SERVICE_NAME: String = "plannerPortService"
 
-    fun resolve(registrations: List<BuildServiceRegistration<*, *>>): PlannerPort {
+    public fun resolve(registrations: List<BuildServiceRegistration<*, *>>): PlannerPort {
         val matching =
             registrations
                 .filter { it.name == CANONICAL_SERVICE_NAME }

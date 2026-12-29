@@ -20,7 +20,7 @@ import java.time.Duration
  *
  * Timeout : 2s par probe pour ne pas bloquer le scan des 29 ports.
  */
-class HttpInstanceScanner(
+public class HttpInstanceScanner(
     private val client: HttpClient =
         HttpClient
             .newBuilder()

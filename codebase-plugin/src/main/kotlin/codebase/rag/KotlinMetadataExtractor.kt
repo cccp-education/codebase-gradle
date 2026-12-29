@@ -1,15 +1,15 @@
 package codebase.rag
 
-data class KotlinMetadata(
+public data class KotlinMetadata(
     val packageName: String?,
     val className: String?,
     val repoName: String,
 )
 
-class KotlinMetadataExtractor(
+public class KotlinMetadataExtractor(
     private val repoName: String,
 ) {
-    fun extract(
+    public fun extract(
         filePath: String,
         content: String,
     ): KotlinMetadata {

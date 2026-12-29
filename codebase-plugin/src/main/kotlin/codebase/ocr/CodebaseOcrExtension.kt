@@ -27,7 +27,7 @@ import org.gradle.api.provider.Property
  * ./gradlew ocrDocument -PocrProvider=gemini -PocrLanguage=en
  * ```
  */
-abstract class CodebaseOcrExtension {
+public abstract class CodebaseOcrExtension {
     /**
      * Fournisseur IA pour l'OCR.
      * Valeurs supportées : `"gemini"`, `"ollama"`, `"gemini+ollama"` (fallback IA).
@@ -35,53 +35,53 @@ abstract class CodebaseOcrExtension {
      * boundary EPIC CDX-OCR-BOUNDARY.
      * Par défaut : `"gemini"`.
      */
-    abstract val ocrProvider: Property<String>
+    public abstract val ocrProvider: Property<String>
 
     /**
      * Clés API Gemini, une par compte Google.
      * Injection via env vars `GEMINI_API_KEY_1..N` ou DSL `geminiApiKeys`.
      * Rotation : ROUND_ROBIN via GeminiKeyPool (OCR-1).
      */
-    abstract val geminiApiKeys: ListProperty<String>
+    public abstract val geminiApiKeys: ListProperty<String>
 
     /**
      * Modèle Gemini à utiliser pour l'OCR.
      * Supporte les modèles multimodaux : gemini-2.5-flash, gemini-2.5-pro, gemini-1.5-flash.
      * Par défaut : `"gemini-2.5-flash"` (meilleur rapport qualité/coût).
      */
-    abstract val geminiModel: Property<String>
+    public abstract val geminiModel: Property<String>
 
     /**
      * Langue source pour l'OCR.
      * Valeurs : `"fr"`, `"en"`, `"auto"` (détection automatique).
      * Par défaut : `"fr"`.
      */
-    abstract val ocrLanguage: Property<String>
+    public abstract val ocrLanguage: Property<String>
 
     /**
      * Répertoire contenant les documents à OCR-iser (mode batch).
      * En mode single-file, utiliser `-PinputFile` en CLI.
      * Par défaut : `project.projectDir`.
      */
-    abstract val inputDir: DirectoryProperty
+    public abstract val inputDir: DirectoryProperty
 
     /**
      * Format de sortie du texte extrait.
      * Valeurs supportées : `"asciidoc"`, `"markdown"`, `"text"`.
      * Par défaut : `"asciidoc"` (format pivot du workspace).
      */
-    abstract val outputFormat: Property<String>
+    public abstract val outputFormat: Property<String>
 
     /**
      * Active/désactive l'OCR dans le pipeline.
      * Par défaut `false` — l'utilisateur doit explicitement activer l'OCR
      * pour éviter des appels API Gemini non intentionnels.
      */
-    abstract val ocrEnabled: Property<Boolean>
+    public abstract val ocrEnabled: Property<Boolean>
 
     /**
      * Nombre maximum de tokens pour la requête Gemini.
      * Par défaut : 8192 (suffisant pour des documents A4 standards).
      */
-    abstract val maxTokens: Property<Int>
+    public abstract val maxTokens: Property<Int>
 }

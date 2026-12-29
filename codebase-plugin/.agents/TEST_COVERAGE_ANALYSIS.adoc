@@ -1,5 +1,22 @@
 = Test Coverage Analysis — Codebase Gradle
-:date: 2026-10-14
+:date: 2026-12-29
+
+== Session 303 — CNV-21-4 : convention `quality` (zéro test modifié)
+
+**Tests modifiés** : aucun. Le delta est build-only (explicit API strict sur
+`src/main/kotlin`, types explicites, aucune logique métier modifiée) — les 408
+fichiers de test compilent sans warning sous `allWarningsAsErrors` sans aucune
+modification.
+
+**Build** : `build.gradle.kts` gagne `id("education.cccp.build.quality")`
+(conventions 0.0.57) ; nouveau `api/codebase-plugin.api`, `gradle.lockfile`,
+`settings-gradle.lockfile`. Aucun source set `functionalTest`.
+
+* **Couverture : inchangée** (aucun test ajouté/retiré ; la CI valide le même
+  ensemble unit + 7 shards BDD).
+* Gates locales : `compileKotlin`/`compileTestKotlin`/`ktlintCheck`/
+  `validatePlugins`/`checkKotlinAbi`/`verifyPublishedPin` VERTS.
+* Zéro bump, zéro publication, zéro secret.
 
 == Session 280 — Ollama natif + 2 forks JUnit (test-only, zéro prod)
 

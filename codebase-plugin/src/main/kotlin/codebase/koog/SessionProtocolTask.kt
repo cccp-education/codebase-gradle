@@ -25,65 +25,65 @@ import java.io.File
 import java.util.UUID
 
 @DisableCachingByDefault(because = "Session protocol — LLM calls non-deterministic, non-cacheable")
-abstract class SessionProtocolTask : DefaultTask() {
+public abstract class SessionProtocolTask : DefaultTask() {
     private val log = LoggerFactory.getLogger(SessionProtocolTask::class.java)
 
     @get:Internal
-    var llmProvider: LlmProvider? = null
+    public var llmProvider: LlmProvider? = null
 
     @get:Internal
-    var toolRegistry: ToolRegistry = ToolRegistry()
+    public var toolRegistry: ToolRegistry = ToolRegistry()
 
     @get:Internal
-    var lifecycleManager: SessionProtocolLifecycleManager? = null
+    public var lifecycleManager: SessionProtocolLifecycleManager? = null
 
     @get:Internal
-    var eventStream: ToolEventStream? = null
+    public var eventStream: ToolEventStream? = null
 
     @get:Internal
-    var liveContextInjector: LiveContextInjector? = null
+    public var liveContextInjector: LiveContextInjector? = null
 
     @get:Internal
-    var lastAgentContext: AgentContext? = null
+    public var lastAgentContext: AgentContext? = null
 
     @get:Input
     @get:Optional
     @get:Option(option = "prompt", description = "Prompt utilisateur à exécuter")
-    abstract val prompt: Property<String>
+    public abstract val prompt: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "sessionId", description = "ID de session (UUID). Généré automatiquement si absent.")
-    abstract val sessionId: Property<String>
+    public abstract val sessionId: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "maxActions", description = "Nombre maximum d'actions (défaut 10)")
-    abstract val maxActions: Property<Int>
+    public abstract val maxActions: Property<Int>
 
     @get:Input
     @get:Optional
     @get:Option(option = "model", description = "Modèle LLM à utiliser")
-    abstract val model: Property<String>
+    public abstract val model: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "action", description = "Action lifecycle: create, resume, close, list")
-    abstract val action: Property<String>
+    public abstract val action: Property<String>
 
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:Optional
     @get:Option(option = "contextFile", description = "Fichier JSON AgentContext (optionnel)")
-    abstract val contextFile: RegularFileProperty
+    public abstract val contextFile: RegularFileProperty
 
     @get:OutputFile
     @get:Optional
     @get:Option(option = "responseFile", description = "Fichier de sortie SessionResponse JSON")
-    abstract val responseFile: RegularFileProperty
+    public abstract val responseFile: RegularFileProperty
 
     @get:Internal
-    abstract val workspaceRoot: RegularFileProperty
+    public abstract val workspaceRoot: RegularFileProperty
 
     init {
         group = "generate"
@@ -104,7 +104,7 @@ abstract class SessionProtocolTask : DefaultTask() {
         )
 
     @TaskAction
-    fun executeProtocol() {
+    public fun executeProtocol() {
         val actionValue = action.getOrElse("create")
         when (actionValue) {
             "create" -> executeCreate()

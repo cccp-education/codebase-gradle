@@ -41,36 +41,36 @@ import java.io.File
  * ```
  */
 @DisableCachingByDefault(because = "Vibecoding LLM agent — non-deterministic LLM calls, non-cacheable")
-abstract class AutonomousSessionTask : DefaultTask() {
+public abstract class AutonomousSessionTask : DefaultTask() {
     private val log = LoggerFactory.getLogger(AutonomousSessionTask::class.java)
 
     @get:Input
     @get:Optional
     @get:Option(option = "prompt", description = "Session prompt transferred from the CLI — blank means borough default")
-    abstract val prompt: Property<String>
+    public abstract val prompt: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "borough", description = "Borough name used for the default prompt and brainstorming intention")
-    abstract val borough: Property<String>
+    public abstract val borough: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "maxChainedSessions", description = "Anti-infinite-loop guard — maximum chained sessions (default 3, D9)")
-    abstract val maxChainedSessions: Property<Int>
+    public abstract val maxChainedSessions: Property<Int>
 
     @get:Input
     @get:Optional
     @get:Option(option = "maxActions", description = "Maximum actions per vibecoding session")
-    abstract val maxActions: Property<Int>
+    public abstract val maxActions: Property<Int>
 
     @get:Input
     @get:Optional
     @get:Option(option = "model", description = "LLM model for the loop (reserved for LlmProviderResolver wiring)")
-    abstract val model: Property<String>
+    public abstract val model: Property<String>
 
     @get:Internal
-    abstract val workspaceRoot: DirectoryProperty
+    public abstract val workspaceRoot: DirectoryProperty
 
     init {
         group = "generate"
@@ -83,7 +83,7 @@ abstract class AutonomousSessionTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executeAutonomousSession() {
+    public fun executeAutonomousSession() {
         val root = workspaceRoot.asFile.getOrElse(project.rootDir)
         val boroughName = borough.getOrElse("").takeIf { it.isNotBlank() } ?: root.name
         val cliPrompt = prompt.getOrElse("").takeIf { it.isNotBlank() }
@@ -120,7 +120,7 @@ abstract class AutonomousSessionTask : DefaultTask() {
      * (`education.cccp.codebase` + `education.cccp.planner`); resolution is
      * duck-typed by shared-service name — zero `planning.*` import on N1.
      */
-    fun resolvePlannerPort(): codebase.koog.plannerport.PlannerPort =
+    public fun resolvePlannerPort(): codebase.koog.plannerport.PlannerPort =
         codebase.koog.svo.PlannerPortResolver.resolve(
             project.gradle.sharedServices.registrations
                 .toList(),

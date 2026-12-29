@@ -2,10 +2,10 @@ package codebase.koog.agentic
 
 import java.io.File
 
-class ScanAgent {
+public class ScanAgent {
     private val ignoredDirs = setOf("build", ".git", ".gradle", "node_modules")
 
-    fun scan(root: File): List<ScannedFile> {
+    public fun scan(root: File): List<ScannedFile> {
         if (!root.exists() || !root.isDirectory) return emptyList()
         val results = mutableListOf<ScannedFile>()
         scanDir(root, root, results)

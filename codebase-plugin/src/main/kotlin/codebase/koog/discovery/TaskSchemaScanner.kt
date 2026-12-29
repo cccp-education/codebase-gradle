@@ -4,15 +4,15 @@ import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.tasks.options.Option
 
-class TaskSchemaScanner(
+public class TaskSchemaScanner(
     private val project: Project,
 ) {
-    fun scanAll(): List<TaskSchema> =
+    public fun scanAll(): List<TaskSchema> =
         project.tasks.mapNotNull { task ->
             fromTask(task)
         }
 
-    fun scanByGroup(group: String): List<TaskSchema> = scanAll().filter { it.group == group }
+    public fun scanByGroup(group: String): List<TaskSchema> = scanAll().filter { it.group == group }
 
     private fun fromTask(task: Task): TaskSchema? {
         val group = task.group ?: return null

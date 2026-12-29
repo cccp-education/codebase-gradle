@@ -10,8 +10,8 @@ package codebase.store
  * (`$1`, `$2`…), except the pgvector literals documented in
  * [updateEmbedding] (same R2DBC limitation as the corpus store).
  */
-object CodeIndexStatements {
-    fun schema(): List<String> =
+public object CodeIndexStatements {
+    public fun schema(): List<String> =
         listOf(
             "CREATE EXTENSION IF NOT EXISTS vector",
             """
@@ -41,18 +41,18 @@ object CodeIndexStatements {
         )
 
     /** Destructive reset, test-only (never on a production path). */
-    fun clean(): List<String> =
+    public fun clean(): List<String> =
         listOf(
             "CREATE EXTENSION IF NOT EXISTS vector",
             "DROP TABLE IF EXISTS chunks CASCADE",
             "DROP TABLE IF EXISTS documents CASCADE",
         ) + schema().drop(1)
 
-    fun insertDocument(): String =
+    public fun insertDocument(): String =
         "INSERT INTO documents (file_name, file_path, file_size, chunk_count, package_name, class_name, repo_name) " +
             "VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id"
 
-    fun insertChunk(): String = "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES ($1, $2, $3, $4) RETURNING id"
+    public fun insertChunk(): String = "INSERT INTO chunks (document_id, chunk_index, chunk_text, token_count) VALUES ($1, $2, $3, $4) RETURNING id"
 
     /**
      * R2DBC/pgvector has no implicit `text → vector` cast in assignment and
@@ -60,12 +60,12 @@ object CodeIndexStatements {
      * versions. Both values are safe literals: the vector comes from the ONNX
      * model, the id from PostgreSQL. Mirrors [StoreStatements.updateEmbedding].
      */
-    fun updateEmbedding(
+    public fun updateEmbedding(
         vectorLiteral: String,
         chunkId: Long,
     ): String = "UPDATE chunks SET embedding = '[${vectorLiteral.trim('[', ']')}]'::vector WHERE id = $chunkId"
 
-    fun querySimilar(withExtension: Boolean): String {
+    public fun querySimilar(withExtension: Boolean): String {
         val filter = if (withExtension) "AND d.file_name LIKE $2" else ""
         val limit = if (withExtension) "$3" else "$2"
         return """
@@ -80,17 +80,17 @@ object CodeIndexStatements {
             """.trimIndent()
     }
 
-    fun countDocuments(): String = "SELECT count(*) AS n FROM documents"
+    public fun countDocuments(): String = "SELECT count(*) AS n FROM documents"
 
-    fun countChunks(): String = "SELECT count(*) AS n FROM chunks"
+    public fun countChunks(): String = "SELECT count(*) AS n FROM chunks"
 
-    fun orphanChunks(): String = "SELECT COUNT(*) AS n FROM chunks c LEFT JOIN documents d ON c.document_id = d.id WHERE d.id IS NULL"
+    public fun orphanChunks(): String = "SELECT COUNT(*) AS n FROM chunks c LEFT JOIN documents d ON c.document_id = d.id WHERE d.id IS NULL"
 
-    fun nullEmbeddings(): String = "SELECT COUNT(*) AS n FROM chunks WHERE embedding IS NULL"
+    public fun nullEmbeddings(): String = "SELECT COUNT(*) AS n FROM chunks WHERE embedding IS NULL"
 
-    fun wrongDimension(): String = "SELECT COUNT(*) AS n FROM chunks WHERE vector_dims(embedding) != $1"
+    public fun wrongDimension(): String = "SELECT COUNT(*) AS n FROM chunks WHERE vector_dims(embedding) != $1"
 
-    fun findByPackage(): String =
+    public fun findByPackage(): String =
         "SELECT id, file_name, file_path, file_size, package_name, class_name, repo_name " +
             "FROM documents WHERE package_name = $1"
 }

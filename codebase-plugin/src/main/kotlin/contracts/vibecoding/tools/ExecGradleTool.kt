@@ -33,7 +33,7 @@ private val GRADLE_DENYLIST =
         Regex("\\|"),
     )
 
-object ExecGradleTool : SimpleTool<ExecGradleTool.Args>(
+public object ExecGradleTool : SimpleTool<ExecGradleTool.Args>(
     argsType = typeToken<Args>(),
     name = "__exec_gradle__",
     description =
@@ -45,7 +45,7 @@ object ExecGradleTool : SimpleTool<ExecGradleTool.Args>(
             "Deny-list second ride rejects clean build, --refresh-dependencies, rm, delete, sudo, curl, semicolon, pipe.",
 ) {
     @Serializable
-    data class Args(
+    public data class Args(
         val task: String,
         val workingDir: String = ".",
     )
@@ -73,7 +73,7 @@ object ExecGradleTool : SimpleTool<ExecGradleTool.Args>(
         return "GRADLE EXIT: ${process.exitValue()}\n$output"
     }
 
-    fun executeBlocking(
+    public fun executeBlocking(
         task: String,
         workingDir: String = ".",
     ): String {
@@ -81,7 +81,7 @@ object ExecGradleTool : SimpleTool<ExecGradleTool.Args>(
         return runBlocking { execute(Args(task, workingDir)) }
     }
 
-    fun validateGradleTask(task: String) {
+    public fun validateGradleTask(task: String) {
         val tokens = task.trim().split(Regex("\\s+"))
         val allowed =
             tokens.withIndex().all { (index, token) ->

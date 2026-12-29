@@ -2,13 +2,13 @@ package codebase.koog.discovery
 
 import org.gradle.api.Project
 
-class SchemaCache(
+public class SchemaCache(
     private val project: Project,
 ) {
     private var cached: List<TaskSchema>? = null
     private var dirty: Boolean = true
 
-    fun schemas(): List<TaskSchema> {
+    public fun schemas(): List<TaskSchema> {
         if (dirty || cached == null) {
             val scanner = TaskSchemaScanner(project)
             cached = scanner.scanAll()
@@ -17,7 +17,7 @@ class SchemaCache(
         return cached!!
     }
 
-    fun invalidate() {
+    public fun invalidate() {
         dirty = true
     }
 }

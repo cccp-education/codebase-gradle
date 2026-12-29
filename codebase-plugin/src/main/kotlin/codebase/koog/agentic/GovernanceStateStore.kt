@@ -2,15 +2,15 @@ package codebase.koog.agentic
 
 import java.io.File
 
-interface GovernanceStateStore {
-    fun load(): GovernanceFileSnapshot?
+public interface GovernanceStateStore {
+    public fun load(): GovernanceFileSnapshot?
 
-    fun save(snapshot: GovernanceFileSnapshot)
+    public fun save(snapshot: GovernanceFileSnapshot)
 
-    fun clear()
+    public fun clear()
 }
 
-class JsonGovernanceStateStore(
+public class JsonGovernanceStateStore(
     private val stateFile: File,
 ) : GovernanceStateStore {
     override fun load(): GovernanceFileSnapshot? {

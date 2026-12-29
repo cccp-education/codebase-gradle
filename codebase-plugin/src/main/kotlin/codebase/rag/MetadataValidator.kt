@@ -17,20 +17,20 @@ import java.io.File
  * meaningless) stay as an early `Left`. [validate] folds the result into the
  * historical sealed [ValidationResult], so the public API is unchanged.
  */
-object MetadataValidator {
+public object MetadataValidator {
     private val log = LoggerFactory.getLogger(MetadataValidator::class.java)
 
-    sealed class ValidationResult {
-        data class Valid(
+    public sealed class ValidationResult {
+        public data class Valid(
             val metadata: Metadata,
         ) : ValidationResult()
 
-        data class Invalid(
+        public data class Invalid(
             val reason: String,
         ) : ValidationResult()
     }
 
-    fun validate(
+    public fun validate(
         file: File,
         expectedVersion: String? = null,
         expectedType: String? = null,
@@ -108,7 +108,7 @@ object MetadataValidator {
             null
         }
 
-    fun isVersionCompatible(
+    public fun isVersionCompatible(
         provided: String,
         expected: String,
     ): Boolean {

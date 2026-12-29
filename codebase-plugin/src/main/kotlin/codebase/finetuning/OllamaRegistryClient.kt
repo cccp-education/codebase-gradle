@@ -17,7 +17,7 @@ package codebase.finetuning
  *
  * @see OllamaFineTunerAdapter
  */
-interface OllamaRegistryClient {
+public interface OllamaRegistryClient {
     /**
      * Crée un modèle dans le registre Ollama à partir du Modelfile
      * encapsulé dans [request].
@@ -25,7 +25,7 @@ interface OllamaRegistryClient {
      * @return [RegistryResponse.ok] si la création a réussi (HTTP 2xx),
      *         [RegistryResponse.fail] sinon (HTTP 4xx/5xx).
      */
-    fun createModel(request: CreateModelRequest): RegistryResponse
+    public fun createModel(request: CreateModelRequest): RegistryResponse
 
     /**
      * Pousse le modèle [request.modelName] vers le registry distant.
@@ -33,7 +33,7 @@ interface OllamaRegistryClient {
      * @return [RegistryResponse.ok] si le push a réussi (HTTP 2xx),
      *         [RegistryResponse.fail] sinon (HTTP 4xx/5xx).
      */
-    fun pushModel(request: PushModelRequest): RegistryResponse
+    public fun pushModel(request: PushModelRequest): RegistryResponse
 }
 
 /**
@@ -44,7 +44,7 @@ interface OllamaRegistryClient {
  *        + TEMPLATE + PARAMETER…).
  * @param stream       mode stream (false pour réponse synchrone).
  */
-data class CreateModelRequest(
+public data class CreateModelRequest(
     val modelName: String,
     val modelfile: String,
     val stream: Boolean = false,
@@ -56,7 +56,7 @@ data class CreateModelRequest(
  * @param modelName nom du modèle local à pousser vers le registry.
  * @param stream    mode stream (false pour réponse synchrone).
  */
-data class PushModelRequest(
+public data class PushModelRequest(
     val modelName: String,
     val stream: Boolean = false,
 )
@@ -67,37 +67,37 @@ data class PushModelRequest(
  *  * [Ok] — HTTP 2xx, opération réussie.
  *  * [Fail] — HTTP 4xx/5xx, opération échouée (statusCode + body).
  */
-sealed interface RegistryResponse {
-    val isOk: Boolean
+public sealed interface RegistryResponse {
+    public val isOk: Boolean
 
-    data class Ok(
+    public data class Ok(
         val statusCode: Int = 200,
         val body: String = "{}",
     ) : RegistryResponse {
         override val isOk: Boolean get() = true
     }
 
-    data class Fail(
+    public data class Fail(
         val statusCode: Int,
         val body: String,
     ) : RegistryResponse {
         override val isOk: Boolean get() = false
 
-        companion object {
-            fun of(
+        public companion object {
+            public fun of(
                 statusCode: Int,
                 body: String,
             ): Fail = Fail(statusCode, body)
         }
     }
 
-    companion object {
-        fun ok(
+    public companion object {
+        public fun ok(
             statusCode: Int = 200,
             body: String = "{}",
         ): RegistryResponse = Ok(statusCode, body)
 
-        fun fail(
+        public fun fail(
             statusCode: Int,
             body: String,
         ): RegistryResponse = Fail(statusCode, body)

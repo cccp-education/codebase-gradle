@@ -2,11 +2,11 @@ package codebase.koog.discovery
 
 import contracts.vibecoding.tools.ExecGradleTool
 
-class GradleTaskArgsMapper(
+public class GradleTaskArgsMapper(
     private val schemas: List<TaskSchema>,
     private val workingDir: String? = null,
 ) {
-    fun buildCommand(
+    public fun buildCommand(
         toolName: String,
         arguments: Map<String, String>,
     ): String {
@@ -23,7 +23,7 @@ class GradleTaskArgsMapper(
         return if (flags.isEmpty()) taskName else "$taskName $flags"
     }
 
-    fun execute(
+    public fun execute(
         toolName: String,
         arguments: Map<String, String>,
         workspaceRoot: String,

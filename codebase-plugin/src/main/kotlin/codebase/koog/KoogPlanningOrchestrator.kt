@@ -18,12 +18,12 @@ import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 import java.io.File
 
-class KoogPlanningOrchestrator(
-    val plannerPort: PlannerPort = PlannerPort.NoOp,
+public class KoogPlanningOrchestrator(
+    public val plannerPort: PlannerPort = PlannerPort.NoOp,
 ) {
     private val log = LoggerFactory.getLogger(KoogPlanningOrchestrator::class.java)
 
-    val graph: AIAgentGraphStrategy<AugmentedState, AugmentedState> =
+    public val graph: AIAgentGraphStrategy<AugmentedState, AugmentedState> =
         strategy<AugmentedState, AugmentedState>(
             name = "augmented-planning",
             toolSelectionStrategy = ToolSelectionStrategy.NONE,
@@ -46,7 +46,7 @@ class KoogPlanningOrchestrator(
             edge(plan forwardTo nodeFinish onCondition { _ -> true } transformed { it })
         }
 
-    fun execute(initialState: AugmentedState): AugmentedState {
+    public fun execute(initialState: AugmentedState): AugmentedState {
         var state =
             try {
                 buildContextNode(initialState)
@@ -77,7 +77,7 @@ class KoogPlanningOrchestrator(
         return state
     }
 
-    fun planFeature(initialState: AugmentedState): AugmentedState {
+    public fun planFeature(initialState: AugmentedState): AugmentedState {
         val enhancedState =
             initialState.copy(
                 intention = "FEATURE: ${initialState.intention}",
@@ -85,7 +85,7 @@ class KoogPlanningOrchestrator(
         return execute(enhancedState)
     }
 
-    fun planArchitecture(initialState: AugmentedState): AugmentedState {
+    public fun planArchitecture(initialState: AugmentedState): AugmentedState {
         val enhancedState =
             initialState.copy(
                 intention = "ARCHITECTURE: ${initialState.intention}",
@@ -93,7 +93,7 @@ class KoogPlanningOrchestrator(
         return execute(enhancedState)
     }
 
-    fun planRefactor(initialState: AugmentedState): AugmentedState {
+    public fun planRefactor(initialState: AugmentedState): AugmentedState {
         val enhancedState =
             initialState.copy(
                 intention = "REFACTOR: ${initialState.intention}",
@@ -101,7 +101,7 @@ class KoogPlanningOrchestrator(
         return execute(enhancedState)
     }
 
-    fun planDocumentation(initialState: AugmentedState): AugmentedState {
+    public fun planDocumentation(initialState: AugmentedState): AugmentedState {
         val enhancedState =
             initialState.copy(
                 intention = "DOCUMENTATION: ${initialState.intention}",
@@ -109,7 +109,7 @@ class KoogPlanningOrchestrator(
         return execute(enhancedState)
     }
 
-    fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
+    public fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
 
     private fun buildContextNode(state: AugmentedState): AugmentedState {
         val context = buildCompositeContext(state.workspaceRoot, state.intention)

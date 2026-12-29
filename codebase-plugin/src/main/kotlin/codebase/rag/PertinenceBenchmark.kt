@@ -7,7 +7,7 @@ import dev.langchain4j.model.ollama.OllamaChatModel
 import org.slf4j.LoggerFactory
 import java.time.Duration
 
-data class PertinenceQuestion(
+public data class PertinenceQuestion(
     val id: String,
     val question: String,
     val domain: String,
@@ -15,8 +15,8 @@ data class PertinenceQuestion(
     val minExpectedLength: Int = 100,
 )
 
-object PertinenceQuestions {
-    val all: List<PertinenceQuestion> =
+public object PertinenceQuestions {
+    public val all: List<PertinenceQuestion> =
         listOf(
             PertinenceQuestion(
                 "Q1-gouvernance",
@@ -91,7 +91,7 @@ object PertinenceQuestions {
         )
 }
 
-data class PertinenceAnswer(
+public data class PertinenceAnswer(
     val question: String = "",
     val answer: String = "",
     val keywordHits: Int = 0,
@@ -100,7 +100,7 @@ data class PertinenceAnswer(
     val isRelevant: Boolean = false,
 )
 
-data class PertinencePair(
+public data class PertinencePair(
     val baseline: PertinenceAnswer,
     val augmented: PertinenceAnswer,
     val deltaKeywords: Int = 0,
@@ -108,7 +108,7 @@ data class PertinencePair(
     val improvement: Boolean = false,
 )
 
-data class PertinenceBenchmarkReport(
+public data class PertinenceBenchmarkReport(
     val executionTimestamp: String = "",
     val modelName: String = "",
     val totalQuestions: Int = 0,
@@ -120,7 +120,7 @@ data class PertinenceBenchmarkReport(
     val mvp0Validated: Boolean = false,
 )
 
-class PertinenceBenchmarkRunner(
+public class PertinenceBenchmarkRunner(
     private val baseUrl: String = "http://localhost:11437",
     private val modelName: String = "gpt-oss:120b-cloud",
     private val timeoutSeconds: Long = 300,
@@ -128,7 +128,7 @@ class PertinenceBenchmarkRunner(
 ) {
     private val log = LoggerFactory.getLogger(PertinenceBenchmarkRunner::class.java)
 
-    fun run(): PertinenceBenchmarkReport {
+    public fun run(): PertinenceBenchmarkReport {
         val model =
             try {
                 OllamaChatModel

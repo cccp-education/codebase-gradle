@@ -5,26 +5,26 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 @Serializable
-data class OpenApiSpec(
+public data class OpenApiSpec(
     val openapi: String = "3.0.0",
     val info: OpenApiInfo,
     val paths: Map<String, PathItem>,
 )
 
 @Serializable
-data class OpenApiInfo(
+public data class OpenApiInfo(
     val title: String,
     val version: String,
     val description: String = "",
 )
 
 @Serializable
-data class PathItem(
+public data class PathItem(
     val post: Operation? = null,
 )
 
 @Serializable
-data class Operation(
+public data class Operation(
     val summary: String,
     val operationId: String,
     val description: String = "",
@@ -37,7 +37,7 @@ data class Operation(
 )
 
 @Serializable
-data class Parameter(
+public data class Parameter(
     val name: String,
     val `in`: String = "query",
     val required: Boolean = false,
@@ -46,23 +46,23 @@ data class Parameter(
 )
 
 @Serializable
-data class ParameterSchema(
+public data class ParameterSchema(
     val type: String = "string",
 )
 
 @Serializable
-data class Response(
+public data class Response(
     val description: String,
 )
 
-class OpenApiSpecGenerator {
+public class OpenApiSpecGenerator {
     private val json =
         Json {
             prettyPrint = true
             encodeDefaults = true
         }
 
-    fun generate(
+    public fun generate(
         schemas: List<TaskSchema>,
         title: String = "Gradle Tasks API",
         version: String = "1.0.0",
@@ -102,7 +102,7 @@ class OpenApiSpecGenerator {
         )
     }
 
-    fun generateJson(
+    public fun generateJson(
         schemas: List<TaskSchema>,
         title: String = "Gradle Tasks API",
         version: String = "1.0.0",

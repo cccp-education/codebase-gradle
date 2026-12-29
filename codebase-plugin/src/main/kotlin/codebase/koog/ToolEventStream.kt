@@ -7,7 +7,7 @@ import java.io.OutputStream
 import java.io.PrintWriter
 import java.time.Instant
 
-enum class ToolEventType {
+public enum class ToolEventType {
     THINKING,
     TOOL_CALL,
     TOOL_RESULT,
@@ -15,7 +15,7 @@ enum class ToolEventType {
     ERROR,
 }
 
-data class ToolEvent(
+public data class ToolEvent(
     val type: ToolEventType,
     val timestamp: Instant = Instant.now(),
     val sessionId: String? = null,
@@ -23,7 +23,7 @@ data class ToolEvent(
     val data: Map<String, String> = emptyMap(),
 )
 
-class ToolEventStream(
+public class ToolEventStream(
     private val outputStream: OutputStream,
     sessionId: String? = null,
 ) {
@@ -33,9 +33,9 @@ class ToolEventStream(
             .registerKotlinModule()
             .registerModule(JavaTimeModule())
 
-    var currentSessionId: String? = sessionId
+    public var currentSessionId: String? = sessionId
 
-    fun emit(
+    public fun emit(
         type: ToolEventType,
         iteration: Int = 0,
         data: Map<String, String> = emptyMap(),
@@ -52,14 +52,14 @@ class ToolEventStream(
         writer.flush()
     }
 
-    fun thinking(
+    public fun thinking(
         iteration: Int,
         message: String,
     ) {
         emit(ToolEventType.THINKING, iteration, mapOf("message" to message))
     }
 
-    fun toolCall(
+    public fun toolCall(
         iteration: Int,
         toolName: String,
         args: Map<String, String> = emptyMap(),
@@ -69,7 +69,7 @@ class ToolEventStream(
         emit(ToolEventType.TOOL_CALL, iteration, data)
     }
 
-    fun toolResult(
+    public fun toolResult(
         iteration: Int,
         toolName: String,
         result: String,
@@ -86,7 +86,7 @@ class ToolEventStream(
         )
     }
 
-    fun progress(
+    public fun progress(
         iteration: Int,
         maxActions: Int,
         message: String,
@@ -102,14 +102,14 @@ class ToolEventStream(
         )
     }
 
-    fun error(
+    public fun error(
         iteration: Int,
         message: String,
     ) {
         emit(ToolEventType.ERROR, iteration, mapOf("message" to message))
     }
 
-    fun close() {
+    public fun close() {
         writer.flush()
     }
 }

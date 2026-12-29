@@ -15,7 +15,7 @@ package codebase.finetuning
  * @param continualPreTrainingRatio ratio du corpus cible réinjecté en
  *        continual pre-training (défaut `0.10`).
  */
-data class FineTuningConfig(
+public data class FineTuningConfig(
     val epochs: Int = 3,
     val learningRate: Double = 2e-4,
     val batchSize: Int = 4,

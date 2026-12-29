@@ -49,51 +49,51 @@ import java.time.Instant
  * ```
  */
 @DisableCachingByDefault(because = "Vibecoding LLM agent — non-deterministic LLM calls, non-cacheable")
-abstract class VibecodingTask : DefaultTask() {
+public abstract class VibecodingTask : DefaultTask() {
     private val log = LoggerFactory.getLogger(VibecodingTask::class.java)
 
     @get:Input
     @get:Optional
     @get:Option(option = "intention", description = "Intention de vibecoding — décrit le travail à effectuer")
-    abstract val intention: Property<String>
+    public abstract val intention: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "dryRun", description = "Mode simulation — aucune action réelle")
-    abstract val dryRun: Property<Boolean>
+    public abstract val dryRun: Property<Boolean>
 
     @get:Input
     @get:Optional
     @get:Option(option = "maxActions", description = "Nombre maximum d'actions à exécuter")
-    abstract val maxActions: Property<Int>
+    public abstract val maxActions: Property<Int>
 
     @get:Input
     @get:Optional
     @get:Option(option = "model", description = "Modèle LLM (gemini, ollama, gpt-oss:120b-cloud, gemma4:31b-cloud, etc.). Défaut: ollama (gpt-oss:120b-cloud)")
-    abstract val model: Property<String>
+    public abstract val model: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "sessionTimeout", description = "Timeout global de la session en secondes (défaut 300)")
-    abstract val sessionTimeoutSeconds: Property<Int>
+    public abstract val sessionTimeoutSeconds: Property<Int>
 
     @get:Input
     @get:Optional
     @get:Option(option = "resume", description = "ID de session à reprendre (--resume <sessionId>)")
-    abstract val resume: Property<String>
+    public abstract val resume: Property<String>
 
     @get:Internal
-    abstract val workspaceRoot: DirectoryProperty
+    public abstract val workspaceRoot: DirectoryProperty
 
     @get:Internal
-    var toolRegistry: ToolRegistry = ToolRegistry()
+    public var toolRegistry: ToolRegistry = ToolRegistry()
 
     /**
      * ConnectionFactory injectable pour la persistance R2DBC.
      * Null par défaut — sans injection, --resume est inopérant.
      */
     @get:Internal
-    var connectionFactory: ConnectionFactory? = null
+    public var connectionFactory: ConnectionFactory? = null
 
     init {
         group = "generate"
@@ -107,7 +107,7 @@ abstract class VibecodingTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executeVibecoding() {
+    public fun executeVibecoding() {
         val root = workspaceRoot.asFile.getOrElse(project.rootDir)
         val auditedDryRun = dryRun.get()
         val auditDir = File(root, "build/vibecoding")

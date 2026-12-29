@@ -1,0 +1,59 @@
+= Cadrage CNV-21-4 — Adoption de la convention gelée `education.cccp.build.quality`
+:date: 2026-12-29
+:statut: ✅ TERMINÉ (S-303)
+:epic: CNV-21 (conventions over configuration) — vague 2
+:borough: codebase-gradle (Queens, N1)
+:plugin: codebase-plugin
+:pilotes: bureau-gradle (session 009), document-gradle (session 347), graphify-gradle (session 045), slider-gradle (session 174)
+
+== Contexte
+
+Le borough `codebase-gradle` a adopté en session 302 le settings plugin
+`education.cccp.build.workspace` (conventions `0.0.57`, catalogue `0.0.268`) et
+déclare ses plugins conventions sans version. La convention gelée
+`education.cccp.build.quality` (CNV-21-4, conventions `0.0.57`) n'est pas encore
+appliquée : le build ne porte ni `allWarningsAsErrors`, ni explicit API strict,
+ni validation ABI, ni dependency locking.
+
+Les pilotes `bureau-gradle` (session 009) et `document-gradle` (session 347) ont
+livré le patron ; `graphify-gradle` (session 045) et `slider-gradle` (session 174)
+l'ont suivi : ajout de `id("education.cccp.build.quality")` dans `plugins {}`,
+correction de l'explicit API sur `src/main/kotlin`, génération de `api/*.api`
+(`updateKotlinAbi`) et des lockfiles (`dependencies --write-locks` +
+`settings-gradle.lockfile`).
+
+== Objectif
+
+. Ajouter `id("education.cccp.build.quality")` dans `codebase-plugin/build.gradle.kts`
+   (`plugins {}`) — la convention s'active sur `org.jetbrains.kotlin.jvm` et `java`,
+   tous deux présents (`java-library` + plugin Gradle Kotlin).
+. Corriger l'explicit API strict sur `compileKotlin` (`src/main/kotlin`, 229
+   fichiers `codebase.*`) : visibilité `public` explicite et types de retour /
+   types de propriété explicites. Comportement identique.
+. Corriger tous les warnings (`allWarningsAsErrors` sur toutes les compilations
+   Kotlin `main` + `test` ; le projet n'a pas de source set `functionalTest`).
+. Générer `api/codebase-plugin.api` via `./gradlew updateKotlinAbi` et le commiter.
+. Générer `gradle.lockfile` et `settings-gradle.lockfile` via
+   `./gradlew dependencies --write-locks` (et `help --write-locks` si nécessaire) ;
+   vérifier qu'aucun lockfile étranger n'est réécrit.
+. Préserver les gardes locales (`CodebasePluginPublicationTest`, couverture des
+   shards Cucumber) et `verifyPublishedPin` (`PUBLISHED PIN OK`).
+. Vérifs locales (Local = Build, AUCUN test local) : `compileKotlin`,
+   `compileTestKotlin`, `ktlintCheck`, `validatePlugins`, `checkKotlinAbi`,
+   `verifyPublishedPin` VERTS.
+. Déclencher la CI manuelle `test.yml` (`workflow_dispatch`, input `note`) et
+   consigner le run.
+. Clôture session 303 (8 étapes) : rapport
+   `.agents/sessions/303-cnv-21-4-quality-adoption.adoc`, `PROMPT_REPRISE.adoc`,
+   `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`,
+   `.agents/TEST_COVERAGE_ANALYSIS.adoc`, archive mensuelle, backlog synchronisé,
+   ligne « surface consommateur modifiée ? non ».
+. Commit/push conventionnel autorisé (repo public) ; aucun bump/publication/tag.
+
+== Critères d'acceptation
+
+* `education.cccp.build.quality` appliquée, compiles + ktlint + `validatePlugins`
+  + `checkKotlinAbi` + `verifyPublishedPin` VERTS.
+* `api/codebase-plugin.api`, `gradle.lockfile`, `settings-gradle.lockfile` commités.
+* Aucun test local exécuté ; zéro secret ; aucun bump/publication/tag.
+* CI manuelle verte, arbre propre.

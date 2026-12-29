@@ -2,7 +2,7 @@ package codebase.koog.session
 
 import java.time.Instant
 
-data class SessionRecord(
+public data class SessionRecord(
     val id: String,
     val parentSessionId: String?,
     val workspaceRoot: String,

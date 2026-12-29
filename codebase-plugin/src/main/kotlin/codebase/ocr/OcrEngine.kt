@@ -8,7 +8,7 @@ package codebase.ocr
  *
  * Contrat : retourne du texte structuré au format AsciiDoc (format pivot workspace).
  */
-fun interface OcrEngine {
+public fun interface OcrEngine {
     /**
      * Extrait le texte d'une image ou d'un document scanné.
      *
@@ -19,7 +19,7 @@ fun interface OcrEngine {
      * @param maxTokens Limite de tokens pour la requête
      * @return Texte structuré au format AsciiDoc
      */
-    fun process(
+    public fun process(
         input: String,
         language: String,
         model: String,

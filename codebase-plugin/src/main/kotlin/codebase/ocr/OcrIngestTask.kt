@@ -18,36 +18,36 @@ import org.gradle.work.DisableCachingByDefault
 import java.io.File
 
 @DisableCachingByDefault(because = "Ingestion pgvector — dépend de l'état de la base externe")
-abstract class OcrIngestTask : DefaultTask() {
+public abstract class OcrIngestTask : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:Optional
     @get:Option(option = "ocrOutputDir", description = "Répertoire contenant les fichiers OCR (défaut : build/ocr/)")
-    abstract val ocrOutputDir: DirectoryProperty
+    public abstract val ocrOutputDir: DirectoryProperty
 
     @get:Input
     @get:Optional
     @get:Option(option = "jdbcUrl", description = "URL JDBC pgvector (défaut : env PGVECTOR_JDBC_URL)")
-    abstract val jdbcUrl: Property<String>
+    public abstract val jdbcUrl: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "jdbcUser", description = "Utilisateur pgvector (défaut : env PGVECTOR_USER)")
-    abstract val jdbcUser: Property<String>
+    public abstract val jdbcUser: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "jdbcPassword", description = "Mot de passe pgvector (défaut : env PGVECTOR_PASSWORD)")
-    abstract val jdbcPassword: Property<String>
+    public abstract val jdbcPassword: Property<String>
 
     @get:Internal
-    var vectorStore: CodeIndexStore? = null
+    public var vectorStore: CodeIndexStore? = null
 
     @get:Internal
-    var embeddingPipeline: EmbeddingPipeline? = null
+    public var embeddingPipeline: EmbeddingPipeline? = null
 
     @get:Internal
-    val ingestMetricsCollector: MutableList<OcrMetrics> = mutableListOf()
+    public val ingestMetricsCollector: MutableList<OcrMetrics> = mutableListOf()
 
     init {
         group = "collect"
@@ -55,7 +55,7 @@ abstract class OcrIngestTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executeIngest() {
+    public fun executeIngest() {
         val store = vectorStore ?: resolveStore()
         val pipeline = embeddingPipeline ?: EmbeddingPipeline(store)
 

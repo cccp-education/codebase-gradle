@@ -2,7 +2,7 @@ package codebase.koog.expert
 
 import java.time.Instant
 
-data class ExpertCallRecord(
+public data class ExpertCallRecord(
     val id: String,
     val taskId: String,
     val domainName: String,

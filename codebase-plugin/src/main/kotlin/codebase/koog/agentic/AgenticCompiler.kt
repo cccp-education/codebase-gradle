@@ -1,13 +1,13 @@
 package codebase.koog.agentic
 
-class AgenticCompiler {
-    fun compile(chunk: OntologizedChunk): CompiledArtifact? {
+public class AgenticCompiler {
+    public fun compile(chunk: OntologizedChunk): CompiledArtifact? {
         if (!shouldCompile(chunk)) return null
         val executable = compileExecutable(chunk)
         return executable.compiledArtifact
     }
 
-    fun compileExecutable(chunk: OntologizedChunk): ExecutableArtifact {
+    public fun compileExecutable(chunk: OntologizedChunk): ExecutableArtifact {
         val c = chunk.chunk
         val artifactType = determineArtifactType(c.chunkType, c.verb)
         val description = buildDescription(c.content, c.chunkType, c.verb)
@@ -54,7 +54,7 @@ class AgenticCompiler {
             ChunkType.METADATA -> ArtifactType.METADATA
         }
 
-    fun shouldCompile(chunk: OntologizedChunk): Boolean =
+    public fun shouldCompile(chunk: OntologizedChunk): Boolean =
         when (chunk.chunk.chunkType) {
             ChunkType.RULE -> true
             ChunkType.PROCEDURE -> true

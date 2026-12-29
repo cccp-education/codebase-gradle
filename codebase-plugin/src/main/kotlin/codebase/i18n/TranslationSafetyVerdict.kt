@@ -6,8 +6,8 @@ package codebase.i18n
  * adapters (document, bakery, plantuml) to mark blocks `PENDING` instead of
  * publishing a fake `TRANSLATED`.
  */
-enum class TranslationSafetyReason(
-    val code: String,
+public enum class TranslationSafetyReason(
+    public val code: String,
 ) {
     EMPTY_OUTPUT("empty-output"),
     REFUSAL("refusal"),
@@ -20,10 +20,10 @@ enum class TranslationSafetyReason(
 /**
  * Pure, Gradle-free verdict of [TranslationSafetyWrapper.check].
  */
-sealed class TranslationSafetyVerdict {
-    object Safe : TranslationSafetyVerdict()
+public sealed class TranslationSafetyVerdict {
+    public object Safe : TranslationSafetyVerdict()
 
-    data class Rejected(
+    public data class Rejected(
         val reason: TranslationSafetyReason,
         val detail: String = "",
     ) : TranslationSafetyVerdict()

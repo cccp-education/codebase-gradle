@@ -6,7 +6,7 @@ package codebase.ocr
  * Lève une erreur explicite si appelé. L'utilisateur doit injecter
  * un vrai moteur (GeminiVisionEngine en production, FakeOcrEngine en test).
  */
-class NoOpOcrEngine : OcrEngine {
+public class NoOpOcrEngine : OcrEngine {
     override fun process(
         input: String,
         language: String,

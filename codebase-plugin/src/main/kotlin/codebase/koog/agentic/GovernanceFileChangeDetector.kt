@@ -1,7 +1,7 @@
 package codebase.koog.agentic
 
-class GovernanceFileChangeDetector {
-    fun diff(
+public class GovernanceFileChangeDetector {
+    public fun diff(
         previous: GovernanceFileSnapshot,
         current: GovernanceFileSnapshot,
     ): GovernanceFileDiff {

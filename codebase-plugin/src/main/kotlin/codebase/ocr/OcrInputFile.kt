@@ -6,7 +6,7 @@ package codebase.ocr
  * Transporte les métadonnées du fichier à traiter et les paramètres Gemini.
  * Pattern data class immuable — testable unitairement sans Gradle.
  */
-data class OcrInputFile(
+public data class OcrInputFile(
     /** Chemin absolu du fichier à OCR-iser */
     val path: String,
     /** Langue source (fr, en, auto) */

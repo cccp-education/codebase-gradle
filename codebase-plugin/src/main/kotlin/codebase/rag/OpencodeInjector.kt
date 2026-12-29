@@ -6,17 +6,17 @@ import contracts.context.ContextChannel
 import org.slf4j.LoggerFactory
 import java.io.File
 
-class OpencodeInjector {
+public class OpencodeInjector {
     private val log = LoggerFactory.getLogger(OpencodeInjector::class.java)
 
-    fun inject(context: CompositeContext): String {
+    public fun inject(context: CompositeContext): String {
         val channels = context.toChannels()
         return injectChannelList(channels)
     }
 
-    fun injectChannels(channels: List<ContextChannel>): String = injectChannelList(channels)
+    public fun injectChannels(channels: List<ContextChannel>): String = injectChannelList(channels)
 
-    fun injectChannels(
+    public fun injectChannels(
         channels: List<ContextChannel>,
         budget: ChannelBudget,
     ): String = injectChannelList(budget.applyBudget(channels))
@@ -41,7 +41,7 @@ class OpencodeInjector {
         return output
     }
 
-    fun injectToFile(
+    public fun injectToFile(
         context: CompositeContext,
         outputFile: File,
     ): File {

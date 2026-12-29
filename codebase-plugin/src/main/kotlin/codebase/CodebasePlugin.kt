@@ -23,7 +23,7 @@ import codebase.rag.PrepareContextTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
-class CodebasePlugin : Plugin<Project> {
+public class CodebasePlugin : Plugin<Project> {
     override fun apply(project: Project) {
         val ocrExt = project.extensions.create("codebaseOcr", CodebaseOcrExtension::class.java)
         ocrExt.ocrProvider.convention("gemini")

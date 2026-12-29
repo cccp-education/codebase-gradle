@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  * @property doubtful explicit doubt flag (wins over the threshold heuristic)
  */
 @Serializable
-data class DoubtMetadata(
+public data class DoubtMetadata(
     val confidence: Double = MAX_CONFIDENCE,
     val doubtful: Boolean = confidence < DEFAULT_THRESHOLD,
 ) {
@@ -22,15 +22,15 @@ data class DoubtMetadata(
         require(confidence in 0.0..1.0) { "confidence must be in [0.0, 1.0], was $confidence" }
     }
 
-    companion object {
+    public companion object {
         /** Default doubt threshold — chunks under this confidence are flagged. */
-        const val DEFAULT_THRESHOLD = 0.5
+        public const val DEFAULT_THRESHOLD: Double = 0.5
 
         /** Max confidence value — a confident chunk carries full confidence. */
-        const val MAX_CONFIDENCE = 1.0
+        public const val MAX_CONFIDENCE: Double = 1.0
 
         /** Derives a [DoubtMetadata] from a raw OCR confidence score. */
-        fun fromConfidence(
+        public fun fromConfidence(
             confidence: Double,
             threshold: Double = DEFAULT_THRESHOLD,
         ): DoubtMetadata = DoubtMetadata(confidence = confidence, doubtful = confidence < threshold)

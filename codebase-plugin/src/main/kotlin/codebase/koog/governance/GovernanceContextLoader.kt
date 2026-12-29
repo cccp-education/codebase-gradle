@@ -24,12 +24,12 @@ import java.io.File
  * avec le sous-graphe réel (rendu par [GraphifyContextProvider]) au lieu
  * d'une chaîne vide. Absent → `""` (backward compat).
  */
-class GovernanceContextLoader(
+public class GovernanceContextLoader(
     private val graphFile: File? = null,
     private val lensConfig: LensConfig = LensConfig(),
 ) {
-    companion object {
-        val EAGER_FILE_NAMES =
+    public companion object {
+        public val EAGER_FILE_NAMES: List<String> =
             listOf(
                 "AGENT.adoc",
                 ".agents/INDEX.adoc",
@@ -38,14 +38,14 @@ class GovernanceContextLoader(
                 ".agents/TEST_COVERAGE_ANALYSIS.adoc",
             )
 
-        val BACKLOG_FILE_NAMES =
+        public val BACKLOG_FILE_NAMES: List<String> =
             listOf(
                 "BACKLOG.adoc",
                 ".agents/BACKLOG.adoc",
             )
     }
 
-    fun load(projectDir: File): AgentContext {
+    public fun load(projectDir: File): AgentContext {
         require(projectDir.isDirectory) { "Project dir must be a directory: $projectDir" }
 
         val eagerRules =

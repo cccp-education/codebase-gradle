@@ -14,23 +14,23 @@ import java.io.File
 import java.time.Instant
 
 @DisableCachingByDefault(because = "pgvector RAG + RagVectorStore (codebase.store) — external dependencies, non-cacheable")
-abstract class CodebaseCompositeContextTask : DefaultTask() {
+public abstract class CodebaseCompositeContextTask : DefaultTask() {
     @get:Input
     @get:Optional
-    abstract val query: Property<String>
+    public abstract val query: Property<String>
 
     @get:Input
     @get:Optional
-    abstract val topK: Property<String>
+    public abstract val topK: Property<String>
 
     @get:Input
-    abstract val trainingProjectDir: Property<String>
+    public abstract val trainingProjectDir: Property<String>
 
     @get:OutputFile
-    abstract val outputFile: RegularFileProperty
+    public abstract val outputFile: RegularFileProperty
 
     @TaskAction
-    fun execute() {
+    public fun execute() {
         val q = query.orNull ?: "architecture du workspace"
         val k = topK.orNull?.toIntOrNull() ?: 10
         val mapper = jacksonObjectMapper()

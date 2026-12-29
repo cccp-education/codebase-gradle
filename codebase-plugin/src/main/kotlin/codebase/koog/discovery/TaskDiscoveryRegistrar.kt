@@ -18,11 +18,11 @@ private val TASK_DENYLIST =
         Regex("^bootstrap$", RegexOption.IGNORE_CASE),
     )
 
-class TaskDiscoveryRegistrar(
+public class TaskDiscoveryRegistrar(
     private val scanner: TaskSchemaScanner,
     private val registry: ToolRegistry,
 ) {
-    fun registerAll() {
+    public fun registerAll() {
         val schemas = scanner.scanAll()
         for (schema in schemas) {
             try {
@@ -38,7 +38,7 @@ class TaskDiscoveryRegistrar(
         }
     }
 
-    fun registeredCount(): Int {
+    public fun registeredCount(): Int {
         val schemas = scanner.scanAll()
         return schemas.count { schema ->
             try {
@@ -56,8 +56,8 @@ class TaskDiscoveryRegistrar(
         }
     }
 
-    companion object {
-        fun validateTaskName(taskName: String) {
+    public companion object {
+        public fun validateTaskName(taskName: String) {
             val allowed = TASK_ALLOWLIST.any { it.matches(taskName) }
             if (!allowed) {
                 throw SecurityException(

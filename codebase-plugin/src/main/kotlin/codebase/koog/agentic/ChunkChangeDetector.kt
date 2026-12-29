@@ -1,7 +1,7 @@
 package codebase.koog.agentic
 
-class ChunkChangeDetector {
-    fun diff(
+public class ChunkChangeDetector {
+    public fun diff(
         previous: ChunkSnapshot,
         current: ChunkSnapshot,
     ): ChunkDiff {

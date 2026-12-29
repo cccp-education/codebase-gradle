@@ -33,13 +33,13 @@ import org.gradle.api.services.BuildServiceParameters
  * Additive — zero modification of existing codebase or slider code. The
  * service delegates resolution to [LlmServiceResolver] (pure, testable).
  */
-abstract class LlmBuildService : BuildService<LlmBuildService.Params> {
-    interface Params : BuildServiceParameters {
+public abstract class LlmBuildService : BuildService<LlmBuildService.Params> {
+    public interface Params : BuildServiceParameters {
         /** LLM model identifier — "ollama", "gemini", or a custom model name. */
-        val model: Property<String>
+        public val model: Property<String>
 
         /** Comma-separated Ollama pool ports (e.g. "11437,11438,11439"). */
-        val ollamaPoolPorts: Property<String>
+        public val ollamaPoolPorts: Property<String>
     }
 
     /**
@@ -49,5 +49,5 @@ abstract class LlmBuildService : BuildService<LlmBuildService.Params> {
      * BuildService only reads its Gradle parameters — no resolution logic
      * lives here.
      */
-    fun provider(): LlmProvider = resolveProvider(parameters.model.get())
+    public fun provider(): LlmProvider = resolveProvider(parameters.model.get())
 }

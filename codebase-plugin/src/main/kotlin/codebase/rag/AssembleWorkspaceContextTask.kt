@@ -11,16 +11,16 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 
 @DisableCachingByDefault(because = "Workspace context changes between boroughs — never cache")
-abstract class AssembleWorkspaceContextTask : DefaultTask() {
+public abstract class AssembleWorkspaceContextTask : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val foundryDir: DirectoryProperty
+    public abstract val foundryDir: DirectoryProperty
 
     @get:OutputFile
-    abstract val outputFile: RegularFileProperty
+    public abstract val outputFile: RegularFileProperty
 
     @TaskAction
-    fun execute() {
+    public fun execute() {
         val foundry = foundryDir.get().asFile
         val output = outputFile.get().asFile
         output.parentFile.mkdirs()

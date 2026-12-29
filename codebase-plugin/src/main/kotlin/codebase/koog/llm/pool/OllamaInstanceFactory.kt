@@ -16,12 +16,12 @@ import contracts.llmpool.LlmInstance
  *
  * Modèles cyclés parmi les 2 modèles cloud autorisés par AGENT.adoc.
  */
-object OllamaInstanceFactory {
+public object OllamaInstanceFactory {
     /** Plage par défaut des ports hôte mappés sur les conteneurs Ollama. */
-    val DEFAULT_PORT_RANGE = 11437..11465
+    public val DEFAULT_PORT_RANGE: IntRange = 11437..11465
 
     /** 2 modèles cloud autorisés, cyclés sur les ports. */
-    val AUTHORIZED_MODELS =
+    public val AUTHORIZED_MODELS: List<String> =
         listOf(
             "gpt-oss:120b-cloud",
             "gemma4:31b-cloud",
@@ -33,7 +33,7 @@ object OllamaInstanceFactory {
      * @param portRange plage de ports hôte (défaut 11437..11465)
      * @return liste ordonnée d'instances avec modèles cyclés
      */
-    fun create(portRange: IntRange = DEFAULT_PORT_RANGE): List<LlmInstance> {
+    public fun create(portRange: IntRange = DEFAULT_PORT_RANGE): List<LlmInstance> {
         require(portRange.first >= 1024 && portRange.last <= 65535) {
             "Port range must be within 1024..65535, got $portRange"
         }

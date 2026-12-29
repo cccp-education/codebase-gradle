@@ -2,8 +2,8 @@ package codebase.koog.agentic
 
 import java.security.MessageDigest
 
-class AgenticChunker {
-    fun chunk(
+public class AgenticChunker {
+    public fun chunk(
         content: String,
         sourceFile: String,
     ): List<AgenticChunk> {

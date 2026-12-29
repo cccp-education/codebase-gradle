@@ -1,9 +1,9 @@
 package codebase.koog.agentic
 
-class AgenticChunkEnforcement {
+public class AgenticChunkEnforcement {
     private val rules = mutableListOf<EnforcementRule>()
 
-    fun registerFromCompiled(
+    public fun registerFromCompiled(
         artifacts: List<CompiledArtifact>,
         chunks: List<OntologizedChunk>,
     ): Int {
@@ -33,7 +33,7 @@ class AgenticChunkEnforcement {
         return registered
     }
 
-    fun check(
+    public fun check(
         toolName: String,
         arguments: Map<String, String>,
     ): EnforcementResult {
@@ -59,9 +59,9 @@ class AgenticChunkEnforcement {
         return EnforcementResult.allowed()
     }
 
-    fun ruleCount(): Int = rules.size
+    public fun ruleCount(): Int = rules.size
 
-    fun clear() {
+    public fun clear() {
         rules.clear()
     }
 

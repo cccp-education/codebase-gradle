@@ -1,6 +1,6 @@
 package codebase.koog.agentic
 
-data class IngestionReport(
+public data class IngestionReport(
     val filesScanned: Int,
     val chunksAdded: Int,
     val chunksSkipped: Int,
@@ -14,7 +14,7 @@ data class IngestionReport(
     val invalidChunks: List<InvalidChunk> = emptyList(),
 )
 
-class AgenticIngestor(
+public class AgenticIngestor(
     private val chunker: AgenticChunker = AgenticChunker(),
     private val ontologizer: AgenticOntologizer = AgenticOntologizer(),
     private val repository: AgenticChunkRepository,
@@ -23,7 +23,7 @@ class AgenticIngestor(
     private val chunkValidator: ChunkValidator = ChunkValidator(),
     private val invalidChunkRepository: InvalidChunkRepository = InMemoryInvalidChunkRepository(),
 ) {
-    suspend fun ingest(files: List<Pair<String, String>>): IngestionReport {
+    public suspend fun ingest(files: List<Pair<String, String>>): IngestionReport {
         if (files.isEmpty()) return IngestionReport(0, 0, 0, 0, 0)
 
         var chunksAdded = 0

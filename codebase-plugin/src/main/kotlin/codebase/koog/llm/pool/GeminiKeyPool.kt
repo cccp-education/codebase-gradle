@@ -14,7 +14,7 @@ import contracts.llmpool.RotationStrategy
  * @param instances liste d'instances Gemini (clés API distinctes)
  * @param rotationStrategy stratégie de rotation (ROUND_ROBIN par défaut)
  */
-class GeminiKeyPool(
+public class GeminiKeyPool(
     private val instances: List<LlmInstance>,
     private val rotationStrategy: RotationStrategy = RotationStrategy.ROUND_ROBIN,
 ) : LlmInstancePool {
@@ -36,14 +36,14 @@ class GeminiKeyPool(
      * Marque une instance comme ayant reçu un HTTP 429 (Too Many Requests).
      * L'instance sera skippée par [nextInstance] jusqu'à [resetUsage].
      */
-    fun markRateLimited(instance: LlmInstance) {
+    public fun markRateLimited(instance: LlmInstance) {
         rateLimitedIds.add(instance.id)
     }
 
     /**
      * Vrai si l'instance a été marquée comme rate-limited (HTTP 429 reçu).
      */
-    fun isRateLimited(instance: LlmInstance): Boolean = instance.id in rateLimitedIds
+    public fun isRateLimited(instance: LlmInstance): Boolean = instance.id in rateLimitedIds
 
     override fun nextInstance(): LlmInstance {
         if (instances.isEmpty()) {

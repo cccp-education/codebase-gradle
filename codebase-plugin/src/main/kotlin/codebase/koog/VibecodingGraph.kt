@@ -50,24 +50,24 @@ import org.slf4j.LoggerFactory
  * Si sessionRepository ET connectionFactory sont null → pas de persistance.
  * Si connectionFactory est fourni → création automatique d'un SessionRepository interne.
  */
-class VibecodingGraph(
-    val augmentedGraph: KoogAugmentedContextGraph? = null,
-    val toolRegistry: ToolRegistry = ToolRegistry(),
-    val llmProvider: LlmProvider? = null,
-    val sessionRepository: SessionRepository? = null,
-    val connectionFactory: ConnectionFactory? = null,
-    val tokenTracker: TokenTracker = TokenTracker(),
-    val llmTimeoutMs: Long = DEFAULT_LLM_TIMEOUT_MS,
-    val stepVerifier: StepVerifier = StepVerifier(llmProvider, tokenTracker, llmTimeoutMs),
-    val rollbackExecutor: RollbackStrategyExecutor? = null,
-    val taskSchemas: List<TaskSchema> = emptyList(),
-    val autofocusClassifier: AutofocusClassifier = AutofocusClassifier,
-    val contextZoomer: ContextZoomer = ContextZoomer(),
-    val autofocusStack: AutofocusStack = AutofocusStack(),
-    val eventStream: ToolEventStream? = null,
-    val liveContextInjector: LiveContextInjector? = null,
+public class VibecodingGraph(
+    public val augmentedGraph: KoogAugmentedContextGraph? = null,
+    public val toolRegistry: ToolRegistry = ToolRegistry(),
+    public val llmProvider: LlmProvider? = null,
+    public val sessionRepository: SessionRepository? = null,
+    public val connectionFactory: ConnectionFactory? = null,
+    public val tokenTracker: TokenTracker = TokenTracker(),
+    public val llmTimeoutMs: Long = DEFAULT_LLM_TIMEOUT_MS,
+    public val stepVerifier: StepVerifier = StepVerifier(llmProvider, tokenTracker, llmTimeoutMs),
+    public val rollbackExecutor: RollbackStrategyExecutor? = null,
+    public val taskSchemas: List<TaskSchema> = emptyList(),
+    public val autofocusClassifier: AutofocusClassifier = AutofocusClassifier,
+    public val contextZoomer: ContextZoomer = ContextZoomer(),
+    public val autofocusStack: AutofocusStack = AutofocusStack(),
+    public val eventStream: ToolEventStream? = null,
+    public val liveContextInjector: LiveContextInjector? = null,
 ) {
-    var staticContext: contracts.session.AgentContext? = null
+    public var staticContext: contracts.session.AgentContext? = null
 
     private val log = LoggerFactory.getLogger(VibecodingGraph::class.java)
 
@@ -81,7 +81,7 @@ class VibecodingGraph(
     /**
      * Graphe koog déclaratif — 5 nœuds (V-5 : callLLM + persistState ajoutés).
      */
-    val graph: AIAgentGraphStrategy<VibecodingState, VibecodingState> =
+    public val graph: AIAgentGraphStrategy<VibecodingState, VibecodingState> =
         strategy<VibecodingState, VibecodingState>(
             name = "vibecoding",
             toolSelectionStrategy = ToolSelectionStrategy.NONE,
@@ -128,7 +128,7 @@ class VibecodingGraph(
      * Résilient : chaque étape catch ses erreurs.
      * Si maxActions=0 (ou déjà isFinal), retourne immédiatement.
      */
-    fun execute(initialState: VibecodingState): VibecodingState {
+    public fun execute(initialState: VibecodingState): VibecodingState {
         // Court-circuit : si déjà final, retour immédiat
         if (initialState.isFinal) {
             log.info("[VibecodingGraph] initialState is already final (iteration=${initialState.iteration}, maxActions=${initialState.maxActions})")
@@ -331,12 +331,12 @@ class VibecodingGraph(
         return if (state.isFinal) state.finish() else state
     }
 
-    fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
+    public fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
 
     // === Companion — helpers statiques ===
 
-    companion object {
-        const val DEFAULT_LLM_TIMEOUT_MS: Long = 30_000L
+    public companion object {
+        public const val DEFAULT_LLM_TIMEOUT_MS: Long = 30_000L
 
         /**
          * Reconstruit un [VibecodingState] depuis un [SessionRecord]
@@ -346,7 +346,7 @@ class VibecodingGraph(
          * le plan, la classification, le workspaceRoot et l'intention.
          * Si la session était finie, le state est marqué finished.
          */
-        fun resumeSession(record: SessionRecord): VibecodingState {
+        public fun resumeSession(record: SessionRecord): VibecodingState {
             val intentionWithId = "[Resume ${record.id}] ${record.intention}"
             return VibecodingState(
                 intention = intentionWithId,

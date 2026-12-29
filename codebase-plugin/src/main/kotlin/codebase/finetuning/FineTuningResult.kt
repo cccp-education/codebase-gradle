@@ -12,9 +12,9 @@ package codebase.finetuning
  * Pattern `ValidationResult` (slider SLD-8.3, capsule `ValidationResult`).
  * Domaine pur (pas de Gradle/coroutine) — unit-testable avec fakes.
  */
-sealed interface FineTuningResult {
-    val isSuccess: Boolean
-    val isFailure: Boolean
+public sealed interface FineTuningResult {
+    public val isSuccess: Boolean
+    public val isFailure: Boolean
 
     /**
      * Fine-tuning réussi — le modèle GGUF est produit, poussé vers
@@ -27,7 +27,7 @@ sealed interface FineTuningResult {
      * @param validationScore  score de qualité du modèle fine-tuné
      *        (perplexity, human-eval, expert-eval — 0.0..1.0).
      */
-    data class Success(
+    public data class Success(
         val outputModelName: String,
         val ggufPath: String,
         val iterations: Int,
@@ -53,7 +53,7 @@ sealed interface FineTuningResult {
      * @param reason          cause du degraded mode.
      * @param originalDataset dataset d'entrée original (non-transformé).
      */
-    data class Failure(
+    public data class Failure(
         val reason: String,
         val originalDataset: List<String>,
     ) : FineTuningResult {
@@ -65,9 +65,9 @@ sealed interface FineTuningResult {
         override val isFailure: Boolean get() = true
     }
 
-    companion object {
+    public companion object {
         /** Raccourci factory — succès avec score 1.0 et 1 itération. */
-        fun success(
+        public fun success(
             outputModelName: String,
             ggufPath: String,
             iterations: Int = 1,
@@ -75,7 +75,7 @@ sealed interface FineTuningResult {
         ): FineTuningResult = Success(outputModelName, ggufPath, iterations, validationScore)
 
         /** Raccourci factory — degraded avec dataset préservé. */
-        fun failure(
+        public fun failure(
             reason: String,
             originalDataset: List<String>,
         ): FineTuningResult = Failure(reason, originalDataset)

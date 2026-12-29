@@ -2,7 +2,7 @@ package codebase.koog.agentic
 
 import java.security.MessageDigest
 
-enum class ChunkValidationErrorType {
+public enum class ChunkValidationErrorType {
     MISSING_ID,
     MISSING_SOURCE_FILE,
     MISSING_CONTENT,
@@ -13,7 +13,7 @@ enum class ChunkValidationErrorType {
     WEIGHT_EXCEEDS_ONE,
 }
 
-data class ChunkValidationError(
+public data class ChunkValidationError(
     val sourceFile: String,
     val sourceLines: String,
     val lineStart: Int?,
@@ -22,13 +22,13 @@ data class ChunkValidationError(
     val message: String,
 )
 
-data class ValidationResult(
+public data class ValidationResult(
     val valid: Boolean,
     val errors: List<ChunkValidationError>,
 )
 
-open class ChunkValidator {
-    open fun validate(chunk: AgenticChunk): ValidationResult {
+public open class ChunkValidator {
+    public open fun validate(chunk: AgenticChunk): ValidationResult {
         val errors = mutableListOf<ChunkValidationError>()
 
         if (chunk.id.isBlank()) {

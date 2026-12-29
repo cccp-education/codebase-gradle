@@ -49,20 +49,20 @@ import java.io.File
  * Injection OcrEngine : en test → FakeOcrEngine, en production → GeminiVisionEngine.
  */
 @DisableCachingByDefault(because = "OCR IA — appel LLM non-déterministe, non-cacheable")
-abstract class OcrTask : DefaultTask() {
+public abstract class OcrTask : DefaultTask() {
     /**
      * Moteur OCR injectable.
      * En test : `FakeOcrEngine`. En production : `GeminiVisionEngine` (OCR-2).
      * `@get:Internal` car n'est pas un paramètre de build, mais une dépendance d'exécution.
      */
     @get:Internal
-    var ocrEngine: OcrEngine = NoOpOcrEngine()
+    public var ocrEngine: OcrEngine = NoOpOcrEngine()
 
     @get:Internal
-    var geminiVisionProvider: VisionProvider? = null
+    public var geminiVisionProvider: VisionProvider? = null
 
     @get:Internal
-    var ollamaOcrProvider: VisionProvider? = null
+    public var ollamaOcrProvider: VisionProvider? = null
 
     /**
      * Clés API Gemini injectables (DSL `geminiApiKeys` ou test).
@@ -70,7 +70,7 @@ abstract class OcrTask : DefaultTask() {
      * pour la rotation automatique sur HTTP 429 (OCR-1).
      */
     @get:Internal
-    var geminiApiKeys: List<String> = emptyList()
+    public var geminiApiKeys: List<String> = emptyList()
 
     /**
      * Fichier YAML de config LLM (pattern keyRef/envVar, jamais de clé en dur).
@@ -79,67 +79,67 @@ abstract class OcrTask : DefaultTask() {
      * Sinon, les valeurs DSL/CLI/convention s'appliquent.
      */
     @get:Internal
-    var llmConfigFile: java.io.File? = null
+    public var llmConfigFile: java.io.File? = null
 
     @get:Internal
-    val metricsCollector: MutableList<OcrMetrics> = mutableListOf()
+    public val metricsCollector: MutableList<OcrMetrics> = mutableListOf()
 
     @get:Input
     @get:Optional
     @get:Option(option = "ocrProvider", description = "Fournisseur IA : gemini, ollama, ou gemini+ollama (fallback)")
-    abstract val ocrProvider: Property<String>
+    public abstract val ocrProvider: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "ollamaBaseUrl", description = "URL de base Ollama (défaut : http://localhost:11437)")
-    abstract val ollamaBaseUrl: Property<String>
+    public abstract val ollamaBaseUrl: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "ollamaModel", description = "Modèle Ollama vision (défaut : gpt-oss:120b-cloud)")
-    abstract val ollamaModel: Property<String>
+    public abstract val ollamaModel: Property<String>
 
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:Optional
     @get:Option(option = "inputFile", description = "Fichier à OCR-iser (mode single-file)")
-    abstract val inputFile: RegularFileProperty
+    public abstract val inputFile: RegularFileProperty
 
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:Optional
     @get:Option(option = "inputDir", description = "Répertoire contenant les documents à OCR-iser (mode batch)")
-    abstract val inputDir: DirectoryProperty
+    public abstract val inputDir: DirectoryProperty
 
     @get:Input
     @get:Optional
     @get:Option(option = "ocrLanguage", description = "Langue source : fr, en, auto")
-    abstract val ocrLanguage: Property<String>
+    public abstract val ocrLanguage: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "geminiModel", description = "Modèle Gemini : gemini-2.5-flash, gemini-2.5-pro")
-    abstract val geminiModel: Property<String>
+    public abstract val geminiModel: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "maxTokens", description = "Nombre maximum de tokens pour la requête")
-    abstract val maxTokens: Property<Int>
+    public abstract val maxTokens: Property<Int>
 
     @get:OutputFile
     @get:Optional
     @get:Option(option = "outputFile", description = "Fichier de sortie (défaut : build/ocr/{filename}.adoc)")
-    abstract val outputFile: RegularFileProperty
+    public abstract val outputFile: RegularFileProperty
 
     @get:Input
     @get:Optional
     @get:Option(option = "outputFormat", description = "Format de sortie : asciidoc, markdown, text")
-    abstract val outputFormat: Property<String>
+    public abstract val outputFormat: Property<String>
 
     @get:Input
     @get:Optional
     @get:Option(option = "anonymize", description = "Anonymiser le texte extrait (emails, téléphones, clés API, IBAN, SSN)")
-    abstract val anonymizeOutput: Property<Boolean>
+    public abstract val anonymizeOutput: Property<Boolean>
 
     init {
         group = "collect"
@@ -155,7 +155,7 @@ abstract class OcrTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executeOcr() {
+    public fun executeOcr() {
         val provider = ocrProvider.orNull ?: "gemini"
 
         val geminiConfig = resolveGeminiConfig()
@@ -442,13 +442,13 @@ abstract class OcrTask : DefaultTask() {
         return ocrEngine.process(content, language, model, maxTokens)
     }
 
-    companion object {
+    public companion object {
         /**
          * Boundary rule (EPIC CDX-OCR-BOUNDARY): software OCR (Tesseract) is
          * actioned by codex (Brooklyn) via `collectOcr`. The codebase task is
          * AI-only (Gemini/Ollama vision).
          */
-        const val AI_ONLY_ERROR_MESSAGE =
+        public const val AI_ONLY_ERROR_MESSAGE: String =
             "OCR provider 'tesseract' (software OCR) is not actioned by codebase — " +
                 "use the codex plugin's collectOcr task instead (EPIC CDX-OCR-BOUNDARY)"
 
@@ -465,8 +465,8 @@ abstract class OcrTask : DefaultTask() {
                 "pdf" to "application/pdf",
             )
 
-        fun isImageFile(file: File): Boolean = file.extension.lowercase() in IMAGE_EXTENSIONS
+        public fun isImageFile(file: File): Boolean = file.extension.lowercase() in IMAGE_EXTENSIONS
 
-        fun detectMimeType(extension: String): String = MIME_MAP[extension.lowercase()] ?: "application/octet-stream"
+        public fun detectMimeType(extension: String): String = MIME_MAP[extension.lowercase()] ?: "application/octet-stream"
     }
 }

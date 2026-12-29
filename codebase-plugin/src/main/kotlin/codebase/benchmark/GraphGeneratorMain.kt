@@ -14,12 +14,12 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.toPath
 
-object GraphGeneratorMain {
+public object GraphGeneratorMain {
     private val log = LoggerFactory.getLogger(GraphGeneratorMain::class.java)
     private val mapper = ObjectMapper().registerKotlinModule()
 
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val rootDir = File(System.getenv("CODEBASE_ROOT_DIR") ?: ".")
         val outputFile = File(args.getOrNull(0) ?: "build/graph.json")
 

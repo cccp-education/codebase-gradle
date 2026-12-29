@@ -5,7 +5,7 @@ package codebase.koog.svo
  * still has to do, what it already did, and which intention anchored the
  * last vibecoding session.
  */
-data class SessionResumptionState(
+public data class SessionResumptionState(
     val borough: String,
     val openItems: List<String>,
     val doneItems: List<String>,
@@ -29,8 +29,8 @@ data class SessionResumptionState(
  * - an empty backlog flips the prompt to a BRAINSTORMING session
  *   (chaînage SVO-5, cadrage global augmenté).
  */
-object SessionResumptionPlanner {
-    fun plan(state: SessionResumptionState): String =
+public object SessionResumptionPlanner {
+    public fun plan(state: SessionResumptionState): String =
         buildString {
             appendLine("= Resumption prompt — ${state.borough}")
             appendLine()

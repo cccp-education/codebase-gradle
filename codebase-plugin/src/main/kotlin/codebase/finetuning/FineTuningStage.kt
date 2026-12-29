@@ -11,7 +11,7 @@ package codebase.finetuning
  *
  * EPIC FT-PIPELINE US-3 (pattern `slider.pipeline.DeckStage`).
  */
-enum class FineTuningStage {
+public enum class FineTuningStage {
     /** Fresh state — request + config set; no LLM call yet. */
     INITIALIZED,
 

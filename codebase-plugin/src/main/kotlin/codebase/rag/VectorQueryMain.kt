@@ -2,11 +2,11 @@ package codebase.rag
 
 import org.slf4j.LoggerFactory
 
-object VectorQueryMain {
+public object VectorQueryMain {
     private val log = LoggerFactory.getLogger(VectorQueryMain::class.java)
 
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         if (args.isEmpty()) {
             log.error("Usage: java ... VectorQueryMain <query> [topK] [fileType(.kt,.yml,.json,.adoc)]")
             return

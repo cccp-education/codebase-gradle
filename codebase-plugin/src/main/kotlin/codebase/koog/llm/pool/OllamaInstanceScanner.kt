@@ -18,12 +18,12 @@ import contracts.llmpool.QuotaConfig
  * @param environmentReader port de lecture des variables d'environnement
  * @param portRange plage de ports à scanner (défaut 11437..11465)
  */
-class OllamaInstanceScanner(
+public class OllamaInstanceScanner(
     private val scanner: InstanceScanner = HttpInstanceScanner(),
     private val environmentReader: EnvironmentReader = EnvironmentReader { System.getenv(it) },
     private val portRange: IntRange = DEFAULT_PORT_RANGE,
 ) {
-    suspend fun scan(): List<LlmInstance> {
+    public suspend fun scan(): List<LlmInstance> {
         val explicitPorts =
             environmentReader
                 .get(OLLAMA_POOL_PORTS_ENV)
@@ -45,7 +45,7 @@ class OllamaInstanceScanner(
         }
     }
 
-    companion object {
+    public companion object {
         private const val DEFAULT_HOST = "http://localhost"
         private const val OLLAMA_POOL_PORTS_ENV = "OLLAMA_POOL_PORTS"
         private val DEFAULT_PORT_RANGE = 11437..11465

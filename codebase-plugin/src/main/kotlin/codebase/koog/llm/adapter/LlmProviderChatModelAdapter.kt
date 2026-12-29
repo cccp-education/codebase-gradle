@@ -27,7 +27,7 @@ import kotlinx.coroutines.runBlocking
  * @param provider  the codebase N1 LLM provider (typically resolved via
  *                  `codebase.koog.llm.service.LlmBuildService`).
  */
-class LlmProviderChatModelAdapter(
+public class LlmProviderChatModelAdapter(
     private val provider: LlmProvider,
 ) : ChatModel {
     override fun doChat(request: ChatRequest): ChatResponse {

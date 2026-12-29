@@ -3,11 +3,11 @@ package codebase.rag
 import org.slf4j.LoggerFactory
 import java.io.File
 
-object StimulusDetectorMain {
+public object StimulusDetectorMain {
     private val log = LoggerFactory.getLogger(StimulusDetectorMain::class.java)
 
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val workspaceRoot =
             args.getOrNull(0)
                 ?: System.getenv("WORKSPACE_ROOT")

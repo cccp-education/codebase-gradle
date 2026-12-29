@@ -9,14 +9,14 @@ import org.gradle.work.DisableCachingByDefault
 import org.slf4j.LoggerFactory
 
 @DisableCachingByDefault(because = "Session protocol daemon — stdin/stdout interactive, non-cacheable")
-abstract class SessionProtocolDaemonTask : DefaultTask() {
+public abstract class SessionProtocolDaemonTask : DefaultTask() {
     private val log = LoggerFactory.getLogger(SessionProtocolDaemonTask::class.java)
 
     @get:Internal
-    var llmProvider: LlmProvider? = null
+    public var llmProvider: LlmProvider? = null
 
     @get:Internal
-    var toolRegistry: ToolRegistry = ToolRegistry()
+    public var toolRegistry: ToolRegistry = ToolRegistry()
 
     init {
         group = "generate"
@@ -24,7 +24,7 @@ abstract class SessionProtocolDaemonTask : DefaultTask() {
     }
 
     @TaskAction
-    fun executeDaemon() {
+    public fun executeDaemon() {
         log.info("[SessionProtocolDaemon] Starting server on stdin/stdout...")
         val server =
             SessionProtocolServer(

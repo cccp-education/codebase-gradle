@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.Locale
 
-data class MultiChannelState(
+public data class MultiChannelState(
     val intention: String,
     val workspaceRoot: String,
     val budget: ChannelBudget = ChannelBudget(),
@@ -33,12 +33,12 @@ data class MultiChannelState(
     val docs: ContextChannel? get() = channels.find { it is ContextChannel.Docs }
 }
 
-class MultiChannelContextGraph(
+public class MultiChannelContextGraph(
     private val graphFile: File? = null,
 ) {
     private val log = LoggerFactory.getLogger(MultiChannelContextGraph::class.java)
 
-    val graph: AIAgentGraphStrategy<MultiChannelState, MultiChannelState> =
+    public val graph: AIAgentGraphStrategy<MultiChannelState, MultiChannelState> =
         strategy<MultiChannelState, MultiChannelState>(
             name = "multi-channel-context",
             toolSelectionStrategy = ToolSelectionStrategy.NONE,
@@ -71,7 +71,7 @@ class MultiChannelContextGraph(
             edge(assemble forwardTo nodeFinish onCondition { _ -> true } transformed { it })
         }
 
-    fun execute(initialState: MultiChannelState): MultiChannelState {
+    public fun execute(initialState: MultiChannelState): MultiChannelState {
         var state = safeStep(initialState) { collectEagerNode(it) }
 
         state = safeStep(state) { collectRagNode(it) }
@@ -92,7 +92,7 @@ class MultiChannelContextGraph(
         return state
     }
 
-    fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
+    public fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
 
     private fun safeStep(
         state: MultiChannelState,

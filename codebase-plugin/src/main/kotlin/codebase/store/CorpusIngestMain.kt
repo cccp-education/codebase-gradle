@@ -20,9 +20,9 @@ import java.io.File
  *  - `PGVECTOR_USER` / `PGVECTOR_PASSWORD` — pgvector credentials
  *    (defaults: codex / codex)
  */
-object CorpusIngestMain {
+public object CorpusIngestMain {
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val chunksFile =
             System
                 .getenv("CORPUS_CHUNKS_FILE")
@@ -42,7 +42,7 @@ object CorpusIngestMain {
     }
 
     /** Ingests the corpus file into pgvector, doubt-aware. */
-    fun run(
+    public fun run(
         chunksFile: File,
         store: RagVectorStore,
     ): Int {

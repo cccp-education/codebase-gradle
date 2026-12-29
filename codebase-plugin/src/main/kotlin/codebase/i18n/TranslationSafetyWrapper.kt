@@ -15,7 +15,7 @@ import contracts.i18n.TranslationResult
  * The heuristics are deliberately conservative (measured signals, never a bare
  * politeness word): false positives would block valid translations.
  */
-object TranslationSafetyWrapper {
+public object TranslationSafetyWrapper {
     private const val MIN_LENGTH_RATIO: Double = 0.35
     private const val MIN_TRUNCATION_SOURCE_CHARS: Int = 40
     private const val MIN_STOPWORD_WORDS: Int = 4
@@ -138,7 +138,7 @@ object TranslationSafetyWrapper {
     /**
      * Validates [translatedText] against the [sourceText] / language pair.
      */
-    fun check(
+    public fun check(
         sourceText: String,
         translatedText: String,
         sourceLanguage: String,
@@ -179,7 +179,7 @@ object TranslationSafetyWrapper {
      * Converts the verdict into the N0 result: a rejection is always a
      * [TranslationResult.Failure], never a silent success.
      */
-    fun guard(
+    public fun guard(
         request: TranslationRequest,
         translatedText: String,
     ): TranslationResult {

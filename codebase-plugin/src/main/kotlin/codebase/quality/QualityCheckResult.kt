@@ -1,6 +1,6 @@
 package codebase.quality
 
-data class QualityCheckResult(
+public data class QualityCheckResult(
     val checkerName: String,
     val verdict: QualityVerdict,
     val score: Double,

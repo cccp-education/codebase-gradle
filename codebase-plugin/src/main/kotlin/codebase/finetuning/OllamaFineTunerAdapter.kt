@@ -33,7 +33,7 @@ import java.nio.file.Path
  *        (le vrai GGUF est produit par Ollama dans son registry ;
  *        ce chemin est un marqueur pour le caller).
  */
-class OllamaFineTunerAdapter(
+public class OllamaFineTunerAdapter(
     private val registryClient: OllamaRegistryClient,
     private val ggufOutputDir: Path,
 ) : FineTuningPipeline {

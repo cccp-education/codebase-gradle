@@ -7,12 +7,12 @@ import dev.langchain4j.model.ollama.OllamaChatModel
 import org.slf4j.LoggerFactory
 import java.time.Duration
 
-enum class ContentClassification {
+public enum class ContentClassification {
     VISION,
     OPINION,
 }
 
-data class SectionClassification(
+public data class SectionClassification(
     val sectionId: String,
     val content: String,
     val classification: ContentClassification,
@@ -20,13 +20,13 @@ data class SectionClassification(
     val rationale: String,
 )
 
-data class ContentSection(
+public data class ContentSection(
     val id: String,
     val content: String,
     val expectedClassification: ContentClassification,
 )
 
-data class ClassificationReport(
+public data class ClassificationReport(
     val sections: List<SectionClassification> = emptyList(),
     val visionCount: Int = 0,
     val opinionCount: Int = 0,
@@ -34,8 +34,8 @@ data class ClassificationReport(
     val errors: Int = 0,
 )
 
-object TestSections {
-    val all: List<ContentSection> =
+public object TestSections {
+    public val all: List<ContentSection> =
         listOf(
             ContentSection(
                 "V1-dag-architecture",
@@ -90,7 +90,7 @@ object TestSections {
         )
 }
 
-class VisionOpinionClassifier(
+public class VisionOpinionClassifier(
     private val baseUrl: String = "http://localhost:11437",
     private val modelName: String = "gpt-oss:120b-cloud",
     private val timeoutSeconds: Long = 120,
@@ -135,7 +135,7 @@ Pour le texte fourni, réponds UNIQUEMENT au format JSON suivant (sans texte ava
 }
         """.trimIndent()
 
-    fun classify(section: ContentSection): SectionClassification {
+    public fun classify(section: ContentSection): SectionClassification {
         val raw =
             try {
                 val model = chatModelProvider()
@@ -161,7 +161,7 @@ Pour le texte fourni, réponds UNIQUEMENT au format JSON suivant (sans texte ava
         return parseResponse(section, raw)
     }
 
-    fun classifyAll(sections: List<ContentSection> = TestSections.all): ClassificationReport {
+    public fun classifyAll(sections: List<ContentSection> = TestSections.all): ClassificationReport {
         val results = mutableListOf<SectionClassification>()
         var errors = 0
 

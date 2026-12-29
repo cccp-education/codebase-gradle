@@ -4,11 +4,11 @@ import contracts.context.CompositeContextConfig
 import org.slf4j.LoggerFactory
 import java.io.File
 
-object CompositeContextBuilderMain {
+public object CompositeContextBuilderMain {
     private val log = LoggerFactory.getLogger(CompositeContextBuilderMain::class.java)
 
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val ragQuestion = if (args.isNotEmpty()) args[0] else "architecture du workspace"
         val cfg = PgVectorConfig.fromEnv()
         val workspaceRoot = System.getenv("CODEBASE_ROOT_DIR")?.let { File(it) } ?: File(".").absoluteFile.parentFile.parentFile

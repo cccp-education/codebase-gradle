@@ -3,9 +3,9 @@ package codebase.benchmark
 import codebase.benchmark.BenchmarkReportExporter.exportAsciiDoc
 import java.io.File
 
-object BenchmarkReportExportMain {
+public object BenchmarkReportExportMain {
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val scenarioId = if (args.isNotEmpty()) args[0] else "BASELINE"
         val inputPath = if (args.size > 1) args[1] else "benchmark-output/report-$scenarioId.json"
 

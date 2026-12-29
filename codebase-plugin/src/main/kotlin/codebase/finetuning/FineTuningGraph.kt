@@ -51,14 +51,14 @@ import org.slf4j.LoggerFactory
  * @param pipeline      the fine-tuning pipeline (production: [OllamaFineTunerAdapter];
  *                     tests: [FakeFineTuner]).
  */
-class FineTuningGraph(
+public class FineTuningGraph(
     private val promptBuilder: FineTuningPromptBuilder,
     private val llm: FineTuningLlm,
     private val pipeline: FineTuningPipeline,
 ) {
     private val log = LoggerFactory.getLogger(FineTuningGraph::class.java)
 
-    val graph: AIAgentGraphStrategy<FineTuningState, FineTuningState> =
+    public val graph: AIAgentGraphStrategy<FineTuningState, FineTuningState> =
         strategy<FineTuningState, FineTuningState>(
             name = "finetuning-pipeline",
             toolSelectionStrategy = ToolSelectionStrategy.NONE,
@@ -102,7 +102,7 @@ class FineTuningGraph(
      * The loop bounded by [FineTuningState.maxIterations] re-enters [proposeNode]
      * when validation score is below threshold and the budget is not exhausted.
      */
-    fun execute(initialState: FineTuningState): FineTuningState {
+    public fun execute(initialState: FineTuningState): FineTuningState {
         var state =
             try {
                 proposeNode(initialState)
@@ -183,7 +183,7 @@ class FineTuningGraph(
         )
     }
 
-    fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
+    public fun asMermaidDiagram(): String = runBlocking { graph.asMermaidDiagram() }
 
     private fun proposeNode(state: FineTuningState): FineTuningState {
         val prompt = promptBuilder.buildProposePrompt(state)

@@ -26,7 +26,7 @@ import kotlinx.coroutines.runBlocking
  * NOTE: blank model is handled by the caller (VibecodingTask) — no provider
  * is injected when model is empty, preserving deterministic/backward-compat mode.
  */
-object LlmProviderResolver {
+public object LlmProviderResolver {
     private const val DEFAULT_HOST = "http://localhost:%d"
     private const val DEFAULT_PORT = 11437
 
@@ -39,7 +39,7 @@ object LlmProviderResolver {
     /** Environment reader injectable pour les tests. */
     internal var environmentReader: () -> EnvironmentReader = { EnvironmentReader { System.getenv(it) } }
 
-    fun resolve(model: String): LlmProvider =
+    public fun resolve(model: String): LlmProvider =
         when (model.lowercase().trim()) {
             "gemini" -> GeminiLlmProvider(GeminiConfig())
             "ollama", "" ->

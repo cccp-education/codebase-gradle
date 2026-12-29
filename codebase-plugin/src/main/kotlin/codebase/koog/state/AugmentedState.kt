@@ -8,7 +8,7 @@ import contracts.context.CompositeContext
  * Combine le contexte composite (RAG/pgvector/EAGER/Graphify) et le plan de décomposition.
  * Extraite de codebase.koog dans N0 pour partage N1→N2 sans violation DAG.
  */
-data class AugmentedState(
+public data class AugmentedState(
     val intention: String,
     val workspaceRoot: String,
     val compositeContext: CompositeContext? = null,

@@ -12,19 +12,19 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 
 @DisableCachingByDefault(because = "Blog article generation depends on live session files — non-cacheable")
-abstract class EndSessionBlogTask : DefaultTask() {
+public abstract class EndSessionBlogTask : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val foundryDir: DirectoryProperty
+    public abstract val foundryDir: DirectoryProperty
 
     @get:OutputDirectory
-    abstract val blogDir: DirectoryProperty
+    public abstract val blogDir: DirectoryProperty
 
     @get:Internal
-    abstract val nextArticleNumber: Property<Int>
+    public abstract val nextArticleNumber: Property<Int>
 
     @TaskAction
-    fun execute() {
+    public fun execute() {
         val foundryRoot = foundryDir.get().asFile
         val blogRoot = blogDir.get().asFile
         val articleNum = nextArticleNumber.getOrElse(9999)

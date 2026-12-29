@@ -29,7 +29,7 @@ import kotlinx.serialization.Serializable
  * @property pages source page numbers of the chunk (default empty)
  */
 @Serializable
-data class RetrieveResult(
+public data class RetrieveResult(
     val chunkId: Long,
     val chunkIndex: Int,
     val chunkText: String,

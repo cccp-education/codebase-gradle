@@ -17,8 +17,8 @@ package codebase.graph
  * - community <id> (<N> nodes)
  * ```
  */
-object GraphContextRenderer {
-    fun render(subgraph: SiteSubgraph): String =
+public object GraphContextRenderer {
+    public fun render(subgraph: SiteSubgraph): String =
         buildString {
             appendLine("[Graphify] subgraph: ${subgraph.nodeCount} nodes, ${subgraph.edgeCount} edges, ${subgraph.communityCount} communities")
             for (node in subgraph.nodes) {

@@ -1,9 +1,9 @@
 package codebase.koog.agentic
 
-class AgenticExternalImporter(
+public class AgenticExternalImporter(
     private val ingestor: AgenticIngestor,
 ) {
-    suspend fun import(
+    public suspend fun import(
         externalSystem: String,
         sourceName: String,
         content: String,

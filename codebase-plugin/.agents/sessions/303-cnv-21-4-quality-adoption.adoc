@@ -1,0 +1,72 @@
+= Session 303 — CNV-21-4 : adoption de la convention gelée `education.cccp.build.quality`
+
+:session: 303
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — build-only, aucun test local, aucun bump, aucune publication
+:epic: CNV-21-4 (conventions over configuration) — codebase-gradle (Queens, N1)
+:pilotes: bureau-gradle (session 009), document-gradle (session 347), graphify-gradle (session 045), slider-gradle (session 174)
+
+== Mission
+
+Exécuter le cadrage `CADRAGE_CNV_21_4_QUALITY.adoc` : appliquer la convention
+gelée `education.cccp.build.quality` (conventions `0.0.57`) dans
+`codebase-plugin/build.gradle.kts`, corriger l'explicit API strict sur
+`src/main/kotlin` (229 fichiers `codebase.*`), corriger les warnings
+(`allWarningsAsErrors`), générer `api/codebase-plugin.api` et les lockfiles,
+puis clôturer la session.
+
+== Livré
+
+* `codebase-plugin/build.gradle.kts` : ajout de
+  `id("education.cccp.build.quality")` dans `plugins {}` (aucun autre changement).
+  La convention active `allWarningsAsErrors`, `-Xexplicit-api=strict` sur
+  `compileKotlin`, `abiValidation()` et `dependencyLocking.lockAllConfigurations()`.
+* Explicit API strict (`src/main/kotlin`) : **1 151 erreurs** corrigées sur
+  **229 fichiers** `codebase.*` :
+  * **1 124** visibilités `public` explicites (insertions exactes à la position
+    rapportée par le compilateur, 1 124 lignes uniques) ;
+  * **27** types explicites de retour / de propriété (2 `EnforcementResult`,
+    1 `Unit` `ExpertRegistry.clear`, `List<String>` ×2
+    `GovernanceContextLoader`, `IntRange` + `List<String>`
+    `OllamaInstanceFactory`, `String` ×2 `TaskResultVerifier`, `String`
+    `OcrTask.AI_ONLY_ERROR_MESSAGE`, `Int` `EmbeddingPipeline.dimension`,
+    `Unit` ×5 + `Tag` ×4 `StdoutFormatter`, `Set<String>` + `Long`
+    `StimulusDetector`, `String` `DoubtExposure`, `Double` ×2 `DoubtMetadata`,
+    `String` + `Double` `DoubtPolicy`).
+  Aucun changement de comportement.
+* Warnings de compilation Kotlin (`allWarningsAsErrors`) : **0 warning** en
+  `main` après correction ; `compileTestKotlin` compile sans warning (aucun
+  warning de test à corriger). Le projet n'a **pas** de source set
+  `functionalTest` (`compileFunctionalTestKotlin` absent, seul `test` existe).
+* ktlint : **0 violation** sur le delta (aucune correction ktlint nécessaire).
+* `api/codebase-plugin.api` généré par `./gradlew updateKotlinAbi` (5 259 lignes)
+  et commité.
+* `gradle.lockfile` (577 lignes) et `settings-gradle.lockfile` (5 lignes)
+  générés par `./gradlew dependencies --write-locks` (aucun `help --write-locks`
+  nécessaire). Diff des locks : **création uniquement** des deux fichiers
+  attendus, aucun lockfile existant ni fichier étranger réécrit.
+* Gardes locales préservées (`CodebasePluginPublicationTest`, couverture des
+  shards Cucumber) et `verifyPublishedPin` (`PUBLISHED PIN OK`).
+
+== Preuves locales (Local = Build, aucun test local)
+
+----
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi verifyPublishedPin --console=plain
+BUILD SUCCESSFUL in 1m 1s
+----
+
+* Aucun `test`/`check`/`build` local, aucune publication, aucun tag, aucun bump.
+* `surface consommateur modifiée ? **non**` (aucune surface API retirée ou
+  modifiée, seules les visibilités/types explicites sont ajoutés ; version publiée
+  `codebase-plugin 0.0.20` inchangée).
+
+== CI
+
+Workflow `workflow_dispatch` `.github/workflows/test.yml` (input `note` seul)
+déclenché le 2026-12-29 :
+`gh workflow run test.yml --repo cccp-education/codebase-gradle -f note="CNV-21-4 quality adoption"`.
+Run CI : **en attente** (section mise à jour après le run).
+
+== Blocages
+
+Aucun.

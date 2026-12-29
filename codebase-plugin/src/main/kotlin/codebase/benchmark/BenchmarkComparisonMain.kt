@@ -5,18 +5,18 @@ import org.slf4j.LoggerFactory
 import java.io.File
 import java.time.Instant
 
-object BenchmarkComparisonMain {
+public object BenchmarkComparisonMain {
     private val log = LoggerFactory.getLogger(BenchmarkComparisonMain::class.java)
 
     private val scenarioIds = listOf("BASELINE", "RAG_ONLY", "RAG_GRAPHIFY_LOCAL", "RAG_GRAPHIFY_WORKSPACE", "FOUR_CHANNELS")
 
-    data class ScenarioRecord(
+    public data class ScenarioRecord(
         val id: String,
         val channels: List<String>,
         val results: List<ThresholdRecord>,
     )
 
-    data class ThresholdRecord(
+    public data class ThresholdRecord(
         val threshold: String,
         val errorRate: Double,
         val totalSamples: Int,
@@ -24,7 +24,7 @@ object BenchmarkComparisonMain {
     )
 
     @JvmStatic
-    fun main(args: Array<String>) {
+    public fun main(args: Array<String>) {
         val projectRoot = System.getenv("CODEBASE_PROJECT_ROOT") ?: System.getProperty("user.dir")
         val pgCfg = PgVectorConfig.fromEnv()
         val graphJsonPath = System.getenv("GRAPH_JSON_PATH") ?: "build/graph.json"
