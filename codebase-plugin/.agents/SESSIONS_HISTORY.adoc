@@ -653,3 +653,5 @@ Rapport `.agents/sessions/290-hygiene-asciidoc.adoc`.
 [2026-12-29] Session 301 (suite) — CI `CI` run `52439966762` **verte** (commit `e58a7d2`).
 
 [2026-12-29] Session 302 — **CNV-21-4 pilote : settings plugin `build.workspace`** : conventions `0.0.57`, catalogue/BOM `0.0.268` (branche JitPack legacy conservée), `settings.gradle.kts` factorisé via `workspaceConventions`, plugins `education.cccp.build.*` et kover sans version. compileKotlin + compileTestKotlin + ktlintCheck + validatePlugins + verifyPublishedPin VERTS (Local = Build). Aucun bump/publication/tag ; surface consommateur non modifiée. Rapport `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`.
+
+[2026-12-29] Session 302 (suite) — CI `CI` run `52448374651` **verte** (commit `1c97cb2`).

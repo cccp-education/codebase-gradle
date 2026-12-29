@@ -2,7 +2,7 @@
 :session: 303
 :date: 2026-12-29
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-302 — **CNV-21-4 pilote** : settings plugin `build.workspace` adopté, conventions `0.0.57`, catalogue/BOM `0.0.268`. Zéro bump/publication, surface non modifiée.
+:etat: ✅ S-302 — **CNV-21-4 pilote** : settings plugin `build.workspace` adopté, conventions `0.0.57`, catalogue/BOM `0.0.268` ; CI `52448374651` verte. Zéro bump/publication, surface non modifiée.
 
 == Session 302 (CLÔTURÉE) — CNV-21-4 pilote settings plugin `build.workspace`
 

@@ -24,3 +24,8 @@
 * `ktlintCheck` + `validatePlugins` + `verifyPublishedPin` VERTS.
 * Zéro secret, zéro bump, zéro publication, zéro tag.
 * Surface consommateur : **non** (pilote interne).
+
+== Preuve CI
+
+* `gh workflow run test.yml --repo cccp-education/codebase-gradle` → run
+  `52448374651` **verte** (commit `1c97cb2`).
