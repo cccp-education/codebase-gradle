@@ -65,7 +65,11 @@ BUILD SUCCESSFUL in 1m 1s
 Workflow `workflow_dispatch` `.github/workflows/test.yml` (input `note` seul)
 déclenché le 2026-12-29 :
 `gh workflow run test.yml --repo cccp-education/codebase-gradle -f note="CNV-21-4 quality adoption"`.
-Run CI : **en attente** (section mise à jour après le run).
+Run **`52478276773`** sur `2364a53` (branche `main`) : ✅ **success** —
+10/10 jobs verts : `Fast Tests (PR Gate)`, `Unit Tests`, `Unit Tests (Ollama)`
+et les 7 shards BDD (`epic9`, `session-protocol`, `ocr-rag`, `vibecoding`,
+`core-misc`, `agentic`, `governance`) ; `Publish to Maven Central` = `skipped`
+(attendu, pas de tag). Commit `2364a53`.
 
 == Blocages
 
