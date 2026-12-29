@@ -79,3 +79,13 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * `conventions 0.0.32 → 0.0.50`, convention `education.cccp.build.jdbc`, `jdbcConventions { enabled = true }`.
 * Garde câblée à `check` ⇒ bloquante en CI ; `compileKotlin` + `verifyNoJdbc` VERTS ; CI `50653960552` verte.
 * Rapport `.agents/sessions/298-gbl-034-us7-verify-no-jdbc.adoc`.
+
+== Session 300 — 2026-12-29 — CNV-21-2 : rollout conventions 0.0.56
+
+=== Fait
+* 4 pins conventions `0.0.50 → 0.0.56` (`gradle-plugin`, `publishing`, `lint`, `jdbc`).
+* Suppression du `jvmArgs EnableDynamicAgentLoading` redondant (GC conservés).
+* `compileKotlin` + `validatePlugins` VERTS ; commit `4c839cd` déjà poussé.
+
+=== Prochaine session
+* GBL-034 US-7 suite (consommateurs `jdbcConventions`) ; zéro bump/publication.

@@ -786,3 +786,15 @@ placeholders `$n` (pas `?`) et drainage de `rowsUpdated` avant fermeture.
 _Critère de clôture_ : `rg 'java.sql|DriverManager|jdbc:postgresql'` = 0 dans
 `src/main` et `src/test` ; POM sans `postgresql-jdbc` ; scénarios pgvector verts
 en CI.
+
+== Session 300 — CNV-21-2 : rollout conventions 0.0.56 (2026-12-29)
+
+_Note de gouvernance (aucune US créée)._ Adoption transverse CNV-21-2 :
+`codebase-plugin/build.gradle.kts` — 4 pins `education.cccp.build.{gradle-plugin,
+publishing,lint,jdbc}` `0.0.50 → 0.0.56` ; suppression du
+`jvmArgs("-XX:+EnableDynamicAgentLoading")` redondant (fourni par les
+conventions), arguments GC `isCI()`/local conservés. **✅ TERMINÉ (S-300)** —
+`compileKotlin` + `validatePlugins` VERTS (Local = Build), commit `4c839cd`
+(déjà poussé), surface consommateur **non modifiée** → zéro bump, zéro
+publication, zéro tag. Rapport
+`.agents/sessions/300-cnv-21-2-rollout-conventions-0.0.56.adoc`.

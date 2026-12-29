@@ -1,28 +1,23 @@
 = Prompt de Reprise — Codebase (Queens N1)
-:session: 299
-:date: 2026-12-28
-:etat: ✅ S-299 + release 0.0.20 — CB-I18N-SAFETY 4/4 TERMINÉ (adoption document S-342, DOC-OUT-3). codebase-plugin 0.0.20 publié (train MEMPHIS 0.0.265). Reste GBL-034 US-7 suite.
+:session: 300
+:date: 2026-12-29
+:etat: ✅ S-300 — CNV-21-2 : conventions 0.0.56 adoptées (4 pins), jvmArgs redondant `EnableDynamicAgentLoading` retiré (GC conservés), commit `4c839cd` déjà poussé. Gouvernance pure — zéro bump/publication.
 
 Ce fichier est un **pointeur**. Document opératoire :
 **`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-== Résumé S-299 + release
+== Résumé S-300
 
-* `TranslationSafetyVerdict` / `TranslationSafetyReason` (6 codes) +
-  `TranslationSafetyWrapper` (pur : refus, langue, placeholder, troncature,
-  `PreserveRule` N0).
-* `LlmTranslator.guardOutput` : rejet → `TranslationResult.Failure`.
-* `TranslationRetryPolicy(1..5)` + `ResilientTranslationService` (retry borné).
-* Unit 13 + 5 + 2 UT ; BDD `@translation_safety` 6 scénarios
-  (`cucumberTestTranslationSafety`, shard CI `session-protocol`).
-* Release `codebase-plugin 0.0.20` (re-pin catalogue/BOM `0.0.265`, tag
-  `v0.0.20`, CI `52394267629` verte, Central `e9084a71…` + Portal ; train
-  MEMPHIS `0.0.265`, CI `52399142917` verte).
-* Adoption N2 : document S-342 `DOC-OUT-3` (CI `52401747889` verte), bakery
-  S-359 aligné document `0.1.0` (CI `52405423750` verte).
-* Rapport `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`.
+* `build.gradle.kts` : 4 pins `education.cccp.build.{gradle-plugin,publishing,lint,jdbc}`
+  `0.0.50 → 0.0.56` (CNV-21-2).
+* Suppression de `jvmArgs("-XX:+EnableDynamicAgentLoading")` (redondant, fourni
+  par les conventions) ; arguments GC `isCI()`/local conservés.
+* `compileKotlin` + `validatePlugins` VERTS ; aucune source métier modifiée.
+* Commit `4c839cd` (déjà poussé) ; surface consommateur **non modifiée** →
+  aucun bump, aucune publication, aucun tag.
+* Rapport `.agents/sessions/300-cnv-21-2-rollout-conventions-0.0.56.adoc`.
 
-== Prochaine session (300)
+== Prochaine session (301)
 
-GBL-034 US-7 suite (conventions 0.0.52 / consommateurs `jdbcConventions`).
+GBL-034 US-7 suite (conventions 0.0.56 / consommateurs `jdbcConventions`).
 Détail : `.agents/PROMPT_REPRISE.adoc`.

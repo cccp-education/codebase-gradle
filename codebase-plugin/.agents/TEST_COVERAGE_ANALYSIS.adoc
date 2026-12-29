@@ -846,3 +846,11 @@ Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`
   steps composite/query/rag/corpus/doubt/page) ; zéro `DriverManager`/`java.sql`.
 * POM sans JDBC : la suppression de `langchain4j-pgvector` (inutilisé) retire
   `org.postgresql:postgresql` ; preuve = POM 0.0.19 + CI `50521053891`.
+
+== Session 300 (2026-12-29) — CNV-21-2 : conventions 0.0.56 (zéro test modifié)
+
+* Aucun test créé, modifié ou supprimé — maintenance build seule.
+* `codebase-plugin/build.gradle.kts` : 4 pins conventions `0.0.50 → 0.0.56`,
+  suppression du `jvmArgs EnableDynamicAgentLoading` redondant (GC conservés).
+* Couverture inchangée ; preuve = `compileKotlin` + `validatePlugins` VERTS
+  (Local = Build, aucun test local), commit `4c839cd`.

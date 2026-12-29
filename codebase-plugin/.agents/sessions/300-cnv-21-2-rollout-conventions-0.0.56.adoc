@@ -1,0 +1,43 @@
+= Session 300 — CNV-21-2 : rollout conventions 0.0.56 + suppression jvmArgs redondant
+
+*Date* : 2026-12-29
+*Borough* : Queens — codebase-gradle (N1)
+*Type* : maintenance build (CNV-21) — commit `4c839cd` déjà poussé, clôture gouvernance
+*Surface consommateur modifiée ?* **non** → aucun bump, aucune publication, aucun tag.
+
+== Contexte
+
+Suite du rollout transverse CNV-21 (adoption conventions `0.0.56`). Le commit code
+`4c839cd` (`refactor(codebase): adopt conventions 0.0.56 and drop redundant test jvmArgs
+(CNV-21, S-097)`) était poussé sur `main` sans clôture documentaire. Session
+**strictement gouvernance** (zéro code, zéro test, zéro publication/bump/tag).
+
+== Livré (commit `4c839cd`, déjà poussé)
+
+* `codebase-plugin/build.gradle.kts` — 4 pins conventions `0.0.50 → 0.0.56` :
+  - `education.cccp.build.gradle-plugin`
+  - `education.cccp.build.publishing`
+  - `education.cccp.build.lint`
+  - `education.cccp.build.jdbc`
+* Suppression du `jvmArgs("-XX:+EnableDynamicAgentLoading")` redondant dans
+  `tasks.withType<Test>().configureEach` (fourni par les conventions).
+* Arguments GC conservés : `-XX:+UseG1GC`, `-XX:MaxGCPauseMillis=200`,
+  `-XX:+ParallelRefProcEnabled` (branche `isCI()` / locale).
+
+== Preuves
+
+* `compileKotlin` / `validatePlugins` **VERTS** (Local = Build).
+* Aucun test lancé en local (règle EAGER Local = Build, Tests = CI).
+* Zéro modification de source métier ; surface consommateur inchangée.
+* Zéro bump de version, zéro publication, zéro tag.
+
+== Notes
+
+* Le message du commit porte `(CNV-21, S-097)` (référence convention/rollout
+  amont) ; numérotation session codebase = **300**.
+* Rollout CNV-21-2 : adoption conventions `0.0.56` et nettoyage des `jvmArgs`
+  de test redondants ; les arguments GC spécifiques codebase restent.
+
+== Rapport
+
+* `.agents/sessions/300-cnv-21-2-rollout-conventions-0.0.56.adoc`

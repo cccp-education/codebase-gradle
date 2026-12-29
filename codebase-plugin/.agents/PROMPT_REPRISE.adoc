@@ -1,21 +1,33 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 299 TERMINÉE → 300
-:session: 300
-:date: 2026-12-28
+= Prompt de Reprise — Codebase (Queens N1) — Session 300 TERMINÉE → 301
+:session: 301
+:date: 2026-12-29
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-299 — **CB-I18N-SAFETY 4/4 TERMINÉ** : surface N1 livrée, publiée `codebase-plugin 0.0.20` (train MEMPHIS `0.0.265`), adoptée par document (`DOC-OUT-3`).
+:etat: ✅ S-300 — **CNV-21-2** : conventions `0.0.56` adoptées (4 pins), `jvmArgs EnableDynamicAgentLoading` redondant retiré (GC conservés), commit `4c839cd` déjà poussé. Gouvernance pure.
 
-== Mission S-300
+== Mission S-301
 
-. **CB-I18N-SAFETY ✅ 4/4** — rien ne reste : `CB-SAFE-1/2/3` S-299, `CB-SAFE-4`
-   adoption N2 prouvée par document S-342 (`GuardedTranslationService` +
-   adapters Ollama → `PENDING`, CI `52401747889`).
-. **GBL-034 US-7 (suite)** : re-pin `conventions 0.0.52` à la prochaine vague,
+. **GBL-034 US-7 (suite)** : re-pin `conventions 0.0.56` à la prochaine vague,
    activer `jdbcConventions` chez les autres consommateurs migrés (jhipster
    `persistence` = session dédiée).
 . **BKY-N8N** (bakery) : consommateur potentiel des contrats N1 ; aucune action
    codebase immédiate.
 . Aucun bump de version par session ; surveiller la CI `codebase` et le guard
    `CodebasePluginPublicationTest`.
+
+== État CNV-21-2
+
+* `codebase-plugin/build.gradle.kts` : 4 pins conventions `0.0.50 → 0.0.56`
+  (`gradle-plugin`, `publishing`, `lint`, `jdbc`).
+* `jvmArgs("-XX:+EnableDynamicAgentLoading")` retiré (redondant, fourni par les
+  conventions) ; arguments GC `isCI()`/local conservés.
+* Surface consommateur **non modifiée** → aucun bump, aucune publication, aucun tag.
+* Commit `4c839cd` (déjà poussé sur `main`).
+
+== Preuves S-300
+
+* `compileKotlin` / `validatePlugins` **VERTS** (Local = Build).
+* Aucun test lancé en local (règle EAGER Local = Build, Tests = CI).
+* Rapport `.agents/sessions/300-cnv-21-2-rollout-conventions-0.0.56.adoc`.
 
 == État CB-I18N-SAFETY
 
@@ -26,24 +38,10 @@
 * CB-SAFE-3 ✅ S-299 : `TranslationRetryPolicy(1..5)` + `ResilientTranslationService`.
 * CB-SAFE-4 ✅ S-299 (unit + BDD) + S-342 (adoption document `DOC-OUT-3`).
 
-== Preuves S-299
-
-* `compileKotlin` / `compileTestKotlin` / `ktlintCheck` / `publishToMavenLocal`
-  VERTS (1m 28s).
-* CI `test.yml` run `52314134126` **verte** (commit `b9fa588` ; re-run ciblé
-  `BDD · epic9` flake Plugin Portal `nmcp.settings 1.5.0` ; BDD 6/6 PASSED).
-* Release `codebase-plugin 0.0.20` : re-pin catalogue/BOM `0.0.265` (commit
-  `657f1f3`, tag `v0.0.20`), CI `52394267629` **verte**, Central bundle
-  `e9084a71-46d9-4f8f-ab40-12464c54447c` + Portal (`publishPlugins`), propagation
-  POM/JAR/module 200 ; MEMPHIS S-456 train `0.0.265` (CI `52399142917` verte).
-* Adoption N2 : document S-342 `DOC-OUT-3` (commit `cb991ed`/`3c64d3b`, CI
-  `52401747889` verte) ; bakery aligné document `0.1.0` + workspace `0.0.265`
-  (S-359, CI `52405423750` verte).
-
 == Contexte technique
 
 * Build autonome : `cd codebase-plugin && ./gradlew …` (JDK 25).
-* Version locale **0.0.20** ; conventions **0.0.50** ; BOM/catalogue Central
+* Version locale **0.0.20** ; conventions **0.0.56** ; BOM/catalogue Central
   `0.0.265`, JitPack `0.0.136`.
 * CI `test.yml` : `fast-tests` ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) →
   `publish` (tags). Déclenchement **manuel**
@@ -59,5 +57,5 @@
 
 == Références
 
+* `.agents/sessions/300-cnv-21-2-rollout-conventions-0.0.56.adoc`
 * `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc`
-* `.agents/sessions/298-gbl-034-us7-verify-no-jdbc.adoc`
