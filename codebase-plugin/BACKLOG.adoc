@@ -1408,3 +1408,8 @@ domaines (code-index vs corpus) restent distincts (CB-STORE-UNIFY maintenu).
 * [ ] US-5 : suppression façade/constructeur + POM JDBC.
 * [ ] US-6 : BOM sans `postgresql-jdbc` + jhipster.
 * [ ] US-7 : ADR + activation `verifyNoJdbc`.
+
+== ✅ S-301 — CNV-21-3 adoption verifyPublishedPin + catalogue 0.0.267
+
+* Ré-pin `0.0.267`, `verifyPublishedPin` adopté, gardes locales conservées.
+  Rapport `.agents/sessions/301-cnv-21-3-adoption-guards.adoc`.

@@ -1,10 +1,26 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 300 TERMINÉE → 301
-:session: 301
+= Prompt de Reprise — Codebase (Queens N1) — Session 301 TERMINÉE → 302
+:session: 302
 :date: 2026-12-29
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-300 — **CNV-21-2** : conventions `0.0.56` adoptées (4 pins), `jvmArgs EnableDynamicAgentLoading` redondant retiré (GC conservés), commit `4c839cd` déjà poussé. Gouvernance pure.
+:etat: ✅ S-301 — **CNV-21-3** : `verifyPublishedPin` adopté + catalogue/BOM `0.0.267` ; gardes locales conservées. Zéro bump/publication, surface non modifiée.
 
-== Mission S-301
+== Session 301 (CLÔTURÉE) — CNV-21-3 adoption `verifyPublishedPin` + catalogue 0.0.267
+
+* `settings.gradle.kts` catalogue central `0.0.265 → 0.0.267` ;
+  `build.gradle.kts` plateforme `workspace-bom` centrale `0.0.265 → 0.0.267`.
+* `publishingConventions` : `publishedPinArtifact = "codebase-plugin"`,
+  `publishedPinExpectedVersion = ws.versions.codebase.plugin.get()`,
+  `publishedPinPluginId = "education.cccp.codebase"` ; `verifyPublishedPin`
+  VERT (`PUBLISHED PIN OK: codebase-plugin == 0.0.20`).
+* `verifyPublishedPom` non activé (issue #5) ; `verifyShardCoverage` non
+  activé (pas de convention `.cucumber`, shards locaux) ; gardes locales
+  conservées (invariants non couverts).
+* Vérifs locales : compileKotlin + compileTestKotlin + ktlintCheck +
+  validatePlugins + verifyPublishedPin VERTS. Aucun test local, zéro secret.
+* Aucun bump, aucune publication, aucun tag. Surface consommateur : **non**.
+  Rapport `.agents/sessions/301-cnv-21-3-adoption-guards.adoc`.
+
+== Mission S-302
 
 . **GBL-034 US-7 (suite)** : re-pin `conventions 0.0.56` à la prochaine vague,
    activer `jdbcConventions` chez les autres consommateurs migrés (jhipster

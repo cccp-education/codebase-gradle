@@ -89,3 +89,9 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 
 === Prochaine session
 * GBL-034 US-7 suite (consommateurs `jdbcConventions`) ; zéro bump/publication.
+
+== Session 301 (2026-12-29) — CNV-21-3 adoption verifyPublishedPin + catalogue 0.0.267
+
+* Ré-pin central 0.0.267 + `verifyPublishedPin` (PUBLISHED PIN OK 0.0.20).
+* Aucun bump/publication/tag ; surface consommateur non modifiée.
+* Rapport `.agents/sessions/301-cnv-21-3-adoption-guards.adoc`.

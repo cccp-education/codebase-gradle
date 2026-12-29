@@ -854,3 +854,7 @@ Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`
   suppression du `jvmArgs EnableDynamicAgentLoading` redondant (GC conservés).
 * Couverture inchangée ; preuve = `compileKotlin` + `validatePlugins` VERTS
   (Local = Build, aucun test local), commit `4c839cd`.
+
+== Session 301 — CNV-21-3 adoption verifyPublishedPin + catalogue 0.0.267 ✅
+
+* Garde statique conventions ajoutée (`verifyPublishedPin`), aucun test modifié.

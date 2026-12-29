@@ -33,6 +33,13 @@ publishingConventions {
     pomName = "Codebase Plugin"
     pomDescription =
         "Codebase RAG — indexes project source files into pgvector, exposes composite context augmentation, anonymization, benchmark, and STIMULUS cascade tasks."
+    // CNV-21-3 / CNV-20 — published-pin guard from conventions 0.0.56; the
+    // expected version is injected from the published workspace catalogue.
+    publishedPinArtifact = "codebase-plugin"
+    publishedPinExpectedVersion =
+        ws.versions.codebase.plugin
+            .get()
+    publishedPinPluginId = "education.cccp.codebase"
 }
 
 // GBL-034 US-7 — the JDBC guard is enabled here first: codebase is the
@@ -65,8 +72,8 @@ dependencies {
     // build-time only; every dependency above is explicitly versioned, so the
     // published POM stays valid without importing the platform.
     if (centralChannel) {
-        compileOnly(platform("education.cccp:workspace-bom:0.0.265"))
-        testImplementation(platform("education.cccp:workspace-bom:0.0.265"))
+        compileOnly(platform("education.cccp:workspace-bom:0.0.267"))
+        testImplementation(platform("education.cccp:workspace-bom:0.0.267"))
     } else {
         compileOnly(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
         testImplementation(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))

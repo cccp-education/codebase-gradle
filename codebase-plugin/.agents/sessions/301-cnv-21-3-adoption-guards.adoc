@@ -1,0 +1,36 @@
+= Session 301 — CNV-21-3 adoption `verifyPublishedPin` + catalogue 0.0.267
+:session: 301
+:date: 2026-12-29
+:borough: Queens — codebase-gradle (N1)
+:type: adoption gardes + alignement train
+
+== Livré (CNV-21-3)
+
+* `settings.gradle.kts` : catalogue `workspace-catalog` central
+  `0.0.265 → 0.0.267` (branche JitPack legacy `0.0.136` conservée).
+* `build.gradle.kts` : plateforme centrale `workspace-bom` `0.0.265 → 0.0.267`
+  (branche JitPack `0.0.136` conservée).
+* `publishingConventions` câblé : `publishedPinArtifact = "codebase-plugin"`,
+  `publishedPinExpectedVersion = ws.versions.codebase.plugin.get()`,
+  `publishedPinPluginId = "education.cccp.codebase"`.
+* Preuve locale : `./gradlew verifyPublishedPin` VERT
+  (`PUBLISHED PIN OK: codebase-plugin == 0.0.20`).
+
+== Constats (gardes conservées localement)
+
+* `verifyPublishedPom` non activé : issue #5 (BOM `compileOnly`, POM sans
+  `dependencyManagement` ; le build commente explicitement ce choix).
+* `verifyShardCoverage` non activé : codebase n'applique pas la convention
+  `.cucumber` (CucumberTaskSpec local, features `src/test/features`) ; la garde
+  locale `CodebaseCucumberShardCoverageTest` reste la référence (partition +
+  câblage CI + job `unit`).
+* `CodebasePluginPublicationTest` conservé : invariants source non couverts par
+  `verifyPublishedPin` (dérivation version, toml local ↔ catalogue, pins
+  plateforme channel-aware, group/id).
+
+== Vérifications locales (Local = Build, aucun test local)
+
+* `compileKotlin` / `compileTestKotlin` VERT.
+* `ktlintCheck` + `validatePlugins` + `verifyPublishedPin` VERTS.
+* Zéro secret, zéro bump, zéro publication, zéro tag.
+* Surface consommateur : **non**.
