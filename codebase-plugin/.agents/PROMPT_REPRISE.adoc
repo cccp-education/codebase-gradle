@@ -2,7 +2,7 @@
 :session: 302
 :date: 2026-12-29
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-301 — **CNV-21-3** : `verifyPublishedPin` adopté + catalogue/BOM `0.0.267` ; gardes locales conservées. Zéro bump/publication, surface non modifiée.
+:etat: ✅ S-301 — **CNV-21-3** : `verifyPublishedPin` adopté + catalogue/BOM `0.0.267` ; CI `52439966762` verte ; gardes locales conservées. Zéro bump/publication, surface non modifiée.
 
 == Session 301 (CLÔTURÉE) — CNV-21-3 adoption `verifyPublishedPin` + catalogue 0.0.267
 
