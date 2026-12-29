@@ -14,12 +14,12 @@ plugins {
     `java-library`
     id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0"
     id("org.jetbrains.kotlinx.kover") version "0.9.8"
-    id("education.cccp.build.gradle-plugin") version "0.0.50"
+    id("education.cccp.build.gradle-plugin") version "0.0.56"
     id("com.gradle.plugin-publish") version "2.2.1"
-    id("education.cccp.build.publishing") version "0.0.50"
-    id("education.cccp.build.lint") version "0.0.50"
+    id("education.cccp.build.publishing") version "0.0.56"
+    id("education.cccp.build.lint") version "0.0.56"
     // GBL-034 US-7 — PostgreSQL access is R2DBC-only (ADR_GBL_034).
-    id("education.cccp.build.jdbc") version "0.0.50"
+    id("education.cccp.build.jdbc") version "0.0.56"
     // Self-application (dogfooding) — pinned to the *real* published version.
     // Single source: `gradle/libs.versions.toml` `codebase-plugin` (guard
     // `CodebasePluginPublicationTest`).
@@ -570,7 +570,6 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform {
         excludeTags("integration")
     }
-    jvmArgs("-XX:+EnableDynamicAgentLoading")
     if (isCI()) {
         jvmArgs("-XX:+UseG1GC", "-XX:MaxGCPauseMillis=200", "-XX:+ParallelRefProcEnabled")
     } else {
