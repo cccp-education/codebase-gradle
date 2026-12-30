@@ -1,315 +1,614 @@
-= Guide d'Utilisation Complet du Vibecoding
-:toc:
-:date: 2026-06-17
-:version: 1.0
+= Vibecoding Usage Guide — codebase-gradle (N1)
+:doctype: article
+:toc: left
+:toclevels: 3
+:icons: font
+:date: 2026-12-30
+:version: 1.2
 
-== 🎯 Objectif
+== Scope and versions
 
-Ce guide explique comment utiliser le vibecoding avec et sans runner, configurer opencode, et personnaliser les modèles et pools d'API.
+This guide covers the **vibecoding** surface of the `codebase-plugin` Gradle
+plugin (Queens, N1). It documents the real Gradle tasks, task options and
+`-P` properties wired by `CodebasePlugin`, the typed tool contract
+(permissions, receipts, batches), the Koog-primary / LangChain4j-complement
+doctrine, and the local/CI workflow.
 
-== 🔄 Deux Modes d'Utilisation
+[cols="2,3"]
+|===
+| Item | Value
 
-=== 1. Avec Runner (Standard)
-```
-opencode ↔ runner-gradle ↔ codebase-gradle
-```
+| Plugin id | `education.cccp.codebase`
+| Artifact | `education.cccp:codebase-plugin`
+| Current version | `0.0.20`
+| Conventions plugin | `education.cccp.build.workspace` `0.0.61`
+| Workspace catalogue / BOM | `0.0.268` (compile pin) / `0.0.278` (test-runtime via conventions in the lockfile)
+| Toolchain | Java 25 · Kotlin 2.5.0 · Gradle 9.9.4
+| LLM runtime | Koog `ai.koog:koog-agents:1.3.0` (primary) · LangChain4j `1.16.3` / `1.16.3-beta26` (strict complement)
+| Storage | PostgreSQL + pgvector over **R2DBC only** (GBL-034, zero JDBC; `verifyNoJdbc` wired into `check`)
+|===
 
-=== 2. Sans Runner (Direct)
-```
-opencode ↔ codebase-gradle (direct)
-```
+The guide is a **documentation artifact only**. It does not change the plugin
+surface, versions or publication state. Sources of truth:
+`AGENT.adoc`, `README.md`, `../README.md`, `../CHANGELOG.md`,
+`.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`, `.agents/BACKLOG.adoc`,
+`build.gradle.kts`, `settings.gradle.kts`, and `src/main/kotlin/codebase/**`.
 
-== 🚀 Mode 1 : Avec Runner (Recommandé)
+== Two execution modes
 
-=== Prérequis
-1. Avoir runner-gradle installé
-2. Avoir codebase-gradle publié localement
+. **With a runner / workspace client** — `runner-gradle` (N3) or
+  `workspace-gradle` (N4) drives the `codebase-plugin` tasks. The runner is a
+  thin client: it does not own the LLM loop, permissions or receipts.
+. **Direct** — invoke the `codebase-plugin` tasks directly with `./gradlew`
+  from an autonomous build such as `codebase-plugin/` or from a consumer build
+  that applies `id("education.cccp.codebase")`.
 
-=== Commandes de Base
+All commands below are native Gradle invocations. They use the properties and
+task options wired by the plugin today.
 
-==== Exécuter une tâche simple
-```bash
-cd /chemin/vers/runner-gradle
-./gradlew vibecode --intention="Liste les tâches Gradle disponibles" --dryRun
-```
+== Task surface
 
-==== Exécuter avec LLM
-```bash
-cd /chemin/vers/runner-gradle
-./gradlew vibecode --intention="Génère un rapport d'architecture" --model=deepseek
-```
+[cols="2,2,4,3"]
+|===
+| Task | Group | Purpose | Key inputs / outputs
 
-==== Options disponibles
-```bash
-./gradlew vibecode --intention="..." \
-  --dryRun \                    # Mode simulation
-  --maxActions=5 \              # Limite d'actions
-  --model=deepseek \            # Choix du modèle
-  --sessionTimeout=300 \        # Timeout en secondes
-  --resume=<sessionId>          # Reprendre une session
-```
+| `generateAugmentedPlan`
+| `generate`
+| Augmented planning: classifies the intention then decomposes it into
+  EPICs / User Stories / Tasks using CompositeContext (EAGER + RAG + Graphify).
+| `-Pintention=...`, `-PragQuestion=...` → `build/plans/<rootName>-plan.txt`
+  and `<rootName>-plan-metadata.json`
 
-== ⚡ Mode 2 : Sans Runner (Direct)
+| `vibecode`
+| `generate`
+| Koog autonomous loop: context → plan → execute → audit. Permission-wired
+  read-only by default.
+| `-Pintention=...`, `-PdryRun=true`, `-PmaxActions=10`, `--model=...`,
+  `--sessionTimeout=300`, `--resume=<sessionId>`,
+  `-Pcodebase.allowWrite`, `-Pcodebase.allowShell`, `-Pcodebase.llmCache` →
+  `build/vibecoding/audit.jsonl`
 
-=== Utilisation du Daemon Session Protocol
+| `sessionProtocol`
+| `generate`
+| Session lifecycle task (`SessionProtocolTask`): `create`, `resume`, `close`,
+  `list`. Registered by consumer / runner builds where the lifecycle task is
+  declared; `CodebasePlugin` itself registers `sessionProtocolDaemon`.
+| `--action=create|resume|close|list`, `--prompt=...`, `--sessionId=...`,
+  `--maxActions=10`, `--model=...`, `--allowWrite`, `--allowShell`,
+  `--llmCache`, `--contextFile=context.json`, `--responseFile=output.json` →
+  `build/session-protocol/session-response.json`,
+  `build/session-protocol/session-lifecycle.json`
 
-==== Démarrer le daemon
-```bash
-cd /chemin/vers/codebase-gradle
-./gradlew sessionProtocolDaemon
-```
+| `sessionProtocolDaemon`
+| `generate`
+| Long-running stdin/stdout daemon: JSON-lines `SessionPrompt` in,
+  JSON-lines `SessionResponse` out, reusing the Gradle daemon.
+| `-Pcodebase.allowWrite`, `-Pcodebase.allowShell`; governance context is
+  auto-loaded when no context is supplied
 
-==== Envoyer des requêtes directement
-```bash
-# Créer une session
+| `autonomousSession`
+| `generate`
+| Chains augmented-context sessions until the borough backlog is complete,
+  bounded by `maxChainedSessions` (default 3). Exposes `receipts` / `llmCache`
+  wiring (`allowWrite`/`allowShell` are not wired on this task).
+| `-Pprompt=...`, `-Pborough=...`, `-PmaxChainedSessions=3`,
+  `-PmaxActions=10`, `-Pmodel=...`, `-Pcodebase.receipts`,
+  `-Pcodebase.llmCache` → `build/vibecoding/resumption-prompt.adoc`,
+  `build/vibecoding/audit.jsonl`
+|===
+
+Related tasks registered by the same plugin (full list in `README.md`):
+`collectFromCodebase`, `collectCompositeContext`, `generateCompositeContext`,
+`ingestGovernance`, `exposeExperts`, `endSessionBlog`, `ocrDocument`,
+`ocrIngest`, `prepareFineTuningDataset`, `fineTuneExpert`,
+`publishExpertToOllama`, `vibecodingDashboard`, `qualityGate`.
+
+=== Example: augmented plan
+
+[source,bash]
+----
+./gradlew generateAugmentedPlan \
+  -Pintention="Analyze the architecture of the codebase plugin" \
+  -PragQuestion="architecture and vibecoding pipeline"
+----
+
+=== Example: vibecode (read-only default)
+
+[source,bash]
+----
+# LLM model options: "gemini", "ollama" (pool), or an explicit Ollama model id
+./gradlew vibecode \
+  -Pintention="List the available Gradle tasks and summarize the architecture" \
+  -PmaxActions=10 \
+  --model=ollama
+----
+
+Simulation mode is available through the wired property (`-PdryRun=true`):
+
+[source,bash]
+----
+./gradlew vibecode \
+  -Pintention="Inspect the vibecoding plan without executing tools" \
+  -PdryRun=true \
+  -PmaxActions=5
+----
+
+=== Example: vibecode with explicit opt-ins
+
+[source,bash]
+----
+./gradlew vibecode \
+  -Pintention="Apply the requested fix and run the build" \
+  --model=ollama \
+  -Pcodebase.allowWrite=true \
+  -Pcodebase.allowShell=true \
+  -Pcodebase.llmCache=true
+----
+
+=== Example: autonomous session
+
+[source,bash]
+----
+# Explicit prompt
+./gradlew autonomousSession \
+  -Pprompt="Work the first open backlog item" \
+  -PmaxChainedSessions=3 \
+  -PmaxActions=10 \
+  -Pcodebase.receipts=true
+
+# Borough default prompt (PROMPT_REPRISE + open backlog items)
+./gradlew autonomousSession -Pborough=codebase-plugin
+----
+
+`-Pcodebase.receipts=true` creates one shared `ToolReceiptLedger` for the whole
+chained session (`subject = "autonomousSession:<root.name>"`). `-Pcodebase.llmCache`
+is exposed for task-surface parity but is inert in `autonomousSession` while
+its loop builds the graph with `llmProvider = null`.
+
+=== Example: session protocol lifecycle task
+
+When a consumer or runner build registers `SessionProtocolTask` as
+`sessionProtocol`, the lifecycle actions are:
+
+[source,bash]
+----
 ./gradlew sessionProtocol \
   --action=create \
-  --prompt="Analyse le code source" \
-  --model=deepseek \
+  --prompt="Analyze the source code" \
+  --model=ollama \
   --maxActions=3
 
-# Lister les sessions
 ./gradlew sessionProtocol --action=list
-
-# Fermer une session
 ./gradlew sessionProtocol --action=close --sessionId=<id>
-```
+----
 
-==== Options de SessionProtocolTask
-```bash
+[source,bash]
+----
+# Optional context / output files
 ./gradlew sessionProtocol \
   --action=create \
-  --prompt="..." \
-  --sessionId=<uuid> \          # ID personnalisé
-  --model=deepseek \            # Modèle LLM
-  --maxActions=10 \             # Actions max
-  --contextFile=context.json \  # Contexte additionnel
-  --responseFile=output.json    # Fichier de sortie
-```
+  --prompt="Generate the user documentation" \
+  --contextFile=context.json \
+  --responseFile=build/session-protocol/doc-response.json
+----
 
-== ⚙️ Configuration Opencode
+When no `--contextFile` is supplied, the governance context is auto-loaded by
+`GovernanceContextLoader` (`AGENT.adoc`, `.agents/INDEX.adoc`,
+`PROMPT_REPRISE.adoc`, `.agents/SESSIONS_HISTORY.adoc`,
+`.agents/TEST_COVERAGE_ANALYSIS.adoc`, `BACKLOG.adoc`) with a safe empty
+fallback. See `LOCAL_VIBECODING_LOOP.adoc`.
 
-=== Avec Runner (opencode.json dans runner-gradle)
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "instructions": [
-    "AGENT.adoc"
-  ],
-  "tools": {
-    "vibecode": {
-      "type": "shell",
-      "command": "cd /chemin/vers/runner-gradle && ./gradlew vibecode --intention=\"$prompt\" --model=deepseek",
-      "description": "Exécute une tâche vibecoding via runner-gradle"
-    }
-  },
-  "default_model": "ollama-developer/gpt-oss:120b-cloud:cloud"
-}
-```
+=== Example: session protocol daemon
 
-=== Sans Runner (opencode.json dans codebase-gradle)
-```json
+[source,json]
+----
+{"sessionId":"550e8400-e29b-41d4-a716-446655440000","prompt":"Analyze the architecture","maxActions":3,"model":"ollama"}
+----
+
+Pipe JSON-lines on stdin to `./gradlew -q sessionProtocolDaemon`; each
+`SessionResponse` is written as JSON-lines on stdout.
+
+== Opt-in properties and permission model
+
+Agentic tasks are **read-only by default**. Write and shell/Gradle execution
+require explicit opt-in:
+
+[cols="2,2,4"]
+|===
+| Property | Default | Effect
+
+| `-Pcodebase.allowWrite=true`
+| `false`
+| Grants `WRITE` tools (`write_file`, `edit_file`) to `vibecode` and
+  `sessionProtocolDaemon` (and to `sessionProtocol` when its task options are
+  wired).
+
+| `-Pcodebase.allowShell=true`
+| `false`
+| Grants `PROCESS` tools (`exec_shell`, `exec_gradle`, and discovered
+  `gradle_*` tools) to `vibecode` and `sessionProtocolDaemon`.
+
+| `-Pcodebase.receipts=true`
+| `false`
+| Enables the idempotent `ToolReceiptLedger` in `autonomousSession`; one ledger
+  is shared across chained sessions.
+
+| `-Pcodebase.llmCache=true`
+| `false`
+| Enables the in-memory LRU/TTL LLM response cache (`CachingLlmProvider`) on
+  `vibecode` and `autonomousSession` (transitional legacy adapter over
+  `LlmProvider.call`; inert in `autonomousSession` while `llmProvider` is null).
+|===
+
+Task-level options mirror these flags where declared: `vibecode` exposes
+`--allowWrite`, `--allowShell` and `--llmCache`; `sessionProtocol` exposes the
+same options plus `--contextFile` / `--responseFile`; `autonomousSession`
+exposes `--receipts` and `--llmCache`.
+
+The authorizer (`GrantToolAuthorizer(TaskToolPermissions.grant(allowWrite,
+allowShell))`) runs **after** the governance enforcement hook: governance
+restrictions always take precedence. Always-authorized `READ` tools:
+`read_file`, `list_directory`, `exit`, `list_tasks`. `allowWrite` opens
+`write_file`, `edit_file`; `allowShell` opens `exec_shell`, `exec_gradle` and
+the `gradle_` prefix used by dynamically discovered tasks.
+
+== Typed tool contract, batches and receipts
+
+The workspace agent kernel lives in `contracts.vibecoding` (source tree,
+above Koog's tool execution layer):
+
+[cols="2,4"]
+|===
+| Package | Provides
+
+| `contracts.vibecoding.schema`
+| `ToolSchema`, `ToolField`, `ToolSchemaValidator` (coercion, defaults,
+  unknown-field policy), `ToolArgumentsResult`
+
+| `contracts.vibecoding.registry`
+| `ToolEffect` (`READ` / `WRITE` / `PROCESS`), `ToolSpec`, `ToolCall`,
+  `ToolOutcome`, pre/post hooks, `ToolEffectPolicy`, `ToolRegistry`,
+  `ToolBatchExecutor` (parallel/serial batches, ordered results, progress
+  events, isolated observer failures)
+
+| `contracts.vibecoding.receipts`
+| `ToolOperationKey` (canonical JSON + SHA-256 signature), `ToolReceipt`,
+  `ToolReceiptStore`, `InMemoryToolReceiptStore`, `ToolReceiptLedger`
+  (intent before execution, result after, `Unknown` lookup/reconcile, no blind
+  replay; receipt namespace scoped by call id)
+
+| `contracts.vibecoding.permissions`
+| `ToolGrant` (immutable tools/effects/prefixes), `ToolAuthorizer`,
+  `GrantToolAuthorizer`, `TaskToolPermissions.grant(allowWrite, allowShell)`
+
+| `contracts.vibecoding.tools`
+| `ExecShellTool`, `ExecGradleTool` (Koog `SimpleTool` implementations with
+  deny-by-default allowlists and deny-lists)
+|===
+
+`ToolRegistry` registers the built-in tools `read_file`, `write_file`,
+`edit_file`, `list_directory`, `exit`, `exec_shell`, `exec_gradle`;
+`list_tasks` and one `gradle_<task>` tool per discovered Gradle task are
+registered by the agentic tasks. Receipts apply to `PROCESS`/`WRITE`
+operations; `READ` calls and dry-run executions produce no receipt. When the
+ledger is enabled, replaying the same operation returns the recorded outcome
+without re-execution; different arguments in the same namespace yield
+`RECEIPT CONFLICT` (`BLOCKED`), and an `UNKNOWN` receipt must be reconciled
+before replay.
+
+== LLM doctrine — Koog primary, LangChain4j complement
+
+Pilot decision 2026-12-30 (`.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`,
+rules D1 → D6):
+
+* **Koog is primary** (`ai.koog:koog-agents:1.3.0`) for agentic/LLM
+  capabilities: graphs, prompts, providers, streaming, cache, memory, tools.
+  The vibecoding graph (`VibecodingGraph`), augmented context graph,
+  multi-channel graph, planning orchestrator, generic pipeline graph and
+  fine-tuning graph are Koog DSL graphs.
+* **LangChain4j is a strict complement** only where the pinned Koog line does
+  not cover the scope, with a written justification and a
+  `LANGCHAIN4J-COMPLEMENT: <reason>` marker reviewed at every Koog bump.
+  Current documented complements: Gemini chat/vision (Koog Google client is
+  beta-only — Option A in `.agents/DECISION_KOOG_GEMINI_BETA.adoc`), ONNX
+  in-JVM embeddings (`AllMiniLmL6V2EmbeddingModel`), legacy experts/benchmarks
+  and the N2 chat bridge.
+* `OllamaLlmProvider` was migrated to the Koog prompt executor (stable
+  `1.3.0`), keeping the public `LlmProvider.call(prompt): String` contract,
+  pool rotation, `baseUrl|model` cache and 60 s timeout.
+* `codebase.koog.llm.stream` is **transitional/frozen** (use Koog Streaming
+  API for any new streaming capability); `codebase.koog.llm.cache` is a
+  **documented legacy adapter** over `LlmProvider.call` (prefer
+  `CachedPromptExecutor` + `FilePromptCache` on new Koog paths) — CB-DOCTRINE-3.
+* The architecture guard `codebase.arch.LangChain4jBoundaryTest` with frozen
+  baseline `src/test/resources/arch/langchain4j-baseline.txt` (11 files, 4
+  adapters) enforces the boundary and rejects undeclared beta `ai.koog`
+  dependencies. Audit: `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`.
+* PostgreSQL/pgvector access is custom R2DBC (`RagVectorStore`,
+  `CodeIndexStore`) because Koog has no pgvector backend (GBL-034).
+
+== Models, providers and Ollama ports
+
+`LlmProviderResolver.resolve(model)` maps:
+
+[cols="2,4"]
+|===
+| `model` | Resolution
+
+| `gemini` | `GeminiLlmProvider` (`GEMINI_API_KEY` from the environment; never
+  stored in versioned files)
+| `ollama` (or blank in `LlmProviderResolver.resolve`) | `OllamaLlmProvider`
+  backed by the Ollama pool (`ROUND_ROBIN` rotation across ports discovered
+  from `OLLAMA_POOL_PORTS`, `OLLAMA_SCAN_PORTS=true`, or the deterministic
+  default factory). Note: `vibecode` treats a blank `--model` as no provider
+  (deterministic mode).
+| any other string | `OllamaLlmProvider` single instance using that model id at
+  the port read from `OLLAMA_BASE_URL` (default port `11437`)
+|===
+
+Ollama constraints (project rules in `AGENT.adoc`):
+
+* Ports `11434–11436` are **forbidden**.
+* Rotation range: `11437–11465` (29 ports), default deterministic factory
+  `OllamaInstanceFactory.DEFAULT_PORT_RANGE`.
+* Authorized models: `gpt-oss:120b-cloud`, `gemma4:31b-cloud`.
+* Environment variables: `OLLAMA_POOL_PORTS` (comma-separated explicit ports),
+  `OLLAMA_SCAN_PORTS=true` (active scan), `OLLAMA_BASE_URL` (single custom
+  endpoint), `GEMINI_API_KEY` (Gemini provider).
+* CI integration-test exception only: ports `11466–11467` with the lightweight
+  `qwen3:0.6b` model, injected through `OLLAMA_TEST_PORT` /
+  `OLLAMA_TEST_MODEL`.
+
+Virtual model routing is available through `codebase.koog.llm.routing`
+(`ThinkingLevel`, `VirtualModelRouter`, `OllamaModelRouting`,
+`LlmProviderResolver.resolveRouted` / `resolveRoutedCached`): approved targets
+only, fail-closed budget, deterministic selection.
+
+== Opencode configuration
+
+opencode is a thin client: it captures the prompt and displays the response;
+the LLM loop, RAG, tools and receipts live in `codebase-plugin`. Minimal
+configuration (from a consumer build that applies the plugin):
+
+[source,json]
+----
 {
   "$schema": "https://opencode.ai/config.json",
   "instructions": [
     "AGENT.adoc",
     "LOCAL_VIBECODING_LOOP.adoc"
-  ],
-  "tools": {
-    "session_protocol": {
-      "type": "shell",
-      "command": "cd /chemin/vers/codebase-gradle && ./gradlew sessionProtocol --action=create --prompt=\"$prompt\"",
-      "description": "Exécute une session vibecoding directement"
-    }
-  }
+  ]
 }
-```
+----
 
-== 🧠 Choix des Modèles
+For daemon integration, run `./gradlew sessionProtocolDaemon` and exchange
+JSON-lines `SessionPrompt` / `SessionResponse` on stdin/stdout; see
+`LOCAL_VIBECODING_LOOP.adoc`.
 
-=== Modèles Disponibles
-1. **gpt-oss:120b-cloud:cloud** - Pour raisonnement complexe
-2. **gpt-oss:120b-cloud** - Pour rapidité
-3. **gemma4:31b-cloud** - Alternative économique
-4. **qwen3-coder:480b-cloud** - Spécialisé code
-5. **gpt-oss:120b-cloud** - Grand modèle généraliste
+== Local = Build, Tests = CI
 
-=== Configuration dans build.gradle.kts
-```kotlin
-// Dans codebase-gradle/codebase-plugin/build.gradle.kts
-val llmProvider = when(modelName) {
-    "deepseek" -> LlmProviderResolver.resolve("gpt-oss:120b-cloud:cloud")
-    "flash" -> LlmProviderResolver.resolve("gpt-oss:120b-cloud")
-    "gemma" -> LlmProviderResolver.resolve("gemma4:31b-cloud")
-    "qwen" -> LlmProviderResolver.resolve("qwen3-coder:480b-cloud")
-    else -> LlmProviderResolver.resolve("gpt-oss:120b-cloud")
-}
-```
+Local work compiles and builds only; **test suites run exclusively in CI**
+(GitHub Actions, manual `workflow_dispatch`).
 
-== 🔑 Gestion des Pools de Clés API
+Allowed locally:
 
-=== Configuration Ollama Cloud
-Les pools sont configurés via des variables d'environnement :
+[source,bash]
+----
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+./gradlew verifyNoJdbc
+./gradlew build -x test
+./gradlew publishToMavenLocal
+----
 
-```bash
-# Ports disponibles (11434-11465)
-export OLLAMA_CLOUD_PORTS="11434,11435,11437,11438,11439"
+Update the ABI only when the public API changes:
 
-# Modèles par pool
-export OLLAMA_MODEL_11434="gpt-oss:120b-cloud:cloud"
-export OLLAMA_MODEL_11435="gpt-oss:120b-cloud"
-export OLLAMA_MODEL_11437="gemma4:31b-cloud"
-```
+[source,bash]
+----
+./gradlew updateKotlinAbi
+./gradlew checkKotlinAbi
+----
 
-=== Rotation et Quotas
-Le système utilise une rotation ROUND_ROBIN avec gestion des quotas :
+Never run `test`, `functionalTest`, `cucumberTest` or `check` locally as a
+gate. Trigger validation in CI instead:
 
-```kotlin
-// Dans LlmProviderResolver.kt
-when (rotationStrategy) {
-    RotationStrategy.ROUND_ROBIN -> nextInstanceRoundRobin()
-    RotationStrategy.LEAST_USED -> nextInstanceLeastUsed()
-    RotationStrategy.WEIGHTED -> nextInstanceWeighted()
-}
-```
+[source,bash]
+----
+gh workflow run test.yml --repo cccp-education/codebase-gradle -f note="manual validation"
+----
 
-== 📡 Ports et Configuration Réseau
+CI (`test.yml`) runs `fast-tests` (`testFast`), `unit` (`test` +
+`ktlintCheck` + `verifyChannel`), `unit-ollama` (`unitOllama` on ports
+11466–11467), `smoke` (`smokeTest`), 7 exhaustive/disjoint BDD shards, and
+publication on tags.
 
-=== Ports par Défaut
-- **11434** : Ollama principal
-- **11435-11465** : Ollama Cloud pool
-- **8080** : API REST (si activée)
+== Outputs and audit files
 
-=== Configuration Personnalisée
-```bash
-# Dans gradle.properties ou via -P
--Pollama.port=11434
--Pollama.baseUrl=http://localhost:11434
--Papi.timeout=300
-```
+[cols="2,4"]
+|===
+| Path | Content
 
-== 📋 Exemples Pratiques
+| `build/vibecoding/audit.jsonl` | Vibecoding session and tool audit (JSON-lines)
+| `build/vibecoding/resumption-prompt.adoc` | Resumption prompt written by
+  `autonomousSession`
+| `build/session-protocol/session-response.json` | Last `SessionResponse`
+| `build/session-protocol/session-lifecycle.json` | Session lifecycle state
+  (`create` / `resume` / `close` / `list`)
+| `build/plans/<rootName>-plan.txt` | Formatted augmented plan
+| `build/plans/<rootName>-plan-metadata.json` | Typed plan metadata
+  (`Plan` contract, version 1.0)
+|===
 
-=== Exemple 1 : Analyse de Code
-```bash
-# Avec runner
-./gradlew vibecode --intention="Analyse l'architecture du projet codebase" --model=qwen
+Sample `build/vibecoding/audit.jsonl` entries (shape from `VibecodingTask`):
 
-# Sans runner
-./gradlew sessionProtocol --action=create --prompt="Analyse l'architecture du projet" --model=qwen
-```
+[source,json]
+----
+{"timestamp":"2026-12-30T10:00:00Z","iteration":2,"intention":"Inspect the project","dryRun":false,"action":"session_complete","classification":"CODING","error":null,"finished":true}
+{"timestamp":"2026-12-30T10:00:01Z","tool":"read_file","dryRun":false,"result":"...","error":null}
+----
 
-=== Exemple 2 : Génération de Documentation
-```bash
-# Session avec contexte
-echo '{"eagerRules": "Suivre AGENTS.adoc", "ragChunks": ["Documentation importante"]}' > context.json
+== Practical examples
 
+=== Analyze the architecture
+
+[source,bash]
+----
+# Direct N1 plan
+./gradlew generateAugmentedPlan -Pintention="Analyze the architecture of codebase"
+
+# Direct N1 vibecode loop (read-only default)
+./gradlew vibecode -Pintention="Analyze the architecture of codebase" --model=ollama
+----
+
+=== Generate documentation through the session protocol
+
+[source,bash]
+----
+# When sessionProtocol is registered by the consumer/runner build
 ./gradlew sessionProtocol \
   --action=create \
-  --prompt="Génère la documentation utilisateur" \
+  --prompt="Generate the user documentation" \
   --contextFile=context.json \
-  --responseFile=doc-response.json
-```
+  --responseFile=build/session-protocol/doc-response.json
+----
 
-=== Exemple 3 : Réparation de Code
-```bash
-# Mode dry-run pour vérification
-./gradlew vibecode --intention="Corrige les warnings de compilation" --dryRun
+=== Repair code with explicit write/shell opt-in
 
-# Exécution réelle
-./gradlew vibecode --intention="Corrige les warnings de compilation" --model=flash
-```
+[source,bash]
+----
+./gradlew vibecode \
+  -Pintention="Fix the compilation warnings" \
+  --model=ollama \
+  -Pcodebase.allowWrite=true \
+  -Pcodebase.allowShell=true
+----
 
-== 🛠️ Scripts Utiles
+=== Autonomous backlog session with receipts
 
-=== start-vibecoding-session.sh
-```bash
-#!/bin/bash
+[source,bash]
+----
+./gradlew autonomousSession \
+  -Pborough=codebase-plugin \
+  -PmaxChainedSessions=3 \
+  -PmaxActions=10 \
+  -Pcodebase.receipts=true
+----
+
+== Troubleshooting
+
+=== Model unavailable
+
+[source,bash]
+----
+# Check the local Ollama endpoint (use an authorized port in 11437..11465)
+curl http://localhost:11437/api/tags
+
+# Retry with an authorized model or the default pool
+./gradlew vibecode -Pintention="..." --model=ollama
+----
+
+=== Session timeout
+
+[source,bash]
+----
+./gradlew vibecode -Pintention="..." --sessionTimeout=600
+----
+
+=== Permission denied on a tool
+
+`vibecode`, `sessionProtocol` and `sessionProtocolDaemon` are read-only by
+default. Opt in explicitly to the required capability:
+
+[source,bash]
+----
+./gradlew vibecode -Pintention="..." -Pcodebase.allowWrite=true
+./gradlew vibecode -Pintention="..." -Pcodebase.allowShell=true
+----
+
+=== Pool / port issues
+
+Check `OLLAMA_POOL_PORTS`, `OLLAMA_SCAN_PORTS` and that ports stay inside
+`11437–11465` (never `11434–11436`). See `AGENT.adoc` for the port contract.
+
+== Scripts and automation
+
+=== Start a session protocol task
+
+[source,bash]
+----
+#!/usr/bin/env bash
 SESSION_ID=$(uuidgen)
-echo "Démarrage session: $SESSION_ID"
-
 ./gradlew sessionProtocol \
   --action=create \
-  --sessionId=$SESSION_ID \
+  --sessionId="$SESSION_ID" \
   --prompt="$1" \
-  --model=${2:-deepseek} \
-  --maxActions=${3:-5}
-```
+  --model="${2:-ollama}" \
+  --maxActions="${3:-5}"
+----
 
-=== resume-vibecoding-session.sh
-```bash
-#!/bin/bash
+=== Resume a session
+
+[source,bash]
+----
+#!/usr/bin/env bash
 ./gradlew sessionProtocol \
   --action=resume \
-  --sessionId=$1 \
+  --sessionId="$1" \
   --prompt="$2" \
-  --model=${3:-deepseek}
-```
+  --model="${3:-ollama}"
+----
 
-=== list-vibecoding-sessions.sh
-```bash
-#!/bin/bash
+=== List sessions
+
+[source,bash]
+----
+#!/usr/bin/env bash
 ./gradlew sessionProtocol --action=list
-```
+----
 
-== 🚨 Dépannage
+=== Autonomous daemon start/stop
 
-=== Problèmes Courants
+[source,bash]
+----
+#!/usr/bin/env bash
+nohup ./gradlew sessionProtocolDaemon > /tmp/vibecoding-daemon.log 2>&1 &
+echo $! > /tmp/vibecoding-daemon.pid
+----
 
-==== 1. Modèle non disponible
-```bash
-# Vérifier les modèles disponibles
-curl http://localhost:11434/api/tags
+[source,bash]
+----
+#!/usr/bin/env bash
+if [ -f /tmp/vibecoding-daemon.pid ]; then
+  kill "$(cat /tmp/vibecoding-daemon.pid)"
+  rm /tmp/vibecoding-daemon.pid
+fi
+----
 
-# Solution: Utiliser un modèle disponible
-./gradlew vibecode --intention="..." --model=gemma
-```
+== Governance context auto-loading
 
-==== 2. Timeout API
-```bash
-# Augmenter le timeout
-./gradlew vibecode --intention="..." --sessionTimeout=600
-```
+When `SessionProtocolTask` / `SessionProtocolServer` runs without a
+`--contextFile` (or JSON `context`), `GovernanceContextLoader`
+(`codebase.koog.governance`) loads the EAGER files from the project root or a
+direct subdirectory: `AGENT.adoc`, `.agents/INDEX.adoc`,
+`PROMPT_REPRISE.adoc`, `.agents/SESSIONS_HISTORY.adoc`,
+`.agents/TEST_COVERAGE_ANALYSIS.adoc`, `BACKLOG.adoc`. Missing files fall back
+to an empty `AgentContext` with a warning; a read error never aborts the
+session. Details and examples: `LOCAL_VIBECODING_LOOP.adoc`.
 
-==== 3. Erreurs de permissions
-```bash
-# Vérifier les droits
-ls -la /chemin/vers/projet
-chmod +x gradlew
-```
+== References
 
-==== 4. Problèmes de pool Ollama
-```bash
-# Vérifier les pools actifs
-netstat -tulpn | grep 1143
-
-# Redémarrer Ollama
-sudo systemctl restart ollama
-```
-
-== 📊 Monitoring et Logs
-
-=== Fichiers de Log
-- `build/vibecoding/audit.jsonl` - Audit des actions
-- `build/session-protocol/session-lifecycle.json` - État des sessions
-- `build/session-protocol/session-response.json` - Réponses des sessions
-
-=== Format de l'Audit
-```json
-{
-  "timestamp": "2026-06-17T10:00:00Z",
-  "tool": "exec_gradle",
-  "dryRun": false,
-  "result": "BUILD SUCCESSFUL",
-  "error": null
-}
-```
-
-== 📚 Références
-
-* EPIC SESSION-PROTOCOL (sessions 104-114)
-* EPIC V VibecodingTask (sessions 27-65)
-* LOCAL_VIBECODING_LOOP.adoc (session 128)
-* SessionProtocolTask.kt (300 lignes)
-* VibecodingTask.kt (237 lignes)
-* LlmProviderResolver.kt
+* `AGENT.adoc` — project rules, Ollama port contract, governance
+* `README.md` — plugin internals (consumer guide at `../README.md`)
+* `../CHANGELOG.md` — release history (Keep a Changelog 1.1.0 + SemVer)
+* `LOCAL_VIBECODING_LOOP.adoc` — local daemon/session-protocol setup
+* `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` — Koog primary / LangChain4j complement doctrine
+* `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc` — frozen LangChain4j boundary audit
+* `.agents/DECISION_KOOG_GEMINI_BETA.adoc` — Gemini Koog beta decision (Option A)
+* `.agents/BACKLOG.adoc` — EPICs, including CB-AGENT-KERNEL, CB-AGENT-KERNEL-WIRING, CB-DOCTRINE
+* `src/main/kotlin/codebase/CodebasePlugin.kt` — task registrations and `-P` wiring
+* `src/main/kotlin/codebase/koog/VibecodingTask.kt` — `vibecode` task
+* `src/main/kotlin/codebase/koog/SessionProtocolTask.kt` — `sessionProtocol` lifecycle task
+* `src/main/kotlin/codebase/koog/SessionProtocolDaemonTask.kt` — `sessionProtocolDaemon` task
+* `src/main/kotlin/codebase/koog/svo/AutonomousSessionTask.kt` — `autonomousSession` task
+* `src/main/kotlin/codebase/rag/PlanIntentionTask.kt` — `generateAugmentedPlan` task
+* `src/main/kotlin/codebase/koog/llm/LlmProviderResolver.kt` — model resolution and pool wiring
+* `src/main/kotlin/contracts/vibecoding/**` — typed tools, registry, receipts, permissions, batches

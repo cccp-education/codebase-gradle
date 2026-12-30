@@ -1,13 +1,13 @@
 = Local Vibecoding Loop avec Codebase, ses tâches et Opencode
 :toc:
-:date: 2026-06-22
-:version: 1.1
+:date: 2026-12-30
+:version: 1.2
 
 == 🎯 Objectif
 
 Cette documentation explique comment configurer et utiliser la boucle de vibecoding local avec :
 - **codebase-gradle** comme moteur d'exécution (N1)
-- **VibecodingTask** et **SessionProtocolTask** comme points d'entrée
+- les tâches Gradle `vibecode`, `sessionProtocol`, `sessionProtocolDaemon`, `autonomousSession` et `generateAugmentedPlan` comme points d'entrée (`SessionProtocolTask` est enregistrée comme `sessionProtocol` par les builds consommateur/runner ; `CodebasePlugin` enregistre `sessionProtocolDaemon`)
 - **opencode** comme interface utilisateur thin client
 
 == 📋 Ce qui est déjà implémenté
@@ -72,7 +72,7 @@ Cette commande démarre un serveur en écoute sur stdin/stdout qui :
   "sessionId": "550e8400-e29b-41d4-a716-446655440000",
   "prompt": "Génère un rapport sur l'architecture du projet",
   "maxActions": 5,
-  "model": "gpt-oss:120b-cloud:cloud"
+  "model": "ollama"
 }
 ----
 
@@ -131,15 +131,27 @@ Pour utiliser le daemon dans opencode, créer un agent qui :
 
 == 📊 Outils Vibecoding Disponibles
 
-Le `ToolRegistry` inclut 7 outils par défaut :
+Le `ToolRegistry` (`contracts.vibecoding.registry`) inclut 7 outils de base,
+plus `list_tasks` et un outil dynamique `gradle_<tâche>` par tâche Gradle
+découverte par les tâches agentiques :
 
-. `read_file` - Lire un fichier
-. `write_file` - Écrire dans un fichier
-. `edit_file` - Modifier un fichier
-. `list_directory` - Lister un répertoire
-. `exit` - Terminer la session
-. `exec_shell` - Exécuter une commande shell
-. `exec_gradle` - Exécuter une tâche Gradle
+. `read_file` - Lire un fichier (`READ`)
+. `write_file` - Écrire dans un fichier (`WRITE`)
+. `edit_file` - Modifier un fichier (`WRITE`)
+. `list_directory` - Lister un répertoire (`READ`)
+. `exit` - Terminer la session (`READ`)
+. `exec_shell` - Exécuter une commande shell (`PROCESS`)
+. `exec_gradle` - Exécuter une tâche Gradle (`PROCESS`)
+
+Les tâches `vibecode`, `sessionProtocol` et `sessionProtocolDaemon` sont
+**read-only par défaut** (via `TaskToolPermissions`) : seuls `read_file`,
+`list_directory`, `exit` et `list_tasks` sont autorisés. `write_file` /
+`edit_file` nécessitent `-Pcodebase.allowWrite=true` ; `exec_shell`,
+`exec_gradle` et les outils `gradle_*` nécessitent `-Pcodebase.allowShell=true`
+(`TaskToolPermissions.grant(allowWrite, allowShell)` et
+`GrantToolAuthorizer`, appliqués après le hook d'enforcement de gouvernance).
+Voir `VIBECODING_USAGE_GUIDE.adoc` pour le contrat d'outils typé, les reçus
+idempotents (`-Pcodebase.receipts`) et le cache LLM (`-Pcodebase.llmCache`).
 
 == 🔧 Scripts de Démarrage
 
@@ -273,34 +285,42 @@ sous-projet plugin, ex: `codebase-plugin/AGENT.adoc`).
 
 [source,bash]
 ----
-./gradlew :codebase-plugin:sessionProtocol \
+# SessionProtocolTask enregistrée comme tâche `sessionProtocol` par le build consommateur/runner
+./gradlew sessionProtocol \
+  --action=create \
   --prompt="Continue le travail sur EPIC V-LOCAL" \
-  --maxActions=3
+  --maxActions=3 \
+  --model=ollama
 # → GovernanceContextLoader charge AGENT.adoc + INDEX.adoc + PROMPT_REPRISE.adoc
 # → AgentContext injecté dans VibecodingGraph.staticContext
 # → SessionResponse écrit dans build/session-protocol/session-response.json
 ----
 
-=== Tests
+Le plugin enregistre aussi `sessionProtocolDaemon` (stdin/stdout JSON-lines,
+contexte gouvernance auto-chargé lorsque aucun contexte n'est fourni) et
+`autonomousSession` (sessions chaînées bornées par `maxChainedSessions`).
+
+=== Tests (Local = Build, Tests = CI)
 
 * JUnit5 : `GovernanceContextLoaderTest` (5 tests), `SessionProtocolTaskTest` (2 tests fallback)
 * Cucumber : `epic_v_local_governance_fallback.feature` (5 scénarios @epic_v_local)
 
-[source,bash]
-----
-./gradlew :codebase-plugin:test --tests "codebase.koog.governance.GovernanceContextLoaderTest"
-./gradlew :codebase-plugin:cucumberTestEpicVLocal
-----
+En local, compiler uniquement (`./gradlew compileKotlin compileTestKotlin
+ktlintCheck validatePlugins checkKotlinAbi`) ; les suites de tests s'exécutent
+exclusivement en CI sur `workflow_dispatch` (`gh workflow run test.yml --repo
+cccp-education/codebase-gradle -f note="..."`).
 
 == 📚 Références
 
-* EPIC SESSION-PROTOCOL (BACKLOG.adoc, lignes 743-836)
-* EPIC V-LOCAL — Governance fallback auto-loading (BACKLOG.adoc, lignes 737-755)
-* Session 114 — Finalisation EPIC SP (7/7)
-* Architecture Thin Client (Session 103)
-* ToolEventStream (Session 113)
-* LiveContextInjector (Session 114)
-* GovernanceContextLoader (Session 129 — création, Session 131 — câblage fallback)
+* `VIBECODING_USAGE_GUIDE.adoc` — surface des tâches, propriétés opt-in, contrat d'outils, doctrine LLM
+* `README.md` — vue d'ensemble des tâches et de l'architecture du plugin
+* `.agents/BACKLOG.adoc` — EPIC SESSION-PROTOCOL, EPIC V-LOCAL, CB-AGENT-KERNEL
+* `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` — doctrine Koog primaire / LangChain4j complément
+* `src/main/kotlin/codebase/koog/SessionProtocolTask.kt` — tâche lifecycle `sessionProtocol`
+* `src/main/kotlin/codebase/koog/SessionProtocolDaemonTask.kt` — tâche `sessionProtocolDaemon`
+* `src/main/kotlin/codebase/koog/SessionProtocolServer.kt` — serveur JSON-lines stdin/stdout
+* `src/main/kotlin/codebase/koog/governance/GovernanceContextLoader.kt` — auto-chargement du contexte EAGER
+* `src/main/kotlin/contracts/vibecoding/**` — outils typés, permissions, reçus
 
 == 🆕 Mises à Jour
 
@@ -310,4 +330,5 @@ sous-projet plugin, ex: `codebase-plugin/AGENT.adoc`).
 
 | 2026-06-16 | 1.0 | Première version - Documentation complète
 | 2026-06-22 | 1.1 | Section auto-chargement governance (EPIC V-LOCAL) — GovernanceContextLoader, fallback multi-module, tests Cucumber @epic_v_local
+| 2026-12-30 | 1.2 | Alignement sur l'état réel : tâches enregistrées, permissions read-only par défaut (`-Pcodebase.allowWrite`/`allowShell`), contrat d'outils, Local = Build / Tests = CI, modèle Ollama autorisé
 |===
