@@ -15,13 +15,15 @@ public data class ToolOperationKey(
     val toolVersion: String,
     val effect: ToolEffect,
     val signature: String,
+    val operationId: String = "",
 ) {
     public fun sameNamespace(other: ToolOperationKey): Boolean =
         subject == other.subject &&
             target == other.target &&
             toolName == other.toolName &&
             toolVersion == other.toolVersion &&
-            effect == other.effect
+            effect == other.effect &&
+            operationId == other.operationId
 
     public companion object {
         public fun of(
@@ -31,11 +33,12 @@ public data class ToolOperationKey(
             toolVersion: String,
             effect: ToolEffect,
             arguments: JsonObject,
+            operationId: String = "",
         ): ToolOperationKey {
             val normalizedTarget = normalizeTarget(target)
             val canonical = canonicalJson(arguments)
             val signature = sha256Hex("${effect.name}|$canonical")
-            return ToolOperationKey(subject, normalizedTarget, toolName, toolVersion, effect, signature)
+            return ToolOperationKey(subject, normalizedTarget, toolName, toolVersion, effect, signature, operationId)
         }
 
         private fun normalizeTarget(target: String): String =

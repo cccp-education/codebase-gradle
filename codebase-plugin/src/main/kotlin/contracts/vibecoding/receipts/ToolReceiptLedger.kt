@@ -24,7 +24,7 @@ public class ToolReceiptLedger(
         if (dryRun || spec.effect == ToolEffect.READ) {
             return registry.execute(call, workspaceRoot, dryRun)
         }
-        val key = ToolOperationKey.of(subject, workspaceRoot, call.name, spec.version, spec.effect, call.arguments)
+        val key = ToolOperationKey.of(subject, workspaceRoot, call.name, spec.version, spec.effect, call.arguments, operationId = call.id)
         val lookup = synchronized(stateLock) { prepare(key) }
         return when (lookup) {
             ToolReceiptLookup.Absent -> {

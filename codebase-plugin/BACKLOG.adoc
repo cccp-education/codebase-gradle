@@ -4,6 +4,36 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 313 — 2026-12-30)
+
+**CB-AKW-2 ✅ — câblage reçus idempotents (ToolReceiptLedger dans autonomousSession, opt-in `-Pcodebase.receipts`)**
+EPIC `CB-AGENT-KERNEL-WIRING` — US **CB-AKW-2** : `VibecodingGraph` gagne un dernier paramètre
+`receiptLedger: ToolReceiptLedger? = null` (source/binaire compatible, défaut `null` = chemin historique
+inchangé). Dans `executePlanTasks`, quand le ledger est fourni, un `ToolCall(id = "step-${nextIndex + 1}",
+name = "exec_gradle", arguments = {"task": gradleTask})` est exécuté via
+`receiptLedger.execute(call, state.workspaceRoot, dryRun = state.dryRun)` ; `ToolOutcome.Success` →
+`output`, `ToolOutcome.Failure` → `IllegalStateException("${kind}: ${message}")` (converti par le
+try/catch existant en `lastToolResult = "Failed: ..."` et `error = "TaskFailed: ..."`). `exec_gradle`
+est `PROCESS` : le rejeu de la même opération (même sujet/cible/outil/version/effet/arguments) renvoie
+l'issue enregistrée sans réexécution ; des arguments différents dans le même espace de noms renvoient
+`RECEIPT CONFLICT` (`BLOCKED`) ; un reçu `UNKNOWN` exige une réconciliation ; READ et dryRun ne
+produisent aucun reçu. `AutonomousSessionTask` expose `receipts: Property<Boolean>` (convention
+`false`, KDoc des sémantiques partagées entre sessions chaînées) ; `buildVibecodingLoop` crée **un seul**
+`ToolReceiptLedger(registry = toolRegistry, subject = "autonomousSession:${root.name}")` sur le
+registre du graphe (après `GovernanceEnforcementWirer.wire` et `TaskDiscoveryRegistrar`), partagé par
+toute la boucle chaînée, et le passe à `VibecodingGraph(receiptLedger = ledger)` ; désactivé → `null`.
+`CodebasePlugin` câble `-Pcodebase.receipts` (défaut `false`) sur `autonomousSession`. Tests : 5 UT
+`VibecodingGraphReceiptsTest` (sans ledger 2 exécutions ; ledger rejeu 1 exécution + même résultat ;
+args différents → conflit `BLOCKED` ; échec enregistré/rejoué converti `TaskFailed`/`Failed: FAILED: boom` ;
+dryRun sans reçu) + 4 UT `AutonomousSessionReceiptsTest` (défaut false ; `-Pcodebase.receipts=true`
+câblé ; receipts false → ledger null + 2 exécutions ; receipts true → ledger partagé réutilisé sur
+deux sessions chaînées + rejeu 1 exécution) + BDD `cb_receipts_wiring.feature` 5 scénarios
+`@receipts_wiring` (`ReceiptsWiringSteps`, shard vibecoding, feature enregistrée aux deux endroits).
+`api/codebase-plugin.api` à jour (`updateKotlinAbi` → `checkKotlinAbi` VERT) ; gates locales
+`compileKotlin compileTestKotlin ktlintCheck validatePlugins` puis `updateKotlinAbi` puis
+`checkKotlinAbi` puis `publishToMavenLocal` VERTS ; tests à valider en CI. Zéro bump/publication/tag ;
+surface consommateur **modifiée (ABI)** → candidat train. Reste AKW-3/4.
+
 == Synthèse Backlog (Session 312 — 2026-12-30)
 
 **CB-AKW-1 ✅ — câblage permissions (ToolGrant/Authorizer dans VibecodingTask et SessionProtocolTask, read-only par défaut, opt-in allowWrite/allowShell)**

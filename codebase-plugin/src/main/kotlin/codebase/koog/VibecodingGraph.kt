@@ -22,11 +22,16 @@ import codebase.koog.session.SessionRepository
 import codebase.koog.state.AugmentedState
 import codebase.koog.state.VibecodingState
 import codebase.koog.tracking.TokenTracker
+import contracts.vibecoding.receipts.ToolReceiptLedger
+import contracts.vibecoding.registry.ToolCall
+import contracts.vibecoding.registry.ToolOutcome
 import contracts.vibecoding.registry.ToolRegistry
 import io.r2dbc.spi.ConnectionFactory
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.slf4j.LoggerFactory
 
 /**
@@ -49,6 +54,15 @@ import org.slf4j.LoggerFactory
  * Rétrocompatibilité : si llmProvider est null → pas de callLLM (mode déterministe comme avant V-4).
  * Si sessionRepository ET connectionFactory sont null → pas de persistance.
  * Si connectionFactory est fourni → création automatique d'un SessionRepository interne.
+ *
+ * Reçus idempotents (CB-AKW-2) : `receiptLedger` est **opt-in** (défaut `null` =
+ * comportement historique, `exec_gradle` exécuté à chaque étape). Fourni, il porte
+ * les opérations PROCESS/WRITE (`exec_gradle` est PROCESS) : un rejeu de la même
+ * opération (même sujet/cible/outil/version/effet/arguments) renvoie l'issue
+ * enregistrée sans réexécuter ; des arguments différents dans le même espace de
+ * noms renvoient `RECEIPT CONFLICT` (reçu `BLOCKED`) ; un reçu `UNKNOWN` exige une
+ * réconciliation (`reconcile`). READ et dryRun ne produisent aucun reçu. Le
+ * registre utilisé par le ledger doit être celui du graphe.
  */
 public class VibecodingGraph(
     public val augmentedGraph: KoogAugmentedContextGraph? = null,
@@ -66,6 +80,7 @@ public class VibecodingGraph(
     public val autofocusStack: AutofocusStack = AutofocusStack(),
     public val eventStream: ToolEventStream? = null,
     public val liveContextInjector: LiveContextInjector? = null,
+    public val receiptLedger: ToolReceiptLedger? = null,
 ) {
     public var staticContext: contracts.session.AgentContext? = null
 
@@ -599,7 +614,18 @@ public class VibecodingGraph(
 
         return try {
             val result =
-                toolRegistry.execute(
+                receiptLedger?.let { ledger ->
+                    val call =
+                        ToolCall(
+                            id = "exec_gradle:${task.gradleTask}",
+                            name = "exec_gradle",
+                            arguments = JsonObject(mapOf("task" to JsonPrimitive(task.gradleTask))),
+                        )
+                    when (val outcome = ledger.execute(call, state.workspaceRoot, dryRun = state.dryRun)) {
+                        is ToolOutcome.Success -> outcome.output
+                        is ToolOutcome.Failure -> throw IllegalStateException("${outcome.kind}: ${outcome.message}")
+                    }
+                } ?: toolRegistry.execute(
                     toolName = "exec_gradle",
                     arguments = mapOf("task" to task.gradleTask),
                     workspaceRoot = state.workspaceRoot,

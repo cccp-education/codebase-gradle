@@ -1,6 +1,32 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 313 — CB-AKW-2 : câblage reçus
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `VibecodingGraphReceiptsTest` (5 UT) — sans ledger, deux étapes `tasks` identiques
+  invoquent le handler deux fois ; avec ledger, la deuxième étape identique rejoue la
+  première sans réexécution (handler 1 fois, `lastToolResult` = `"BUILD SUCCESSFUL #1"`,
+  reçu `COMPLETED` unique) ; arguments différents (`tasks` puis `help`) dans le même espace
+  de noms → `RECEIPT CONFLICT` (`BLOCKED`, handler 1 fois, `error` contient `TaskFailed`
+  et `RECEIPT CONFLICT`, `lastToolResult` préfixé `Failed: `) ; échec (`RuntimeException
+  "boom"`) enregistré et rejoué (handler 1 fois, `error` contient `FAILED: boom`,
+  `lastToolResult = "Failed: FAILED: boom"`, reçu `COMPLETED` avec `ToolOutcome.Failure(FAILED,
+  "boom")`) ; dryRun avec ledger → aucun reçu, handler 0 fois.
+* `AutonomousSessionReceiptsTest` (4 UT) — `receipts` par défaut `false` ; `-Pcodebase.receipts=true`
+  (startParameter projectProperties) câble `task.receipts` ; `receipts=false` →
+  `buildVibecodingLoop` sans ledger (`receiptLedger == null`) et deux étapes identiques
+  exécutées deux fois ; `receipts=true` → UN ledger partagé, réutilisé sur deux sessions
+  chaînées (`loop.execute` ×2) : handler 1 fois, résultats identiques `"BUILD SUCCESSFUL #1"`,
+  un seul reçu.
+* BDD `cb_receipts_wiring.feature` (5 scénarios `@receipts_wiring`, `ReceiptsWiringSteps`,
+  shard `cucumberTestShardVibecoding`, feature enregistrée aux deux endroits) — défaut sans
+  reçus exécute deux fois ; rejeu identique non réexécuté ; args distincts → `RECEIPT CONFLICT` ;
+  échec enregistré/rejoué converti `TaskFailed`/`Failed: FAILED: boom` ; dryRun sans reçu ;
+  partition exhaustive/disjointe préservée.
+
+**Couverture** : non mesurée en local (CI seule).
+
 == Session 312 — CB-AKW-1 : câblage permissions
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

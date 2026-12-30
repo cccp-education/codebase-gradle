@@ -160,6 +160,12 @@ public class CodebasePlugin : Plugin<Project> {
                     .orElse(10),
             )
             task.model.set(project.providers.gradleProperty("model").orElse(""))
+            task.receipts.set(
+                project.providers
+                    .gradleProperty("codebase.receipts")
+                    .map { v -> v.toBoolean() }
+                    .orElse(false),
+            )
         }
 
         project.tasks.register(

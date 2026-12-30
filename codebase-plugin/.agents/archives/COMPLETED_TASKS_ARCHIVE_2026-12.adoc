@@ -245,3 +245,26 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
   ABI à jour ; gates locales VERTS ; tests à valider en CI ; zéro bump/publication/tag ;
   surface consommateur modifiée (ABI) → candidat train.
 * Rapport `.agents/sessions/312-cb-agent-kernel-wiring-1-permissions.adoc`.
+
+== Session 313 (2026-12-30) — CB-AKW-2 câblage reçus
+
+* EPIC `CB-AGENT-KERNEL-WIRING` 2/4 US (AKW-1 permissions ✅ S-312, AKW-2 reçus ✅ S-313,
+  AKW-3 routage 🟡, AKW-4 transport 🟡).
+* `VibecodingGraph` : `receiptLedger: ToolReceiptLedger? = null` (dernier paramètre,
+  défaut null = comportement historique) ; `executePlanTasks` exécute `exec_gradle`
+  (PROCESS) via le ledger : `ToolCall(id = "step-${nextIndex + 1}", name = "exec_gradle",
+  arguments = {"task": gradleTask})` → `receiptLedger.execute(call, workspaceRoot, dryRun)`,
+  `Success → output`, `Failure → IllegalStateException("${kind}: ${message}")` converti en
+  `lastToolResult = "Failed: ..."` / `error = "TaskFailed: ..."`.
+* Sémantique ledger : rejeu même opération sans réexécution ; args différents même namespace →
+  `RECEIPT CONFLICT` `BLOCKED` ; `UNKNOWN` exige `reconcile` ; READ/dryRun sans reçu ; même
+  registre que le graphe.
+* `AutonomousSessionTask` : `receipts: Property<Boolean>` (convention `false`) ; UN SEUL
+  `ToolReceiptLedger(registry = toolRegistry, subject = "autonomousSession:${root.name}")`
+  partagé par toute la boucle chaînée (créé après gouvernance/découverte), `null` si désactivé.
+* `CodebasePlugin` : `-Pcodebase.receipts` (défaut `false`) câblé sur `autonomousSession`.
+* Tests : 5 UT `VibecodingGraphReceiptsTest` + 4 UT `AutonomousSessionReceiptsTest` + 5 BDD
+  `@receipts_wiring` (`cb_receipts_wiring.feature`, `ReceiptsWiringSteps`, shard vibecoding,
+  feature enregistrée aux deux endroits) ; ABI à jour ; gates locales VERTS ; tests à valider
+  en CI ; zéro bump/publication/tag ; surface consommateur modifiée (ABI) → candidat train.
+* Rapport `.agents/sessions/313-cb-agent-kernel-wiring-2-receipts.adoc`.

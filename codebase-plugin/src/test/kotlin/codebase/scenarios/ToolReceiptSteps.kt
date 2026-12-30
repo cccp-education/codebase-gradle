@@ -110,7 +110,16 @@ class ToolReceiptSteps {
     private fun keyFor(
         path: String,
         content: String,
-    ): ToolOperationKey = ToolOperationKey.of("default", tempDir.absolutePath, "writer", "1", ToolEffect.WRITE, writeArguments(path, content))
+    ): ToolOperationKey =
+        ToolOperationKey.of(
+            "default",
+            tempDir.absolutePath,
+            "writer",
+            "1",
+            ToolEffect.WRITE,
+            writeArguments(path, content),
+            operationId = "w1",
+        )
 
     @Given("a receipts ledger with a write tool counting invocations")
     fun `ledger with write tool`() {

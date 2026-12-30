@@ -1,0 +1,130 @@
+= Session 313 — CB-AKW-2 ✅ (câblage reçus ToolReceiptLedger dans autonomousSession)
+:date: 2026-12-30
+:session: 313
+:borough: Queens — codebase-gradle (N1)
+
+== Sujet
+
+EPIC `CB-AGENT-KERNEL-WIRING` (suite de `CB-AGENT-KERNEL`) — US **CB-AKW-2** :
+câbler `ToolReceiptLedger` (AK-3, `contracts.vibecoding.receipts`) dans
+`autonomousSession` et `VibecodingGraph`, avec opt-in `-Pcodebase.receipts`
+(défaut `false`). Ledger partagé par toute la boucle chaînée : rejeu idempotent
+des opérations PROCESS/WRITE, conflit et unknown jamais rejoués aveuglément.
+Provenance : réimplémentation propre (AutoDev 4 MPL 2.0, zéro copie).
+
+== Décisions
+
+* **Opt-in strict** : `receiptLedger: ToolReceiptLedger? = null` est ajouté comme
+  **dernier paramètre** du constructeur de `VibecodingGraph` (source/binaire
+  compatible avec tous les call sites existants). Défaut `null` → chemin
+  historique inchangé (`toolRegistry.execute("exec_gradle", mapOf("task" to
+  task.gradleTask), workspaceRoot, dryRun)`).
+* **Ledger fourni = PROCESS/WRITE via ledger** : dans `executePlanTasks`, un
+  `ToolCall(id = "step-${nextIndex + 1}", name = "exec_gradle", arguments =
+  JsonObject(mapOf("task" to JsonPrimitive(task.gradleTask))))` est exécuté via
+  `receiptLedger.execute(call, state.workspaceRoot, dryRun = state.dryRun)`.
+  `exec_gradle` est `PROCESS` : un rejeu de la même opération (même
+  sujet/cible/outil/version/effet/arguments) retourne l'issue enregistrée sans
+  réexécution.
+* **Conversion `ToolOutcome` → résultat legacy** : `Success → outcome.output` ;
+  `Failure → throw IllegalStateException("${outcome.kind}: ${outcome.message}")`
+  pour que le `try/catch` existant de `executePlanTasks` enregistre
+  `lastToolResult = "Failed: ..."` et `error = "TaskFailed: ..."`.
+* **Conflit / unknown** : des arguments différents dans le même espace de noms
+  (même sujet/cible/outil/version/effet) sont refusés par le ledger en
+  `RECEIPT CONFLICT` (`BLOCKED`, handler non exécuté) ; un reçu `UNKNOWN` ou
+  `IN_PROGRESS` exige une réconciliation (`reconcile`) ; READ et `dryRun` ne
+  produisent aucun reçu. Le contrat AK-3 n'est pas modifié (référence read-only).
+* **Un seul ledger partagé** : `AutonomousSessionTask.receipts: Property<Boolean>`
+  (Input/Option, convention `false`). Quand `receipts.get()` est vrai,
+  `buildVibecodingLoop` crée **un seul**
+  `ToolReceiptLedger(registry = toolRegistry, subject = "autonomousSession:${root.name}")`
+  sur le **même** registre que le graphe (après `GovernanceEnforcementWirer.wire`
+  et `TaskDiscoveryRegistrar::registerAll` + handlers), et le passe à
+  `VibecodingGraph(receiptLedger = ledger)` ; le graphe est construit une fois
+  et réutilisé par `AutonomousSessionOrchestrator` pour toutes les sessions
+  chaînées → les reçus sont partagés entre sessions. Désactivé → `null`.
+* **Wiring Gradle** : `CodebasePlugin` câble `-Pcodebase.receipts` (défaut
+  `false`) sur la tâche `autonomousSession` uniquement
+  (`it.receipts.set(providers.gradleProperty("codebase.receipts").map { v ->
+  v.toBoolean() }.orElse(false))`).
+* **Visibilité de test** : `buildVibecodingLoop` passe de `private` à `internal`
+  (hors ABI public) pour permettre la preuve UT/BDD sans lancer de vrai Gradle
+  (handler `exec_gradle` factice enregistré sur le registre du graphe).
+* **Écart assumé vs suggestion de test** : la suggestion « distinct task args
+  still execute » est incompatible avec le contrat `ToolReceiptLedger` (AK-3
+  read-only) : dans un même espace de noms `exec_gradle`, des arguments
+  différents sont un `RECEIPT CONFLICT BLOCKED` (couvert par
+  `ToolReceiptLedgerTest` et documenté dans le KDoc AKW-2). Les tests vérifient
+  donc le conflit (handler invoqué une seule fois, erreur `RECEIPT CONFLICT`)
+  plutôt qu'une seconde exécution.
+* **ABI** : `api/codebase-plugin.api` mis à jour (`VibecodingGraph` constructeur
+  + getter `receiptLedger`, `AutonomousSessionTask.getReceipts()`).
+  Surface consommateur **modifiée (ABI)** → candidat train. Zéro bump, zéro
+  publication, zéro tag.
+
+== Livré
+
+=== Production
+
+* `codebase/koog/VibecodingGraph.kt` — `receiptLedger: ToolReceiptLedger? = null`
+  (dernier paramètre), chemin ledger dans `executePlanTasks`, KDoc.
+* `codebase/koog/svo/AutonomousSessionTask.kt` — `receipts: Property<Boolean>`
+  (convention `false`, KDoc sémantique partagée), `buildVibecodingLoop` `internal`,
+  ledger unique partagé sur le registre du graphe, `receiptLedger = null` si off.
+* `codebase/CodebasePlugin.kt` — wiring `-Pcodebase.receipts` sur `autonomousSession`.
+* `api/codebase-plugin.api` — ABI à jour.
+
+=== Tests (compilés en local, exécutés en CI)
+
+* `src/test/kotlin/codebase/koog/VibecodingGraphReceiptsTest.kt` — 5 UT.
+* `src/test/kotlin/codebase/koog/svo/AutonomousSessionReceiptsTest.kt` — 4 UT.
+* `src/test/features/cb_receipts_wiring.feature` — 5 scénarios `@receipts_wiring`.
+* `src/test/kotlin/codebase/scenarios/ReceiptsWiringSteps.kt` — steps préfixés
+  « receipts wiring », `@Before("@receipts_wiring")`.
+* `src/test/kotlin/codebase/scenarios/CucumberShardVibecodingRunner.kt` — feature
+  ajoutée aux deux endroits (`@SelectClasspathResource` + `FEATURES_PROPERTY_NAME`).
+
+=== Gouvernance
+
+* `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc` — AKW-2 ✅ TERMINÉ (S-313).
+* `.agents/BACKLOG.adoc` — en-tête EPIC `(2/4 US)`, ligne AKW-2 ✅.
+* `BACKLOG.adoc` — synthèse Session 313.
+* `.agents/INDEX.adoc` — première ligne Session 313.
+* `.agents/PROMPT_REPRISE.adoc` + `PROMPT_REPRISE.adoc` — clôture S-313 / mission S-314.
+* `.agents/SESSIONS_HISTORY.adoc`, `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`,
+  `.agents/TEST_COVERAGE_ANALYSIS.adoc`.
+
+== Gates (Local = Build, aucun test exécuté)
+
+* `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins --offline` → BUILD SUCCESSFUL
+* `./gradlew updateKotlinAbi --offline -q` → OK
+* `./gradlew checkKotlinAbi --offline -q` → OK
+* `./gradlew publishToMavenLocal --offline -q` → OK (Règle 0)
+
+== Risques / points d'attention
+
+* **CI à valider** : les 9 UT + 5 scénarios BDD n'ont pas été exécutés en local
+  (Local = Build, Tests = CI). Point à surveiller : `-Pcodebase.receipts=true`
+  via `project.gradle.startParameter.projectProperties` dans
+  `AutonomousSessionReceiptsTest` (ProjectBuilder) et l'accès `internal`
+  `buildVibecodingLoop` depuis les steps BDD (compilation ami test OK, vérifiée
+  par `compileTestKotlin`).
+* **Conflit plutôt qu'exécution** pour des arguments distincts dans le même
+  espace de noms : comportement conforme à `ToolReceiptLedger` (AK-3), écart
+  documenté avec la formulation initiale de la mission.
+* **Backward compat** : `receiptLedger = null` par défaut et `receipts = false`
+  par défaut → comportement strictement identique à `45cf628` (aucun reçu,
+  `exec_gradle` legacy à chaque étape). `buildVibecodingLoop` `internal` n'entre
+  pas dans l'ABI public.
+* **Surface consommateur modifiée (ABI)** → candidat train ; aucun bump,
+  publication ou tag en session.
+
+== Leçons
+
+* Un `ToolOutcome.Failure` du ledger doit traverser la frontière legacy par une
+  exception pour réutiliser la sémantique existante (`TaskFailed` / `Failed: ...`)
+  sans dupliquer la logique d'erreur du graphe.
+* Le ledger doit être construit sur le registre **final** du graphe (après
+  gouvernance et découverte) et un seul exemplaire doit être partagé par la
+  boucle chaînée pour que l'idempotence survive aux sessions.

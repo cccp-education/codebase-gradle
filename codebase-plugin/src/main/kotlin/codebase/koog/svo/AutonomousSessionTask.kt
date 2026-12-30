@@ -7,6 +7,7 @@ import codebase.koog.discovery.GradleTaskArgsMapper
 import codebase.koog.discovery.SchemaCache
 import codebase.koog.discovery.TaskDiscoveryRegistrar
 import codebase.koog.discovery.TaskSchemaScanner
+import contracts.vibecoding.receipts.ToolReceiptLedger
 import contracts.vibecoding.registry.ToolInfo
 import contracts.vibecoding.registry.ToolRegistry
 import org.gradle.api.DefaultTask
@@ -33,6 +34,18 @@ import java.io.File
  * session state (audit JSONL) → resumption prompt (SVO-2 planner) written
  * under `build/vibecoding/` → conditional chain-up: complete backlog →
  * BRAINSTORMING session (D8).
+ *
+ * Reçus idempotents (CB-AKW-2, opt-in `-Pcodebase.receipts=true`, défaut `false`) :
+ * quand `receipts` est activé, un unique [ToolReceiptLedger] est créé avec le
+ * registre du graphe et partagé par toute la boucle chaînée
+ * (`subject = "autonomousSession:<root.name>"`). Les sessions chaînées
+ * partagent donc les mêmes reçus : la même opération PROCESS/WRITE avec les
+ * mêmes arguments est rejouée depuis le reçu sans réexécution ; des arguments
+ * différents dans le même espace de noms renvoient `RECEIPT CONFLICT` (`BLOCKED`) ;
+ * un reçu `UNKNOWN` exige une réconciliation (`reconcile`) avant tout rejeu ;
+ * les outils `READ` et les exécutions `dryRun` ne produisent aucun reçu. Quand
+ * `receipts` est désactivé, `receiptLedger` est `null` et le comportement
+ * historique est intact.
  *
  * Usage:
  * ```
@@ -69,6 +82,11 @@ public abstract class AutonomousSessionTask : DefaultTask() {
     @get:Option(option = "model", description = "LLM model for the loop (reserved for LlmProviderResolver wiring)")
     public abstract val model: Property<String>
 
+    @get:Input
+    @get:Optional
+    @get:Option(option = "receipts", description = "Active les reçus idempotents ToolReceiptLedger partagés entre sessions chaînées (défaut false)")
+    public abstract val receipts: Property<Boolean>
+
     @get:Internal
     public abstract val workspaceRoot: DirectoryProperty
 
@@ -80,6 +98,7 @@ public abstract class AutonomousSessionTask : DefaultTask() {
         maxChainedSessions.convention(3)
         maxActions.convention(10)
         model.convention("")
+        receipts.convention(false)
     }
 
     @TaskAction
@@ -131,7 +150,7 @@ public abstract class AutonomousSessionTask : DefaultTask() {
      * auto-registered gradle_* tools + structured args mapping + governance hook
      * + planner branché via `KoogAugmentedContextGraph` (port résolu au wiring).
      */
-    private fun buildVibecodingLoop(root: File): VibecodingGraph {
+    internal fun buildVibecodingLoop(root: File): VibecodingGraph {
         val toolRegistry = GovernanceEnforcementWirer.wire(ToolRegistry(), root)
 
         val scanner = TaskSchemaScanner(project)
@@ -166,10 +185,21 @@ public abstract class AutonomousSessionTask : DefaultTask() {
             if (plannerPort === codebase.koog.plannerport.PlannerPort.NoOp) "NoOp (no adapter wired)" else plannerPort.javaClass.name,
         )
 
+        val ledger =
+            if (receipts.get()) {
+                ToolReceiptLedger(
+                    registry = toolRegistry,
+                    subject = "autonomousSession:${root.name}",
+                )
+            } else {
+                null
+            }
+
         return VibecodingGraph(
             augmentedGraph = KoogAugmentedContextGraph(plannerPort),
             toolRegistry = toolRegistry,
             llmProvider = null,
+            receiptLedger = ledger,
         )
     }
 

@@ -1083,8 +1083,8 @@ public final class codebase/koog/VibecodingGraph {
 	public static final field Companion Lcodebase/koog/VibecodingGraph$Companion;
 	public static final field DEFAULT_LLM_TIMEOUT_MS J
 	public fun <init> ()V
-	public fun <init> (Lcodebase/koog/KoogAugmentedContextGraph;Lcontracts/vibecoding/registry/ToolRegistry;Lcodebase/koog/llm/LlmProvider;Lcodebase/koog/session/SessionRepository;Lio/r2dbc/spi/ConnectionFactory;Lcodebase/koog/tracking/TokenTracker;JLcodebase/koog/planning/StepVerifier;Lcodebase/koog/planning/RollbackStrategyExecutor;Ljava/util/List;Lcodebase/koog/autofocus/AutofocusClassifier;Lcodebase/koog/autofocus/ContextZoomer;Lcodebase/koog/autofocus/AutofocusStack;Lcodebase/koog/ToolEventStream;Lcodebase/koog/LiveContextInjector;)V
-	public synthetic fun <init> (Lcodebase/koog/KoogAugmentedContextGraph;Lcontracts/vibecoding/registry/ToolRegistry;Lcodebase/koog/llm/LlmProvider;Lcodebase/koog/session/SessionRepository;Lio/r2dbc/spi/ConnectionFactory;Lcodebase/koog/tracking/TokenTracker;JLcodebase/koog/planning/StepVerifier;Lcodebase/koog/planning/RollbackStrategyExecutor;Ljava/util/List;Lcodebase/koog/autofocus/AutofocusClassifier;Lcodebase/koog/autofocus/ContextZoomer;Lcodebase/koog/autofocus/AutofocusStack;Lcodebase/koog/ToolEventStream;Lcodebase/koog/LiveContextInjector;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcodebase/koog/KoogAugmentedContextGraph;Lcontracts/vibecoding/registry/ToolRegistry;Lcodebase/koog/llm/LlmProvider;Lcodebase/koog/session/SessionRepository;Lio/r2dbc/spi/ConnectionFactory;Lcodebase/koog/tracking/TokenTracker;JLcodebase/koog/planning/StepVerifier;Lcodebase/koog/planning/RollbackStrategyExecutor;Ljava/util/List;Lcodebase/koog/autofocus/AutofocusClassifier;Lcodebase/koog/autofocus/ContextZoomer;Lcodebase/koog/autofocus/AutofocusStack;Lcodebase/koog/ToolEventStream;Lcodebase/koog/LiveContextInjector;Lcontracts/vibecoding/receipts/ToolReceiptLedger;)V
+	public synthetic fun <init> (Lcodebase/koog/KoogAugmentedContextGraph;Lcontracts/vibecoding/registry/ToolRegistry;Lcodebase/koog/llm/LlmProvider;Lcodebase/koog/session/SessionRepository;Lio/r2dbc/spi/ConnectionFactory;Lcodebase/koog/tracking/TokenTracker;JLcodebase/koog/planning/StepVerifier;Lcodebase/koog/planning/RollbackStrategyExecutor;Ljava/util/List;Lcodebase/koog/autofocus/AutofocusClassifier;Lcodebase/koog/autofocus/ContextZoomer;Lcodebase/koog/autofocus/AutofocusStack;Lcodebase/koog/ToolEventStream;Lcodebase/koog/LiveContextInjector;Lcontracts/vibecoding/receipts/ToolReceiptLedger;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun asMermaidDiagram ()Ljava/lang/String;
 	public final fun execute (Lcodebase/koog/state/VibecodingState;)Lcodebase/koog/state/VibecodingState;
 	public final fun getAugmentedGraph ()Lcodebase/koog/KoogAugmentedContextGraph;
@@ -1097,6 +1097,7 @@ public final class codebase/koog/VibecodingGraph {
 	public final fun getLiveContextInjector ()Lcodebase/koog/LiveContextInjector;
 	public final fun getLlmProvider ()Lcodebase/koog/llm/LlmProvider;
 	public final fun getLlmTimeoutMs ()J
+	public final fun getReceiptLedger ()Lcontracts/vibecoding/receipts/ToolReceiptLedger;
 	public final fun getRollbackExecutor ()Lcodebase/koog/planning/RollbackStrategyExecutor;
 	public final fun getSessionRepository ()Lcodebase/koog/session/SessionRepository;
 	public final fun getStaticContext ()Lcontracts/session/AgentContext;
@@ -3772,6 +3773,7 @@ public abstract class codebase/koog/svo/AutonomousSessionTask : org/gradle/api/D
 	public abstract fun getMaxChainedSessions ()Lorg/gradle/api/provider/Property;
 	public abstract fun getModel ()Lorg/gradle/api/provider/Property;
 	public abstract fun getPrompt ()Lorg/gradle/api/provider/Property;
+	public abstract fun getReceipts ()Lorg/gradle/api/provider/Property;
 	public abstract fun getWorkspaceRoot ()Lorg/gradle/api/file/DirectoryProperty;
 	public final fun resolvePlannerPort ()Lcodebase/koog/plannerport/PlannerPort;
 }
@@ -5618,17 +5620,20 @@ public final class contracts/vibecoding/receipts/InMemoryToolReceiptStore : cont
 
 public final class contracts/vibecoding/receipts/ToolOperationKey {
 	public static final field Companion Lcontracts/vibecoding/receipts/ToolOperationKey$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Lcontracts/vibecoding/registry/ToolEffect;
 	public final fun component6 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;)Lcontracts/vibecoding/receipts/ToolOperationKey;
-	public static synthetic fun copy$default (Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/receipts/ToolOperationKey;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;Ljava/lang/String;)Lcontracts/vibecoding/receipts/ToolOperationKey;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/receipts/ToolOperationKey;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEffect ()Lcontracts/vibecoding/registry/ToolEffect;
+	public final fun getOperationId ()Ljava/lang/String;
 	public final fun getSignature ()Ljava/lang/String;
 	public final fun getSubject ()Ljava/lang/String;
 	public final fun getTarget ()Ljava/lang/String;
@@ -5640,7 +5645,8 @@ public final class contracts/vibecoding/receipts/ToolOperationKey {
 }
 
 public final class contracts/vibecoding/receipts/ToolOperationKey$Companion {
-	public final fun of (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lkotlinx/serialization/json/JsonObject;)Lcontracts/vibecoding/receipts/ToolOperationKey;
+	public final fun of (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;)Lcontracts/vibecoding/receipts/ToolOperationKey;
+	public static synthetic fun of$default (Lcontracts/vibecoding/receipts/ToolOperationKey$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/receipts/ToolOperationKey;
 }
 
 public final class contracts/vibecoding/receipts/ToolReceipt {

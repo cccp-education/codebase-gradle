@@ -93,7 +93,7 @@ class ToolReceiptLedgerTest {
         version: String = "1",
         effect: ToolEffect = ToolEffect.WRITE,
         toolName: String = "writer",
-    ): ToolOperationKey = ToolOperationKey.of("default", workspaceRoot, toolName, version, effect, writeArguments(path, content))
+    ): ToolOperationKey = ToolOperationKey.of("default", workspaceRoot, toolName, version, effect, writeArguments(path, content), operationId = "call-1")
 
     @Test
     fun `read tool executes without creating a receipt`(
