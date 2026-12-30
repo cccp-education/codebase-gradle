@@ -3334,6 +3334,152 @@ public final class codebase/koog/session/SessionRepository$DefaultImpls {
 	public static synthetic fun updateSession$default (Lcodebase/koog/session/SessionRepository;Ljava/lang/String;Lcodebase/koog/state/VibecodingState;Ljava/lang/String;Lcodebase/koog/tracking/TokenTracker;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
+public abstract interface class codebase/koog/session/runtime/AttemptCompletion {
+}
+
+public final class codebase/koog/session/runtime/AttemptCompletion$Completed : codebase/koog/session/runtime/AttemptCompletion {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcodebase/koog/session/runtime/AttemptCompletion$Completed;
+	public static synthetic fun copy$default (Lcodebase/koog/session/runtime/AttemptCompletion$Completed;Ljava/util/List;ILjava/lang/Object;)Lcodebase/koog/session/runtime/AttemptCompletion$Completed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFollowUps ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/session/runtime/AttemptCompletion$StaleAttempt : codebase/koog/session/runtime/AttemptCompletion {
+	public static final field INSTANCE Lcodebase/koog/session/runtime/AttemptCompletion$StaleAttempt;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/session/runtime/AttemptId {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcodebase/koog/session/runtime/AttemptId;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class codebase/koog/session/runtime/CompactionPlan {
+	public fun <init> (Ljava/util/List;Ljava/util/List;IZ)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()I
+	public final fun component4 ()Z
+	public final fun copy (Ljava/util/List;Ljava/util/List;IZ)Lcodebase/koog/session/runtime/CompactionPlan;
+	public static synthetic fun copy$default (Lcodebase/koog/session/runtime/CompactionPlan;Ljava/util/List;Ljava/util/List;IZILjava/lang/Object;)Lcodebase/koog/session/runtime/CompactionPlan;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFits ()Z
+	public final fun getKept ()Ljava/util/List;
+	public final fun getKeptTokens ()I
+	public final fun getSummarized ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/session/runtime/CompactionPlanner {
+	public static final field INSTANCE Lcodebase/koog/session/runtime/CompactionPlanner;
+	public final fun plan (Ljava/util/List;III)Lcodebase/koog/session/runtime/CompactionPlan;
+}
+
+public abstract interface class codebase/koog/session/runtime/SendNowOutcome {
+}
+
+public final class codebase/koog/session/runtime/SendNowOutcome$ConfirmationRequired : codebase/koog/session/runtime/SendNowOutcome {
+	public static final field INSTANCE Lcodebase/koog/session/runtime/SendNowOutcome$ConfirmationRequired;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/session/runtime/SendNowOutcome$Started : codebase/koog/session/runtime/SendNowOutcome {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-4Qg_Qlk ()Ljava/lang/String;
+	public final fun copy-6-sbxMQ (Ljava/lang/String;)Lcodebase/koog/session/runtime/SendNowOutcome$Started;
+	public static synthetic fun copy-6-sbxMQ$default (Lcodebase/koog/session/runtime/SendNowOutcome$Started;Ljava/lang/String;ILjava/lang/Object;)Lcodebase/koog/session/runtime/SendNowOutcome$Started;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttemptId-4Qg_Qlk ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/session/runtime/SessionInteractionQueue {
+	public fun <init> ()V
+	public final fun completeAttempt-6-sbxMQ (Ljava/lang/String;)Lcodebase/koog/session/runtime/AttemptCompletion;
+	public final fun currentAttempt-yDjQaFs ()Ljava/lang/String;
+	public final fun enqueue (Ljava/lang/String;)I
+	public final fun isCurrent-6-sbxMQ (Ljava/lang/String;)Z
+	public final fun pendingSteering ()Ljava/util/List;
+	public final fun queuedFollowUps ()Ljava/util/List;
+	public final fun sendNow (Ljava/lang/String;Z)Lcodebase/koog/session/runtime/SendNowOutcome;
+	public final fun startAttempt-VW7V310 (Ljava/lang/String;)Ljava/lang/String;
+	public final fun steer (Ljava/lang/String;)I
+	public final fun stop-6-sbxMQ (Ljava/lang/String;)Z
+	public final fun takeSteering ()Ljava/util/List;
+}
+
+public final class codebase/koog/session/runtime/SessionJournal {
+	public fun <init> (Lcodebase/koog/session/runtime/SessionLogWriter;Lcodebase/koog/session/runtime/SessionLogObserver;)V
+	public synthetic fun <init> (Lcodebase/koog/session/runtime/SessionLogWriter;Lcodebase/koog/session/runtime/SessionLogObserver;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun append-Q7ueZOc (Lcodebase/koog/session/runtime/SessionLogKind;Ljava/lang/String;Ljava/lang/String;I)Lcodebase/koog/session/runtime/SessionLogEntry;
+	public static synthetic fun append-Q7ueZOc$default (Lcodebase/koog/session/runtime/SessionJournal;Lcodebase/koog/session/runtime/SessionLogKind;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lcodebase/koog/session/runtime/SessionLogEntry;
+	public final fun entries ()Ljava/util/List;
+	public final fun lastSeq ()J
+	public final fun size ()I
+}
+
+public final class codebase/koog/session/runtime/SessionLogEntry {
+	public synthetic fun <init> (JLcodebase/koog/session/runtime/SessionLogKind;Ljava/lang/String;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JLcodebase/koog/session/runtime/SessionLogKind;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcodebase/koog/session/runtime/SessionLogKind;
+	public final fun component3-yDjQaFs ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()I
+	public final fun copy-gpd6cFI (JLcodebase/koog/session/runtime/SessionLogKind;Ljava/lang/String;Ljava/lang/String;I)Lcodebase/koog/session/runtime/SessionLogEntry;
+	public static synthetic fun copy-gpd6cFI$default (Lcodebase/koog/session/runtime/SessionLogEntry;JLcodebase/koog/session/runtime/SessionLogKind;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lcodebase/koog/session/runtime/SessionLogEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttemptId-yDjQaFs ()Ljava/lang/String;
+	public final fun getContent ()Ljava/lang/String;
+	public final fun getEstimatedTokens ()I
+	public final fun getKind ()Lcodebase/koog/session/runtime/SessionLogKind;
+	public final fun getSeq ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/session/runtime/SessionLogKind : java/lang/Enum {
+	public static final field ASSISTANT_MESSAGE Lcodebase/koog/session/runtime/SessionLogKind;
+	public static final field ATTEMPT_STARTED Lcodebase/koog/session/runtime/SessionLogKind;
+	public static final field ATTEMPT_STOPPED Lcodebase/koog/session/runtime/SessionLogKind;
+	public static final field COMPACTION_SUMMARY Lcodebase/koog/session/runtime/SessionLogKind;
+	public static final field FOLLOW_UP Lcodebase/koog/session/runtime/SessionLogKind;
+	public static final field STEERING Lcodebase/koog/session/runtime/SessionLogKind;
+	public static final field TOOL_CALL Lcodebase/koog/session/runtime/SessionLogKind;
+	public static final field TOOL_RESULT Lcodebase/koog/session/runtime/SessionLogKind;
+	public static final field USER_PROMPT Lcodebase/koog/session/runtime/SessionLogKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcodebase/koog/session/runtime/SessionLogKind;
+	public static fun values ()[Lcodebase/koog/session/runtime/SessionLogKind;
+}
+
+public abstract interface class codebase/koog/session/runtime/SessionLogObserver {
+	public abstract fun onCommitted (Lcodebase/koog/session/runtime/SessionLogEntry;)V
+}
+
+public abstract interface class codebase/koog/session/runtime/SessionLogWriter {
+	public abstract fun write (Lcodebase/koog/session/runtime/SessionLogEntry;)V
+}
+
 public final class codebase/koog/state/AugmentedState {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/context/CompositeContext;Ljava/lang/String;Ljava/lang/String;Lcontracts/agent/Plan;Ljava/lang/String;Ljava/lang/String;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/context/CompositeContext;Ljava/lang/String;Ljava/lang/String;Lcontracts/agent/Plan;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V

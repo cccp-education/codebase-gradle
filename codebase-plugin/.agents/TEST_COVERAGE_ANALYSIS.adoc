@@ -1,6 +1,33 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 310 — CB-AK-4 : sémantique de session
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `SessionInteractionQueueTest` (12 UT) — `startAttempt` courant + `stop` ; double
+  `stop` = `false` ; stale après `sendNow` ne stoppe pas le nouveau run ; `sendNow`
+  non confirmé = `ConfirmationRequired` sans aucun effet ; `sendNow` confirmé
+  invalide l'attempt précédent et démarre le nouveau ; `completeAttempt` courant
+  draine les follow-ups et efface le courant ; `completeAttempt` stale =
+  `StaleAttempt` sans drain ; steering drainé uniquement par `takeSteering` dans
+  l'ordre ; file de follow-ups et steering distincts ; `stop`/`complete` sur un
+  attempt inconnu = no-op ; snapshots défensifs ; `startAttempt` remplace le courant.
+* `SessionJournalTest` (6 UT) — séquences monotones 1-based ; writer appelé avant
+  l'observateur (ordre observé) ; échec writer = rien de commité, observateur non
+  notifié, exception propagée, séquence réessayée ; échec observateur = entrée
+  commitée, appends suivants OK ; snapshot défensif ; kind/attemptId/content/
+  estimatedTokens préservés.
+* `CompactionPlannerTest` (7 UT) — garde les plus récentes jusqu'à
+  `keepRecentTokens` et résume les anciennes ; garde toujours au moins la plus
+  récente ; `keepRecentTokens = 0` = tout résumé ; `fits` selon `keptTokens` vs
+  `contextWindow - reserve` ; budgets invalides lèvent `IllegalArgumentException` ;
+  ordre original préservé ; journal vide = plan vide qui tient.
+* BDD `cb_session_runtime.feature` (6 scénarios `@session_runtime`,
+  `SessionRuntimeSteps`, shard `cucumberTestShardSessionProtocol`) — partition
+  exhaustive/disjointe préservée (feature enregistrée aux deux endroits du runner).
+
+**Couverture** : non mesurée en local (CI seule).
+
 == Session 309 — CB-AK-7 : routage de modèles virtuels
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

@@ -1,0 +1,105 @@
+= Session 310 — CB-AK-4 ✅ (sémantique de session)
+:date: 2026-12-30
+:session: 310
+:borough: Queens — codebase-gradle (N1)
+
+== Sujet
+
+EPIC `CB-AGENT-KERNEL` — US **CB-AK-4** : sémantique de session — `attempt` ID,
+`stop(attempt)`, queue/steer/sendNow, compaction budgétée, journal avant
+visibilité. Domaine pur (`codebase.koog.session.runtime`), sans Gradle, sans I/O,
+sans nouvelle dépendance. Réimplémentation propre des principes AutoDev 4
+(MPL 2.0, zéro copie, zéro dépendance).
+
+== Décisions
+
+* **Domaine pur** : package `codebase.koog.session.runtime`, aucune I/O, aucun
+  accès Gradle ; `java.util.UUID` et `java.time` autorisés, `synchronized` pour
+  la sûreté multi-thread. Aucune modification des classes existantes
+  `SessionProtocol*`/`SessionRecord`/`SessionRepository`.
+* **AttemptId en value class** : `@JvmInline public value class AttemptId(public
+  val value: String)` — pas de friction explicit-API/ktlint, retenu tel quel.
+* **Stale = no-op absolu** : `stop(attempt)` retourne `true` seulement si
+  l'identifiant est l'attempt courant ; un ancien `stop` UI ne peut jamais
+  affecter un run plus récent. `completeAttempt(attempt)` retourne
+  `StaleAttempt` sans drainer ni toucher le courant.
+* **Canaux distincts** : la file des follow-ups (`enqueue`/`queuedFollowUps`,
+  consommée par `completeAttempt` au stop naturel) et le steering
+  (`steer`/`takeSteering`/`pendingSteering`, consommé à la frontière de tour)
+  sont deux listes séparées. `completeAttempt` ne draine que les follow-ups ;
+  seul `takeSteering` draine le steering.
+* **`sendNow` confirmé explicite** : `confirmed = false` →
+  `ConfirmationRequired` sans aucun changement ; `confirmed = true` →
+  `Started(attemptId)`, l'attempt précédent est invalidé (`stop(previous)` puis
+  `false`), sans drainer file ni steering.
+* **Journal avant visibilité** : `SessionJournal.append` construit l'entrée avec
+  la séquence 1-based monotone suivante, appelle `writer.write(entry)` **d'abord**.
+  Si le writer lève, rien n'est commité, l'observateur n'est pas notifié et
+  l'exception est propagée. Après succès seulement : ajout à l'historique commité,
+  puis notification de l'observateur. Les exceptions d'observateur sont isolées
+  (`catch Exception`) : jamais de rollback, les appends suivants fonctionnent.
+  La séquence n'avance qu'au commit (un échec est réessayé avec le même numéro).
+* **Compaction déterministe** : `CompactionPlanner.plan` valide le budget
+  (`contextWindow > 0`, `reserve >= 0`, `keepRecent >= 0`, somme <= fenêtre,
+  arithmétique `Long` anti-overflow), garde les entrées les plus récentes en
+  remontant jusqu'à `keepRecentTokens` (toujours au moins la plus récente si le
+  journal est non vide ; `keepRecentTokens = 0` → `kept` vide, tout résumé),
+  préserve l'ordre original dans `summarized` et `kept`, et calcule
+  `fits = keptTokens <= contextWindowTokens - reserveTokens`.
+
+== Livré
+
+=== Nouveau — `src/main/kotlin/codebase/koog/session/runtime/`
+
+* `AttemptId.kt` : value class enveloppant `value: String`.
+* `AttemptCompletion.kt` : sealed `Completed(followUps)` / `StaleAttempt`.
+* `SendNowOutcome.kt` : sealed `ConfirmationRequired` / `Started(attemptId)`.
+* `SessionInteractionQueue.kt` : `startAttempt`, `stop`, `completeAttempt`,
+  `enqueue`, `steer`, `takeSteering`, `queuedFollowUps`, `pendingSteering`,
+  `sendNow`, `currentAttempt`, `isCurrent`.
+* `SessionLogKind.kt` : 9 types d'entrées.
+* `SessionLogEntry.kt` : data class `seq`, `kind`, `attemptId`, `content`,
+  `estimatedTokens`.
+* `SessionLogWriter.kt` / `SessionLogObserver.kt` : ports fun interface.
+* `SessionJournal.kt` : journal thread-safe avant visibilité, `append`,
+  `entries`, `size`, `lastSeq`.
+* `CompactionPlan.kt` / `CompactionPlanner.kt` : plan + planificateur pur.
+
+=== Tests (Local = Build, exécution CI)
+
+* `src/test/kotlin/codebase/koog/session/runtime/SessionInteractionQueueTest.kt`
+  — 12 UT (start/stop, double stop, stale stop après `sendNow`, `sendNow` non
+  confirmé/confirmé, `completeAttempt` courant/stale, steering ordonné, canaux
+  distincts, attempt inconnu, snapshots défensifs, remplacement par
+  `startAttempt`).
+* `src/test/kotlin/codebase/koog/session/runtime/SessionJournalTest.kt` — 6 UT
+  (séquences monotones, writer avant observateur, échec writer sans commit ni
+  notification + retry, échec observateur isolé, snapshot défensif,
+  préservation des champs).
+* `src/test/kotlin/codebase/koog/session/runtime/CompactionPlannerTest.kt` —
+  7 UT (rétention des récentes, au moins la plus récente, seuil zéro, `fits`
+  vrai/faux, budgets invalides, ordre préservé, journal vide).
+* `src/test/features/cb_session_runtime.feature` — 6 scénarios `@session_runtime`
+  en anglais (`SessionRuntimeSteps`, glue `codebase.scenarios`, préfixes uniques,
+  `@Before("@session_runtime")` reset) ; feature enregistrée dans
+  `CucumberShardSessionProtocolRunner` aux deux endroits
+  (`@SelectClasspathResource` + `FEATURES_PROPERTY_NAME`), partition
+  exhaustive/disjointe préservée.
+
+=== ABI / gates
+
+* `api/codebase-plugin.api` mis à jour (`updateKotlinAbi`), `checkKotlinAbi` VERT
+  (invocations séparées).
+* Gates locales : `compileKotlin`, `compileTestKotlin`, `ktlintCheck`,
+  `validatePlugins`, puis `updateKotlinAbi` → `checkKotlinAbi`, puis
+  `publishToMavenLocal` VERTS.
+* Surface consommateur **modifiée (ABI)** → **candidat train** ; zéro bump,
+  zéro publication, zéro tag, zéro test local, zéro secret.
+* Tests à valider en **CI** (Local = Build, Tests = CI).
+
+== Reste
+
+* Valider les tests S-305→S-310 en CI après commit/push
+  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
+* CB-AK-5 (flux LLM : SSE + adaptateurs `openai-responses`/`anthropic-messages`,
+  `ModelStream` injectable) → session 311 ; dernier US de l'EPIC.

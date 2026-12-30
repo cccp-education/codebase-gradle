@@ -1,58 +1,68 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 309 TERMINÉE → 310
-:session: 309
+= Prompt de Reprise — Codebase (Queens N1) — Session 310 TERMINÉE → 311
+:session: 310
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-309 — **CB-AK-7 ✅ (routage de modèles virtuels)** : domaine pur `codebase.koog.llm.routing` — `ThinkingLevel` (OFF→HIGH, `fromString`), `ModelTarget`, `ModelRoutingRequest`, `ModelRoutingFailure`, `ModelRoutingDecision` (`Routed`/`RoutingFailed`), `VirtualModelRouter` (copie défensive, filtre thinking puis budget, sélection `costRank` puis `id`, jamais de repli non approuvé), `OllamaModelRouting` (pool 11437–11465, 29 cibles, `gpt-oss:120b-cloud` HIGH/1, `gemma4:31b-cloud` MEDIUM/0, `maxContextTokens = null`) ; 10 UT + 6 BDD `@model_routing` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
+:etat: ✅ S-310 — **CB-AK-4 ✅ (sémantique de session)** : domaine pur `codebase.koog.session.runtime` — `AttemptId` (value class), `SessionInteractionQueue` (attempt courant, `stop`/`completeAttempt` stale no-op, follow-ups/steering distincts, `sendNow` confirmé), `SessionLogKind`/`SessionLogEntry`, `SessionLogWriter`/`SessionLogObserver`, `SessionJournal` (journal avant visibilité, writer d'abord, observateur isolé), `CompactionPlanner`/`CompactionPlan` (budget déterministe) ; 12 UT + 6 UT + 7 UT + 6 BDD `@session_runtime` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train ; reste AK-5.
 
-== Session 309 (CLÔTURÉE) — CB-AK-7 : routage de modèles virtuels
+== Session 310 (CLÔTURÉE) — CB-AK-4 : sémantique de session
 
-* `codebase/koog/llm/routing/` (domaine pur, sans Gradle, sans HTTP) :
-  - `ThinkingLevel` : enum ordonné `OFF, MINIMAL, LOW, MEDIUM, HIGH`
-    (capacité croissante avec `ordinal`) + companion `fromString(value)`
-    insensible à la casse/espaces, inconnu → `OFF`.
-  - `ModelTarget(id, provider, model, baseUrl, maxThinkingLevel = OFF,
-    maxContextTokens = null, costRank = 0)` — cible physique approuvée du pool.
-  - `ModelRoutingRequest(virtualModel, thinkingLevel = OFF, requiredTokens = 0)`.
-  - `ModelRoutingFailure` : `NO_VIRTUAL_MODEL`, `NO_APPROVED_TARGETS`,
-    `NO_TARGET_SUPPORTS_THINKING_LEVEL`, `NO_TARGET_FITS_BUDGET`.
-  - `ModelRoutingDecision` sealed : `Routed(target)`, `RoutingFailed(reason)`.
-  - `VirtualModelRouter(routes)` : copie défensive des routes ; `virtualModels()`,
-    `targetsFor(virtualModel)`, `route(request)` — virtuel inconnu/blanc →
-    `NO_VIRTUAL_MODEL` ; liste vide → `NO_APPROVED_TARGETS` ; filtre thinking
-    (`request.ordinal <= target.maxThinkingLevel.ordinal`) ; budget si
-    `requiredTokens > 0` (`maxContextTokens != null && >= requiredTokens`,
-    capacité inconnue = fail closed) ; sélection déterministe `costRank` puis `id`
-    (lexicographique) ; échec jamais de repli sur cible non approuvée.
-* `OllamaModelRouting` : adaptateur sans réseau sur `OllamaInstanceFactory`
-  (`DEFAULT_PORT_RANGE = 11437..11465`) — virtuel `"auto"`, une `ModelTarget` par
-  `LlmInstance` (`provider = "ollama"`), capacités documentées
-  `gpt-oss:120b-cloud` → `HIGH`/`costRank 1`, `gemma4:31b-cloud` →
-  `MEDIUM`/`costRank 0`, `maxContextTokens = null` (aucun nombre inventé ; budget
-  positif → fail closed), modèle hors map → `OFF`/`costRank 0` ;
-  `defaultRouter(portRange)` + `defaultRoute(thinkingLevel, requiredTokens, portRange)`.
-* Tests (Local = Build, exécution CI) : `VirtualModelRouterTest` 10 UT +
-  `cb_model_routing.feature` 6 scénarios `@model_routing` (`ModelRoutingSteps`,
-  shard `cucumberTestShardVibecoding`, feature enregistrée aux deux endroits).
-* ABI : `api/codebase-plugin.api` à jour (`updateKotlinAbi`), `checkKotlinAbi` VERT.
-  Surface consommateur **modifiée (ABI)** → candidat train.
+* `codebase/koog/session/runtime/` (domaine pur, sans Gradle, sans I/O) :
+  - `AttemptId` : `@JvmInline public value class AttemptId(public val value: String)`.
+  - `SessionInteractionQueue` (thread-safe, `synchronized`) :
+    `startAttempt(prompt): AttemptId` (UUID, remplace le courant) ;
+    `stop(attemptId): Boolean` (`true` seulement pour l'attempt courant, efface
+    le courant ; stale/inconnu = `false`) ; `completeAttempt(attemptId):
+    AttemptCompletion` sealed (`Completed(followUps)` draine uniquement la file
+    des follow-ups quand l'attempt est courant et efface le courant ;
+    `StaleAttempt` n'affecte rien et ne draine rien) ; `enqueue(prompt): Int`
+    + `queuedFollowUps()` ; `steer(prompt): Int` + `takeSteering()` +
+    `pendingSteering()` (canal steering distinct, consumption à la frontière de
+    tour) ; `sendNow(prompt, confirmed): SendNowOutcome` sealed
+    (`ConfirmationRequired` sans effet ; `Started(attemptId)` confirmé invalide
+    l'attempt précédent et démarre le nouveau sans drainer) ;
+    `currentAttempt()` / `isCurrent(attemptId)` ; snapshots défensifs.
+  - `SessionLogKind` : 9 types (`ATTEMPT_STARTED`, `USER_PROMPT`,
+    `ASSISTANT_MESSAGE`, `TOOL_CALL`, `TOOL_RESULT`, `STEERING`, `FOLLOW_UP`,
+    `COMPACTION_SUMMARY`, `ATTEMPT_STOPPED`).
+  - `SessionLogEntry(seq, kind, attemptId = null, content = "", estimatedTokens = 0)`.
+  - Ports : `SessionLogWriter.write(entry)` (peut lever) et
+    `SessionLogObserver.onCommitted(entry)`.
+  - `SessionJournal` (thread-safe, journal avant visibilité) : `append` assigne
+    la séquence 1-based monotone, appelle `writer.write(entry)` **d'abord**
+    (échec = rien de commité, observateur non notifié, exception propagée),
+    puis ajoute à l'historique commité et notifie l'observateur (exceptions
+    d'observateur isolées, jamais de rollback) ; `entries()` (snapshot),
+    `size()`, `lastSeq()`.
+  - `CompactionPlanner` (objet pur déterministe) : `plan(entries,
+    contextWindowTokens, reserveTokens, keepRecentTokens): CompactionPlan`
+    (`summarized`, `kept`, `keptTokens`, `fits`), validation `require`
+    (`contextWindow > 0`, `reserve >= 0`, `keepRecent >= 0`,
+    `reserve + keepRecent <= contextWindow`), garde les plus récentes en
+    remontant jusqu'à `keepRecentTokens` (toujours au moins la plus récente si
+    non vide ; `keepRecentTokens = 0` = tout résumé), ordre original préservé
+    dans les deux listes, `fits = keptTokens <= contextWindow - reserve`.
+* Tests (Local = Build, exécution CI) : 12 UT `SessionInteractionQueueTest` +
+  6 UT `SessionJournalTest` + 7 UT `CompactionPlannerTest` +
+  `cb_session_runtime.feature` 6 scénarios `@session_runtime`
+  (`SessionRuntimeSteps`, shard `cucumberTestShardSessionProtocol`, feature
+  enregistrée aux deux endroits du runner).
+* ABI : `api/codebase-plugin.api` à jour (`updateKotlinAbi`), `checkKotlinAbi`
+  VERT. Surface consommateur **modifiée (ABI)** → candidat train.
 * Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
   puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS.
   Zéro test local, zéro bump, zéro publication, zéro tag, zéro secret.
-* Rapport `.agents/sessions/309-cb-agent-kernel-us7-model-routing.adoc`.
+* Rapport `.agents/sessions/310-cb-agent-kernel-us4-session-runtime.adoc`.
 
-== Mission S-310
+== Mission S-311
 
-* **CB-AK-4 — sémantique de session** (recommandé) : `attempt` ID,
-  `stop(attempt)`, queue/steer/sendNow, compaction budgétée, journal avant
-  visibilité. Domaine pur (sans Gradle/I/O), opt-in, backward compatible ;
-  s'appuie sur l'existant `codebase/koog/SessionProtocolServer.kt`. Baby-step
-  DDD/TDD/BDD.
-* Puis **CB-AK-5 — flux LLM** : SSE + adaptateurs `openai-responses` /
-  `anthropic-messages`, `ModelStream` injectable, remplacement additif de la
-  surface `LlmProvider.call(): String`.
-* Alternative : valider d'abord la CI des commits S-305→S-309 après push
+* **CB-AK-5 — flux LLM** (recommandé) : SSE + adaptateurs
+  `openai-responses` / `anthropic-messages`, `ModelStream` injectable,
+  remplacement **additif** de la surface `LlmProvider.call(): String`.
+  Domaine pur (sans Gradle/I/O), opt-in, backward compatible ; baby-step
+  DDD/TDD/BDD. C'est le dernier US de l'EPIC `CB-AGENT-KERNEL` (7/7).
+* Alternative : valider d'abord la CI des commits S-305→S-310 après push
   (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
-* Ordre recommandé restant : AK-4 (session) → AK-5 (flux LLM).
+* Après AK-5 : candidat train (bump/ABI) si accord pilote.
 
 == Contexte technique
 
@@ -80,3 +90,4 @@
 * `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`
 * `.agents/sessions/308-cb-agent-kernel-us6-permissions.adoc`
 * `.agents/sessions/309-cb-agent-kernel-us7-model-routing.adoc`
+* `.agents/sessions/310-cb-agent-kernel-us4-session-runtime.adoc`

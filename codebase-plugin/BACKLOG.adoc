@@ -4,6 +4,40 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 310 — 2026-12-30)
+
+**CB-AK-4 ✅ — sémantique de session (attempt ID, stop(attempt), queue/steer/sendNow, compaction budgétée, journal avant visibilité)**
+Domaine pur `codebase.koog.session.runtime` (sans Gradle, sans I/O) :
+`AttemptId` (value class), `SessionInteractionQueue` (thread-safe) —
+`startAttempt(prompt)` remplace l'attempt courant, `stop(attempt)` retourne
+`true` seulement pour l'attempt courant (stale/unknown = `false`), `completeAttempt`
+sealed (`Completed(followUps)` draine uniquement la file des follow-ups quand
+l'attempt est courant et efface le courant ; `StaleAttempt` n'affecte rien et ne
+draine rien), `enqueue`/`queuedFollowUps` (file des follow-ups consommés à l'arrêt
+naturel) et `steer`/`takeSteering`/`pendingSteering` (canal steering distinct,
+consommé à la frontière de tour), `sendNow(prompt, confirmed)` sealed
+(`ConfirmationRequired` sans effet si non confirmé ; `Started(attemptId)` confirmé
+invalide l'attempt précédent et démarre le nouveau sans drainer), `currentAttempt`/
+`isCurrent`. `SessionLogKind` (9 types) + `SessionLogEntry(seq, kind, attemptId,
+content, estimatedTokens)` ; ports `SessionLogWriter.write` et
+`SessionLogObserver.onCommitted` ; `SessionJournal` (thread-safe, journal avant
+visibilité : séquence 1-based monotone, `writer.write(entry)` d'abord — échec =
+rien de commité, observateur non notifié, exception propagée — puis commit et
+notification, exceptions d'observateur isolées sans rollback) ; `CompactionPlanner`
+objet pur déterministe (`plan(entries, contextWindowTokens, reserveTokens,
+keepRecentTokens)` → `CompactionPlan(summarized, kept, keptTokens, fits)`,
+validation stricte, garde les plus récentes jusqu'au seuil `keepRecentTokens`
+(toujours au moins la plus récente, `keepRecentTokens = 0` = tout résumé), ordre
+original préservé, `fits = keptTokens <= contextWindow - reserve`).
+Tests : 12 UT `SessionInteractionQueueTest` + 6 UT `SessionJournalTest` + 7 UT
+`CompactionPlannerTest` + BDD `cb_session_runtime.feature` 6 scénarios
+`@session_runtime` (`SessionRuntimeSteps`, shard session-protocol, feature
+enregistrée aux deux endroits du runner). `api/codebase-plugin.api` à jour ;
+gates locales `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
+puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS ;
+tests à valider en CI. Zéro bump/publication/tag ; surface consommateur
+**modifiée (ABI)** → candidat train. Reste AK-5.
+
 == Synthèse Backlog (Session 309 — 2026-12-30)
 
 **CB-AK-7 ✅ — routage de modèles virtuels (cible physique par `thinkingLevel`/budget)**

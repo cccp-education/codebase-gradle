@@ -180,3 +180,22 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
   jour ; gates locales VERTS ; tests à valider en CI ; zéro bump/publication/tag ;
   surface consommateur modifiée (ABI) → candidat train.
 * Rapport `.agents/sessions/309-cb-agent-kernel-us7-model-routing.adoc`.
+
+== Session 310 (2026-12-30) — CB-AK-4 sémantique de session
+
+* Domaine pur `codebase.koog.session.runtime` : `AttemptId` (value class),
+  `SessionInteractionQueue` (attempt courant, `stop`/`completeAttempt` stale =
+  no-op/`StaleAttempt`, file de follow-ups et canal steering distincts,
+  `sendNow(prompt, confirmed)` → `ConfirmationRequired`/`Started`, snapshots
+  défensifs), `SessionLogKind` (9 types), `SessionLogEntry(seq, kind, attemptId,
+  content, estimatedTokens)`, ports `SessionLogWriter`/`SessionLogObserver`,
+  `SessionJournal` (journal avant visibilité : writer d'abord, échec = rien de
+  commité ni notifié, observateur isolé), `CompactionPlanner`/`CompactionPlan`
+  (budget déterministe, `keepRecentTokens = 0` = tout résumé, `fits` selon
+  fenêtre − réserve).
+* 12 UT `SessionInteractionQueueTest` + 6 UT `SessionJournalTest` + 7 UT
+  `CompactionPlannerTest` + 6 BDD `@session_runtime`
+  (`cb_session_runtime.feature`, `SessionRuntimeSteps`, shard session-protocol) ;
+  ABI à jour ; gates locales VERTS ; tests à valider en CI ; zéro bump/publication/tag ;
+  surface consommateur modifiée (ABI) → candidat train.
+* Rapport `.agents/sessions/310-cb-agent-kernel-us4-session-runtime.adoc`.
