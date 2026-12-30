@@ -6,6 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
 
+// LANGCHAIN4J-COMPLEMENT: adapter — Gemini chat provider bridge (D4, migration CB-DOCTRINE-2)
+
 /**
  * Provider Gemini en production — cablé via GeminiConfig.
  *

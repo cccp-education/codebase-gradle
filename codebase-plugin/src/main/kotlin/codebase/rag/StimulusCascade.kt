@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.text.Charsets.UTF_8
 
+// LANGCHAIN4J-COMPLEMENT: legacy STIMULUS classifier OllamaChatModel — migrate to Koog (CB-DOCTRINE-2)
 public enum class TargetDocument(
     public val path: String,
     public val label: String,

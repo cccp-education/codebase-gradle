@@ -7,6 +7,7 @@ import dev.langchain4j.model.ollama.OllamaChatModel
 import org.slf4j.LoggerFactory
 import java.time.Duration
 
+// LANGCHAIN4J-COMPLEMENT: legacy opinion classifier OllamaChatModel — migrate to Koog (CB-DOCTRINE-2)
 public enum class ContentClassification {
     VISION,
     OPINION,

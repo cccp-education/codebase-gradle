@@ -6,6 +6,7 @@ import dev.langchain4j.service.SystemMessage
 import dev.langchain4j.service.UserMessage
 import java.time.Duration
 
+// LANGCHAIN4J-COMPLEMENT: legacy expert AiServices bridge — re-evaluate against Koog (CB-DOCTRINE-2)
 public interface ExpertAgent {
     @SystemMessage(
         """

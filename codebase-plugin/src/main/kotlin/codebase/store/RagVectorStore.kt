@@ -17,6 +17,8 @@ import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 import reactor.core.publisher.Flux
 
+// LANGCHAIN4J-COMPLEMENT: in-JVM ONNX MiniLM embeddings (Koog has no in-JVM ONNX, D2; store R2DBC justified GBL-034)
+
 /**
  * Public contract for semantic search over the codex document corpus.
  *

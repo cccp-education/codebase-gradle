@@ -4,6 +4,32 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 321 — 2026-12-30)
+
+**CB-DOCTRINE-1 ✅ + CB-DOCTRINE-4 ✅ — audit figé LangChain4j + garde d'architecture**
+
+* **CB-DOCTRINE-1** : audit figé `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`
+  (grep `dev.langchain4j` dans `src/main/kotlin` = **12 fichiers** : **5 adapters**
+  liste blanche D4 + **7 compléments/legacy**). Marqueur
+  `// LANGCHAIN4J-COMPLEMENT: <raison>` ajouté sur les 12 fichiers (aucune
+  logique modifiée). Nettoyage toml prouvé par zéro référence : suppression de
+  `langchain4j-pgvector` et du bundle inutilisé `langchain4j-rag`
+  (`langchain4j`, `langchain4j-minilm`, `langchain4j-ollama`, `googleAiGemini`
+  conservés car utilisés par `build.gradle.kts`).
+* **CB-DOCTRINE-4** : garde JUnit `codebase.arch.LangChain4jBoundaryTest`
+  (pur scan de fichiers, walk-up racine repo) + baseline gelée
+  `src/test/resources/arch/langchain4j-baseline.txt` — 4 tests : aucun nouveau
+  fichier `dev.langchain4j` hors baseline, aucune entrée baseline périmée,
+  marqueur obligatoire hors adapters, aucun import `dev.langchain4j.store` /
+  `PgVectorEmbeddingStore`. Anti-vacuité ; pas de BDD (garde d'architecture,
+  pattern `CodebaseCucumberShardCoverageTest`).
+* **Gouvernance** : cadrage `CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` (2/4 US ✅),
+  BACKLOG `.agents` (`2/4 US`), INDEX, PROMPT_REPRISE `.agents` + racine,
+  SESSIONS_HISTORY, archive 2026-12, TEST_COVERAGE, rapport
+  `.agents/sessions/321-cb-doctrine-1-4-audit-guard.adoc`.
+* **Zéro bump, zéro publication, zéro tag** ; aucun changement de comportement ;
+  ABI inchangée ; tests à valider en CI (Local = Build).
+
 == Synthèse Backlog (Session 320 — 2026-12-30)
 
 **Doctrine LLM — Koog primaire, LangChain4j complément (CADRAGE, documentation seule)**

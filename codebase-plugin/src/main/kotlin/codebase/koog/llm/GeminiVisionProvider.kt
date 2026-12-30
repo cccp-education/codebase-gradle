@@ -14,6 +14,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Base64
 
+// LANGCHAIN4J-COMPLEMENT: adapter — Gemini vision provider bridge (D4, migration CB-DOCTRINE-2)
 public open class GeminiVisionProvider(
     private val config: GeminiConfig = GeminiConfig(),
     private val keyPool: GeminiKeyPool? = null,

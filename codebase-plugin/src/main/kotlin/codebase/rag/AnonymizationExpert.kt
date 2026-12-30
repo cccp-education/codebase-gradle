@@ -6,6 +6,7 @@ import dev.langchain4j.service.SystemMessage
 import dev.langchain4j.service.UserMessage
 import java.time.Duration
 
+// LANGCHAIN4J-COMPLEMENT: legacy anonymization AiServices/OllamaChatModel — migrate to Koog (CB-DOCTRINE-2)
 public data class ExpertConfig(
     val baseUrl: String = "http://localhost:11437",
     val modelName: String = "gpt-oss:120b-cloud",

@@ -1,6 +1,33 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 321 — CB-DOCTRINE-1/4 (audit + garde archi)
+
+**Test ajouté (exécuté en CI uniquement, Local = Build)** :
+* `codebase.arch.LangChain4jBoundaryTest` (JUnit5, 4 tests, pur scan de fichiers
+  + walk-up racine repo via `.github/workflows/test.yml`) + baseline gelée
+  `src/test/resources/arch/langchain4j-baseline.txt` (12 entrées triées,
+  commentaires `#` par catégorie, relative à `src/main/kotlin`) :
+  1. tout fichier main référençant `dev.langchain4j` (import ou occurrence
+     `dev.langchain4j.`) est dans la baseline — échec explicite « new
+     LangChain4j usage is forbidden: Koog is primary — see
+     CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc » ; anti-vacuité (≥ 1 fichier trouvé) ;
+  2. aucune entrée baseline périmée (fichier absent ou sans référence) ;
+  3. marqueur `LANGCHAIN4J-COMPLEMENT:` obligatoire pour tout fichier hors
+     liste blanche d'adapters (5 adapters exemptés : `LlmProviderChatModelAdapter`,
+     `OllamaLlmProvider`, `GeminiLlmProvider`, `GeminiVisionProvider`,
+     `EmbeddingPipeline`) ;
+  4. aucun fichier main n'importe `dev.langchain4j.store` /
+     `PgVectorEmbeddingStore` (pgvector LC4j abandonné, GBL-034 R2DBC-only).
+* **Pas de BDD** pour cette garde : test architectural JUnit pur sur les sources
+  du dépôt (pattern `CodebaseCucumberShardCoverageTest` /
+  `CodebaseCiOllamaDecouplingTest`), aucun scénario métier.
+* **CB-DOCTRINE-1** : aucun test ajouté ; audit figé
+  `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc` + marqueurs
+  `// LANGCHAIN4J-COMPLEMENT:` sur les 12 fichiers main + retrait toml
+  `langchain4j-pgvector`/bundle `langchain4j-rag` (zéro référence). ABI
+  inchangée ; aucun bump/publication/tag ; tests à valider en CI.
+
 == Session 320 — doctrine LLM (cadrage, aucun test modifié)
 
 **Aucun test ajouté, modifié ou supprimé** — session documentation seule

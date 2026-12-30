@@ -10,6 +10,8 @@ import dev.langchain4j.model.chat.request.ChatRequest
 import dev.langchain4j.model.chat.response.ChatResponse
 import kotlinx.coroutines.runBlocking
 
+// LANGCHAIN4J-COMPLEMENT: adapter — LlmProvider to LangChain4j ChatModel bridge (D4)
+
 /**
  * Adapter bridging codebase's N1 [LlmProvider] (koog abstraction, suspend)
  * to langchain4j's [ChatModel] (cross-borough N2 consumption contract).

@@ -10,6 +10,7 @@ import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2Embedding
 import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 
+// LANGCHAIN4J-COMPLEMENT: adapter — in-JVM ONNX MiniLM embeddings (Koog has no in-JVM ONNX, D2)
 public class EmbeddingPipeline(
     private val vectorStore: CodeIndexStore,
 ) {

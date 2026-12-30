@@ -11,6 +11,8 @@ import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
+// LANGCHAIN4J-COMPLEMENT: adapter — Ollama chat provider bridge (D4, migration CB-DOCTRINE-2)
+
 /**
  * Provider Ollama via pool d'instances avec rotation automatique.
  *

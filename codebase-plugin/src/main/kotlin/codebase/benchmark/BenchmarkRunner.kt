@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory
 import java.io.File
 import java.time.Duration
 
+// LANGCHAIN4J-COMPLEMENT: legacy benchmark AiServices/OllamaChatModel — migrate to Koog (CB-DOCTRINE-2)
 public data class CircleClassification(
     val predictedCircle: Int = -1,
     val confidenceScore: Double = 0.0,

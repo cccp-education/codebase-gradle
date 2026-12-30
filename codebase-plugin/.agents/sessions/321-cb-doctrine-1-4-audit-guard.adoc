@@ -1,0 +1,121 @@
+= Session 321 — CB-DOCTRINE-1 + CB-DOCTRINE-4 : audit figé LangChain4j + garde d'architecture
+:date: 2026-12-30
+:session: 321
+:borough: Queens — codebase-gradle (N1)
+:statut: ✅ TERMINÉE (2/4 US, aucun changement de comportement)
+
+== Mission
+
+Implémenter **CB-DOCTRINE-1** (audit figé de l'usage LangChain4j + marqueurs
+`LANGCHAIN4J-COMPLEMENT` + nettoyage toml) et **CB-DOCTRINE-4** (garde
+d'architecture Koog primaire / LangChain4j complément) dans `codebase-plugin`,
+puis clôturer la session 321. Décision pilote fondatrice : S-320
+`.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` (règles D1→D6).
+
+== Fait
+
+=== CB-DOCTRINE-1 ✅ — audit figé + marqueurs
+
+* **Audit** `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc` (French AsciiDoc) créé
+  depuis `grep -rn "dev\.langchain4j" codebase-plugin/src/main/kotlin` :
+  **12 fichiers** (45 lignes) —
+  - **5 adapters** (liste blanche D4) : `LlmProviderChatModelAdapter.kt`
+    (bridge `ChatModel`), `OllamaLlmProvider.kt` (`OllamaChatModel`),
+    `GeminiLlmProvider.kt` / `GeminiVisionProvider.kt`
+    (`GoogleAiGeminiChatModel`, messages/vision), `EmbeddingPipeline.kt`
+    (embeddings ONNX in-JVM `AllMiniLmL6V2`, complément documenté D2) ;
+  - **7 compléments / legacy** : `ExpertAgent.kt` (`AiServices`),
+    `AnonymizationExpert.kt` (`AiServices`), `BenchmarkRunner.kt`
+    (`AiServices`/Ollama), `PertinenceBenchmark.kt`, `StimulusCascade.kt`,
+    `VisionOpinionClassifier.kt` (`OllamaChatModel`/`ChatRequest`),
+    `RagVectorStore.kt` (embeddings ONNX in-JVM dans le store R2DBC).
+* **Marqueurs** : `// LANGCHAIN4J-COMPLEMENT: <raison>` ajouté en tête des 12
+  fichiers (après imports ; ligne vide avant KDoc quand présent). Les 5 adapters
+  portent un marqueur informatif `adapter` ; zéro logique modifiée.
+* **Nettoyage toml** (`gradle/libs.versions.toml`) : `langchain4j-pgvector` et
+  le bundle `langchain4j-rag` étaient sans aucune référence (`src/main`,
+  `src/test`, `src/functionalTest`, `build.gradle.kts`) et déjà hors
+  POM/lockfile depuis GBL-034 S-297 → retirés. `langchain4j`,
+  `langchain4j-minilm`, `langchain4j-ollama`, `googleAiGemini` conservés
+  (utilisés dans `build.gradle.kts`). Aucune dépendance ajoutée, aucun impact
+  POM/ABI.
+
+=== CB-DOCTRINE-4 ✅ — garde d'architecture
+
+* `src/test/kotlin/codebase/arch/LangChain4jBoundaryTest.kt` (JUnit5, pur scan
+  de fichiers, walk-up racine repo via `.github/workflows/test.yml`) +
+  baseline `src/test/resources/arch/langchain4j-baseline.txt` (12 entrées
+  triées, relatives à `src/main/kotlin`, commentaires `#` par catégorie).
+* **4 tests** :
+  1. tout fichier main référençant `dev.langchain4j` est dans la baseline —
+     échec explicite « new LangChain4j usage is forbidden: Koog is primary —
+     see CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc » ; anti-vacuité (≥ 1 fichier) ;
+  2. aucune entrée baseline périmée (fichier absent ou sans référence) ;
+  3. marqueur `LANGCHAIN4J-COMPLEMENT:` obligatoire hors liste blanche adapters
+     (5 adapters exemptés) ;
+  4. aucun fichier main n'importe `dev.langchain4j.store` /
+     `PgVectorEmbeddingStore` (pgvector LC4j abandonné, GBL-034 R2DBC-only).
+* **Pas de BDD** : garde architecturale JUnit pure sur les sources du dépôt,
+  aucun scénario métier (pattern `CodebaseCucumberShardCoverageTest` /
+  `CodebaseCiOllamaDecouplingTest`).
+
+=== Gouvernance
+
+* `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` : CB-DOCTRINE-1 et
+  CB-DOCTRINE-4 `✅ TERMINÉ (S-321)` ; CB-DOCTRINE-2/3 restent 🟡 ; inventaire
+  `langchain4j-pgvector` marqué `✅ Retiré du toml`.
+* `.agents/BACKLOG.adoc` : en-tête `🟡 EN COURS (2/4 US)`, lignes US-1/US-4 ✅,
+  statut global mis à jour.
+* `BACKLOG.adoc` (racine) : `== Synthèse Backlog (Session 321 — 2026-12-30)`
+  insérée avant Session 320.
+* `.agents/INDEX.adoc` : nouvelle première entrée S-321 ; S-320 devient
+  `_Derniere mise a jour (anterieure)_`.
+* `.agents/PROMPT_REPRISE.adoc` : réécrit 321 → 322 (mission S-322 = CNV-HYG-5
+  pilote CHANGELOG codebase-gradle Keep-a-Changelog 1.1.0 + SemVer + `###
+  Validation`, `CHANGELOG.md` anglais, cf. `CADRAGE_EPIC_CNV_HYGIENE.adoc`,
+  puis CNV-HYG-3 rollout) ; sections technique/règles/références conservées.
+* `PROMPT_REPRISE.adoc` (racine) : pointeur S-321 → S-322.
+* `.agents/SESSIONS_HISTORY.adoc` : entrée S-321 ajoutée.
+* `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc` : section S-321.
+* `.agents/TEST_COVERAGE_ANALYSIS.adoc` : section S-321 insérée avant S-320.
+* Rapport : `.agents/sessions/321-cb-doctrine-1-4-audit-guard.adoc`.
+
+== Gates / vérifications
+
+Local = Build, Tests = CI — **aucun test exécuté en local**.
+
+* `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins
+  --offline -q` → VERT (exit 0).
+* `./gradlew updateKotlinAbi --offline -q` → **non exécuté** : aucune API
+  publique modifiée (commentaires, baseline, test JUnit et toml inutilisé),
+  ABI inchangée.
+* `./gradlew checkKotlinAbi --offline -q` → VERT (exit 0).
+* `./gradlew publishToMavenLocal --offline -q` → VERT (Règle 0, artefacts
+  signés GPG).
+* Aucun bump, aucune publication Central/Portal, aucun tag, aucun commit/push
+  (agent principal). Zéro secret. Aucun fichier hors scope.
+
+== Décisions
+
+* Classement du audit : 5 adapters liste blanche D4 (dont `EmbeddingPipeline`
+  = complément ONNX documenté D2) vs 7 compléments/legacy hors liste blanche
+  (tous marqués, cibles CB-DOCTRINE-2).
+* Marqueur ajouté sur les 12 fichiers (adapters inclus à titre informatif) ;
+  la garde ne l'exige que pour les non-adapters (exemption D4).
+* Suppression toml limitée strictement aux entrées prouvées sans référence
+  (`langchain4j-pgvector`, bundle `langchain4j-rag`) ; les 4 autres artefacts
+  LC4j restent (utilisés).
+* Garde JUnit pure sans BDD ni script Python (écosystème JVM, pattern gardes
+  CI existantes).
+* Baseline exacte de 12 entrées : toute évolution LangChain4j (ajout ou retrait)
+  exige une mise à jour documentée de la baseline et de l'audit.
+
+== Risques / points de vigilance
+
+* Le nouveau test `LangChain4jBoundaryTest` n'a pas été exécuté en local
+  (règle Local = Build) → **preuve CI requise** au prochain run `unit`.
+* Le retrait de `langchain4j-pgvector`/bundle `langchain4j-rag` est prouvé par
+  grep zéro référence ; aucun impact POM/ABI/lock attendu (déjà absent du
+  lockfile et du POM depuis S-297).
+* Toute nouvelle utilisation `dev.langchain4j` hors baseline fera échouer le
+  job CI `unit` — comportement voulu par D1/D4.

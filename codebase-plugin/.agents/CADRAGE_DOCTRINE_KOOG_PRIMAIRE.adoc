@@ -286,11 +286,12 @@ cadrage pointe la source et la date de consultation.
 
 | `langchain4j-pgvector` (déclaré au toml, inutilisé)
 | — (abandonné avec GBL-034 JDBC)
-| **Nettoyage candidat** (retrait du toml si confirmation zéro référence)
-| CB-DOCTRINE-1
+| **✅ Retiré du toml** (S-321, zéro référence confirmée) — `langchain4j-pgvector`
+  + bundle `langchain4j-rag` supprimés
+| CB-DOCTRINE-1 ✅ (S-321)
 |===
 
-=== US proposées (statut 🟡 CADRÉ — aucune US implémentée en S-320)
+=== US (statut — S-321 : CB-DOCTRINE-1 ✅ + CB-DOCTRINE-4 ✅, 2/4 US)
 
 |===
 | US | Description | Pts | Statut
@@ -298,7 +299,7 @@ cadrage pointe la source et la date de consultation.
   `dev.langchain4j.*` (fichier + ligne), vérifier zéro `dev.langchain4j` hors
   adapters autorisés, marqueur `LANGCHAIN4J-COMPLEMENT` sur chaque complément
   (embeddings ONNX, providers, bridge), statut de `langchain4j-pgvector` au toml
-  | 2 | 🟡 CADRÉ
+  | 2 | ✅ TERMINÉ (S-321)
 | CB-DOCTRINE-2 | **Migration providers Koog** : évaluer/migrer Ollama puis
   Gemini vers les prompt executors Koog (Google = ligne `1.3.0-beta` → décision
   pilote + règle module-coordinates) ; conservation du contrat
@@ -310,7 +311,7 @@ cadrage pointe la source et la date de consultation.
 | CB-DOCTRINE-4 | **Garde d'architecture** : test/garde anti-`dev.langchain4j`
   hors liste blanche d'adapters + vérification du marqueur
   `LANGCHAIN4J-COMPLEMENT` ; garde de lignes de version Koog (pas de mélange
-  1.3.0 / 1.3.0-beta non déclaré) | 3 | 🟡 CADRÉ
+  1.3.0 / 1.3.0-beta non déclaré) | 3 | ✅ TERMINÉ (S-321)
 |===
 
 == Non-goals (S-320)

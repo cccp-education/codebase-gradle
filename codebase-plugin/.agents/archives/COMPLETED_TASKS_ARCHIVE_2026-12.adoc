@@ -430,3 +430,34 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * S-321 : (1) corriger la CI rouge du commit `55e83a5` (Unit Tests +
   BDD · ocr-rag, 2 échecs test-only probables) ; (2) puis CB-DOCTRINE-4 garde
   d'architecture ou migration providers Koog sur décision pilote.
+
+[2026-12-30] Session 321 — CB-DOCTRINE-1 ✅ + CB-DOCTRINE-4 ✅ (audit figé LangChain4j + garde d'architecture)
+
+=== Fait
+* Audit figé `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc` (12 fichiers
+  `src/main/kotlin` référençant `dev.langchain4j` : 5 adapters liste blanche D4
+  + 7 compléments/legacy) ; marqueur `// LANGCHAIN4J-COMPLEMENT: <raison>`
+  ajouté sur les 12 fichiers (aucune logique modifiée).
+* Nettoyage toml prouvé par zéro référence : `langchain4j-pgvector` + bundle
+  `langchain4j-rag` retirés ; `langchain4j`, `langchain4j-minilm`,
+  `langchain4j-ollama`, `googleAiGemini` conservés (utilisés build).
+* Garde JUnit `codebase.arch.LangChain4jBoundaryTest` + baseline gelée
+  `src/test/resources/arch/langchain4j-baseline.txt` : 4 tests (freeze, stale,
+  marqueur hors adapters, ban `dev.langchain4j.store`/`PgVectorEmbeddingStore`),
+  pur scan fichier, anti-vacuité, pas de BDD (garde d'architecture).
+* Gouvernance : cadrage (CB-DOCTRINE-1/4 ✅, 2/4 US), BACKLOG `.agents` +
+  racine (synthèse S-321), INDEX, PROMPT_REPRISE `.agents` + racine (S-322 :
+  CNV-HYG-5 CHANGELOG pilote puis CNV-HYG-3 rollout), SESSIONS_HISTORY, archive
+  2026-12, TEST_COVERAGE, rapport
+  `.agents/sessions/321-cb-doctrine-1-4-audit-guard.adoc`.
+* Gates locales (Local = Build, aucun test exécuté) : `compileKotlin
+  compileTestKotlin ktlintCheck validatePlugins --offline -q` VERT,
+  `checkKotlinAbi --offline -q` VERT, `publishToMavenLocal --offline -q` VERT ;
+  `updateKotlinAbi` non requis (ABI inchangée) ; tests à valider en CI.
+* Zéro bump, zéro publication, zéro tag, aucun commit/push ; comportement
+  inchangé ; ABI inchangée.
+
+=== Prochaine session
+* S-322 : CNV-HYG-5 pilote CHANGELOG codebase-gradle (Keep-a-Changelog 1.1.0 +
+  SemVer + section `### Validation`, `CHANGELOG.md` anglais, cf.
+  `CADRAGE_EPIC_CNV_HYGIENE.adoc`), puis CNV-HYG-3 rollout.
