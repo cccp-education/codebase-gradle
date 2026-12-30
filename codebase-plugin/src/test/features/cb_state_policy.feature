@@ -5,7 +5,7 @@ Feature: Memory failure policies — explicit FAIL_FAST and LOG_AND_CONTINUE
     Given a memory policy batch of 3 items where item at index 1 fails
     When the memory policy batch is processed with policy "FAIL_FAST"
     Then the memory policy processing throws "item-1 failed"
-    And the memory policy attempted count is 1
+    And the memory policy attempted count is 2
 
   Scenario: LOG_AND_CONTINUE continues past the failing item and returns an explicit report
     Given a memory policy batch of 3 items where item at index 1 fails
@@ -22,7 +22,7 @@ Feature: Memory failure policies — explicit FAIL_FAST and LOG_AND_CONTINUE
     Given a memory policy batch of 3 items where item at index 1 fails
     When the memory policy batch is processed with the default policy
     Then the memory policy processing throws "item-1 failed"
-    And the memory policy attempted count is 1
+    And the memory policy attempted count is 2
 
   Scenario: An empty batch produces an empty report with no failure
     Given an empty memory policy batch

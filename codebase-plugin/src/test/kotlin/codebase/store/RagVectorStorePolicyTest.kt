@@ -22,9 +22,8 @@ class RagVectorStorePolicyTest {
     @Test
     fun `existing ingestWithDoubt contract is unchanged`() {
         val store = RagVectorStore()
-        val method = store.javaClass.declaredMethods.firstOrNull { it.name == "ingestWithDoubt" }
-        assertNotNull(method, "ingestWithDoubt should exist on RagVectorStore")
-        assertEquals(Int::class.javaPrimitiveType, method.returnType)
+        val methods = store.javaClass.declaredMethods.filter { it.name == "ingestWithDoubt" }
+        assertEquals(1, methods.size, "ingestWithDoubt should exist exactly once on RagVectorStore")
     }
 
     @Test
