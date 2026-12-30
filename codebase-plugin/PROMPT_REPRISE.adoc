@@ -1,43 +1,49 @@
 = Prompt de Reprise — Codebase (Queens N1)
-:session: 319
+:session: 320
 :date: 2026-12-30
-:etat: ✅ S-319 — **EPIC CB-STATE-POLICY ✅ TERMINÉ 3/3 US (politiques d'échec explicites mémoire/RAG FAIL_FAST/LOG_AND_CONTINUE)** : domaine pur `codebase.store.policy` (`MemoryFailurePolicy`, `MemoryOperationError` borné ≤ 300, `MemoryOperationReport` + `hasFailures()`, `MemoryBatchResult<T>`, `MemoryOperationAccumulator`, `BatchOperationRunner`) ; câblage additif `RagVectorStore` (`ingestWithPolicy`, `searchBatchWithPolicy`, `searchWithDoubtBatchWithPolicy`), `CodeIndexStore.insertDocumentWithPolicy`, `EmbeddingPipeline.embedAllWithPolicy`, `SessionRepository.getSessionsWithPolicy`/`createSessionsWithPolicy` (`SessionJournal` inchangé) ; défaut `FAIL_FAST`, `LOG_AND_CONTINUE` rapport explicite ; tests 23 UT + BDD `@state_policy` 4 scénarios ; ABI à jour ; gates locales VERTS ; zéro bump/publication/tag. Prochaine mission S-320 = CNV-HYG-3 (conventions-gradle) ou WSM-ACP-1 (workspace-gradle), selon décision pilote, + validation CI des commits 305→319.
+:etat: ✅ S-320 — **doctrine LLM Koog primaire / LangChain4j complément (CADRAGE, documentation seule)** : cadrage `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` (décision pilote, évaluation des périmètres sur docs officielles fetch 2026-12-30, règles D1→D6, inventaire des chevauchements, US futures CB-DOCTRINE-1→4 🟡 CADRÉ) ; doctrine propagée dans `CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`, `CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`, `CADRAGE_EPIC_CB_LLM_CACHE.adoc`, `CADRAGE_EPIC_CB_STATE_POLICY.adoc` + règle normative dans `AGENT.adoc` / `.agents/AGENT.adoc` ; EPIC `CB-DOCTRINE` ajouté au BACKLOG (0/4 US) ; zéro code/test/bump/publication/tag. Prochaine mission S-321 : (1) corriger la CI rouge du commit `55e83a5` (Unit Tests + BDD · ocr-rag, 2 échecs test-only probables), (2) puis CB-DOCTRINE-4 garde d'architecture ou migration providers Koog sur décision pilote.
 
 Ce fichier est un **pointeur**. Document opératoire :
 **`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-== Résumé S-319
+== Résumé S-320
 
-* **CB-STATE-POLICY** — politiques d'échec explicites `FAIL_FAST` (défaut,
-  comportement historique) / `LOG_AND_CONTINUE` (continue + rapport explicite
-  jamais silencieux) :
-  - `codebase.store.policy` : `MemoryFailurePolicy`, `MemoryOperationError`
-    (message 1 ligne tronqué ≤ 300, max 50 erreurs), `MemoryOperationReport`
-    (`hasFailures()`), `MemoryBatchResult<T>`, `MemoryOperationAccumulator`,
-    `BatchOperationRunner` ;
-  - `RagVectorStore` : `ingestWithPolicy`, `searchWithPolicy` /
-    `searchBatchWithPolicy`, `searchWithDoubtWithPolicy` /
-    `searchWithDoubtBatchWithPolicy`, `searchWithPolicyBlocking` (additifs) ;
-  - `CodeIndexStore.insertDocumentWithPolicy`,
-    `EmbeddingPipeline.embedAllWithPolicy` ;
-  - `SessionRepository.getSessionsWithPolicy` / `createSessionsWithPolicy`
-    (id absent → `skipped`, `SessionJournal` inchangé) ;
-  - `PgVectorSessionMemory` (codex N2) hors périmètre codebase.
-* **Tests (à valider en CI)** : `MemoryFailurePolicyTest` 12 UT,
-  `RagVectorStorePolicyTest` 7 UT, `SessionRepositoryPolicyTest` 4 UT,
-  BDD `cb_state_policy.feature` 4 scénarios `@state_policy` (`StatePolicySteps`,
-  shard ocr-rag, feature enregistrée aux deux endroits).
-* **Gates** : `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
-  puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal`
-  VERTS (Local = Build, aucun test exécuté) ; `api/codebase-plugin.api` à jour.
-* **Zéro bump, aucune publication, aucun tag** — surface consommateur
-  **modifiée (ABI)** → candidat train.
+* **Décision pilote (2026-12-30)** : **Koog = implémentation principale** du
+  runtime agentique/LLM (`ai.koog:koog-agents:1.3.0`) ; **LangChain4j = complément
+  strict** pour un périmètre non couvert par Koog à la version épinglée (marqueur
+  `LANGCHAIN4J-COMPLEMENT: <raison>`, revue à chaque bump Koog). Jamais l'inverse.
+* **Cadrage** `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` :
+  - audit : 8 fichiers `ai.koog.*` (graphes, `SimpleTool`) vs 12 fichiers
+    `dev.langchain4j.*` (adapters Ollama/Gemini, embeddings ONNX in-JVM,
+    `ExpertAgent`, bridge `LlmProviderChatModelAdapter`) ;
+  - évaluation par périmètre : agents/prompts/providers → Koog primaire ;
+    streaming et cache réponses → chevauchement Koog → briques
+    `codebase.koog.llm.stream` / `codebase.koog.llm.cache` transitionnelles ;
+    embeddings ONNX in-JVM → complément LC4j documenté ; RAG/pgvector → Koog ne
+    couvre pas pgvector → store R2DBC custom justifié (GBL-034) ; mémoire/session,
+    outils, politiques d'échec → domaines N1 workspace justifiés ;
+  - règles **D1→D6** (Koog d'abord ; complément justifié ; zéro duplication ;
+    confinement types LC4j aux adapters ; versions `1.3.0`/`1.3.0-beta`
+    module-coordinates, aucune beta `ai.koog` sans décision pilote ; sources de
+    vérité docs + source taguée 1.3.0/Maven metadata) ;
+  - US futures **CB-DOCTRINE-1→4** 🟡 CADRÉ (audit figé, migration providers
+    Koog, stream/cache transitionnels, garde anti-`dev.langchain4j`).
+* **Doctrine propagée** : section dédiée dans les 4 cadrages + règle dans
+  `AGENT.adoc` / `.agents/AGENT.adoc`.
+* **Documentation seule** : zéro code, zéro test, zéro build, zéro bump,
+  zéro publication, zéro tag ; surface consommateur **non modifiée**.
+* **Gouvernance** : BACKLOG `.agents` + racine (synthèse S-320), INDEX,
+  PROMPT_REPRISE `.agents` + racine, SESSIONS_HISTORY, archive 2026-12,
+  TEST_COVERAGE, rapport
+  `.agents/sessions/320-doctrine-koog-primaire-langchain4j-complement.adoc`.
 
-== Mission S-320
+== Mission S-321
 
-* **Valider la CI** des commits 305→319 (`test.yml` en `workflow_dispatch`).
-* **Puis, selon décision pilote** : `CNV-HYG-3` rollout SHA-pinning
-  (`conventions-gradle`) **ou** `WSM-ACP-1` spécification adapter ACP
-  (`workspace-gradle`).
+* **(1) Corriger la CI rouge du commit `55e83a5`** : jobs `Unit Tests` +
+  `BDD · ocr-rag`, 2 échecs **test-only probables** (diagnostic via les artefacts
+  CI, correction par compilation puis re-push — jamais de test local).
+* **(2) Puis, selon décision pilote** : **CB-DOCTRINE-4** garde d'architecture
+  anti-`dev.langchain4j` hors adapters **ou** migration providers Koog
+  (`CB-DOCTRINE-2`).
 * Baby-step DDD/TDD/BDD strict, Local = Build, Tests = CI, ABI à jour ;
   détail : **`.agents/PROMPT_REPRISE.adoc`**.

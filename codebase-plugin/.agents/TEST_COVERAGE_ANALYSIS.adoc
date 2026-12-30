@@ -1,6 +1,21 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 320 — doctrine LLM (cadrage, aucun test modifié)
+
+**Aucun test ajouté, modifié ou supprimé** — session documentation seule
+(doctrine Koog primaire / LangChain4j complément, cf.
+`.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`).
+
+* Aucune modification de `src/main`, `src/test`, `src/functionalTest` ni du
+  build/version catalog ; ABI inchangée.
+* Le statut des tests de la session précédente (CB-STATE-POLICY, S-319) reste
+  celui publié (à valider en CI).
+* Prochaine session S-321 : (1) corriger la CI rouge du commit `55e83a5`
+  (Unit Tests + BDD · ocr-rag, 2 échecs test-only probables) ; (2) CB-DOCTRINE-4
+  garde d'architecture anti-`dev.langchain4j` hors adapters (tests/garde à
+  ajouter à ce moment-là).
+
 == Session 319 — CB-STATE-POLICY
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

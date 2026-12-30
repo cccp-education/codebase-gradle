@@ -45,6 +45,25 @@ Ce projet vit dans `foundry/public/codebase-gradle/` → *cercle 4 (public, Apac
 * *Parallélisation autorisée* — @xp, subagents et sessions concurrentes sont des outils légitimes (décision pilote 2026-09-17 — règle « SÉQUENTIEL PUR » supprimée)
 * *1 fichier a la fois* — modifier, valider, puis passer au suivant
 
+=== Doctrine LLM — Koog primaire, LangChain4j complement
+
+Décision pilote 2026-12-30 — référence complète :
+`.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`.
+
+* **D1** Koog d'abord pour toute nouvelle capacité agentique/LLM
+  (`ai.koog:koog-agents:1.3.0`).
+* **D2** LangChain4j complément strict d'un périmètre non couvert par Koog à la
+  version épinglée : justification écrite + marqueur
+  `LANGCHAIN4J-COMPLEMENT: <raison>`, revue à chaque bump Koog.
+* **D3** Interdiction de dupliquer une capacité Koog (cache/SSE/structured output) ;
+  `codebase.koog.llm.stream` et `codebase.koog.llm.cache` = transitionnels.
+* **D4** Types `dev.langchain4j` confinés aux adapters, jamais dans `contracts.*`,
+  `LlmProvider`, `codebase.store.*`.
+* **D5** `koog-agents` 1.3.0 stable ; satellites `1.3.0-beta` (module-coordinates) ;
+  aucune dépendance beta `ai.koog` sans décision pilote.
+* **D6** Sources de vérité : docs.koog.ai + docs.langchain4j.dev ; en cas de doute,
+  source taguée Koog 1.3.0 + métadonnées Maven.
+
 === Instances Ollama — Ports reserves + Rotation
 
 * *11434 a 11436* — PROTEGES, nejamais modifier, nejamais toucher

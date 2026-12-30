@@ -1,0 +1,322 @@
+= CADRAGE DOCTRINE — Koog primaire, LangChain4j complément
+:date: 2026-12-30
+:session: 320
+:epic: CB-DOCTRINE
+
+== Décision pilote (2026-12-30)
+
+Demande pilote : **Koog est l'implémentation principale** du runtime agentique et
+de la couche LLM de `codebase-plugin` (N1) ; **LangChain4j n'est qu'un complément
+strict**, autorisé uniquement pour les périmètres que Koog ne couvre pas à la
+version épinglée. **Jamais l'inverse** : une capacité fournie par Koog ne doit pas
+être réimplémentée en LangChain4j (ni en code custom) ; une capacité LangChain4j
+existante dont Koog fournit l'équivalent est **transitionnelle** et listée pour
+réévaluation.
+
+Le dépôt `codebase-plugin` est gouverné comme un artefact N1 publié
+(`education.cccp:codebase-plugin`). Toute décision de dépendance LLM affecte le POM
+publié, les locks et la provenance.
+
+=== Sources de vérité (fetch 2026-12-30)
+
+* **Koog** — `https://docs.koog.ai` (Overview, LLM providers, Streaming API,
+  LLM response caching, Embeddings, RAG, Agents, Features, A2A, ACP) ;
+  dépôt `https://github.com/JetBrains/koog` (Apache-2.0).
+* **LangChain4j** — `https://docs.langchain4j.dev` + README du dépôt
+  `https://github.com/langchain4j/langchain4j` (Apache-2.0, Java 17+).
+* **Règle d'arbitrage** : en cas de divergence entre la documentation en ligne
+  et le code, la **source taguée Koog `1.3.0`** et les **métadonnées Maven**
+  (`ai.koog:koog-agents:1.3.0` + satellites `1.3.0-beta`) font foi. La doc
+  `docs.koog.ai` peut être en avance ou en retard sur la ligne épinglée.
+
+== Audit codebase-plugin (2026-12-30, S-319)
+
+* **Version catalog** (`codebase-plugin/gradle/libs.versions.toml`) :
+  `koog = "1.3.0"` (`ai.koog:koog-agents`) ; LangChain4j `1.16.3`
+  (`langchain4j`, `langchain4j-ollama`, `langchain4j-google-ai-gemini`) et
+  modules `1.16.3-beta26` (`langchain4j-embeddings-all-minilm-l6-v2`,
+  `langchain4j-pgvector` déclaré mais inutilisé depuis GBL-034 R2DBC-only).
+* **Koog primaire aujourd'hui pour l'orchestration** : 8 fichiers
+  `src/main/kotlin` importent `ai.koog.*` — graphe DSL (`strategy`, `node`,
+  `AIAgentGraphStrategy`, `asMermaidDiagram`) dans `VibecodingGraph`,
+  `KoogAugmentedContextGraph`, `MultiChannelContextGraph`,
+  `KoogPlanningOrchestrator`, `codebase.koog.pipeline.PipelineGraph`,
+  `codebase.finetuning.FineTuningGraph` ; outils `SimpleTool`/`typeToken`
+  dans `ExecShellTool`/`ExecGradleTool` ; sérialisation `typeToken`.
+* **LangChain4j complément aujourd'hui (adapters seulement)** : 12 fichiers
+  `src/main/kotlin` importent `dev.langchain4j.*` — `OllamaChatModel`
+  (`codebase.koog.llm.pool.OllamaLlmProvider`), `GoogleAiGeminiChatModel`
+  (`GeminiLlmProvider`, vision `GeminiVisionProvider`), embeddings ONNX in-JVM
+  `AllMiniLmL6V2EmbeddingModel` (`codebase.rag.EmbeddingPipeline`), `AiServices`
+  (`codebase.koog.expert.ExpertAgent`), messages `UserMessage`/`SystemMessage`/
+  `ChatRequest`/`ChatResponse`, bridge `LlmProviderChatModelAdapter`
+  (`LlmProvider` ↔ LangChain4j `ChatModel`). Autres fichiers : `RagVectorStore`
+  (types de chat/embeddings), `BenchmarkRunner`, `VisionOpinionClassifier`,
+  `StimulusCascade`, `AnonymizationExpert`, `PertinenceBenchmark`.
+* **Chevauchements récents (CB-AK/CB-CACHE)** : CB-AK-5/AKW-4 décodage SSE
+  custom + `ModelStream` + `StreamRequestFactory`/`HttpSseTransport`
+  (chevauche Koog Streaming API + prompt executors) ; CB-LLM-CACHE
+  `CachingLlmProvider`/`InMemoryLlmResponseCache` (chevauche Koog
+  `CachedPromptExecutor`/`FilePromptCache`) ; CB-AK-4 `SessionJournal`/
+  `CompactionPlanner` (chevauche agent persistence / history compression Koog).
+  `ToolGrant`/`Authorizer`, reçus, lots (AK-2/3/6) = gouvernance/permissions/
+  reçus au-delà du `ToolRegistry` Koog → domaine N1 justifié.
+
+== Évaluation des périmètres
+
+|===
+| Capacité | Koog (statut + détails) | LangChain4j | Usage codebase actuel | Verdict
+
+| Agents / stratégies / planners
+| **Stable** : `AIAgent(...)` + `singleRunStrategy`, graphes de stratégie
+  custom (`strategy`/`node`/`AIAgentGraphStrategy`), agents fonctionnels,
+  planners **beta** (LLM-based, GOAP) ; sous-graphes, nœuds parallèles.
+| AI Services, workflows, supervisor, human-in-the-loop, suspend/resume, A2A.
+| Graphes Koog déjà en place (`VibecodingGraph`, `KoogAugmentedContextGraph`,
+  `MultiChannelContextGraph`, `PipelineGraph`, `FineTuningGraph`). AI Services
+  seulement pour `ExpertAgent` (dispatcher d'experts).
+| **Koog primaire**. LC4j Agents non utilisés pour l'orchestration ;
+  `ExpertAgent` reste un cas isolé LC4j (adapter d'expert), candidat
+  réévaluation seulement si Koog le couvre sans perte.
+
+| Prompts / clients LLM / providers
+| **Stable** : création de prompts (multimodal, cache control), clients LLM,
+  clients HTTP, prompt executors multi-provider + fallback, gestion d'échec.
+  Providers : OpenAI (+Azure), Anthropic, Google (**beta**), DeepSeek (**beta**),
+  OpenRouter, Amazon Bedrock, Mistral (**beta**), Alibaba DashScope (**beta**),
+  Ollama (local).
+| 20+ providers (OpenAI, Anthropic, Gemini, Bedrock, Azure, Mistral, Ollama,
+  communautaires), une API unifiée.
+| LC4j utilisé pour Ollama (`OllamaLlmProvider`) et Gemini
+  (`GeminiLlmProvider`, `GeminiVisionProvider`) via des adapters
+  (`LlmProvider` ← bridge). Contrat public `LlmProvider.call(prompt): String`.
+| **Koog primaire** à terme : Ollama est couvert par Koog (stable), Gemini par
+  le client Google **beta** (`1.3.0-beta`). Les adapters LC4j actuels sont
+  **candidats migration** vers les prompt executors Koog — la cible Gemini
+  exige une **décision pilote** (module beta) et la règle module-coordinates.
+
+| Streaming
+| **Stable** : Streaming API `Flow<StreamFrame>` (`TextDelta`,
+  `ReasoningDelta`, `ToolCallDelta`, `Complete`, `End`).
+| Streaming + non-blocking (selon provider).
+| `codebase.koog.llm.stream` : `ModelStream`, `SseDecoder`,
+  `OpenAiResponsesStreamDecoder`, `AnthropicMessagesStreamDecoder`,
+  `StreamRequestFactory`, `HttpSseTransport`, `LlmStreamResolver` (CB-AK-5/AKW-4).
+| **Chevauchement total → transitionnel/gelé**. Aucune nouvelle feature
+  streaming custom ; toute nouvelle capacité streaming passe par Koog
+  Streaming API. Les briques existantes restent couvertes par tests et ABI
+  jusqu'à décision de transition (retrait ou wrapper Koog).
+
+| Cache de réponses LLM
+| **Stable** : `CachedPromptExecutor` + `FilePromptCache`. Limites documentées :
+  le streaming retourne un seul chunk ; `moderate()` contourne le cache ;
+  `executeMultipleChoices()` non mis en cache.
+| Pas de cache de réponses générique intégré au cœur (cache spécifique par
+  provider).
+| `codebase.koog.llm.cache` : `LlmResponseCache`, `InMemoryLlmResponseCache`,
+  `CachingLlmProvider` (CB-LLM-CACHE, opt-in off par défaut).
+| **Chevauchement → transitionnel**. Conserver `CachingLlmProvider` pour le
+  chemin **LangChain4j legacy** (wrapper `LlmProvider.call`) ; préférer
+  `CachedPromptExecutor` sur tout nouveau chemin Koog. Pas de nouveau cache
+  custom.
+
+| Embeddings
+| **Beta** : `embeddings-base` + `embeddings-llm` (Ollama : NOMIC_EMBED_TEXT,
+  ALL_MINILM, MULTILINGUAL_E5, BGE_LARGE, MXBAI_EMBED_LARGE ; OpenAI ; AWS
+  Bedrock). L'embedding local est **hébergé par Ollama**, pas d'ONNX in-JVM.
+| Embedding models dont **ONNX in-JVM** (`langchain4j-embeddings-all-minilm-l6-v2`).
+| LC4j `AllMiniLmL6V2EmbeddingModel` dans `EmbeddingPipeline` (ONNX in-JVM,
+  aucun serveur Ollama requis).
+| **LC4j complément documenté** pour l'embedding ONNX in-JVM actuel (aucun
+  serveur Ollama requis, hors couverture Koog). Alternative : migrer vers les
+  embeddings Ollama de Koog (beta) — à évaluer, coût + dépendance serveur
+  Ollama.
+
+| RAG / vector stores
+| **Beta** : `rag-base` (abstractions) + `rag-vector` (`EmbeddingStorage`,
+  `DocumentEmbedder`, backends in-memory/fichier). Limites explicites :
+  recherche par similarité seulement, **pas de chunking intégré**, métadonnées
+  limitées, **aucune intégration vector DB de production** (pas de Pinecone,
+  Weaviate, pgvector, Milvus).
+| RAG complet (loaders, parsers, splitters, embedders, embedding stores,
+  re-ranking) et **40+ vector stores** dont PostgreSQL pgvector.
+| `RagVectorStore`/`CodeIndexStore` custom sur **R2DBC** + pgvector (GBL-034,
+  zéro JDBC) ; pgvector LangChain4j abandonné avec JDBC.
+| **Koog ne couvre pas pgvector**. Le store R2DBC custom reste **justifié**
+  (GBL-034). Option future : implémenter les abstractions `rag-base`
+  (`SearchStorage`/`EmbeddingStorage`) côté N1 pour exposer pgvector comme un
+  backend Koog. Les 40+ stores LC4j ne sont pas utilisés et ne le seront pas
+  (pgvector LC4j abandonné).
+
+| Mémoire / persistance / compression
+| **Stable** : chat memory, agent persistence/checkpoints, history
+  compression ; **beta** : long-term memory.
+| Chat memory, guardrails, persistence.
+| `codebase.koog.session.runtime` : `SessionJournal`, `CompactionPlanner`
+  (CB-AK-4), reçus de session, pont opencode/workspace.
+| **N1 workspace conservé** (pont opencode, invariant journal-avant-visibilité,
+  reçus) ; s'aligner conceptuellement sur Koog et **évaluer les features Koog**
+  (persistence, compression, long-term memory beta) pour la boucle locale.
+  Pas de dépendance beta sans décision pilote.
+
+| Outils
+| **Stable** : built-in, `@Tool`/ToolSet, `Tool<TArgs, TResult>`/`SimpleTool`,
+  schéma custom (`ToolDescriptorSchemer`), ToolRegistry DSL.
+| Tools + MCP.
+| `contracts.vibecoding` : `ToolSchema`/`ToolSchemaValidator`, `ToolEffect`,
+  `ToolSpec`/`ToolCall`/`ToolOutcome`, `ToolRegistry`, `ToolGrant`/`ToolAuthorizer`,
+  reçus idempotents, lots (`ToolBatchExecutor`) ; `ExecShellTool`/`ExecGradleTool`
+  en `SimpleTool` Koog.
+| **Koog primaire pour l'exécution d'outils** (`SimpleTool` conservé) ; la
+  couche `contracts.vibecoding` (schéma typé, effets READ/WRITE/PROCESS,
+  grants, reçus, lots, gouvernance) est un **domaine N1 propre au workspace
+  au-dessus** → justifié, non remplaçable par Koog ToolRegistry seul.
+
+| Structured output / MCP / A2A / ACP / OTel / testing
+| **Stable** : structured output, OTel (Datadog/Langfuse/Weave), testing
+  déterministe, custom features ; **beta** : MCP, A2A (server+client),
+  ACP, Ktor plugin, Spring Boot.
+| Structured outputs, MCP, A2A, observabilité (listeners/Micrometer), testing
+  (mock models, model-as-judge).
+| Peu utilisé aujourd'hui (gates déterministes locales).
+| **Koog primaire** ; modules **beta** signalés (décision pilote requise pour
+  toute dépendance beta). Équivalents LC4j non retenus pour l'orchestration.
+
+| Modération / guardrails / qualité
+| Content moderation (selon providers) ; custom features.
+| Guardrails (dont tool guardrails).
+| `codebase.quality` : gates ONNX déterministes offline (ex. classification
+  d'opinion, anonymisation).
+| **Garder les gates ONNX déterministes** (offline, reproductibles) ; Koog
+  content moderation pour la modération provider quand un provider la supporte.
+|===
+
+== Règles normatives (D1 → D6)
+
+**D1 — Koog d'abord.** Toute nouvelle capacité agentique ou LLM (agents,
+stratégies, prompts, clients, streaming, cache, mémoire, tools, structured
+output, MCP/A2A/ACP, observabilité) est implémentée avec **Koog** à la version
+épinglée (`ai.koog:koog-agents:1.3.0`). Une capacité LangChain4j n'est
+envisagée qu'après constat écrit que Koog ne la couvre pas.
+
+**D2 — LangChain4j en complément strict.** LangChain4j est autorisé uniquement
+pour un périmètre **non couvert par Koog à la version épinglée**, avec une
+**justification écrite** (cadrage ou KDoc) portant le marqueur
+`LANGCHAIN4J-COMPLEMENT: <raison>` et une **revue à chaque bump Koog**
+(vérifier si Koog couvre désormais le périmètre). Exemples admis aujourd'hui :
+embeddings ONNX in-JVM (`langchain4j-embeddings-all-minilm-l6-v2`) ; adapters de
+providers en attendant la migration Koog ; chemin legacy `LlmProvider` ↔
+`ChatModel`.
+
+**D3 — Interdiction de dupliquer Koog.** Pas de nouveau cache de réponses
+custom, de nouveau décodeur SSE/transport streaming, de nouveau structured
+output ou de nouvelle boucle d'outils custom si Koog le fournit. Les
+implémentations existantes CB-AK-5/AKW-4 (`codebase.koog.llm.stream`) et
+CB-LLM-CACHE (`codebase.koog.llm.cache`) sont **transitionnelles** : couvertes
+par tests et ABI, listées pour réévaluation/migration ou retrait.
+
+**D4 — Confinement des types LangChain4j.** Les types LangChain4j (`ChatModel`,
+`UserMessage`, `AiServices`, `EmbeddingModel`, etc.) restent **confinés aux
+adapters** (`codebase.koog.llm.adapter`, `Gemini*`, `OllamaLlmProvider`,
+`EmbeddingPipeline`, `ExpertAgent`, `RagVectorStore`/benchmarks existants) ;
+**jamais** dans les contrats ou domaines purs (`contracts.*`,
+`codebase.koog.llm.LlmProvider`, `codebase.store.*`, `codebase.koog.llm.cache`,
+`codebase.koog.llm.stream`, `codebase.koog.session.runtime`). Une garde
+d'architecture mesurera cette frontière (CB-DOCTRINE-4).
+
+**D5 — Lignes de version.** `koog-agents` = **1.3.0** (umbrella) ; les modules
+satellites (additions, MCP, CLI agents, skills, Google client, simple executors,
+long-term memory, ext, planner, Ktor) existent seulement sur la ligne
+**`1.3.0-beta`** (règle **module-coordinates** : ne jamais mélanger 0.x/1.x ni
+mélanger une version stable et une ligne beta incohérente ; vérifier la source
+taguée + Maven metadata). **Aucune dépendance beta `ai.koog` ajoutée sans
+décision pilote** (le POM publié est une donnée de provenance). LangChain4j :
+`1.16.3` stable + modules `1.16.3-beta26`, mêmes règles de cohérence.
+
+**D6 — Sources de vérité.** Documentation : `https://docs.koog.ai` et
+`https://docs.langchain4j.dev` (+ README dépôts `JetBrains/koog` et
+`langchain4j/langchain4j`). En cas de doute ou de divergence docs/code : la
+**source taguée Koog 1.3.0** et les **métadonnées Maven** (repo Maven Central /
+catalogue workspace `0.0.268`) font foi. Toute citation de capacité dans un
+cadrage pointe la source et la date de consultation.
+
+== Inventaire des chevauchements & suites
+
+|===
+| Brique / périmètre | Nature du chevauchement Koog | Statut proposé | US future
+
+| `codebase.koog.llm.stream` (CB-AK-5 / AKW-4 : `SseDecoder`,
+  `ModelStream`, `StreamRequestFactory`, `HttpSseTransport`, `LlmStreamResolver`)
+| Koog Streaming API (`Flow<StreamFrame>`) + prompt executors
+| **Transitionnel / gelé** — plus de nouvelle feature custom ; conservation ABI/tests
+| CB-DOCTRINE-3
+
+| `codebase.koog.llm.cache` (CB-LLM-CACHE : `CachingLlmProvider`,
+  `InMemoryLlmResponseCache`)
+| Koog `CachedPromptExecutor` + `FilePromptCache` (limites : streaming 1 chunk,
+  `moderate()` hors cache, `executeMultipleChoices()` non caché)
+| **Transitionnel** — conserver pour le chemin LC4j legacy ; préférer
+  `CachedPromptExecutor` sur le chemin Koog
+| CB-DOCTRINE-3
+
+| Providers LC4j (`OllamaLlmProvider`, `GeminiLlmProvider`,
+  `GeminiVisionProvider`, bridge `LlmProviderChatModelAdapter`)
+| Koog prompt executors : Ollama stable, Google beta `1.3.0-beta`
+| **Candidat migration** vers Koog (Google = décision pilote, module beta)
+| CB-DOCTRINE-2
+
+| Embeddings LC4j (`EmbeddingPipeline` ONNX in-JVM `AllMiniLmL6V2`)
+| Koog embeddings (Ollama/OpenAI/Bedrock ; ALL_MINILM via Ollama hébergé)
+| **Complément documenté** `LANGCHAIN4J-COMPLEMENT` (ONNX in-JVM sans serveur) ;
+  alternative Ollama à évaluer
+| CB-DOCTRINE-1 (figeage) / évaluation
+
+| `SessionJournal`/`CompactionPlanner` (CB-AK-4), `ToolGrant`/`Authorizer`,
+  reçus AK-3, lots AK-2, `CB-STATE-POLICY`
+| Koog : persistence/compression/long-term memory (beta) ; ToolRegistry seul
+| **N1 workspace justifié** (pont opencode, gouvernance, reçus, politiques
+  d'échec) ; alignement conceptuel + évaluation des features Koog pour le loop
+| CB-DOCTRINE-1 (audit figé)
+
+| `rag-base` / `rag-vector` (Koog beta)
+| pgvector absent de Koog (in-memory/file seulement, pas de chunking)
+| **Non couvert** — `RagVectorStore`/`CodeIndexStore` R2DBC custom reste justifié
+  (GBL-034) ; option future : implémenter `SearchStorage`/`EmbeddingStorage`
+| hors US immédiate (évaluation)
+
+| `langchain4j-pgvector` (déclaré au toml, inutilisé)
+| — (abandonné avec GBL-034 JDBC)
+| **Nettoyage candidat** (retrait du toml si confirmation zéro référence)
+| CB-DOCTRINE-1
+|===
+
+=== US proposées (statut 🟡 CADRÉ — aucune US implémentée en S-320)
+
+|===
+| US | Description | Pts | Statut
+| CB-DOCTRINE-1 | **Audit figé** : geler l'inventaire des imports `ai.koog.*` /
+  `dev.langchain4j.*` (fichier + ligne), vérifier zéro `dev.langchain4j` hors
+  adapters autorisés, marqueur `LANGCHAIN4J-COMPLEMENT` sur chaque complément
+  (embeddings ONNX, providers, bridge), statut de `langchain4j-pgvector` au toml
+  | 2 | 🟡 CADRÉ
+| CB-DOCTRINE-2 | **Migration providers Koog** : évaluer/migrer Ollama puis
+  Gemini vers les prompt executors Koog (Google = ligne `1.3.0-beta` → décision
+  pilote + règle module-coordinates) ; conservation du contrat
+  `LlmProvider.call(prompt): String` et du bridge N2 | 5 | 🟡 CADRÉ
+| CB-DOCTRINE-3 | **Stream / cache transitionnels** : réévaluation de
+  `codebase.koog.llm.stream` et `codebase.koog.llm.cache` vs Koog Streaming API
+  et `CachedPromptExecutor`/`FilePromptCache` ; décision par brique (wrapper
+  Koog, retrait ou maintien legacy documenté) | 5 | 🟡 CADRÉ
+| CB-DOCTRINE-4 | **Garde d'architecture** : test/garde anti-`dev.langchain4j`
+  hors liste blanche d'adapters + vérification du marqueur
+  `LANGCHAIN4J-COMPLEMENT` ; garde de lignes de version Koog (pas de mélange
+  1.3.0 / 1.3.0-beta non déclaré) | 3 | 🟡 CADRÉ
+|===
+
+== Non-goals (S-320)
+
+* Aucune modification de code, test, build, version, publication ou tag.
+* Aucune dépendance ajoutée/retirée dans `gradle/libs.versions.toml`.
+* Ne pas retirer les briques transitionnelles dans cette session.
+* Ne pas copier de texte des documentations ou dépôts sources (résumé seulement ;
+  Koog et LangChain4j sont Apache-2.0, la traçabilité suffit).

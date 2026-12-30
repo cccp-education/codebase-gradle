@@ -71,3 +71,22 @@ en S-316.
 * Sémantique précise de `skipped` (chunks vides ? documents sans chunk ?) à figer en US-1.
 * Retrieval unitaire `LOG_AND_CONTINUE` : retour vide + outcome en échec, ou exception conservée et politique limitée au batch ? Proposition : retour vide + outcome explicite pour la surcharge politique.
 * Faut-il étendre l'adoption à `PgVectorSessionMemory` (codex N2) dans une session cross-borough dédiée, ou laisser le domaine N1 prêt à consommer ?
+
+== Doctrine LLM — Koog primaire, LangChain4j complément
+
+Décision pilote 2026-12-30 : **Koog est l'implémentation principale** du runtime
+agentique et de la couche LLM (`ai.koog:koog-agents:1.3.0`) ;
+**LangChain4j n'est qu'un complément strict** pour un périmètre non couvert par
+Koog à la version épinglée (marqueur `LANGCHAIN4J-COMPLEMENT: <raison>`).
+Référence complète : `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`.
+
+*Implication pour cet EPIC* : `CB-STATE-POLICY` (politiques d'échec explicites
+`FAIL_FAST`/`LOG_AND_CONTINUE` + rapport borné) reste un **domaine N1 workspace
+justifié** (politique de mémoire propre à codebase, au-delà de la chat memory /
+persistence / long-term memory beta Koog). La règle D5 (aucune dépendance beta
+`ai.koog` sans décision pilote, règle module-coordinates) conforte le non-goal
+`agents-features-longterm-memory` (`1.3.0-beta`) ; une évaluation des features
+Koog de persistence/compression/long-term memory pour la boucle locale est
+proposée en CB-DOCTRINE-1/3, sans changement de périmètre ici. Le domaine
+`codebase.store.policy` reste hors influence LangChain4j (types LC4j confinés aux
+adapters, D4).

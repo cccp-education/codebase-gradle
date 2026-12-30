@@ -1,63 +1,75 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 319 TERMINÉE → 320
-:session: 319
+= Prompt de Reprise — Codebase (Queens N1) — Session 320 TERMINÉE → 321
+:session: 320
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-319 — **EPIC CB-STATE-POLICY ✅ TERMINÉ 3/3 US (politiques d'échec explicites mémoire/RAG FAIL_FAST/LOG_AND_CONTINUE)** : domaine pur `codebase.store.policy` (`MemoryFailurePolicy`, `MemoryOperationError` borné ≤ 300, `MemoryOperationReport` + `hasFailures()`, `MemoryBatchResult<T>`, `MemoryOperationAccumulator`, `BatchOperationRunner`) ; câblage additif `RagVectorStore` (`ingestWithPolicy`, `searchBatchWithPolicy`, `searchWithDoubtBatchWithPolicy`), `CodeIndexStore.insertDocumentWithPolicy`, `EmbeddingPipeline.embedAllWithPolicy`, `SessionRepository.getSessionsWithPolicy`/`createSessionsWithPolicy` (`SessionJournal` inchangé) ; défaut `FAIL_FAST` = comportement historique, `LOG_AND_CONTINUE` continue + rapport explicite + warning agrégé sans contenu ; tests 23 UT + BDD `@state_policy` 4 scénarios (shard ocr-rag) ; ABI à jour ; gates locales VERTS ; zéro bump/publication/tag. Prochaine mission S-320 = CNV-HYG-3 (conventions-gradle) ou WSM-ACP-1 (workspace-gradle) + validation CI commits 305→319.
+:etat: ✅ S-320 — **doctrine LLM Koog primaire / LangChain4j complément (CADRAGE, documentation seule)** : cadrage `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` (décision pilote, évaluation des périmètres sur les docs officielles fetch 2026-12-30, règles D1→D6, inventaire des chevauchements, 4 US futures CB-DOCTRINE-1→4 🟡 CADRÉ) ; doctrine propagée dans `CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`, `CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`, `CADRAGE_EPIC_CB_LLM_CACHE.adoc`, `CADRAGE_EPIC_CB_STATE_POLICY.adoc` + règle normative dans `AGENT.adoc` / `.agents/AGENT.adoc` ; EPIC `CB-DOCTRINE` ajouté au BACKLOG (0/4 US) ; zéro code/test/bump/publication/tag. Prochaine mission S-321 : (1) corriger la CI rouge du commit `55e83a5` (Unit Tests + BDD · ocr-rag, 2 échecs test-only probables), (2) puis CB-DOCTRINE-4 garde d'architecture ou migration providers Koog sur décision pilote.
 
-== Session 319 (CLÔTURÉE) — EPIC CB-STATE-POLICY ✅ TERMINÉ
+== Session 320 (CLÔTURÉE) — Doctrine LLM Koog primaire, LangChain4j complément
 
-* **Domaine pur** `codebase.store.policy` (zéro Gradle API, zéro DB) :
-  - `MemoryFailurePolicy` enum `FAIL_FAST` / `LOG_AND_CONTINUE` ;
-  - `MemoryOperationError(index?, id?, message)` — message 1 ligne tronqué
-    ≤ 300 chars (`of(...)` / `truncate`), jamais de contenu brut/PII ;
-  - `MemoryOperationReport(policy, succeeded, failed, skipped, errors)` +
-    `hasFailures()`, erreurs bornées ≤ 50 (`MAX_ERRORS`) ;
-  - `MemoryBatchResult<T>(items, report)` ;
-  - `MemoryOperationAccumulator` (compteurs + erreurs bornées, `report()` immuable) ;
-  - `BatchOperationRunner.run(items, policy = FAIL_FAST, maxErrors, idOf,
-    onFailure, block)` : FAIL_FAST relance la première erreur, LOG_AND_CONTINUE
-    continue, null = `skipped`, `CancellationException` toujours relancée.
-* **Wiring additif** (signatures existantes inchangées, `FAIL_FAST` défaut) :
-  `RagVectorStore.ingestWithPolicy(chunks, policy, batchLogger)` (doc/chunk,
-  blanc → skipped, warning agrégé sans contenu), `searchWithPolicy` /
-  `searchBatchWithPolicy`, `searchWithDoubtWithPolicy` /
-  `searchWithDoubtBatchWithPolicy`, `searchWithPolicyBlocking` ;
-  `CodeIndexStore.insertDocumentWithPolicy` ; `EmbeddingPipeline.embedAllWithPolicy` ;
-  `SessionRepository.getSessionsWithPolicy` (id absent → skipped) +
-  `createSessionsWithPolicy` — `SessionJournal` inchangé (jamais LOG_AND_CONTINUE).
-  `PgVectorSessionMemory` (codex N2) hors périmètre codebase.
-* **Tests (non exécutés en local, Local = Build)** :
-  `MemoryFailurePolicyTest` 12 UT — `RagVectorStorePolicyTest` 7 UT —
-  `SessionRepositoryPolicyTest` 4 UT (fake in-memory) — BDD
-  `cb_state_policy.feature` 4 scénarios `@state_policy` (`StatePolicySteps`,
-  `CucumberShardOcrRagRunner` aux deux endroits) ; zéro réseau/DB.
-* **Gouvernance** : cadrage, BACKLOG `.agents` + racine (synthèse S-319),
-  INDEX, PROMPT_REPRISE `.agents` + racine, SESSIONS_HISTORY, archive 2026-12,
-  TEST_COVERAGE, rapport `.agents/sessions/319-cb-state-policy.adoc`.
-* **Gates locales** (Local = Build, aucun test exécuté) : `compileKotlin
-  compileTestKotlin ktlintCheck validatePlugins` puis `updateKotlinAbi` puis
-  `checkKotlinAbi` puis `publishToMavenLocal` VERTS. **Zéro bump, aucune
-  publication, aucun tag** — surface consommateur **modifiée (ABI)** → candidat train.
+* **Décision pilote (2026-12-30)** : Koog = implémentation principale du runtime
+  agentique/LLM (`ai.koog:koog-agents:1.3.0`) ; LangChain4j = complément strict
+  pour un périmètre non couvert par Koog à la version épinglée ; jamais l'inverse.
+  Sources : docs.koog.ai + docs.langchain4j.dev (fetch 2026-12-30) ; en cas de
+  divergence, source taguée Koog 1.3.0 + métadonnées Maven font foi.
+* **Cadrage** `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` :
+  - audit codebase : 8 fichiers `src/main/kotlin` importent `ai.koog.*`
+    (graphes, `SimpleTool`) ; 12 importent `dev.langchain4j.*` (adapters Ollama,
+    Gemini, embeddings ONNX in-JVM, `AiServices` `ExpertAgent`, bridge
+    `LlmProviderChatModelAdapter`) ; toml `koog = 1.3.0`, LC4j `1.16.3` /
+    `1.16.3-beta26` ;
+  - évaluation par périmètre (tableau) : agents/stratégies → Koog primaire ;
+    prompts/providers → Koog (Ollama stable, Google beta `1.3.0-beta` →
+    décision pilote) ; streaming → Koog Streaming API (`Flow<StreamFrame>`) →
+    `codebase.koog.llm.stream` transitionnel/gelé ; cache réponses → Koog
+    `CachedPromptExecutor`/`FilePromptCache` → `CachingLlmProvider`
+    transitionnel (chemin LC4j legacy) ; embeddings → LC4j ONNX in-JVM
+    complément documenté (`LANGCHAIN4J-COMPLEMENT`) ; RAG/pgvector → Koog ne
+    couvre pas pgvector (in-memory/file, pas de chunking) → store R2DBC custom
+    justifié (GBL-034) ; mémoire/session (CB-AK-4), outils
+    (`contracts.vibecoding` grants/reçus/lots), politiques d'échec
+    (CB-STATE-POLICY) → domaines N1 workspace justifiés ; structured output /
+    MCP/A2A/ACP/OTel → Koog primaire (modules beta signalés) ;
+  - règles **D1→D6** : D1 Koog d'abord ; D2 LC4j complément justifié (cadrage/
+    KDoc, marqueur `LANGCHAIN4J-COMPLEMENT: <raison>`, revue à chaque bump
+    Koog) ; D3 interdiction de dupliquer une capacité Koog (stream/cache
+    transitionnels) ; D4 types LC4j confinés aux adapters, jamais dans
+    `contracts.*`/`LlmProvider`/`codebase.store.*` ; D5 lignes de version
+    `1.3.0` umbrella + satellites `1.3.0-beta` (module-coordinates), aucune
+    dépendance beta `ai.koog` sans décision pilote ; D6 sources de vérité ;
+  - inventaire des chevauchements + US proposées **CB-DOCTRINE-1→4** 🟡 CADRÉ.
+* **Doctrine propagée** : section `== Doctrine LLM — Koog primaire, LangChain4j
+  complément` dans les 4 cadrages (`CB_AGENT_KERNEL`, `CB_AGENT_KERNEL_WIRING`,
+  `CB_LLM_CACHE`, `CB_STATE_POLICY`) + règle normative dans `AGENT.adoc` et
+  `.agents/AGENT.adoc`.
+* **Gouvernance** : cadrage, BACKLOG `.agents` (EPIC `CB-DOCTRINE` 0/4 US) +
+  racine (synthèse S-320), INDEX, PROMPT_REPRISE `.agents` + racine,
+  SESSIONS_HISTORY, archive 2026-12, TEST_COVERAGE (cadrage, aucun test
+  modifié), rapport
+  `.agents/sessions/320-doctrine-koog-primaire-langchain4j-complement.adoc`.
+* **Documentation seule** : zéro code, zéro test, zéro build, zéro bump,
+  zéro publication, zéro tag ; surface consommateur **non modifiée**.
 
-== Mission S-320
+== Mission S-321
 
-* **Validation CI des commits 305→319** : déclencher `test.yml`
-  (`workflow_dispatch` manuel) et vérifier le vert des 15 sessions
-  (CB-AGENT-KERNEL, CB-AGENT-KERNEL-WIRING, CB-LLM-CACHE, CB-STATE-POLICY,
-  CNV-HYG-2) — preuve de validité (Local = Build, Tests = CI).
-* **Puis selon décision pilote** (une seule priorité par session) :
-  - **CNV-HYG-3** — rollout SHA-pinning dans `conventions-gradle` (EPIC
-    transverse `CNV-HYGIENE`, suite CNV-HYG-2 pilote codebase) ;
-  - **ou WSM-ACP-1** — spécification de l'adapter ACP dans `workspace-gradle`
-    (runtime agentique, hors critical path codebase).
-* Ne rien implémenter d'autre sans décision pilote explicite (backlog codebase
-  vide hors dette/candidat train).
+* **(1) Corriger la CI rouge du commit `55e83a5`** : jobs `Unit Tests` +
+  `BDD · ocr-rag` en échec, 2 échecs **test-only probables** (diagnostic via
+  les logs/XML JUnit du run CI, correction en local par compilation puis
+  re-push — jamais de test local).
+* **(2) Puis, selon décision pilote** (une seule priorité par session) :
+  - **CB-DOCTRINE-4** — garde d'architecture anti-`dev.langchain4j` hors
+    adapters + marqueur `LANGCHAIN4J-COMPLEMENT` + garde de lignes de version
+    Koog (`1.3.0` / `1.3.0-beta`) ;
+  - **ou migration providers Koog** (`CB-DOCTRINE-2` : Ollama puis Gemini ;
+    Gemini = ligne `1.3.0-beta` → décision pilote + règle module-coordinates).
+* Ne rien implémenter d'autre sans décision pilote explicite.
 
 == Contexte technique
 
 * Build autonome : `cd codebase-plugin && ./gradlew … --offline` (JDK 25).
 * Version locale **0.0.20** ; conventions **0.0.57** ; BOM/catalogue Central
   `0.0.268`, JitPack legacy `0.0.136`.
+* Stack LLM : `ai.koog:koog-agents:1.3.0` (primaire) ; LangChain4j `1.16.3` /
+  `1.16.3-beta26` (complément — voir doctrine).
 * Qualité active : explicit API strict, warnings-as-errors, ABI
   `api/codebase-plugin.api`, locks `gradle.lockfile`/`settings-gradle.lockfile`.
 * CI `test.yml` : `fast-tests` ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) →
@@ -73,13 +85,16 @@
 * **Règle 0** : `publishToMavenLocal` OBLIGATOIRE après toute modif source.
 * Git autorisé — zéro secret commité. Publication = canal `-Pchannel` + train.
 * Vérifier le working tree avant toute mission (`git status`).
+* **Doctrine LLM** : Koog primaire, LangChain4j complément (D1→D6,
+  `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`).
 
 == Références
 
-* `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`
-* `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`
-* `.agents/sessions/319-cb-state-policy.adoc`
-* `.agents/sessions/318-cb-llm-cache.adoc`
-* `.agents/sessions/317-cnv-hyg-2-pilot-actions-pinned.adoc`
+* `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`
+* `.agents/sessions/320-doctrine-koog-primaire-langchain4j-complement.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`
+* `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`
+* `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`
+* `.agents/sessions/319-cb-state-policy.adoc`
+* `.agents/BACKLOG.adoc` (§ EPIC CB-DOCTRINE)

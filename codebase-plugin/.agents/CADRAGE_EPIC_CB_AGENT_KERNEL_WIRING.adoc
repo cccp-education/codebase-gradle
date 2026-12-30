@@ -87,3 +87,21 @@ EPIC ne font que câbler les domaines purs déjà livrés dans `codebase-plugin`
   `LlmProvider.call(): String`.
 * Ajouter une dépendance réseau ou HTTP dans les domaines purs.
 * Rendre write/shell permissifs par défaut.
+
+== Doctrine LLM — Koog primaire, LangChain4j complément
+
+Décision pilote 2026-12-30 : **Koog est l'implémentation principale** du runtime
+agentique et de la couche LLM (`ai.koog:koog-agents:1.3.0`) ;
+**LangChain4j n'est qu'un complément strict** pour un périmètre non couvert par
+Koog à la version épinglée (marqueur `LANGCHAIN4J-COMPLEMENT: <raison>`).
+Référence complète : `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`.
+
+*Implication pour cet EPIC* : le câblage AKW-1 (permissions), AKW-2 (reçus) et
+AKW-3 (routage) reste **justifié** (domaines N1 workspace au-delà du ToolRegistry
+Koog). **AKW-4** (`StreamRequestFactory`, `HttpSseTransport`, `JdkHttpExchange`,
+`LlmStreamResolver` — transport SSE custom) est **transitionnel/gelé** : Koog
+fournit la Streaming API (`Flow<StreamFrame>`) et des prompt executors ; aucune
+nouvelle feature streaming custom (D3), le chemin `LlmProvider.call(): String`
+étant conservé pour backward compat. Réévaluation de AKW-4 proposée en
+CB-DOCTRINE-3 ; migration des providers LC4j (Ollama/Gemini) vers Koog en
+CB-DOCTRINE-2 (Gemini = module beta → décision pilote, D5).

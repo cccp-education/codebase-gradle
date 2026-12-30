@@ -68,3 +68,20 @@ conventions-gradle. Seules les idées 8 et 9 sont cadrées ici.
 * Politique d'éviction exacte (LRU vs FIFO vs plus proche TTL) et taille/TTL par défaut à arrêter en CB-CACHE-1 (proposition : `maxEntries = 256`, `ttl = 15 min`, LRU).
 * Emplacement du cache partagé quand flag actif : dans `LlmBuildService` (par build) ou via un `LlmProviderResolver` stateful ? Proposition : `LlmBuildService.Params.llmCache` + cache de build, `LlmProviderResolver` restant pur.
 * Les appels `resolve(model)` directs (`VibecodingTask`) doivent-ils aussi consulter le flag via un helper, ou uniquement `LlmBuildService` ? À trancher en CB-CACHE-2.
+
+== Doctrine LLM — Koog primaire, LangChain4j complément
+
+Décision pilote 2026-12-30 : **Koog est l'implémentation principale** du runtime
+agentique et de la couche LLM (`ai.koog:koog-agents:1.3.0`) ;
+**LangChain4j n'est qu'un complément strict** pour un périmètre non couvert par
+Koog à la version épinglée (marqueur `LANGCHAIN4J-COMPLEMENT: <raison>`).
+Référence complète : `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`.
+
+*Implication pour cet EPIC* : CB-LLM-CACHE (`CachingLlmProvider`,
+`InMemoryLlmResponseCache`) **chevauche** Koog qui fournit `CachedPromptExecutor`
++ `FilePromptCache` (limites documentées : streaming = un seul chunk,
+`moderate()` contourne le cache, `executeMultipleChoices()` non mis en cache).
+La brique est donc **transitionnelle** : conservée pour le chemin LangChain4j
+legacy (`LlmProvider.call`: String) et l'ABI/tests existants, mais **aucun
+nouveau cache custom** (D3) ; sur tout nouveau chemin Koog, préférer
+`CachedPromptExecutor`. Réévaluation/migration proposée en CB-DOCTRINE-3.

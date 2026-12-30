@@ -62,3 +62,22 @@ EPIC `CB-AGENT-KERNEL` ✅ TERMINÉ (7/7 US) — AK-1→AK-7 livrés (S-305→S-
 * Adopter AutoDev comme runtime (CLI/ACP/Node SDK) ou l'ajouter en dépendance.
 * Porter le harnais de conformité Pi d'AutoDev.
 * Copier des fichiers MPL 2.0 dans le dépôt Apache 2.0.
+
+== Doctrine LLM — Koog primaire, LangChain4j complément
+
+Décision pilote 2026-12-30 : **Koog est l'implémentation principale** du runtime
+agentique et de la couche LLM (`ai.koog:koog-agents:1.3.0`) ;
+**LangChain4j n'est qu'un complément strict** pour un périmètre non couvert par
+Koog à la version épinglée (marqueur `LANGCHAIN4J-COMPLEMENT: <raison>`).
+Référence complète : `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`.
+
+*Implication pour cet EPIC* : les mécanismes AK-2 (lots), AK-3 (reçus), AK-6
+(permissions) et AK-7 (routage) restent des **domaines N1 propres au workspace**
+au-dessus du ToolRegistry Koog (gouvernance/permissions/reçus non couverts par
+Koog) ; AK-1 (`ToolRegistry` typé) reste justifié comme couche contractuelle
+N0/N1, les outils Koog `SimpleTool` étant conservés. En revanche **AK-4**
+(`SessionJournal`/`CompactionPlanner` — chevauche agent persistence / history
+compression Koog) et **AK-5** (`codebase.koog.llm.stream` — chevauche Koog
+Streaming API `Flow<StreamFrame>` + prompt executors) sont **transitionnels** :
+aucune nouvelle capacité custom de ce type (règle D3), réévaluation proposée en
+CB-DOCTRINE-3. Aucune dépendance beta `ai.koog` sans décision pilote (D5).

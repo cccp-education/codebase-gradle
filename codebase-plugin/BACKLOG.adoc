@@ -4,6 +4,47 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 320 — 2026-12-30)
+
+**Doctrine LLM — Koog primaire, LangChain4j complément (CADRAGE, documentation seule)**
+Décision pilote 2026-12-30 : Koog = implémentation principale du runtime
+agentique/LLM (`ai.koog:koog-agents:1.3.0`) ; LangChain4j = complément strict
+pour les périmètres non couverts par Koog à la version épinglée. Évaluation des
+périmètres sur les docs officielles (fetch 2026-12-30 : docs.koog.ai,
+docs.langchain4j.dev).
+
+* **Cadrage** `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` :
+  - décision pilote + sources de vérité (docs officielles ; en cas de
+    divergence, source taguée Koog 1.3.0 + métadonnées Maven) ;
+  - tableau d'évaluation (capacité × Koog × LangChain4j × usage codebase ×
+    verdict) : agents/stratégies → Koog ; prompts/providers → Koog (Ollama
+    stable, Google beta `1.3.0-beta` → décision pilote) ; streaming et cache de
+    réponses → chevauchement Koog (Streaming API, `CachedPromptExecutor` +
+    `FilePromptCache`) → briques transitionnelles ; embeddings → LC4j ONNX
+    in-JVM complément documenté ; RAG/pgvector → Koog ne couvre pas pgvector
+    (in-memory/file, pas de chunking) → store R2DBC custom justifié (GBL-034) ;
+    mémoire/session, outils, politiques d'échec → domaines N1 workspace
+    justifiés au-dessus de Koog ;
+  - règles normatives **D1→D6** (Koog d'abord ; LC4j complément justifié
+    marqueur `LANGCHAIN4J-COMPLEMENT` ; interdiction de dupliquer Koog ;
+    confinement des types LC4j aux adapters ; lignes de version `1.3.0` /
+    `1.3.0-beta` règle module-coordinates, aucune beta sans décision pilote ;
+    sources de vérité) ;
+  - inventaire des chevauchements et 4 US futures `CB-DOCTRINE-1→4`
+    (audit figé, migration providers Koog, stream/cache transitionnels, garde
+    d'architecture anti-`dev.langchain4j` hors adapters) — statut 🟡 CADRÉ.
+* **Doctrine propagée** : section `== Doctrine LLM — Koog primaire, LangChain4j
+  complément` dans `CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`,
+  `CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`, `CADRAGE_EPIC_CB_LLM_CACHE.adoc`,
+  `CADRAGE_EPIC_CB_STATE_POLICY.adoc` + règle normative dans
+  `AGENT.adoc` / `.agents/AGENT.adoc`.
+* **BACKLOG `.agents`** : EPIC `CB-DOCTRINE` (0/4 US) ajouté en tête.
+* **Gouvernance** : INDEX, PROMPT_REPRISE `.agents` + racine, SESSIONS_HISTORY,
+  archive 2026-12, TEST_COVERAGE (cadrage, aucun test modifié), rapport
+  `.agents/sessions/320-doctrine-koog-primaire-langchain4j-complement.adoc`.
+* **Zéro code, zéro test, zéro bump, zéro publication, zéro tag** ; aucune
+  surface consommateur modifiée.
+
 == Synthèse Backlog (Session 319 — 2026-12-30)
 
 **CB-STATE-POLICY ✅ TERMINÉ 3/3 US — politiques d'échec explicites mémoire/RAG (`FAIL_FAST` / `LOG_AND_CONTINUE`)**

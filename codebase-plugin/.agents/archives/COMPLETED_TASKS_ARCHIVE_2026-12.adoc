@@ -406,3 +406,27 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * S-320 : validation CI des commits 305→319 ; puis selon décision pilote
   CNV-HYG-3 (conventions-gradle) ou WSM-ACP-1 (workspace-gradle). Aucun
   bump/publication/tag.
+
+[2026-12-30] Session 320 — Doctrine LLM Koog primaire, LangChain4j complément (CADRAGE, documentation seule)
+
+=== Fait
+* Décision pilote 2026-12-30 : Koog = implémentation principale du runtime
+  agentique/LLM (`ai.koog:koog-agents:1.3.0`) ; LangChain4j = complément strict
+  pour un périmètre non couvert par Koog à la version épinglée (marqueur
+  `LANGCHAIN4J-COMPLEMENT: <raison>`).
+* Cadrage `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` : audit (8 fichiers
+  `ai.koog.*` vs 12 `dev.langchain4j.*`), tableau d'évaluation des périmètres
+  (docs.koog.ai + docs.langchain4j.dev, fetch 2026-12-30), règles D1→D6,
+  inventaire des chevauchements, 4 US futures CB-DOCTRINE-1→4 🟡 CADRÉ.
+* Doctrine propagée dans les 4 cadrages (`CB_AGENT_KERNEL`,
+  `CB_AGENT_KERNEL_WIRING`, `CB_LLM_CACHE`, `CB_STATE_POLICY`) + règle
+  normative dans `AGENT.adoc` / `.agents/AGENT.adoc`.
+* EPIC `CB-DOCTRINE` ajouté au BACKLOG `.agents` (0/4 US) + synthèse S-320
+  au BACKLOG racine.
+* Zéro code, zéro test, zéro build, zéro bump/publication/tag ; surface
+  consommateur non modifiée.
+
+=== Prochaine session
+* S-321 : (1) corriger la CI rouge du commit `55e83a5` (Unit Tests +
+  BDD · ocr-rag, 2 échecs test-only probables) ; (2) puis CB-DOCTRINE-4 garde
+  d'architecture ou migration providers Koog sur décision pilote.

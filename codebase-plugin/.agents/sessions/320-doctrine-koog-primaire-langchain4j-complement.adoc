@@ -1,0 +1,108 @@
+= Session 320 — Doctrine LLM : Koog primaire, LangChain4j complément
+:date: 2026-12-30
+:session: 320
+:borough: Queens — codebase-gradle (N1)
+:statut: ✅ TERMINÉE (documentation seule)
+
+== Mission
+
+Demande pilote 2026-12-30 : persister dans la documentation agentique de
+`codebase-plugin` la doctrine **Koog = implémentation principale ; LangChain4j =
+complément strict** pour les périmètres non couverts par Koog à la version
+épinglée, évaluer les périmètres sur les docs officielles (fetch 2026-12-30 :
+docs.koog.ai + docs.langchain4j.dev), propager la doctrine dans les cadrages et
+clôturer la session 320. **Documentation seule — aucun code, test, build, bump,
+publication ni tag.**
+
+== Fait
+
+* **Cadrage** `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` créé :
+  - décision pilote + sources de vérité (en cas de divergence docs/code, source
+    taguée Koog 1.3.0 + métadonnées Maven font foi) ;
+  - audit codebase : 8 fichiers `src/main/kotlin` importent `ai.koog.*`
+    (graphes `VibecodingGraph`, `KoogAugmentedContextGraph`,
+    `MultiChannelContextGraph`, `KoogPlanningOrchestrator`, `PipelineGraph`,
+    `FineTuningGraph` ; `SimpleTool` dans `ExecShellTool`/`ExecGradleTool`) ;
+    12 importent `dev.langchain4j.*` (adapters `OllamaLlmProvider`,
+    `GeminiLlmProvider`/`GeminiVisionProvider`, embeddings ONNX in-JVM
+    `EmbeddingPipeline`, `AiServices` `ExpertAgent`, bridge
+    `LlmProviderChatModelAdapter`, `RagVectorStore`/benchmarks) ; toml
+    `koog = 1.3.0`, LC4j `1.16.3` / `1.16.3-beta26` (`langchain4j-pgvector`
+    déclaré mais inutilisé depuis GBL-034 R2DBC-only) ;
+  - évaluation par périmètre (tableau capacité × Koog × LangChain4j × usage
+    codebase × verdict) : agents/stratégies → Koog primaire ; prompts/providers
+    → Koog (Ollama stable, Google beta `1.3.0-beta` → décision pilote) ;
+    streaming → chevauchement Koog Streaming API (`Flow<StreamFrame>`) →
+    `codebase.koog.llm.stream` transitionnel/gelé ; cache réponses →
+    chevauchement Koog `CachedPromptExecutor`/`FilePromptCache` →
+    `CachingLlmProvider` transitionnel (chemin LC4j legacy) ; embeddings →
+    LC4j ONNX in-JVM (`AllMiniLmL6V2`) complément documenté ; RAG/pgvector →
+    Koog ne couvre pas pgvector (in-memory/file, pas de chunking) → store R2DBC
+    custom justifié (GBL-034) ; mémoire/session (CB-AK-4), outils
+    (`contracts.vibecoding` grants/reçus/lots), politiques d'échec
+    (CB-STATE-POLICY) → domaines N1 workspace justifiés ; structured output /
+    MCP/A2A/ACP/OTel → Koog primaire (beta signalés) ; modération/qualité →
+    gates ONNX déterministes conservées ;
+  - règles normatives **D1→D6** : D1 Koog d'abord ; D2 LC4j complément justifié
+    (cadrage/Kdoc + marqueur `LANGCHAIN4J-COMPLEMENT: <raison>`, revue à chaque
+    bump Koog) ; D3 interdiction de dupliquer une capacité Koog (stream/cache
+    transitionnels) ; D4 types LC4j confinés aux adapters, jamais dans
+    `contracts.*`/`LlmProvider`/`codebase.store.*` ; D5 lignes de version
+    `1.3.0` umbrella + satellites `1.3.0-beta` (règle module-coordinates),
+    aucune dépendance beta `ai.koog` sans décision pilote ; D6 sources de
+    vérité ;
+  - inventaire des chevauchements + 4 US futures **CB-DOCTRINE-1→4** 🟡 CADRÉ
+    (audit figé ; migration providers Koog ; stream/cache transitionnels ;
+    garde d'architecture anti-`dev.langchain4j` hors adapters + marqueur
+    `LANGCHAIN4J-COMPLEMENT` + garde lignes de version).
+* **Doctrine propagée** dans les 4 cadrages existants :
+  - `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc` (AK-4/AK-5 transitionnels ;
+    AK-1/AK-2/AK-3/AK-6/AK-7 justifiés) ;
+  - `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc` (AKW-4 transitionnel/gelé ;
+    AKW-1/2/3 justifiés ; migration providers CB-DOCTRINE-2) ;
+  - `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc` (CB-LLM-CACHE transitionnel vs
+    `CachedPromptExecutor`/`FilePromptCache`, réévaluation CB-DOCTRINE-3) ;
+  - `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc` (domaine N1 workspace justifié,
+    non-goal beta long-term memory conforté par D5).
+* **Règle normative** ajoutée dans `AGENT.adoc` et `.agents/AGENT.adoc`
+  (`=== Doctrine LLM — Koog primaire, LangChain4j complement`, D1→D6 résumées,
+  référence `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`).
+
+== Gouvernance
+
+* `.agents/BACKLOG.adoc` : EPIC `CB-DOCTRINE — Koog primaire, LangChain4j
+  complément — 🟡 CADRÉ (0/N US)` en tête (tableau CB-DOCTRINE-1→4).
+* `BACKLOG.adoc` (racine) : `== Synthèse Backlog (Session 320 — 2026-12-30)`
+  insérée avant S-319.
+* `.agents/INDEX.adoc` : nouvelle première entrée S-320 ; S-319 devient
+  `_Derniere mise a jour (anterieure)_`.
+* `.agents/PROMPT_REPRISE.adoc` : réécrit 320 → 321 (doctrine + mission S-321 :
+  corriger CI rouge commit `55e83a5`, puis CB-DOCTRINE-4 ou migration providers).
+* `PROMPT_REPRISE.adoc` (racine) : pointeur mis à jour S-320 → 321.
+* `.agents/SESSIONS_HISTORY.adoc` : entrée S-320 ajoutée.
+* `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc` : section S-320 ajoutée.
+* `.agents/TEST_COVERAGE_ANALYSIS.adoc` : section S-320 (cadrage, aucun test
+  modifié) insérée avant S-319.
+* Rapport : `.agents/sessions/320-doctrine-koog-primaire-langchain4j-complement.adoc`
+  (ce fichier).
+
+== Gates / vérifications
+
+* **Documentation seule** : aucun `gradlew`, aucun fichier `src/`, aucun build,
+  aucun toml/lock, aucun `api/*.api` modifié.
+* Aucun bump, aucune publication, aucun tag, aucun commit/push (règle de session).
+* Surface consommateur **non modifiée**.
+* Zéro secret.
+
+== Questions ouvertes / suites
+
+* CB-DOCTRINE-4 : garde d'architecture anti-`dev.langchain4j` hors liste blanche
+  d'adapters + marqueur `LANGCHAIN4J-COMPLEMENT` + garde lignes de version Koog.
+* CB-DOCTRINE-2 : migration Ollama/Gemini vers Koog — Gemini impose un module
+  beta `1.3.0-beta` → décision pilote requise (D5, règle module-coordinates).
+* CB-DOCTRINE-3 : décision de transition pour `codebase.koog.llm.stream` et
+  `codebase.koog.llm.cache` (wrapper Koog, retrait ou maintien legacy documenté).
+* CB-DOCTRINE-1 : statut final de `langchain4j-pgvector` au toml (inutilisé) et
+  marqueurs `LANGCHAIN4J-COMPLEMENT` sur les compléments actuels.
+* S-321 : corriger la CI rouge du commit `55e83a5` (Unit Tests + BDD · ocr-rag,
+  2 échecs test-only probables).
