@@ -38,8 +38,8 @@ aucun autre dépôt, aucun fichier gitignoré, jardin secret racine intact.
   delta **+2 tâches** apportées par conventions 0.0.61 :
   `verifyCentralPortalCentralized`, `verifyWorkspaceBomPin` (142 → 144 lignes).
   **Surface consommateur modifiée → candidat release/train.**
-* CI manuelle : `gh workflow run test.yml --repo cccp-education/codebase-gradle -f note="CNV-25 vague F"` — run id et statut consignés ci-dessous (mise à jour en commit docs séparé).
-  - CI : _à compléter après le run_.
+* CI manuelle : `gh workflow run test.yml --repo cccp-education/codebase-gradle -f note="CNV-25 vague F centralisation Central Portal/nmcp (S-323)"`
+  — **run `52800396742` sur commit `00c5807` : ✅ success** (Fast Tests, Unit Tests, Unit Tests (Ollama), Smoke, 7 shards BDD, publish job skipped/0s).
 
 == Gouvernance
 
