@@ -22,6 +22,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # CNV-HYG-3 — source substitution: CI reads the conventions-gradle source
+      # tree (no release/bump) so `education.cccp.build.hygiene` is available.
+      - name: Checkout conventions source
+        uses: ./.github/actions/checkout-conventions-source
       - name: Verify Gradle wrapper version
         uses: cccp-education/conventions-gradle/.github/actions/verify-gradle-wrapper@873f4eba2d96fe4a0b2d41c4a353d8c7e36d130a # main (conventions-gradle)
 
@@ -59,6 +63,10 @@ jobs:
       options: --volume /var/run/docker.sock:/var/run/docker.sock
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # CNV-HYG-3 — source substitution: CI reads the conventions-gradle source
+      # tree (no release/bump) so `education.cccp.build.hygiene` is available.
+      - name: Checkout conventions source
+        uses: ./.github/actions/checkout-conventions-source
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
@@ -95,6 +103,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # CNV-HYG-3 — source substitution: CI reads the conventions-gradle source
+      # tree (no release/bump) so `education.cccp.build.hygiene` is available.
+      - name: Checkout conventions source
+        uses: ./.github/actions/checkout-conventions-source
 
       - name: Set up JDK 25
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
@@ -191,6 +203,10 @@ jobs:
       options: --volume /var/run/docker.sock:/var/run/docker.sock
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # CNV-HYG-3 — source substitution: CI reads the conventions-gradle source
+      # tree (no release/bump) so `education.cccp.build.hygiene` is available.
+      - name: Checkout conventions source
+        uses: ./.github/actions/checkout-conventions-source
       - name: Verify Gradle wrapper version
         uses: cccp-education/conventions-gradle/.github/actions/verify-gradle-wrapper@873f4eba2d96fe4a0b2d41c4a353d8c7e36d130a # main (conventions-gradle)
 
@@ -248,6 +264,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # CNV-HYG-3 — source substitution: CI reads the conventions-gradle source
+      # tree (no release/bump) so `education.cccp.build.hygiene` is available.
+      - name: Checkout conventions source
+        uses: ./.github/actions/checkout-conventions-source
 
       - name: Set up JDK 25
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
@@ -280,6 +300,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # CNV-HYG-3 — source substitution: CI reads the conventions-gradle source
+      # tree (no release/bump) so `education.cccp.build.hygiene` is available.
+      - name: Checkout conventions source
+        uses: ./.github/actions/checkout-conventions-source
 
       - name: Set up JDK 25
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6

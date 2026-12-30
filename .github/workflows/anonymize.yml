@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # CNV-HYG-3 — source substitution: CI reads the conventions-gradle source
+      # tree (no release/bump) so `education.cccp.build.hygiene` is available.
+      - name: Checkout conventions source
+        uses: ./.github/actions/checkout-conventions-source
 
       - name: Override local java.home
         run: sed -i '/org.gradle.java.home/d' gradle.properties

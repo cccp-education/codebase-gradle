@@ -43,8 +43,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions pinned by full commit SHA (pilot CNV-HYG-2) with local guard
   `codebase.ci.WorkflowActionsPinnedTest` and Dependabot configuration.
 - Cross-repo hygiene groundwork in `conventions-gradle`: `verifyActionsPinned`
-  and `verifyChangelogEntry` conventions (the changelog guard is not yet wired
-  in this repository; enforcement arrives with CNV-HYG-1b).
+  and `verifyChangelogEntry` conventions.
+- Pilot adoption of the `education.cccp.build.hygiene` convention (CNV-HYG-3):
+  `verifyActionsPinned` scans the repository `.github/` tree (workflows and
+  composite actions), `verifyChangelogEntry` validates the root `CHANGELOG.md`,
+  and `verifyEvals` stays a zero-fixture no-op; all three are wired to `check`.
+  The convention is consumed from the `conventions-gradle` source tree via a
+  conditional `includeBuild` (`.deps/conventions-gradle/conventions-plugin` in
+  CI, sibling `../conventions-gradle/conventions-plugin` locally) — no release
+  or version bump; every Gradle CI job checks out the source tree into
+  `.deps/conventions-gradle` first. The local `WorkflowActionsPinnedTest` guard
+  is kept as defence in depth.
 - Pilot decision dossier for the Gemini provider Koog migration
   (`.agents/DECISION_KOOG_GEMINI_BETA.adoc`): Koog's Google client is beta-only
   (`ai.koog:prompt-executor-google-client:1.3.0-beta`, latest `1.5.0-beta`);

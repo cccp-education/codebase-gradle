@@ -1,0 +1,153 @@
+= Session 328 — CNV-HYG-3 : adoption pilote de `education.cccp.build.hygiene` par substitution source (codebase-gradle)
+:date: 2026-12-31
+:session: 328
+:us: CNV-HYG-3
+:borough: Queens — codebase-gradle (N1)
+
+== Mission
+
+Consommer **CNV-HYG-3 — pilote hygiène `codebase-gradle`** sans release, sans
+bump (`0.0.20`), sans publication distante (Sonatype / Portal / JitPack), sans
+tag ni train, en rendant `education.cccp.build.hygiene` disponible par
+**substitution par arbre source** de `conventions-plugin` (la convention
+`0.0.61` publiée sur Central/Portal ne contient pas `hygiene`).
+
+== Contexte
+
+* Tentative précédente au commit `eb6f960` (S-325) : `id("education.cccp.build.hygiene")`
+  ajouté dans `build.gradle.kts`, résolu uniquement via `~/.m2` local ;
+  **revertée** au commit `6c7f607` car la CI classique (sans `~/.m2`) échouait
+  sur `Plugin [id: 'education.cccp.build.hygiene'] was not found`.
+* Le source local `../conventions-gradle/conventions-plugin` contient
+  `build.hygiene.*` (`HygieneConventionsPlugin`, `VerifyActionsPinnedTask`,
+  `VerifyChangelogEntryTask`, `VerifyEvalsTask`) et `build.hygiene.evals.*`.
+* Le sous-build `codebase-plugin/` est la racine Gradle ; le dépôt
+  `codebase-gradle/` porte `.github/` et `CHANGELOG.md` (un niveau au-dessus).
+
+== Approche de substitution source
+
+=== `codebase-plugin/settings.gradle.kts`
+
+* Calcul d'une liste de candidats (fichier `settings.gradle.kts` +
+  `build.gradle.kts` présents dans le répertoire) :
+  - `.deps/conventions-gradle/conventions-plugin` (checkout CI colocalisé avec le
+    sous-build) ;
+  - `../.deps/conventions-gradle/conventions-plugin` (checkout CI à la racine du
+    dépôt, à côté de `codebase-plugin/`) ;
+  - `../conventions-gradle/conventions-plugin` (arbre de travail local voisin).
+* Si un candidat existe : `includeBuild(conventionsSource.absolutePath)`.
+  Le `pluginManagement` conserve `mavenLocal()`, `gradlePluginPortal()`,
+  `mavenCentral()` ; si aucun source n'existe, aucun `includeBuild` n'est
+  ajouté et la résolution publiée reste inchangée.
+* Validation hors `~/.m2` : un build temporaire `/tmp/opencode/source-check`
+  (symlink `.deps/conventions-gradle` → `../conventions-gradle`,
+  `mavenLocal()` retiré du `pluginManagement`) résout
+  `education.cccp.build.hygiene` et expose `verifyActionsPinned`,
+  `verifyChangelogEntry`, `verifyEvals` → la substitution par arbre source
+  fonctionne sans artefact local ni distant.
+
+=== `codebase-plugin/build.gradle.kts`
+
+* Application de `id("education.cccp.build.hygiene")` dans le bloc `plugins`.
+* Configuration `hygieneConventions { }` :
+  - `actionsPinned { enabled = true; rootDir = rootProject.projectDir.parentFile }`
+    → scanne `codebase-gradle/.github/workflows/*.yml` et
+    `.github/actions/**/action.yml` ;
+  - `changelog { enabled = true; file = "../CHANGELOG.md" }`
+    → valide `codebase-gradle/CHANGELOG.md` ;
+  - `evals { enabled = true }` → défauts (`.evals` relatif à `codebase-plugin/`,
+    zéro fixture → succès et tâche câblée à `check`).
+* Les trois tâches sont enregistrées par la convention et câblées à `check`.
+* Version et catalogue inchangés (`0.0.20`).
+* Garde locale `codebase.ci.WorkflowActionsPinnedTest` **conservée**
+  (défense en profondeur, aucun fichier supprimé).
+
+=== Workflows CI
+
+* Nouvelle action composite `.github/actions/checkout-conventions-source/action.yml`
+  (checkout `cccp-education/conventions-gradle` branche `main` dans
+  `.deps/conventions-gradle` via `actions/checkout` épinglé SHA
+  `3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`,
+  `persist-credentials: false`, zéro secret).
+* `.github/workflows/test.yml` : checkout du source conventions avant toute
+  commande Gradle dans **chaque job** : `fast-tests`, `unit`, `unit-ollama`,
+  `smoke`, `bdd-shard`, `publish`.
+* `.github/workflows/ocr.yml` : checkout avant `Verify Gradle wrapper version`
+  et les commandes Gradle.
+* `.github/workflows/anonymize.yml` : checkout avant le premier step Gradle.
+* Commentaire explicatif ajouté dans chaque workflow (substitution source, pas
+  de release/bump, la CI lit le source `conventions-gradle`).
+* `.gitignore` : ajout de `.deps/` (checkout CI transitoire).
+* YAML validé avec Ruby (`YAML.load_file`) sur les 3 workflows et l'action
+  composite ; aucun `uses:` non épinglé (`@main`/`@master`/`@vN` = 0).
+
+== Vérifications locales exécutées
+
+Aucun test local exécuté (Local = Build, Tests = CI). Aucune CI déclenchée ni
+poussée, aucune preuve CI fabriquée.
+
+[cols="3,2", options="header"]
+|===
+| Commande | Résultat
+
+| `./gradlew help --offline -q`
+| ✅ VERT (configuration avec source sibling)
+
+| `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins --offline -q`
+| ✅ VERT (warnings JVM `sun.misc.Unsafe` attendus du compilateur Kotlin)
+
+| `./gradlew verifyActionsPinned verifyChangelogEntry verifyEvals --offline`
+| ✅ BUILD SUCCESSFUL — `EVALS OK: 0 rubric(s), 0 scenario(s), 0 warning(s)` ;
+  `CHANGELOG OK: ../CHANGELOG.md (0 warning(s))` ;
+  `ACTIONS PIN OK: 4 file(s), 36 uses scanned, 3 warning(s)` (3 warnings non
+  bloquants sur `verify-gradle-wrapper` `# main (conventions-gradle)` ≠ `# vX...`)
+
+| `./gradlew check --dry-run --offline -x validateDependencies`
+| ✅ `:verifyActionsPinned`, `:verifyChangelogEntry`, `:verifyEvals` présents
+  dans le graphe de `check` (SKIPPED en dry-run). Sans `-x`, échec
+  préexistant de configuration cache sur `:validateDependencies` (tâche
+  historique non sérialisable, sans rapport avec l'adoption)
+|===
+
+=== Mode sans source (documentation)
+
+* Un build temporaire `/tmp/opencode/no-source-check` (copie de
+  `settings.gradle.kts` sans source présent) applique une convention publiée
+  (`education.cccp.build.lint`) : `help --offline` ✅ — la résolution publiée
+  reste fonctionnelle quand aucun source n'existe.
+* Avec `id("education.cccp.build.hygiene")`, le build local a résolu la
+  convention depuis `~/.m2` (marqueur `0.0.61` publié par
+  `conventions-gradle/ci/dev-local.sh`). En CI **sans** `~/.m2` et **sans**
+  source, la convention `0.0.61` de Central/Portal ne contient pas `hygiene`
+  (limite connue avant CNV-HYG-1b) : c'est précisément pour cela que tous les
+  jobs Gradle checkoutent le source conventions dans `.deps/conventions-gradle`.
+* Aucun changement transitoire laissé (répertoires temporaires supprimés).
+
+== Gouvernance
+
+* `.agents/BACKLOG.adoc` : section `EPIC CNV-HYGIENE` mise à jour (en-tête,
+  ligne CNV-HYG-3 `✅ TERMINÉ (S-328)`, paragraphe de reprise).
+* `CHANGELOG.md` `[Unreleased]` : adoption CNV-HYG-3 + substitution source +
+  checkout CI + garde locale conservée (anglais).
+* `codebase-plugin/README.md` : note CNV-HYG-3 mise à jour.
+* Ce rapport dédié. Index partagés (`INDEX`, `SESSIONS_HISTORY`,
+  `PROMPT_REPRISE`) non modifiés (priorité BACKLOG + rapport).
+
+== Bilan
+
+* Fichiers modifiés :
+  - `codebase-plugin/settings.gradle.kts`
+  - `codebase-plugin/build.gradle.kts`
+  - `.github/workflows/test.yml`, `.github/workflows/ocr.yml`,
+    `.github/workflows/anonymize.yml`
+  - `.gitignore`
+  - `CHANGELOG.md`
+  - `codebase-plugin/.agents/BACKLOG.adoc`
+  - `codebase-plugin/README.md`
+* Fichiers créés :
+  - `.github/actions/checkout-conventions-source/action.yml`
+  - `codebase-plugin/.agents/sessions/328-cnv-hyg-3-pilote-source-substitution.adoc`
+* Surface consommateur modifiée ? **non** (aucune source de production, aucune
+  ABI, aucun POM modifié ; outillage de build interne uniquement) → pas de
+  bump, pas de candidat train, pas de publication, pas de tag.
+* Zéro secret, zéro Python, aucun commit/push.

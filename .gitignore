@@ -11,6 +11,8 @@ benchmark-output/
 .kotlin
 
 .idea
+# CNV-HYG-3 — conventions-gradle source checkout used by CI source substitution.
+.deps/
 readme.yml
 local.properties
 snapshot.adoc

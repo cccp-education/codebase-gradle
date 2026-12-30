@@ -25,6 +25,11 @@ plugins {
     // CNV-21-4 — frozen quality convention: allWarningsAsErrors, explicit API
     // strict on `compileKotlin`, Kotlin ABI validation, dependency locking.
     id("education.cccp.build.quality")
+    // CNV-HYG-3 — engineering hygiene convention resolved from the conventions
+    // source tree (see `settings.gradle.kts` source substitution): the three
+    // guards verify Actions pins across the repository `.github/` tree and the
+    // CHANGELOG at the repository root (one level above this build).
+    id("education.cccp.build.hygiene")
     // Self-application (dogfooding) — pinned to the *real* published version.
     // Single source: `gradle/libs.versions.toml` `codebase-plugin` (guard
     // `CodebasePluginPublicationTest`).
@@ -52,6 +57,26 @@ publishingConventions {
 // is then wired to `check`, so the boundary is proven by the CI gate.
 jdbcConventions {
     enabled = true
+}
+
+// CNV-HYG-3 — pilot adoption of `education.cccp.build.hygiene` on
+// codebase-gradle. `codebase-plugin/` is the Gradle build directory while the
+// git repository root (`codebase-gradle/`) holds `.github/` and `CHANGELOG.md`,
+// so both guards point one level up. `evals` keeps its defaults (`.evals`
+// relative to this build, zero fixtures -> wired to `check` as a successful
+// no-op until fixtures are added).
+hygieneConventions {
+    actionsPinned {
+        enabled = true
+        rootDir = rootProject.projectDir.parentFile
+    }
+    changelog {
+        enabled = true
+        file = "../CHANGELOG.md"
+    }
+    evals {
+        enabled = true
+    }
 }
 
 publishing {

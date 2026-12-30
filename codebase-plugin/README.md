@@ -281,9 +281,10 @@ Current release is `0.0.20` (see [`../CHANGELOG.md`](../CHANGELOG.md) and
 `verifyNoJdbc` active), CB-AGENT-KERNEL (7/7 US), CB-AGENT-KERNEL-WIRING (4/4 US),
 CB-LLM-CACHE, CB-STATE-POLICY, CB-DOCTRINE (4/4 US; Ollama migrated to Koog, Gemini
 Option A documented, guard `LangChain4jBoundaryTest`), CB-I18N-SAFETY (`0.0.20`), and
-CNV-HYG-5 (CHANGELOG pilot). CNV-HYG-3 (adoption of unpublished
-`education.cccp.build.hygiene:0.0.61`) remains frozen until the conventions release
-decision. `[Unreleased]` in the CHANGELOG records the ABI-affecting agent-kernel work
+CNV-HYG-5 (CHANGELOG pilot), and CNV-HYG-3 (adoption of
+`education.cccp.build.hygiene` via conditional source substitution of the
+`conventions-gradle` build; CI checks it out into `.deps/conventions-gradle`).
+`[Unreleased]` in the CHANGELOG records the ABI-affecting agent-kernel work
 (train candidate; no bump or publication yet).
 
 ## Contributing
