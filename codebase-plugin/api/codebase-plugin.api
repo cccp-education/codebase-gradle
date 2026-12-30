@@ -3101,6 +3101,24 @@ public final class codebase/koog/llm/stream/AnthropicMessagesStreamDecoder : cod
 	public fun decode (Lcodebase/koog/llm/stream/SseEvent;)Ljava/util/List;
 }
 
+public final class codebase/koog/llm/stream/HttpSseTransport : codebase/koog/llm/stream/SseTransport {
+	public fun <init> (Lcodebase/koog/llm/stream/SseHttpExchange;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public fun open (Lcodebase/koog/llm/stream/ModelStreamRequest;)Lkotlin/sequences/Sequence;
+}
+
+public final class codebase/koog/llm/stream/JdkHttpExchange : codebase/koog/llm/stream/SseHttpExchange {
+	public fun <init> ()V
+	public fun <init> (Ljava/net/http/HttpClient;)V
+	public synthetic fun <init> (Ljava/net/http/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun send (Ljava/net/http/HttpRequest;)Lcodebase/koog/llm/stream/SseHttpResponse;
+}
+
+public final class codebase/koog/llm/stream/LlmStreamResolver {
+	public static final field INSTANCE Lcodebase/koog/llm/stream/LlmStreamResolver;
+	public final fun create (Lcodebase/koog/llm/stream/StreamProtocol;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcodebase/koog/llm/stream/SseHttpExchange;)Lcodebase/koog/llm/stream/ModelStream;
+	public static synthetic fun create$default (Lcodebase/koog/llm/stream/LlmStreamResolver;Lcodebase/koog/llm/stream/StreamProtocol;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcodebase/koog/llm/stream/SseHttpExchange;ILjava/lang/Object;)Lcodebase/koog/llm/stream/ModelStream;
+}
+
 public abstract interface class codebase/koog/llm/stream/ModelStream {
 	public abstract fun stream (Lcodebase/koog/llm/stream/ModelStreamRequest;)Lkotlin/sequences/Sequence;
 }
@@ -3220,6 +3238,23 @@ public final class codebase/koog/llm/stream/SseEvent {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class codebase/koog/llm/stream/SseHttpExchange {
+	public abstract fun send (Ljava/net/http/HttpRequest;)Lcodebase/koog/llm/stream/SseHttpResponse;
+}
+
+public final class codebase/koog/llm/stream/SseHttpResponse {
+	public fun <init> (ILjava/util/List;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (ILjava/util/List;)Lcodebase/koog/llm/stream/SseHttpResponse;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/stream/SseHttpResponse;ILjava/util/List;ILjava/lang/Object;)Lcodebase/koog/llm/stream/SseHttpResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBodyLines ()Ljava/util/List;
+	public final fun getStatusCode ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class codebase/koog/llm/stream/SseModelStream : codebase/koog/llm/stream/ModelStream {
 	public fun <init> (Lcodebase/koog/llm/stream/SseTransport;Ljava/util/Map;)V
 	public synthetic fun <init> (Lcodebase/koog/llm/stream/SseTransport;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -3249,6 +3284,13 @@ public final class codebase/koog/llm/stream/StreamProtocol : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcodebase/koog/llm/stream/StreamProtocol;
 	public static fun values ()[Lcodebase/koog/llm/stream/StreamProtocol;
+}
+
+public final class codebase/koog/llm/stream/StreamRequestFactory {
+	public static final field INSTANCE Lcodebase/koog/llm/stream/StreamRequestFactory;
+	public final fun endpointUrl (Ljava/lang/String;Lcodebase/koog/llm/stream/StreamProtocol;)Ljava/lang/String;
+	public final fun httpRequest (Lcodebase/koog/llm/stream/ModelStreamRequest;Ljava/lang/String;Ljava/lang/String;)Ljava/net/http/HttpRequest;
+	public final fun jsonBody (Lcodebase/koog/llm/stream/ModelStreamRequest;)Ljava/lang/String;
 }
 
 public final class codebase/koog/llm/stream/StreamingTextCollector {

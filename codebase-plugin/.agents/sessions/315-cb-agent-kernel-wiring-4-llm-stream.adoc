@@ -1,0 +1,130 @@
+= Session 315 — CB-AKW-4 : transport SSE / ModelStream (clôture EPIC CB-AGENT-KERNEL-WIRING)
+:date: 2026-12-30
+:session: 315
+:epic: CB-AGENT-KERNEL-WIRING
+:us: CB-AKW-4
+
+== Mission
+
+Implémenter CB-AKW-4 de l'EPIC `CB-AGENT-KERNEL-WIRING` : adopter le domaine LLM streaming
+dans un chemin de transport réel (builder HTTP pur par protocole + adaptateur `SseTransport`
+injectable au-dessus d'un port `java.net.http.HttpClient` avec fake dans les tests, additif à
+`LlmProvider`), puis clôturer la session 315 et l'EPIC (4/4).
+Provenance : réimplémentation propre, original Kotlin (AutoDev 4 MPL 2.0 jamais copié),
+aucune nouvelle dépendance (kotlinx.serialization + JDK `java.net.http`), aucun réseau dans
+les tests.
+
+== Décisions
+
+* **Builder HTTP pur `StreamRequestFactory`** (nouveau fichier
+  `codebase/koog/llm/stream/StreamRequestFactory.kt`) :
+  - `jsonBody(request)` construit un `JsonObject` via `buildJsonObject` puis `.toString()`
+    (JSON compact valide) : `OPENAI_RESPONSES` → `model`, `input`, `stream: true` + `instructions`
+    si `systemPrompt != null` + `max_output_tokens` si `maxTokens != null` ;
+    `ANTHROPIC_MESSAGES` → `model`, `max_tokens` (défaut `1024`), `messages` à un message
+    `{role: "user", content: prompt}`, `stream: true` + `system` si `systemPrompt != null`.
+  - `endpointUrl(baseUrl, protocol)` trim les `/` finaux et ajoute `/responses` ou `/messages` ;
+    le `baseUrl` fourni par l'appelant inclut le préfixe de version (`/v1`), documenté en KDoc.
+  - `httpRequest(request, baseUrl, apiKey)` : URI = `endpointUrl`, POST, `Content-Type:
+    application/json`, corps `BodyPublishers.ofString(jsonBody(request))` ; auth OpenAI
+    `Authorization: Bearer <apiKey>` si clé non nulle/non blanche ; auth Anthropic
+    `x-api-key: <apiKey>` si clé non nulle/non blanche et `anthropic-version: 2023-06-01`
+    toujours présent. Clé nulle/blanche = aucun en-tête d'auth (zéro fausse auth), les erreurs
+    serveur remontent via le transport.
+* **Port d'échange injectable** : `SseHttpResponse(statusCode, bodyLines)` (data class) et
+  `SseHttpExchange` (`fun interface send(request: HttpRequest): SseHttpResponse`) — aucune
+  I/O réseau dans le domaine, fake en test.
+* **Adaptateur `HttpSseTransport(exchange, baseUrl, apiKeyProvider): SseTransport`** :
+  `open(request)` construit la requête via `StreamRequestFactory.httpRequest` avec
+  `apiKeyProvider(request.protocol)`, appelle `exchange.send` ; statut hors `200..299` →
+  `IllegalStateException("LLM stream HTTP <status>: <première ligne tronquée à 200>)`) sans
+  en-tête ni secret ; `200..299` → `bodyLines.asSequence()`. Les exceptions du transport
+  propagent (contrat `SseTransport`), streaming SSE orienté lignes.
+* **Adaptateur JDK `JdkHttpExchange`** : `client: HttpClient = HttpClient.newBuilder()
+  .connectTimeout(Duration.ofSeconds(10)).build()` ; `send` lit le corps avec
+  `bufferedReader().use { it.lineSequence().toList() }` (lecture eager, trade-off phase 1,
+  le corps est fermé par `use`), retourne `SseHttpResponse(response.statusCode(), lines)`.
+* **Résolveur `LlmStreamResolver.create(protocol, baseUrl, apiKeyProvider, exchange =
+  JdkHttpExchange()): ModelStream = SseModelStream(HttpSseTransport(exchange, baseUrl,
+  apiKeyProvider))`** — additif à `LlmProvider.call(): String` (inchangé) ; les décodeurs
+  sont recréés par stream par `SseModelStream` (CB-AK-5).
+* **Aucune modification du domaine existant** : `SseDecoder`, décodeurs OpenAI/Anthropic,
+  `SseModelStream`, `LlmProvider`, `LlmProviderResolver` strictement inchangés.
+* **Backward compat** : ajouts publics uniquement (nouvelles classes/object/fonctions) ;
+  aucune signature existante modifiée.
+
+== Livré
+
+=== Production
+
+* `codebase/koog/llm/stream/StreamRequestFactory.kt` — `jsonBody`, `endpointUrl`, `httpRequest`.
+* `codebase/koog/llm/stream/SseHttpResponse.kt` — `SseHttpResponse`.
+* `codebase/koog/llm/stream/SseHttpExchange.kt` — port `SseHttpExchange`.
+* `codebase/koog/llm/stream/HttpSseTransport.kt` — `HttpSseTransport`.
+* `codebase/koog/llm/stream/JdkHttpExchange.kt` — `JdkHttpExchange`.
+* `codebase/koog/llm/stream/LlmStreamResolver.kt` — `LlmStreamResolver.create`.
+* `api/codebase-plugin.api` — ABI à jour.
+
+=== Tests (compilés en local, exécutés en CI)
+
+* `src/test/kotlin/codebase/koog/llm/stream/StreamRequestFactoryTest.kt` — 9 UT : corps
+  OpenAI par défaut/optionnels (model, input, stream, instructions, max_output_tokens,
+  absence optionnels) ; corps Anthropic (model, max_tokens défaut 1024, messages[0]
+  role/content, stream, system) ; endpointUrl trim + `/responses`/`/messages` ; httpRequest
+  POST + Content-Type + Bearer présent/absent (clé nulle/blanche) ; Anthropic x-api-key +
+  anthropic-version présents, x-api-key absent sans clé.
+* `src/test/kotlin/codebase/koog/llm/stream/HttpSseTransportTest.kt` — 6 UT : échange fake
+  capturant la `HttpRequest` (zéro réseau) ; lignes OpenAI Responses → `TextDelta` ordonnés
+  + `Done(completed)` + URI/Authorization ; lignes Anthropic → `TextDelta` + `Done(end_turn)`
+  + `x-api-key`/`anthropic-version` ; non-2xx 401 → `IllegalStateException` contenant statut
+  et première ligne, sans seconde ligne ni secret ; clé nulle → pas d'Authorization ;
+  `LlmStreamResolver.create` câble l'échange injecté ; troncature de la première ligne à
+  200 caractères.
+* `src/test/features/cb_llm_stream_wiring.feature` — 4 scénarios `@llm_stream_wiring` :
+  factory OpenAI Responses (corps + en-têtes) ; factory Anthropic (corps, max_tokens défaut,
+  message user, endpoint `/messages`, en-têtes) ; échange fake streamé via `LlmStreamResolver`
+  (texte + done + URI/en-tête capturés) ; statut HTTP 401 remonté en exception explicite sans
+  secret.
+* `src/test/kotlin/codebase/scenarios/LlmStreamWiringSteps.kt` — steps préfixés
+  « llm stream wiring », `@Before("@llm_stream_wiring")`.
+* `src/test/kotlin/codebase/scenarios/CucumberShardVibecodingRunner.kt` — feature ajoutée
+  aux deux endroits (`@SelectClasspathResource` + `FEATURES_PROPERTY_NAME`).
+
+=== Gouvernance
+
+* `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc` — AKW-4 ✅ TERMINÉ (S-315), EPIC
+  TERMINÉ 4/4.
+* `.agents/BACKLOG.adoc` — en-tête EPIC `✅ TERMINÉ (S-315) (4/4 US)`, ligne AKW-4 ✅.
+* `BACKLOG.adoc` — synthèse Session 315.
+* `.agents/INDEX.adoc` — première ligne Session 315.
+* `.agents/PROMPT_REPRISE.adoc` + `PROMPT_REPRISE.adoc` — clôture S-315 / mission S-316.
+* `.agents/SESSIONS_HISTORY.adoc`, `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`,
+  `.agents/TEST_COVERAGE_ANALYSIS.adoc`.
+
+== Gates (Local = Build, aucun test exécuté)
+
+* `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins --offline`
+  → BUILD SUCCESSFUL
+* `./gradlew updateKotlinAbi --offline -q` → OK
+* `./gradlew checkKotlinAbi --offline -q` → OK
+* `./gradlew publishToMavenLocal --offline -q` → OK (Règle 0)
+
+== Risques / points d'attention
+
+* **Tests à valider en CI** : 9 UT + 6 UT + 4 scénarios BDD non exécutés localement
+  (Local = Build) ; le shard `cucumberTestShardVibecoding` exécutera la nouvelle feature.
+* **Backward compat** : `LlmProvider.call(): String` et le domaine CB-AK-5 inchangés ;
+  seulement des ajouts publics.
+* **Lecture eager phase 1** : `JdkHttpExchange` bufferise le corps en lignes avant décodage
+  (trade-off documenté) — un futur streaming incrémental pourra remplacer l'adaptateur sans
+  toucher le domaine.
+* **Surface consommateur modifiée (ABI)** → candidat train ; aucun bump, publication ou tag
+  en session.
+
+== Leçons
+
+* Le port d'échange `SseHttpExchange` garde le domaine pur et rend le transport testable
+  sans réseau ; `LlmStreamResolver.create` ne dépend que du port, `JdkHttpExchange` reste
+  isolé au point d'entrée.
+* Ne jamais échoïser les en-têtes ni la clé dans un message d'erreur : seul le statut et la
+  première ligne (tronquée) sont exposés.

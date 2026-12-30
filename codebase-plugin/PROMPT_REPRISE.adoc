@@ -1,39 +1,39 @@
 = Prompt de Reprise — Codebase (Queens N1)
-:session: 314
+:session: 315
 :date: 2026-12-30
-:etat: ✅ S-314 — **CB-AKW-3 ✅ (câblage routage modèles dans LlmProviderResolver)** : `RoutedModelResolver` pur (`ModelRoutingException(virtualModel, reason)`, `resolve` → `Routed`/exception explicite, `toLlmInstance` avec `volumeTag = id`), `OllamaModelRouting.DEFAULT_VIRTUAL_MODEL = "auto"` public, `LlmProviderResolver.resolveRoutedTarget(...)` + `resolveRouted(...)` additifs (`resolve(model)` inchangé), échec explicite `NO_VIRTUAL_MODEL`/`NO_TARGET_SUPPORTS_THINKING_LEVEL`/`NO_TARGET_FITS_BUDGET`, budget fail closed sur le routeur par défaut, aucun repli hors cibles approuvées ; 6 UT + 4 BDD `@model_routing_wiring` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
+:etat: ✅ S-315 — **EPIC CB-AGENT-KERNEL-WIRING ✅ TERMINÉ (4/4) + CB-AKW-4 ✅ (transport SSE / ModelStream)** : `StreamRequestFactory` pur (corps JSON compact `OPENAI_RESPONSES`/`ANTHROPIC_MESSAGES` + `endpointUrl` + `HttpRequest` POST avec auth par protocole, clé nulle/blanche omise), port injectable `SseHttpResponse`/`SseHttpExchange`, `HttpSseTransport` (2xx → lignes SSE, non-2xx → `IllegalStateException` status + première ligne tronquée 200, sans secret), `JdkHttpExchange` (JDK HttpClient, lecture ligne-à-ligne phase 1), `LlmStreamResolver.create` additif (`LlmProvider.call(): String` conservé) ; 9 UT + 6 UT + 4 BDD `@llm_stream_wiring` ; ABI à jour ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
 
 Ce fichier est un **pointeur**. Document opératoire :
 **`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-== Résumé S-314
+== Résumé S-315
 
-* **CB-AKW-3 ✅** — EPIC `CB-AGENT-KERNEL-WIRING` 3/4 US.
-  `OllamaModelRouting.DEFAULT_VIRTUAL_MODEL = "auto"` public (routeur par défaut inchangé :
-  29 ports 11437..11465, `gpt-oss:120b-cloud` HIGH costRank 1, `gemma4:31b-cloud` MEDIUM
-  costRank 0, `maxContextTokens = null`).
-* Nouveau `codebase.koog.llm.routing.RoutedModelResolver` pur (zéro réseau) :
-  `ModelRoutingException(public val virtualModel, public val reason)` ;
-  `resolve(router, request): ModelTarget` (`Routed` → cible, `RoutingFailed` →
-  `ModelRoutingException`, jamais de repli hors cibles approuvées) ; `toLlmInstance(target):
-  LlmInstance` (`id = target.id`, `baseUrl = target.baseUrl`, `model = target.model`,
-  `volumeTag = target.id`).
-* `LlmProviderResolver` : API additive `resolveRoutedTarget(thinkingLevel = OFF,
-  requiredTokens = 0, virtualModel = "auto", router = defaultRouter()): LlmInstance` et
-  `resolveRouted(thinkingLevel, requiredTokens, virtualModel): LlmProvider`
-  (`OllamaLlmProvider(OllamaPool(listOf(instance)))`, aucun réseau à la construction) ;
-  `resolve(model)` et les tests existants restent inchangés.
-* Tests : 6 UT `LlmProviderResolverRoutedTest` + 4 BDD `@model_routing_wiring`
-  (`cb_model_routing_wiring.feature`, `ModelRoutingWiringSteps`, shard vibecoding,
-  feature enregistrée aux deux endroits).
-* `api/codebase-plugin.api` à jour ; gates locales `compileKotlin compileTestKotlin
-  ktlintCheck validatePlugins` puis `updateKotlinAbi` puis `checkKotlinAbi` puis
-  `publishToMavenLocal` VERTS ; aucun test local ; zéro bump/publication/tag.
-* Rapport `.agents/sessions/314-cb-agent-kernel-wiring-3-model-routing.adoc`.
+* **CB-AKW-4 ✅** — EPIC `CB-AGENT-KERNEL-WIRING` **TERMINÉ 4/4 US**.
+  `codebase.koog.llm.stream.StreamRequestFactory` pur (zéro réseau) : `jsonBody(request)`
+  (OpenAI Responses `model`/`input`/`stream: true` + `instructions`/`max_output_tokens`
+  optionnels ; Anthropic Messages `model`/`max_tokens` défaut `1024`/`messages[{role: "user",
+  content: prompt}]`/`stream: true` + `system` optionnel) ; `endpointUrl(baseUrl, protocol)`
+  trim `/` + `/responses`/`/messages` ; `httpRequest(request, baseUrl, apiKey)` POST +
+  `Content-Type: application/json` + `Authorization: Bearer <key>` (OpenAI) ou `x-api-key`
+  + `anthropic-version: 2023-06-01` (Anthropic) ; clé nulle/blanche = aucun en-tête d'auth.
+* Port injectable `SseHttpResponse(statusCode, bodyLines)` + `SseHttpExchange.send`.
+* `HttpSseTransport(exchange, baseUrl, apiKeyProvider)` : non-2xx → `IllegalStateException`
+  `LLM stream HTTP <status>: <première ligne ≤ 200>` (aucun header/secret échoé), exceptions
+  propagées ; `JdkHttpExchange` (HttpClient JDK, `bufferedReader().use { lineSequence().toList() }`,
+  trade-off phase 1) ; `LlmStreamResolver.create` → `SseModelStream(HttpSseTransport(...))`,
+  additif à `LlmProvider.call(): String` conservé.
+* Tests : 9 UT `StreamRequestFactoryTest` + 6 UT `HttpSseTransportTest` (échange fake, zéro
+  réseau) + 4 BDD `@llm_stream_wiring` (`cb_llm_stream_wiring.feature`, `LlmStreamWiringSteps`,
+  shard vibecoding, feature enregistrée aux deux endroits).
+* `api/codebase-plugin.api` à jour ; gates locales `compileKotlin compileTestKotlin ktlintCheck
+  validatePlugins` puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS ;
+  tests à valider en CI ; zéro bump/publication/tag ; surface consommateur modifiée (ABI) →
+  candidat train. Rapport `.agents/sessions/315-cb-agent-kernel-wiring-4-llm-stream.adoc`.
 
-== Prochaine session (315)
+== Mission S-316
 
-**CB-AKW-4 — câblage transport / flux** : builder HTTP pur (request + body) par protocole
-(`OPENAI_RESPONSES`/`ANTHROPIC_MESSAGES`), adaptateur `SseTransport` injectable
-`HttpSseTransport` au-dessus d'un port d'échange JDK HttpClient (fake dans les tests),
-aucun réseau dans les tests, additif à `LlmProvider`. Détail : `.agents/PROMPT_REPRISE.adoc`.
+* Valider la CI des commits S-312→S-315 : push puis `gh workflow run test.yml`
+  (déclenchement manuel), vérifier vert.
+* Puis cadrage / attaque des nouvelles EPIC (sur demande pilote) : `CB-LLM-CACHE`,
+  `CB-STATE-POLICY`, `CNV-HYGIENE` (conventions-gradle), ACP / CLI agents (workspace-gradle).
+* Détail : **`.agents/PROMPT_REPRISE.adoc`**.

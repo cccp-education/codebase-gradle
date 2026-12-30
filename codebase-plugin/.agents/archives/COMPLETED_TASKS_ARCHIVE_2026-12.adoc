@@ -292,3 +292,26 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
   valider en CI ; zéro bump/publication/tag ; surface consommateur modifiée (ABI) →
   candidat train.
 * Rapport `.agents/sessions/314-cb-agent-kernel-wiring-3-model-routing.adoc`.
+
+== Session 315 (2026-12-30) — CB-AKW-4 transport SSE / ModelStream
+
+* EPIC `CB-AGENT-KERNEL-WIRING` ✅ **TERMINÉ 4/4 US** (AKW-1 permissions ✅ S-312, AKW-2 reçus
+  ✅ S-313, AKW-3 routage ✅ S-314, AKW-4 transport ✅ S-315).
+* `codebase.koog.llm.stream.StreamRequestFactory` pur (zéro réseau) : `jsonBody(request)`
+  (`OPENAI_RESPONSES` `{model, input, stream: true}` + `instructions`/`max_output_tokens`
+  optionnels ; `ANTHROPIC_MESSAGES` `{model, max_tokens: maxTokens ?: 1024, messages:
+  [{role: "user", content: prompt}], stream: true}` + `system` optionnel), `endpointUrl`
+  trim `/` + `/responses`/`/messages`, `httpRequest` POST + `Content-Type: application/json`
+  + `Authorization: Bearer` (OpenAI) ou `x-api-key` + `anthropic-version: 2023-06-01`
+  (Anthropic), clé nulle/blanche = aucun en-tête d'auth.
+* Port injectable `SseHttpResponse(statusCode, bodyLines)` + `SseHttpExchange.send`.
+* `HttpSseTransport(exchange, baseUrl, apiKeyProvider)` : 2xx → lignes SSE, non-2xx →
+  `IllegalStateException("LLM stream HTTP <status>: <ligne0 ≤ 200>")` sans secret,
+  exceptions propagées. `JdkHttpExchange` (JDK HttpClient 10 s, lecture ligne-à-ligne
+  phase 1, corps fermé). `LlmStreamResolver.create(...)` additif à `LlmProvider.call()`.
+* Tests : 9 UT `StreamRequestFactoryTest` + 6 UT `HttpSseTransportTest` + 4 BDD
+  `@llm_stream_wiring` (`cb_llm_stream_wiring.feature`, `LlmStreamWiringSteps`, shard
+  vibecoding, feature enregistrée aux deux endroits) ; ABI à jour ; gates locales VERTS ;
+  tests à valider en CI ; zéro bump/publication/tag ; surface consommateur modifiée (ABI) →
+  candidat train.
+* Rapport `.agents/sessions/315-cb-agent-kernel-wiring-4-llm-stream.adoc`.

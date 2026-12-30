@@ -1,6 +1,32 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 315 — CB-AKW-4 : transport SSE
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `StreamRequestFactoryTest` (9 UT) — corps OpenAI Responses par défaut (`model`, `input`,
+  `stream: true`, absence de `instructions`/`max_output_tokens`) et avec optionnels
+  (`instructions`, `max_output_tokens`) ; corps Anthropic Messages (`model`, `max_tokens`
+  défaut `1024`, `messages[0]` role `user`/content prompt, `stream: true`, `system` présent) ;
+  `endpointUrl` trim des `/` finaux + `/responses` ou `/messages` ; `httpRequest` POST +
+  `Content-Type: application/json` + `Authorization: Bearer test-key` (OpenAI) ou
+  `x-api-key` + `anthropic-version: 2023-06-01` (Anthropic), absence d'auth pour clé
+  nulle/blanche et absence de `x-api-key` pour clé nulle.
+* `HttpSseTransportTest` (6 UT) — échange fake capturant la `HttpRequest` (aucun réseau) :
+  lignes OpenAI Responses → `TextDelta` ordonnés + `Done(completed)` + en-têtes/URI ;
+  lignes Anthropic → `TextDelta` + `Done(end_turn)` + `x-api-key`/`anthropic-version` ;
+  non-2xx 401 → `IllegalStateException` contenant statut et première ligne, sans seconde
+  ligne ni secret ; `apiKeyProvider` nul → pas d'en-tête `Authorization` ; `LlmStreamResolver.create`
+  câble l'échange injecté et streame ; première ligne tronquée à 200 caractères.
+* BDD `cb_llm_stream_wiring.feature` (4 scénarios `@llm_stream_wiring`,
+  `LlmStreamWiringSteps`, shard `cucumberTestShardVibecoding`, feature enregistrée aux
+  deux endroits) — corps/en-têtes OpenAI Responses ; corps/en-têtes Anthropic (max_tokens
+  défaut, message user, endpoint `/messages`) ; échange fake streamé via `LlmStreamResolver` ;
+  erreur HTTP 401 remontée en exception explicite sans secret. Partition exhaustive/disjointe
+  préservée.
+
+**Couverture** : non mesurée en local (CI seule).
+
 == Session 314 — CB-AKW-3 : câblage routage modèles
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

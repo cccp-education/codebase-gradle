@@ -1,52 +1,48 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 314 TERMINÉE → 315
-:session: 314
+= Prompt de Reprise — Codebase (Queens N1) — Session 315 TERMINÉE → 316
+:session: 315
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-314 — **CB-AKW-3 ✅ (câblage routage modèles dans LlmProviderResolver)** : `RoutedModelResolver` pur (`ModelRoutingException(virtualModel, reason)`, `resolve` → `Routed`/exception explicite, `toLlmInstance` avec `volumeTag = id`), `OllamaModelRouting.DEFAULT_VIRTUAL_MODEL = "auto"` public, `LlmProviderResolver.resolveRoutedTarget(...)` + `resolveRouted(...)` additifs (`resolve(model)` inchangé), échec explicite `NO_VIRTUAL_MODEL`/`NO_TARGET_SUPPORTS_THINKING_LEVEL`/`NO_TARGET_FITS_BUDGET`, budget fail closed sur le routeur par défaut, aucun repli hors cibles approuvées ; 6 UT + 4 BDD `@model_routing_wiring` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
+:etat: ✅ S-315 — **EPIC CB-AGENT-KERNEL-WIRING ✅ TERMINÉ (4/4) + CB-AKW-4 ✅ (transport SSE / ModelStream)** : `StreamRequestFactory` pur (corps JSON compact + `endpointUrl` + `HttpRequest` POST par protocole `OPENAI_RESPONSES`/`ANTHROPIC_MESSAGES`), port injectable `SseHttpExchange`/`SseHttpResponse`, `HttpSseTransport` (2xx → lignes SSE, non-2xx → `IllegalStateException` `LLM stream HTTP <status>: <première ligne ≤ 200>` sans en-tête/secret), `JdkHttpExchange` (JDK HttpClient, lecture ligne-à-ligne phase 1), `LlmStreamResolver.create` additif (`LlmProvider.call(): String` conservé) ; 9 UT + 6 UT + 4 BDD `@llm_stream_wiring` ; ABI à jour ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
 
-== Session 314 (CLÔTURÉE) — CB-AKW-3 : câblage routage modèles
+== Session 315 (CLÔTURÉE) — CB-AKW-4 : transport SSE / ModelStream
 
-* `codebase/koog/llm/routing/OllamaModelRouting.kt` : `DEFAULT_VIRTUAL_MODEL`
-  (`"auto"`) rendu `public const val` ; routeur par défaut, capability map et ports
-  **inchangés** (29 ports 11437..11465, `gpt-oss:120b-cloud` HIGH/costRank 1,
-  `gemma4:31b-cloud` MEDIUM/costRank 0, `maxContextTokens = null`).
-* Nouveau `codebase/koog/llm/routing/RoutedModelResolver.kt` (pur, zéro réseau) :
-  `ModelRoutingException(public val virtualModel, public val reason)` (message explicite) ;
-  `resolve(router, request): ModelTarget` — `Routed` → cible, `RoutingFailed` →
-  `ModelRoutingException(request.virtualModel, reason)` (jamais de repli sur une cible
-  non approuvée) ; `toLlmInstance(target): LlmInstance` — `id = target.id`,
-  `baseUrl = target.baseUrl`, `model = target.model`, `volumeTag = target.id`.
-* `codebase/koog/llm/LlmProviderResolver.kt` : API additive
-  `resolveRoutedTarget(thinkingLevel = ThinkingLevel.OFF, requiredTokens = 0,
-  virtualModel = OllamaModelRouting.DEFAULT_VIRTUAL_MODEL,
-  router = OllamaModelRouting.defaultRouter()): LlmInstance` (construit
-  `ModelRoutingRequest`, `RoutedModelResolver.resolve` puis `toLlmInstance`) et
-  `resolveRouted(thinkingLevel, requiredTokens, virtualModel): LlmProvider`
-  (`OllamaLlmProvider(OllamaPool(listOf(instance)))`, aucun appel réseau à la
-  construction). `resolve(model)` et les tests existants sont **inchangés**.
-* KDoc : échec explicite (pas de repli silencieux), budget fail closed (capacités
-  inconnues → `requiredTokens > 0` = `NO_TARGET_FITS_BUDGET`), un modèle fourni par
-  l'appelant ne peut jamais élargir l'ensemble approuvé.
-* Tests (autorisés, non exécutés en local) : `LlmProviderResolverRoutedTest` (6 UT) +
-  BDD `cb_model_routing_wiring.feature` 4 scénarios `@model_routing_wiring`
-  (`ModelRoutingWiringSteps`, shard vibecoding, feature enregistrée aux deux endroits).
-* ABI à jour (`api/codebase-plugin.api`) ; rapport
-  `.agents/sessions/314-cb-agent-kernel-wiring-3-model-routing.adoc`.
+* `codebase/koog/llm/stream/StreamRequestFactory.kt` (pur, zéro réseau) :
+  - `jsonBody(request)` : OpenAI Responses `{model, input, stream: true}` (+ `instructions`
+    si `systemPrompt`, + `max_output_tokens` si `maxTokens`) ; Anthropic Messages
+    `{model, max_tokens: maxTokens ?: 1024, messages: [{role: "user", content: prompt}],
+    stream: true}` (+ `system` si `systemPrompt`) ; `buildJsonObject`/`.toString()`.
+  - `endpointUrl(baseUrl, protocol)` : trim des `/` finaux + `/responses` ou `/messages`
+    (le `baseUrl` inclut `/v1`).
+  - `httpRequest(request, baseUrl, apiKey)` : POST, `Content-Type: application/json`,
+    `Authorization: Bearer <key>` (OpenAI) ou `x-api-key: <key>` + `anthropic-version:
+    2023-06-01` (Anthropic) ; clé nulle/blanche = aucun en-tête d'auth.
+* `SseHttpResponse(statusCode, bodyLines)` + port `SseHttpExchange.send(HttpRequest)`.
+* `HttpSseTransport(exchange, baseUrl, apiKeyProvider)` : 2xx → `bodyLines.asSequence()`,
+  non-2xx → `IllegalStateException("LLM stream HTTP <code>: <ligne0 ≤200>")` (aucun
+  secret/header), exceptions propagées.
+* `JdkHttpExchange(client = HttpClient 10 s connectTimeout)` : `send` lit le corps en lignes
+  (`bufferedReader().use { it.lineSequence().toList() }`, trade-off phase 1, corps fermé).
+* `LlmStreamResolver.create(protocol, baseUrl, apiKeyProvider, exchange = JdkHttpExchange())`
+  → `SseModelStream(HttpSseTransport(...))`, additif à `LlmProvider.call(): String`.
+* Tests (non exécutés en local) : `StreamRequestFactoryTest` (9 UT) + `HttpSseTransportTest`
+  (6 UT, échange fake, aucun réseau) + BDD `cb_llm_stream_wiring.feature` 4 scénarios
+  `@llm_stream_wiring` (`LlmStreamWiringSteps`, shard vibecoding, feature enregistrée aux
+  deux endroits).
+* Gouvernance : cadrage/BACKLOG `.agents`/BACKLOG racine/INDEX/SESSIONS_HISTORY/archive/
+  TEST_COVERAGE/rapport `.agents/sessions/315-cb-agent-kernel-wiring-4-llm-stream.adoc`.
 
-== Mission S-315
+== Mission S-316
 
-* **CB-AKW-4 — câblage transport / flux** (EPIC `CB-AGENT-KERNEL-WIRING`, cadrage
-  `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`) :
-  - construire un **builder HTTP pur** (request + body) par protocole
-    (`StreamProtocol.OPENAI_RESPONSES` et `StreamProtocol.ANTHROPIC_MESSAGES`), sans
-    réseau ni dépendance Gradle ;
-  - fournir un adaptateur `SseTransport` injectable `HttpSseTransport` au-dessus d'un
-    port d'échange `java.net.http.HttpClient` (client injectable/fake dans les tests) ;
-  - aucun appel réseau dans les tests, additif à `LlmProvider` (`LlmProvider.call(): String`
-    conservé), jamais de secret dans le code ; réutilisation de `ModelStream`/`SseDecoder`/
-    `StreamChunkDecoder` (CB-AK-5) ;
-  - baby-step DDD/TDD/BDD strict (UT + BDD dédiés), Local = Build, Tests = CI ; mettre à
-    jour ABI ; aucun bump/publication/tag par session.
+* **Valider la CI des commits S-312→S-315** : push puis
+  `gh workflow run test.yml` (déclenchement manuel), vérifier vert (fast-tests, unit,
+  unit-ollama, 7 shards BDD dont `cucumberTestShardVibecoding`).
+* **Puis cadrage / attaque des nouvelles EPIC** (sur demande pilote) :
+  - `CB-LLM-CACHE` (cache des réponses LLM) ;
+  - `CB-STATE-POLICY` (politique d'état agentique) ;
+  - `CNV-HYGIENE` côté conventions-gradle ;
+  - ACP / CLI agents côté workspace-gradle.
+* Baby-step DDD/TDD/BDD strict, Local = Build, Tests = CI ; proposer un train si la surface
+  consommateur change (aucun bump/publication/tag par session).
 
 == Contexte technique
 
@@ -70,7 +66,7 @@
 
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`
+* `.agents/sessions/315-cb-agent-kernel-wiring-4-llm-stream.adoc`
 * `.agents/sessions/314-cb-agent-kernel-wiring-3-model-routing.adoc`
 * `.agents/sessions/313-cb-agent-kernel-wiring-2-receipts.adoc`
 * `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`
-* `.agents/sessions/309-cb-agent-kernel-us7-model-routing.adoc`

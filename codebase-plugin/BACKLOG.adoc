@@ -4,6 +4,37 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 315 — 2026-12-30)
+
+**CB-AKW-4 ✅ — EPIC CB-AGENT-KERNEL-WIRING ✅ TERMINÉ (4/4) + transport SSE / ModelStream**
+EPIC `CB-AGENT-KERNEL-WIRING` — US **CB-AKW-4** : `codebase.koog.llm.stream.StreamRequestFactory`
+(pur, zéro réseau) — `jsonBody(request)` : `OPENAI_RESPONSES` `{model, input, stream: true}`
+(+ `instructions` si `systemPrompt`, + `max_output_tokens` si `maxTokens`) ; `ANTHROPIC_MESSAGES`
+`{model, max_tokens: maxTokens ?: 1024, messages: [{role: "user", content: prompt}], stream: true}`
+(+ `system` si `systemPrompt`), construit via `buildJsonObject`/`.toString()` ; `endpointUrl(baseUrl, protocol)`
+trim les `/` finaux et ajoute `/responses` ou `/messages` (le `baseUrl` inclut `/v1`) ;
+`httpRequest(request, baseUrl, apiKey)` : POST, `Content-Type: application/json`, OpenAI
+`Authorization: Bearer <key>` si clé non blanche, Anthropic `x-api-key: <key>` si clé non blanche
++ `anthropic-version: 2023-06-01` toujours ; clé nulle/blanche = aucun en-tête d'auth (zéro fausse
+auth). Port injectable `SseHttpResponse(statusCode, bodyLines)` + `SseHttpExchange.send` ;
+`HttpSseTransport(exchange, baseUrl, apiKeyProvider)` : 2xx → `bodyLines.asSequence()`, non-2xx →
+`IllegalStateException("LLM stream HTTP <status>: <première ligne tronquée 200>)` sans en-tête ni
+secret, exceptions d'échange propagées (contrat `SseTransport`) ; `JdkHttpExchange(client =
+HttpClient 10 s connectTimeout)` : lecture ligne-à-ligne par `bufferedReader().use { lineSequence().toList() }`
+(trade-off phase 1, corps fermé) ; `LlmStreamResolver.create(protocol, baseUrl, apiKeyProvider,
+exchange = JdkHttpExchange()): ModelStream = SseModelStream(HttpSseTransport(...))`, additif à
+`LlmProvider.call(): String` conservé ; domaine `SseDecoder`/décodeurs/`SseModelStream` inchangé.
+Tests (non exécutés en local, Local = Build) : 9 UT `StreamRequestFactoryTest` (corps OpenAI/Anthropic
++ défauts + optionnels, endpoint trim, POST/Content-Type, auth présente/absente par clé nulle/blanche)
++ 6 UT `HttpSseTransportTest` (échange fake sans réseau, flux OpenAI/Anthropic ordonné, non-2xx 401
+sans secret, clé nulle sans auth, `LlmStreamResolver.create`, troncature 200) + BDD
+`cb_llm_stream_wiring.feature` 4 scénarios `@llm_stream_wiring` (`LlmStreamWiringSteps`, shard
+vibecoding, feature enregistrée aux deux endroits). `api/codebase-plugin.api` à jour
+(`updateKotlinAbi` → `checkKotlinAbi` VERT) ; gates locales `compileKotlin compileTestKotlin
+ktlintCheck validatePlugins` puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal`
+VERTS ; tests à valider en CI. Zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** →
+candidat train. Rapports `.agents/sessions/315-cb-agent-kernel-wiring-4-llm-stream.adoc`.
+
 == Synthèse Backlog (Session 314 — 2026-12-30)
 
 **CB-AKW-3 ✅ — câblage routage de modèles (VirtualModelRouter dans LlmProviderResolver)**

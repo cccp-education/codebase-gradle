@@ -39,6 +39,7 @@ import org.junit.platform.suite.api.Suite
 @SelectClasspathResource("features/cb_tool_permissions_wiring.feature")
 @SelectClasspathResource("features/cb_receipts_wiring.feature")
 @SelectClasspathResource("features/cb_model_routing_wiring.feature")
+@SelectClasspathResource("features/cb_llm_stream_wiring.feature")
 @ConfigurationParameter(
     key = FEATURES_PROPERTY_NAME,
     value =
@@ -51,7 +52,7 @@ import org.junit.platform.suite.api.Suite
             "src/test/features/cb_tool_receipts.feature,src/test/features/cb_tool_permissions.feature," +
             "src/test/features/cb_model_routing.feature,src/test/features/cb_llm_stream.feature," +
             "src/test/features/cb_tool_permissions_wiring.feature,src/test/features/cb_receipts_wiring.feature," +
-            "src/test/features/cb_model_routing_wiring.feature",
+            "src/test/features/cb_model_routing_wiring.feature,src/test/features/cb_llm_stream_wiring.feature",
 )
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "codebase.scenarios")
 @ConfigurationParameter(
