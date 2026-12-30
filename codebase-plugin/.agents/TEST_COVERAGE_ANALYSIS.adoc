@@ -1,5 +1,33 @@
 = Test Coverage Analysis — Codebase Gradle
-:date: 2026-12-29
+:date: 2026-12-30
+
+== Session 306 — CB-AK-2 : lots d'outils parallèles/sériels
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `ToolBatchExecutorTest` (9 UT) — parallélisme prouvé par latch, ordre des
+  résultats vs ordre réel d'achèvement (observer), sérialisation imposée par un
+  outil `requiresSerialExecution`, `forceSerial`, `parallelism=1`, un résultat par
+  appel (inconnu/exception/hook bloqué), observer défaillant isolé, dryRun, lot vide.
+* BDD `cb_tool_batch.feature` (4 scénarios `@tool_batch`, `ToolBatchSteps`, shard
+  `cucumberTestShardVibecoding`) — partition exhaustive/disjointe préservée.
+
+**Couverture** : non mesurée en local (CI seule).
+
+== Session 305 — CB-AK-1 : contrat d'outils typé
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `ToolSchemaValidatorTest` (9 UT) — requis, champs inconnus, défauts (args bruts
+  intacts), coercition integer/decimal/bool, contraintes texte (enum, pattern,
+  longueurs), listes texte.
+* `ToolRegistryTypedTest` (13 UT) — specs builtins (effets/requis), coercition au
+  handler typé, args invalides avant exécution, outil inconnu, pré-hook Block,
+  rewrite re-validé (valide/invalide), post-hook diagnostics-only (échec non
+  converti en succès), `ToolEffectPolicy.READ_ONLY`, dryRun, mapping legacy.
+* BDD `cb_tool_contract.feature` (5 scénarios `@tool_contract`, `ToolContractSteps`,
+  shard `cucumberTestShardVibecoding`) — enregistrée dans le shard vibecoding
+  (partition exhaustive/disjointe préservée, garde `CodebaseCucumberShardCoverageTest`).
+
+**Couverture** : non mesurée en local (CI seule).
 
 == Session 303 — CNV-21-4 : convention `quality` (zéro test modifié)
 

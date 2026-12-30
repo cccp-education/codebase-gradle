@@ -1,0 +1,62 @@
+= CADRAGE EPIC CB-AGENT-KERNEL — Reprise des mécanismes du runtime AutoDev 4 dans codebase (N1)
+:date: 2026-12-30
+:session: 305
+
+== Origine
+
+Demande pilote (2026-12-30) : après comparaison de `phodal/auto-dev` (AutoDev 4,
+runtime d'agent de codage KMP autonome, **MPL 2.0**, `cc.unitmesh.autodev`,
+`4.0.0-SNAPSHOT` non publié) avec `codebase-plugin` (plugin Gradle N1
+`education.cccp.codebase`, **Apache 2.0**), **pas de collaboration entre les
+deux runtimes** : reprendre dans codebase-plugin les mécanismes recommandés.
+
+*Provenance / licence* : AutoDev 4 est MPL 2.0 (copyleft fichier) + NOTICE Pi
+(MIT). Cet EPIC est une **réimplémentation propre** des idées et contrats
+(idiomes Kotlin, explicit API, kotlinx.serialization déjà présent) — **aucun
+fichier AutoDev n'est copié**. Aucun artefact AutoDev n'est consommé (ni
+dépendance, ni SNAPSHOT — règle `verifyCrossBoroughPins`).
+
+== Audit (codebase-plugin au 2026-12-30, S-304)
+
+| # | Constat | Référence
+| C1 | Outils typés en `Map<String, String>` sans schéma ni coercition ; validation par allow/deny-list regex (`ExecShellTool`/`ExecGradleTool`) | `contracts/vibecoding/registry/ToolRegistry.kt`
+| C2 | Boucle koog séquentielle : un seul outil par itération (`callLLM → executeTools`), pas de lot parallèle | `codebase/koog/VibecodingGraph.kt`
+| C3 | Aucun reçu idempotent / état `Unknown` pour `write_file`/`exec_shell`/`exec_gradle` ; seul un audit trail en mémoire | `ToolRegistry.auditEntries()`
+| C4 | Session synchrone ligne-à-ligne (request/response), pas d'`attempt` / `stop(attempt)` / queue-steer-sendNow / compaction budgétée | `codebase/koog/SessionProtocolServer.kt`
+| C5 | `LlmProvider.call(prompt: String): String` : pas de streaming SSE ni d'adaptateur de protocoles (délégué à langchain4j) | `codebase/koog/llm/LlmProvider.kt`
+| C6 | Permissions = allow/deny-list regex par outil ; pas de grant figé ni d'autorisation sur args finaux après hooks | `contracts/vibecoding/tools/ExecShellTool.kt`
+| C7 | Pool de modèles (ports 11437–11465) sans routage virtuel par niveau de réflexion / budget | `codebase/koog/llm/pool/`
+
+== Décisions
+
+. **Réimplémentation propre**, package `contracts.vibecoding.*` / `codebase.koog.*` ;
+   aucune dépendance ni copie AutoDev.
+. **Backward compat** : l'API publique existante (`ToolRegistry.execute(name,
+   Map<String,String>, ...)`, `registerHandler(ToolHandler)`) est conservée et
+   devient un adaptateur mince au-dessus du chemin typé.
+. **Un US par session** (baby-step DDD/TDD/BDD, Local = Build, Tests = CI).
+. **Ordre** : US-1 (fondation contrat d'outils) → US-2 (lots/streaming) → US-3
+   (reçus) → US-6 (permissions, s'appuie sur `ToolEffect` d'US-1) → US-4
+   (session) → US-5 (flux LLM) → US-7 (routage modèles).
+. **Explicit API strict + ABI** : tout ajout public met à jour
+   `api/codebase-plugin.api` (`updateKotlinAbi`).
+. **Pas de bump/publication par session** ; l'ABI change → candidat train.
+
+== US (7 US ≈ 26 pts)
+
+|===
+| US | Description | Pts | Statut
+| AK-1 | **Contrat d'outils typé** : `ToolSchema` (sous-ensemble JSON Schema : Text/Integer/Decimal/Bool/TextList, enum/min/max/pattern/défauts, rejet des champs inconnus) + `ToolSchemaValidator` (validation + coercition, args originaux intacts) + `ToolEffect` READ/WRITE/PROCESS + `ToolSpec` + `ToolCall` + hooks pré (Proceed/Block, re-validation après modif) / post (diagnostics seulement, jamais succès↔échec) + `ToolEffectPolicy` + `ToolRegistry.execute(ToolCall): ToolOutcome` ; 7 specs builtins ; legacy `execute(Map)` délégué | 4 | ✅ TERMINÉ (S-305) — 7 specs builtins + schéma/coercition + hooks + `ToolEffectPolicy` ; legacy `execute(Map)` délégué ; 13 UT + 5 scénarios BDD `@tool_contract` ; ABI à jour (`+312` lignes)
+| AK-2 | **Lots d'outils** : exécution parallèle/sérielle (sérialisation si `requiresSerialExecution`), résultats dans l'ordre des appels, événements de progression | 4 | ✅ TERMINÉ (S-306) — `ToolBatchExecutor` : sérialisation si `requiresSerialExecution`/`forceSerial`/`parallelism<=1`, résultats dans l'ordre des appels, événements `STARTED`/`COMPLETED` (ordre réel), 1 résultat par `callId` ; 9 UT + 4 BDD `@tool_batch`
+| AK-3 | **Reçus idempotents** : clé d'opération stable (sujet, cible, workspace, outil, version, effet, args normalisés), intent avant exécution, résultat après, `Unknown` → lookup obligatoire, jamais de rejeu aveugle | 4 | 🟡 À FAIRE
+| AK-4 | **Sémantique de session** : `attempt` ID, `stop(attempt)`, queue/steer/sendNow, compaction budgétée, journal avant visibilité | 5 | 🟡 À FAIRE
+| AK-5 | **Flux LLM** : SSE + adaptateurs `openai-responses`/`anthropic-messages`, `ModelStream` injectable, remplace la surface `LlmProvider.call(): String` (additif) | 5 | 🟡 À FAIRE
+| AK-6 | **Permissions** : grant figé (tools/observe/intercept/commands), `Authorizer` sur args finaux après hooks, read-only par défaut, séparation write/shell | 3 | 🟡 À FAIRE
+| AK-7 | **Routage de modèles virtuels** : choix de cible physique par `thinkingLevel`/budget dans le pool 11437–11465 | 1 | 🟡 À FAIRE
+|===
+
+== Non-goals
+
+* Adopter AutoDev comme runtime (CLI/ACP/Node SDK) ou l'ajouter en dépendance.
+* Porter le harnais de conformité Pi d'AutoDev.
+* Copier des fichiers MPL 2.0 dans le dépôt Apache 2.0.

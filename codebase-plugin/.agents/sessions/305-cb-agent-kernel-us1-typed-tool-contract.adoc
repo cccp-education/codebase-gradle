@@ -1,0 +1,92 @@
+= Session 305 — EPIC CB-AGENT-KERNEL cadré + CB-AK-1 ✅ (contrat d'outils typé)
+:date: 2026-12-30
+:session: 305
+:borough: Queens — codebase-gradle (N1)
+
+== Origine
+
+Demande pilote (2026-12-30) : après comparaison avec `phodal/auto-dev` (AutoDev 4,
+runtime d'agent KMP autonome, MPL 2.0, `4.0.0-SNAPSHOT` non publié), **pas de
+collaboration entre les deux runtimes** — reprendre dans codebase-plugin les
+mécanismes recommandés.
+
+*Provenance / licence* : AutoDev 4 est MPL 2.0 (+ NOTICE Pi MIT). La reprise est
+une **réimplémentation propre** (idiomes Kotlin de codebase, explicit API strict,
+kotlinx.serialization déjà présent) — **aucun fichier AutoDev copié**, aucune
+dépendance, aucun snapshot. AutoDev n'est pas consommé.
+
+== Cadrage — EPIC CB-AGENT-KERNEL
+
+`.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc` : audit (7 constats C1→C7), 6 décisions,
+7 US ≈ 26 pts (ordre : AK-1 → AK-2 → AK-3 → AK-6 → AK-4 → AK-5 → AK-7).
+
+| US | Sujet | Statut S-305
+| AK-1 | Contrat d'outils typé (schéma + coercition + effets + hooks pré/post) | ✅ TERMINÉ
+| AK-2 | Lots d'outils parallèles/sériels + progression | 🟡 À FAIRE
+| AK-3 | Reçus idempotents + `Unknown`/lookup | 🟡 À FAIRE
+| AK-4 | Sémantique de session (`attempt`, `stop(attempt)`, queue/steer/sendNow, compaction, journal) | 🟡 À FAIRE
+| AK-5 | Flux LLM (SSE + adaptateurs + `ModelStream` injectable) | 🟡 À FAIRE
+| AK-6 | Permissions (grant figé, Authorizer final, read-only par défaut) | 🟡 À FAIRE
+| AK-7 | Routage de modèles virtuels | 🟡 À FAIRE
+
+== CB-AK-1 — livré
+
+=== Nouveaux fichiers (main)
+
+* `src/main/kotlin/contracts/vibecoding/schema/ToolSchema.kt` —
+  `ToolFieldType` sealed (`Text` enum/minLength/maxLength/pattern/default,
+  `Integer` min/max/default, `Decimal`, `Bool`, `TextList` min/max),
+  `ToolField(description, type, required)`, `ToolSchema(fields,
+  allowUnknownFields)` + `requiredFields()`, `field(name)`, `ToolSchema.ANY`.
+* `src/main/kotlin/contracts/vibecoding/schema/ToolSchemaValidator.kt` —
+  `SchemaViolation`, `ToolArgumentsResult` (`Valid`/`Invalid`),
+  `ToolSchemaValidator.validate` : champs inconnus rejetés sauf `ANY`,
+  défauts insérés, coercition tolérante (string→integer/decimal/bool, nombre→texte),
+  enum/pattern/longueurs/listes, **arguments bruts jamais mutés**.
+* `src/main/kotlin/contracts/vibecoding/registry/ToolContract.kt` —
+  `ToolEffect` READ/WRITE/PROCESS, `ToolSpec(name, description, effect, schema,
+  requiresSerialExecution)`, `ToolCall(id, name, arguments: JsonObject)`,
+  `ToolPreHookDecision` (`Proceed`/`Block`) + `ToolPreHook`, `ToolPostHook`,
+  `ToolFailureKind` (UNKNOWN_TOOL/INVALID_ARGUMENTS/BLOCKED/NOT_FOUND/SECURITY/FAILED),
+  `ToolOutcome` (`Success`/`Failure` + `diagnostics`), `TypedToolHandler`,
+  `ToolEffectPolicy` (`ALLOW_ALL`, `READ_ONLY`).
+
+=== Modifié
+
+* `src/main/kotlin/contracts/vibecoding/registry/ToolRegistry.kt` :
+  - 7 specs builtins avec effet + schéma (read_file/list_directory/exit = READ,
+    write_file/edit_file = WRITE, exec_shell/exec_gradle = PROCESS).
+  - `register(ToolSpec)`, `registerHandler(TypedToolHandler)` (surcharge 2 args),
+    `spec(name)`/`specs()`, `addPreHook`/`addPostHook`.
+  - `execute(call: ToolCall, workspaceRoot, dryRun): ToolOutcome` : résolution spec
+    → validation (coercition) → pré-hooks (rewrite **re-validé**) → enforcement
+    hook (args finaux) → `ToolEffectPolicy` → exécution → post-hooks (diagnostics
+    seulement, **jamais** succès↔échec) → audit.
+  - Legacy `execute(toolName, Map<String,String>, ...)` = adaptateur mince
+    (conversion JsonObject + mapping d'exceptions historique : SecurityException,
+    IllegalArgumentException, IllegalStateException, ToolkitIsMissingException).
+  - `requiresSerialExecution` porté par `ToolSpec` (prêt pour AK-2).
+
+=== Tests (Local = Build, exécution CI)
+
+* `src/test/kotlin/codebase/koog/ToolSchemaValidatorTest.kt` — 9 UT.
+* `src/test/kotlin/codebase/koog/ToolRegistryTypedTest.kt` — 13 UT.
+* `src/test/features/cb_tool_contract.feature` — 5 scénarios `@tool_contract`.
+* `src/test/kotlin/codebase/scenarios/ToolContractSteps.kt` — steps (glue
+  `codebase.scenarios`, préfixés, pattern S-088) ; feature ajoutée au shard
+  `CucumberShardVibecodingRunner` (partition exhaustive/disjointe préservée).
+
+=== ABI / build
+
+* `api/codebase-plugin.api` : `+312` lignes (`updateKotlinAbi`), `checkKotlinAbi` VERT.
+* Gates locales (Local = Build) : `compileKotlin`, `compileTestKotlin`,
+  `ktlintCheck`, `validatePlugins`, `checkKotlinAbi`, `publishToMavenLocal`
+  VERTS. Zéro test local, zéro secret.
+* Surface consommateur **modifiée (ABI)** → candidat train. Zéro bump,
+  zéro publication, zéro tag (GBL-022 D12/D10).
+
+== Reste à faire
+
+* Valider les tests AK-1 en CI après commit/push (`gh workflow run test.yml
+  --repo cccp-education/codebase-gradle`).
+* CB-AK-2 (lots parallèles/sériels + événements de progression) → session 306.

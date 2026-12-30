@@ -1,0 +1,73 @@
+= Session 306 — CB-AK-2 ✅ (lots d'outils parallèles/sériels)
+:date: 2026-12-30
+:session: 306
+:borough: Queens — codebase-gradle (N1)
+
+== Sujet
+
+EPIC `CB-AGENT-KERNEL` — US **CB-AK-2** : exécution d'un lot de `ToolCall` en
+parallèle ou en série (`requiresSerialExecution`), résultats dans l'ordre des
+appels, événements de progression reflétant l'ordre réel d'achèvement.
+Réimplémentation propre (AutoDev 4 MPL 2.0, zéro copie, zéro dépendance).
+
+== Livré
+
+=== Nouveau — `contracts/vibecoding/registry/ToolBatchExecutor.kt`
+
+* `ToolProgressPhase` (`STARTED`, `COMPLETED`), `ToolProgressEvent(callId,
+  toolName, phase, completionOrder, outcome)`, `ToolProgressObserver`
+  (`fun interface onEvent` — thread-safe, exceptions isolées).
+* `ToolCallResult(callId, toolName, outcome)`, `ToolBatchResult(results,
+  executedSerially)` + `allSucceeded`.
+* `ToolBatchExecutor(registry, parallelism = DEFAULT_PARALLELISM = 4)` :
+  - `execute(calls, workspaceRoot, dryRun = false, forceSerial = false,
+    observer = null): ToolBatchResult` ;
+  - **sérialisation** : `forceSerial` OU `parallelism <= 1` OU un appel dont le
+    spec porte `requiresSerialExecution = true` → tout le lot en séquentiel ;
+  - **parallélisme** : `Executors.newFixedThreadPool(min(parallelism, calls.size))` ;
+  - **résultats** toujours dans l'ordre des appels (slots indexés) ;
+  - **1 résultat par `callId`** : outil inconnu, hook bloqué, exception, `Error`
+    ou interruption → `Failure` (jamais de slot perdu) ;
+  - **événements** `COMPLETED` avec `completionOrder` 1..n dans l'ordre réel
+    d'achèvement (pas l'ordre des appels) ; `STARTED` avant exécution ;
+  - observer défaillant : exception avalée, le lot continue ;
+  - `shutdownNow()` systématique (finally), `InterruptedException` → drapeau
+    d'interruption restauré + annulation des futurs restants.
+
+=== Modifié — `contracts/vibecoding/registry/ToolRegistry.kt`
+
+* `specOrNull(name): ToolSpec?` public (ex-`resolveSpec` interne) ; `spec(name)`
+  s'appuie dessus (comportement inchangé).
+* Builtins `write_file`, `edit_file`, `exec_shell`, `exec_gradle` :
+  `requiresSerialExecution = true` (mutations et processus sérialisés par défaut ;
+  les lectures restent parallélisables).
+* Audit trail thread-safe : `recordAudit` synchronisé sur `auditTrail`,
+  `auditEntries()` / `clearAudit()` synchronisés (les lots parallèles écrivent
+  depuis plusieurs threads).
+
+=== Tests (Local = Build, exécution CI)
+
+* `src/test/kotlin/codebase/koog/ToolBatchExecutorTest.kt` — 9 UT :
+  parallélisme prouvé par `CountDownLatch` rendez-vous ; ordre des résultats vs
+  ordre de complétion (latch libéré par l'événement `COMPLETED`) ; sérialisation
+  imposée par un outil (`peak concurrency == 1`) ; `forceSerial` ; `parallelism=1` ;
+  mix inconnu/exception/hook bloqué (3 résultats ordonnés) ; observer défaillant
+  isolé ; dryRun propagé ; lot vide.
+* `src/test/features/cb_tool_batch.feature` — 4 scénarios `@tool_batch`
+  (`ToolBatchSteps`, glue `codebase.scenarios`, préfixes uniques) ; feature
+  enregistrée dans `CucumberShardVibecodingRunner` (partition exhaustive/disjointe
+  préservée — garde `CodebaseCucumberShardCoverageTest`).
+
+=== ABI / gates
+
+* `api/codebase-plugin.api` mis à jour (`updateKotlinAbi`), `checkKotlinAbi` VERT.
+* Gates locales : `compileKotlin`, `compileTestKotlin`, `ktlintCheck`,
+  `validatePlugins`, `checkKotlinAbi`, `publishToMavenLocal` VERTS.
+* Surface consommateur **modifiée (ABI)** → candidat train ; zéro bump,
+  zéro publication, zéro tag, zéro test local, zéro secret.
+
+== Reste
+
+* Valider les tests S-305/S-306 en CI après commit/push
+  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
+* CB-AK-3 (reçus idempotents) → session 307 ; puis AK-6, AK-4, AK-5, AK-7.

@@ -5135,6 +5135,94 @@ public final class contracts/vibecoding/registry/AuditEntry {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class contracts/vibecoding/registry/ToolBatchExecutor {
+	public static final field Companion Lcontracts/vibecoding/registry/ToolBatchExecutor$Companion;
+	public static final field DEFAULT_PARALLELISM I
+	public fun <init> (Lcontracts/vibecoding/registry/ToolRegistry;I)V
+	public synthetic fun <init> (Lcontracts/vibecoding/registry/ToolRegistry;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun execute (Ljava/util/List;Ljava/lang/String;ZZLcontracts/vibecoding/registry/ToolProgressObserver;)Lcontracts/vibecoding/registry/ToolBatchResult;
+	public static synthetic fun execute$default (Lcontracts/vibecoding/registry/ToolBatchExecutor;Ljava/util/List;Ljava/lang/String;ZZLcontracts/vibecoding/registry/ToolProgressObserver;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolBatchResult;
+}
+
+public final class contracts/vibecoding/registry/ToolBatchExecutor$Companion {
+}
+
+public final class contracts/vibecoding/registry/ToolBatchResult {
+	public fun <init> (Ljava/util/List;Z)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/util/List;Z)Lcontracts/vibecoding/registry/ToolBatchResult;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolBatchResult;Ljava/util/List;ZILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolBatchResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllSucceeded ()Z
+	public final fun getExecutedSerially ()Z
+	public final fun getResults ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/registry/ToolCall {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lcontracts/vibecoding/registry/ToolCall;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolCall;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolCall;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/registry/ToolCallResult {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolOutcome;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcontracts/vibecoding/registry/ToolOutcome;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolOutcome;)Lcontracts/vibecoding/registry/ToolCallResult;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolCallResult;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolOutcome;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolCallResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCallId ()Ljava/lang/String;
+	public final fun getOutcome ()Lcontracts/vibecoding/registry/ToolOutcome;
+	public final fun getToolName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/registry/ToolEffect : java/lang/Enum {
+	public static final field PROCESS Lcontracts/vibecoding/registry/ToolEffect;
+	public static final field READ Lcontracts/vibecoding/registry/ToolEffect;
+	public static final field WRITE Lcontracts/vibecoding/registry/ToolEffect;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcontracts/vibecoding/registry/ToolEffect;
+	public static fun values ()[Lcontracts/vibecoding/registry/ToolEffect;
+}
+
+public abstract interface class contracts/vibecoding/registry/ToolEffectPolicy {
+	public static final field Companion Lcontracts/vibecoding/registry/ToolEffectPolicy$Companion;
+	public abstract fun allows (Lcontracts/vibecoding/registry/ToolEffect;)Z
+}
+
+public final class contracts/vibecoding/registry/ToolEffectPolicy$Companion {
+	public final fun getALLOW_ALL ()Lcontracts/vibecoding/registry/ToolEffectPolicy;
+	public final fun getREAD_ONLY ()Lcontracts/vibecoding/registry/ToolEffectPolicy;
+}
+
+public final class contracts/vibecoding/registry/ToolFailureKind : java/lang/Enum {
+	public static final field BLOCKED Lcontracts/vibecoding/registry/ToolFailureKind;
+	public static final field FAILED Lcontracts/vibecoding/registry/ToolFailureKind;
+	public static final field INVALID_ARGUMENTS Lcontracts/vibecoding/registry/ToolFailureKind;
+	public static final field NOT_FOUND Lcontracts/vibecoding/registry/ToolFailureKind;
+	public static final field SECURITY Lcontracts/vibecoding/registry/ToolFailureKind;
+	public static final field UNKNOWN_TOOL Lcontracts/vibecoding/registry/ToolFailureKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcontracts/vibecoding/registry/ToolFailureKind;
+	public static fun values ()[Lcontracts/vibecoding/registry/ToolFailureKind;
+}
+
 public final class contracts/vibecoding/registry/ToolInfo {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -5148,26 +5236,322 @@ public final class contracts/vibecoding/registry/ToolInfo {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class contracts/vibecoding/registry/ToolOutcome {
+	public abstract fun getDiagnostics ()Ljava/util/List;
+}
+
+public final class contracts/vibecoding/registry/ToolOutcome$Failure : contracts/vibecoding/registry/ToolOutcome {
+	public fun <init> (Lcontracts/vibecoding/registry/ToolFailureKind;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Lcontracts/vibecoding/registry/ToolFailureKind;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcontracts/vibecoding/registry/ToolFailureKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Lcontracts/vibecoding/registry/ToolFailureKind;Ljava/lang/String;Ljava/util/List;)Lcontracts/vibecoding/registry/ToolOutcome$Failure;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolOutcome$Failure;Lcontracts/vibecoding/registry/ToolFailureKind;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolOutcome$Failure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDiagnostics ()Ljava/util/List;
+	public final fun getKind ()Lcontracts/vibecoding/registry/ToolFailureKind;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/registry/ToolOutcome$Success : contracts/vibecoding/registry/ToolOutcome {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcontracts/vibecoding/registry/ToolOutcome$Success;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolOutcome$Success;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolOutcome$Success;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDiagnostics ()Ljava/util/List;
+	public final fun getOutput ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class contracts/vibecoding/registry/ToolPostHook {
+	public abstract fun after (Lcontracts/vibecoding/registry/ToolCall;Lcontracts/vibecoding/registry/ToolOutcome;)Lcontracts/vibecoding/registry/ToolOutcome;
+}
+
+public abstract interface class contracts/vibecoding/registry/ToolPreHook {
+	public abstract fun before (Lcontracts/vibecoding/registry/ToolCall;Lcontracts/vibecoding/registry/ToolSpec;)Lcontracts/vibecoding/registry/ToolPreHookDecision;
+}
+
+public abstract interface class contracts/vibecoding/registry/ToolPreHookDecision {
+}
+
+public final class contracts/vibecoding/registry/ToolPreHookDecision$Block : contracts/vibecoding/registry/ToolPreHookDecision {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcontracts/vibecoding/registry/ToolPreHookDecision$Block;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolPreHookDecision$Block;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolPreHookDecision$Block;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/registry/ToolPreHookDecision$Proceed : contracts/vibecoding/registry/ToolPreHookDecision {
+	public fun <init> (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun component1 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Lkotlinx/serialization/json/JsonObject;)Lcontracts/vibecoding/registry/ToolPreHookDecision$Proceed;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolPreHookDecision$Proceed;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolPreHookDecision$Proceed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/registry/ToolProgressEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolProgressPhase;ILcontracts/vibecoding/registry/ToolOutcome;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolProgressPhase;ILcontracts/vibecoding/registry/ToolOutcome;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcontracts/vibecoding/registry/ToolProgressPhase;
+	public final fun component4 ()I
+	public final fun component5 ()Lcontracts/vibecoding/registry/ToolOutcome;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolProgressPhase;ILcontracts/vibecoding/registry/ToolOutcome;)Lcontracts/vibecoding/registry/ToolProgressEvent;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolProgressEvent;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolProgressPhase;ILcontracts/vibecoding/registry/ToolOutcome;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolProgressEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCallId ()Ljava/lang/String;
+	public final fun getCompletionOrder ()I
+	public final fun getOutcome ()Lcontracts/vibecoding/registry/ToolOutcome;
+	public final fun getPhase ()Lcontracts/vibecoding/registry/ToolProgressPhase;
+	public final fun getToolName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class contracts/vibecoding/registry/ToolProgressObserver {
+	public abstract fun onEvent (Lcontracts/vibecoding/registry/ToolProgressEvent;)V
+}
+
+public final class contracts/vibecoding/registry/ToolProgressPhase : java/lang/Enum {
+	public static final field COMPLETED Lcontracts/vibecoding/registry/ToolProgressPhase;
+	public static final field STARTED Lcontracts/vibecoding/registry/ToolProgressPhase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcontracts/vibecoding/registry/ToolProgressPhase;
+	public static fun values ()[Lcontracts/vibecoding/registry/ToolProgressPhase;
+}
+
 public final class contracts/vibecoding/registry/ToolRegistry {
 	public static final field Companion Lcontracts/vibecoding/registry/ToolRegistry$Companion;
 	public static final field MAX_OUTPUT_CHARS I
 	public static final field MAX_READ_FILE_SIZE J
 	public static final field MAX_WRITE_CHARS I
 	public fun <init> ()V
-	public fun <init> (Ljava/util/Map;Ljava/util/List;Ljava/util/Map;Lkotlin/jvm/functions/Function2;)V
-	public synthetic fun <init> (Ljava/util/Map;Ljava/util/List;Ljava/util/Map;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/Map;Ljava/util/List;Ljava/util/Map;Lkotlin/jvm/functions/Function2;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Lcontracts/vibecoding/registry/ToolEffectPolicy;)V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/util/List;Ljava/util/Map;Lkotlin/jvm/functions/Function2;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Lcontracts/vibecoding/registry/ToolEffectPolicy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addPostHook (Lcontracts/vibecoding/registry/ToolPostHook;)V
+	public final fun addPreHook (Lcontracts/vibecoding/registry/ToolPreHook;)V
 	public final fun auditEntries ()Ljava/util/List;
 	public final fun clearAudit ()V
+	public final fun execute (Lcontracts/vibecoding/registry/ToolCall;Ljava/lang/String;Z)Lcontracts/vibecoding/registry/ToolOutcome;
 	public final fun execute (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Z)Ljava/lang/String;
+	public static synthetic fun execute$default (Lcontracts/vibecoding/registry/ToolRegistry;Lcontracts/vibecoding/registry/ToolCall;Ljava/lang/String;ZILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolOutcome;
 	public static synthetic fun execute$default (Lcontracts/vibecoding/registry/ToolRegistry;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;ZILjava/lang/Object;)Ljava/lang/String;
 	public final fun get (Ljava/lang/String;)Lcontracts/vibecoding/registry/ToolInfo;
 	public final fun register (Lcontracts/vibecoding/registry/ToolInfo;)V
+	public final fun register (Lcontracts/vibecoding/registry/ToolSpec;)V
+	public final fun registerHandler (Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
 	public final fun registerHandler (Ljava/lang/String;Lkotlin/jvm/functions/Function3;)V
+	public final fun spec (Ljava/lang/String;)Lcontracts/vibecoding/registry/ToolSpec;
+	public final fun specOrNull (Ljava/lang/String;)Lcontracts/vibecoding/registry/ToolSpec;
+	public final fun specs ()Ljava/util/List;
 	public final fun toolCount ()I
 	public final fun toolNames ()Ljava/util/List;
 }
 
 public final class contracts/vibecoding/registry/ToolRegistry$Companion {
+}
+
+public final class contracts/vibecoding/registry/ToolSpec {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcontracts/vibecoding/registry/ToolEffect;
+	public final fun component4 ()Lcontracts/vibecoding/schema/ToolSchema;
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;Z)Lcontracts/vibecoding/registry/ToolSpec;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolSpec;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;ZILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolSpec;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getEffect ()Lcontracts/vibecoding/registry/ToolEffect;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRequiresSerialExecution ()Z
+	public final fun getSchema ()Lcontracts/vibecoding/schema/ToolSchema;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/schema/SchemaViolation {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcontracts/vibecoding/schema/SchemaViolation;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/SchemaViolation;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/schema/SchemaViolation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class contracts/vibecoding/schema/ToolArgumentsResult {
+}
+
+public final class contracts/vibecoding/schema/ToolArgumentsResult$Invalid : contracts/vibecoding/schema/ToolArgumentsResult {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcontracts/vibecoding/schema/ToolArgumentsResult$Invalid;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/ToolArgumentsResult$Invalid;Ljava/util/List;ILjava/lang/Object;)Lcontracts/vibecoding/schema/ToolArgumentsResult$Invalid;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getViolations ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/schema/ToolArgumentsResult$Valid : contracts/vibecoding/schema/ToolArgumentsResult {
+	public fun <init> (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun component1 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Lkotlinx/serialization/json/JsonObject;)Lcontracts/vibecoding/schema/ToolArgumentsResult$Valid;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/ToolArgumentsResult$Valid;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcontracts/vibecoding/schema/ToolArgumentsResult$Valid;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/schema/ToolField {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lcontracts/vibecoding/schema/ToolFieldType;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lcontracts/vibecoding/schema/ToolFieldType;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcontracts/vibecoding/schema/ToolFieldType;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Lcontracts/vibecoding/schema/ToolFieldType;Z)Lcontracts/vibecoding/schema/ToolField;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/ToolField;Ljava/lang/String;Lcontracts/vibecoding/schema/ToolFieldType;ZILjava/lang/Object;)Lcontracts/vibecoding/schema/ToolField;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getRequired ()Z
+	public final fun getType ()Lcontracts/vibecoding/schema/ToolFieldType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class contracts/vibecoding/schema/ToolFieldType {
+}
+
+public final class contracts/vibecoding/schema/ToolFieldType$Bool : contracts/vibecoding/schema/ToolFieldType {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Boolean;)V
+	public synthetic fun <init> (Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/lang/Boolean;)Lcontracts/vibecoding/schema/ToolFieldType$Bool;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/ToolFieldType$Bool;Ljava/lang/Boolean;ILjava/lang/Object;)Lcontracts/vibecoding/schema/ToolFieldType$Bool;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefaultValue ()Ljava/lang/Boolean;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/schema/ToolFieldType$Decimal : contracts/vibecoding/schema/ToolFieldType {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;)V
+	public synthetic fun <init> (Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Double;
+	public final fun component2 ()Ljava/lang/Double;
+	public final fun component3 ()Ljava/lang/Double;
+	public final fun copy (Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;)Lcontracts/vibecoding/schema/ToolFieldType$Decimal;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/ToolFieldType$Decimal;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;ILjava/lang/Object;)Lcontracts/vibecoding/schema/ToolFieldType$Decimal;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefaultValue ()Ljava/lang/Double;
+	public final fun getMaximum ()Ljava/lang/Double;
+	public final fun getMinimum ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/schema/ToolFieldType$Integer : contracts/vibecoding/schema/ToolFieldType {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;)Lcontracts/vibecoding/schema/ToolFieldType$Integer;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/ToolFieldType$Integer;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;ILjava/lang/Object;)Lcontracts/vibecoding/schema/ToolFieldType$Integer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefaultValue ()Ljava/lang/Long;
+	public final fun getMaximum ()Ljava/lang/Long;
+	public final fun getMinimum ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/schema/ToolFieldType$Text : contracts/vibecoding/schema/ToolFieldType {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)Lcontracts/vibecoding/schema/ToolFieldType$Text;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/ToolFieldType$Text;Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/schema/ToolFieldType$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefaultValue ()Ljava/lang/String;
+	public final fun getEnumValues ()Ljava/util/List;
+	public final fun getMaxLength ()Ljava/lang/Integer;
+	public final fun getMinLength ()Ljava/lang/Integer;
+	public final fun getPattern ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/schema/ToolFieldType$TextList : contracts/vibecoding/schema/ToolFieldType {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/Integer;Ljava/lang/Integer;)Lcontracts/vibecoding/schema/ToolFieldType$TextList;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/ToolFieldType$TextList;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lcontracts/vibecoding/schema/ToolFieldType$TextList;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxItems ()Ljava/lang/Integer;
+	public final fun getMinItems ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/schema/ToolSchema {
+	public static final field Companion Lcontracts/vibecoding/schema/ToolSchema$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;Z)V
+	public synthetic fun <init> (Ljava/util/Map;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/util/Map;Z)Lcontracts/vibecoding/schema/ToolSchema;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/schema/ToolSchema;Ljava/util/Map;ZILjava/lang/Object;)Lcontracts/vibecoding/schema/ToolSchema;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun field (Ljava/lang/String;)Lcontracts/vibecoding/schema/ToolField;
+	public final fun getAllowUnknownFields ()Z
+	public final fun getFields ()Ljava/util/Map;
+	public fun hashCode ()I
+	public final fun requiredFields ()Ljava/util/Set;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/schema/ToolSchema$Companion {
+	public final fun getANY ()Lcontracts/vibecoding/schema/ToolSchema;
+}
+
+public final class contracts/vibecoding/schema/ToolSchemaValidator {
+	public static final field INSTANCE Lcontracts/vibecoding/schema/ToolSchemaValidator;
+	public final fun validate (Lcontracts/vibecoding/schema/ToolSchema;Lkotlinx/serialization/json/JsonObject;)Lcontracts/vibecoding/schema/ToolArgumentsResult;
 }
 
 public final class contracts/vibecoding/tools/ExecGradleTool : ai/koog/agents/core/tools/SimpleTool {

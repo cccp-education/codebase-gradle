@@ -4,6 +4,39 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 306 — 2026-12-30)
+
+**CB-AK-2 ✅ — lots d'outils parallèles/sériels (`ToolBatchExecutor`)**
+`contracts.vibecoding.registry.ToolBatchExecutor` : un lot est sérialisé si
+`forceSerial`, `parallelism <= 1` ou **un** outil `requiresSerialExecution`
+(tout le lot passe en séquentiel) ; sinon pool borné (`DEFAULT_PARALLELISM=4`).
+Résultats toujours dans l'ordre des appels, 1 résultat par `callId` (outil
+inconnu, hook bloqué, exception, interruption). Événements `STARTED`/`COMPLETED`
+via `ToolProgressObserver` (ordre réel d'achèvement, `completionOrder`, erreurs
+d'observateur isolées). `ToolRegistry` : `specOrNull`, builtins WRITE/PROCESS
+`requiresSerialExecution = true`, audit trail synchronisé (sûr en parallèle).
+9 UT `ToolBatchExecutorTest` + BDD `cb_tool_batch.feature` 4 scénarios
+`@tool_batch` (shard vibecoding) ; `api/codebase-plugin.api` à jour ; gates
+locales `compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+publishToMavenLocal` VERTS ; tests à valider en CI. Zéro bump/publication/tag ;
+surface consommateur **modifiée (ABI)** → candidat train. Reste AK-3→AK-7.
+
+== Synthèse Backlog (Session 305 — 2026-12-30)
+
+**EPIC CB-AGENT-KERNEL — reprise des mécanismes AutoDev 4 dans codebase (N1) 🟡**
+Cadré (`.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`, 7 US ≈ 26 pts, réimplémentation
+propre — AutoDev 4 est MPL 2.0, zéro copie, aucune dépendance). **CB-AK-1 ✅** :
+contrat d'outils typé (`contracts.vibecoding.schema.ToolSchema` +
+`ToolSchemaValidator` validation/coercition, `ToolEffect` READ/WRITE/PROCESS,
+`ToolSpec`/`ToolCall`/`ToolOutcome`, hooks pré re-validés et post diagnostics-only,
+`ToolEffectPolicy` READ_ONLY, `ToolRegistry.execute(ToolCall)` + 7 specs builtins ;
+legacy `execute(Map)` délégué). 13 UT + 5 scénarios BDD `@tool_contract`
+(shard vibecoding) ; `api/codebase-plugin.api` `+312` lignes ; gates locales
+`compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+publishToMavenLocal` VERTS. Tests à valider en CI (Local = Build). Zéro
+bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
+Reste AK-2→AK-7 (lots, reçus, session, flux LLM, permissions, routage modèles).
+
 == Synthèse Backlog (Session 287 — 2026-12-01)
 
 **Garde `CodebasePluginPublicationTest` BOM platform rendue channel-aware** ✅

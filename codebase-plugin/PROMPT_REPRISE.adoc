@@ -1,26 +1,30 @@
 = Prompt de Reprise — Codebase (Queens N1)
-:session: 303
-:date: 2026-12-29
-:etat: ✅ S-303 — CNV-21-4 TERMINÉ : convention gelée `education.cccp.build.quality` (0.0.57) adoptée (explicit API strict 229 fichiers, ABI, lockfiles) ; gates locales VERTS.
+:session: 306
+:date: 2026-12-30
+:etat: ✅ S-306 — CB-AK-2 (lots d'outils parallèles/sériels) : `ToolBatchExecutor` + `ToolProgressObserver` ; 9 UT + 4 BDD `@tool_batch` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
 
 Ce fichier est un **pointeur**. Document opératoire :
 **`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-== Résumé S-303
+== Résumé S-306
 
-* `build.gradle.kts` : `id("education.cccp.build.quality")` ajouté
-  (`allWarningsAsErrors`, explicit API strict, `abiValidation()`,
-  dependency locking).
-* Explicit API strict : 229 fichiers `codebase.*` — 1 124 visibilités `public`
-  + 27 types explicites ; 0 warning ; 0 violation ktlint.
-* `api/codebase-plugin.api` (5 259 lignes), `gradle.lockfile` (577 lignes),
-  `settings-gradle.lockfile` (5 lignes) générés et commités.
+* **CB-AK-2 ✅** : `contracts.vibecoding.registry.ToolBatchExecutor` — sérialisation
+  si `requiresSerialExecution`/`forceSerial`/`parallelism<=1`, sinon pool borné ;
+  résultats dans l'ordre des appels, 1 résultat par `callId` ; événements
+  `STARTED`/`COMPLETED` via `ToolProgressObserver` (ordre réel, `completionOrder`,
+  exceptions isolées).
+* `ToolRegistry` : `specOrNull`, builtins WRITE/PROCESS `requiresSerialExecution = true`,
+  audit trail synchronisé (sûr en parallèle).
+* Tests ajoutés : 9 UT `ToolBatchExecutorTest` + BDD `cb_tool_batch.feature`
+  4 scénarios `@tool_batch` (shard vibecoding) — exécutés en CI uniquement.
+* `api/codebase-plugin.api` à jour (`updateKotlinAbi`) ; surface consommateur
+  **modifiée (ABI)** → candidat train.
 * Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins
-  checkKotlinAbi verifyPublishedPin` VERTS ; aucun test local.
-* Aucun bump/publication/tag ; surface consommateur **non modifiée**.
-* Rapport `.agents/sessions/303-cnv-21-4-quality-adoption.adoc`.
+  checkKotlinAbi publishToMavenLocal` VERTS ; aucun test local.
+* Rapport `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`.
 
-== Prochaine session (304)
+== Prochaine session (307)
 
-Surveiller la CI `codebase` et les gardes locales ; aucune US codebase
-immédiate. Détail : `.agents/PROMPT_REPRISE.adoc`.
+CB-AK-3 — reçus idempotents (clé stable, intent/result, `Unknown` → lookup,
+jamais de rejeu aveugle) ; puis AK-6, AK-4, AK-5, AK-7. Détail :
+`.agents/PROMPT_REPRISE.adoc`.

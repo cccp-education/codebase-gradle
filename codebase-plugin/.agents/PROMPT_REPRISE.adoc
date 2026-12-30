@@ -1,68 +1,63 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 304 TERMINÉE → 305
-:session: 304
+= Prompt de Reprise — Codebase (Queens N1) — Session 306 TERMINÉE → 307
+:session: 306
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-304 — **GBL-019-6 rollout smoke `codebase`** : commit `fd97e2d` ; CI `52706370339` success, `report.json` PASS 11/11 (pgvector+ONNX, doute, pages, similarité 1.00) ; aucun bump/publication/tag. Antérieur S-303 : CNV-21-4 `quality` ✅.
+:etat: ✅ S-306 — **CB-AK-2 ✅ (lots d'outils parallèles/sériels)** : `ToolBatchExecutor` + `ToolProgressObserver`, ordre des résultats garanti, événements d'achèvement réels ; 9 UT + 4 BDD `@tool_batch` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
 
-== Session 304 (CLÔTURÉE) — GBL-019-6 rollout smoke `codebase`
+== Session 306 (CLÔTURÉE) — CB-AK-2 : lots d'outils parallèles/sériels
 
-* Convention `education.cccp.build.smoke`, `smoke { deliverable = "retrieve" }`,
-  fixture `chunks.json` avec défauts (`[ILLISIBLE]`, chunk legacy sans page),
-  `CodebaseSmokeTest` `@Tag("smoke")`, `ci/run.sh smoke` + job CI `smoke`.
-* Commit `fd97e2d` ; CI run `52706370339` **success** ; `report.json` **PASS
-  11/11** (pgvector+ONNX, doute, pages, similarité 1.00).
-* Rapport `.agents/sessions/304-gbl-019-us6-smoke-retrieve.adoc`.
+* `contracts/vibecoding/registry/ToolBatchExecutor.kt` :
+  - `ToolBatchExecutor(registry, parallelism = DEFAULT_PARALLELISM=4)` ;
+    `execute(calls, workspaceRoot, dryRun, forceSerial, observer): ToolBatchResult`.
+  - sérialisation si `forceSerial` OU `parallelism <= 1` OU **un** appel dont
+    le spec porte `requiresSerialExecution = true` (tout le lot en séquentiel).
+  - sinon pool `newFixedThreadPool(min(parallelism, calls.size))` ; résultats
+    **dans l'ordre des appels** ; 1 `ToolCallResult` par `callId` (outil inconnu,
+    hook bloqué, exception, interruption/Error → `Failure(FAILED, "Tool call did
+    not complete")`).
+  - `ToolProgressObserver` : `STARTED` avant exécution, `COMPLETED` après avec
+    `completionOrder` 1..n (ordre réel d'achèvement) + `outcome` ; exception
+    d'observateur isolée (n'interrompt pas le lot) ; observer thread-safe
+    (appelé depuis plusieurs threads en parallèle).
+* `ToolRegistry` : `specOrNull(name)` public (remplace `resolveSpec` interne,
+  `spec(name)` l'utilise) ; builtins `write_file`, `edit_file`, `exec_shell`,
+  `exec_gradle` marqués `requiresSerialExecution = true` ; audit trail
+  (`recordAudit`, `auditEntries`, `clearAudit`) synchronisé pour le parallélisme.
+* Tests (Local = Build, exécution CI) : `ToolBatchExecutorTest` 9 UT (rendez-vous
+  latch prouvant le parallélisme, ordre résultats vs ordre achèvement, sérial
+  imposé par outil, `forceSerial`, `parallelism=1`, 1 résultat par appel sur
+  mix inconnu/exception/hook bloqué, observateur défaillant isolé, dryRun
+  propagé, lot vide) + `cb_tool_batch.feature` 4 scénarios `@tool_batch`
+  (`ToolBatchSteps`, shard `cucumberTestShardVibecoding`).
+* ABI : `api/codebase-plugin.api` à jour (`updateKotlinAbi`), `checkKotlinAbi`
+  VERT. Surface consommateur **modifiée (ABI)** → candidat train.
+* Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins
+  checkKotlinAbi publishToMavenLocal` VERTS. Zéro test local, zéro bump,
+  zéro publication, zéro tag, zéro secret.
+* Rapport `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`.
 
-== Session 303 (CLÔTURÉE) — CNV-21-4 convention `education.cccp.build.quality`
+== Mission S-307
 
-* `codebase-plugin/build.gradle.kts` : ajout de
-  `id("education.cccp.build.quality")` dans `plugins {}` (aucun autre changement).
-  La convention active `allWarningsAsErrors`, `-Xexplicit-api=strict` sur
-  `compileKotlin`, `abiValidation()` et `dependencyLocking.lockAllConfigurations()`.
-* Explicit API strict : **1 151 erreurs** corrigées sur **229 fichiers**
-  `codebase.*` — 1 124 visibilités `public` explicites + 27 types explicites
-  (retour/propriété). Comportement identique. 0 warning, 0 violation ktlint.
-* `api/codebase-plugin.api` (5 259 lignes) généré par `updateKotlinAbi`.
-* `gradle.lockfile` (577 lignes) + `settings-gradle.lockfile` (5 lignes)
-  générés par `dependencies --write-locks` (création seule, aucun lockfile
-  étranger réécrit ; `help --write-locks` non nécessaire).
-* Pas de source set `functionalTest` (`compileFunctionalTestKotlin` absent).
-* Vérifs locales (Local = Build) : `compileKotlin`, `compileTestKotlin`,
-  `ktlintCheck`, `validatePlugins`, `checkKotlinAbi`, `verifyPublishedPin`
-  VERTS. Aucun test local, zéro secret.
-* Aucun bump, aucune publication, aucun tag. Surface consommateur : **non**.
-  Rapport `.agents/sessions/303-cnv-21-4-quality-adoption.adoc`.
-
-== Session 302 (CLÔTURÉE) — CNV-21-4 pilote settings plugin `build.workspace`
-
-* Conventions `0.0.57`, catalogue/BOM `0.0.268` ; `settings.gradle.kts`
-  factorisé via `education.cccp.build.workspace` ; plugins conventions et kover
-  sans version. CI `52448374651` verte. Rapport
-  `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`.
-
-== Session 301 (CLÔTURÉE) — CNV-21-3 adoption `verifyPublishedPin` + catalogue 0.0.267
-
-* `verifyPublishedPin` adopté (`PUBLISHED PIN OK: codebase-plugin == 0.0.20`),
-  gardes locales conservées. Rapport `.agents/sessions/301-cnv-21-3-adoption-guards.adoc`.
-
-== Mission S-304
-
-* Surveiller la CI `codebase` (run manuel `test.yml`) et les gardes locales
-  (`CodebasePluginPublicationTest`, couverture des shards Cucumber) après
-  l'adoption de `quality` (les lockfiles peuvent nécessiter un re-pin au
-  prochain train catalogue).
-* Aucune US codebase immédiate ; aucun bump de version par session.
+* **CB-AK-3 — reçus idempotents** : domaine `contracts.vibecoding.receipts`
+  (clé d'opération stable = sujet/cible/workspace/outil/version/effet/args
+  normalisés ; intent avant exécution ; résultat après ; `Unknown` → lookup
+  obligatoire, jamais de rejeu aveugle) + intégration `ToolBatchExecutor`/
+  `ToolRegistry` (opt-in). Baby-step DDD/TDD/BDD, réutiliser `ToolCall`/
+  `ToolOutcome`.
+* Alternative : valider d'abord la CI des commits S-305/S-306 après push
+  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
+* Ordre recommandé restant : AK-3 (reçus) → AK-6 (permissions) → AK-4 (session)
+  → AK-5 (flux LLM) → AK-7 (routage modèles).
 
 == Contexte technique
 
 * Build autonome : `cd codebase-plugin && ./gradlew …` (JDK 25).
 * Version locale **0.0.20** ; conventions **0.0.57** ; BOM/catalogue Central
   `0.0.268`, JitPack legacy `0.0.136`.
-* CI `test.yml` : `fast-tests` ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) →
-  `publish` (tags). Déclenchement **manuel**
-  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
 * Qualité active : explicit API strict, warnings-as-errors, ABI
   `api/codebase-plugin.api`, locks `gradle.lockfile`/`settings-gradle.lockfile`.
+* CI `test.yml` : `fast-tests` ∥ `unit` ∥ `unit-ollama` ∥ `bdd-shard` (7) →
+  `publish` (tags). Déclenchement **manuel**.
 
 == Règles absolues
 
@@ -74,6 +69,6 @@
 
 == Références
 
-* `.agents/sessions/303-cnv-21-4-quality-adoption.adoc`
-* `.agents/CADRAGE_CNV_21_4_QUALITY.adoc`
-* `.agents/sessions/302-cnv-21-4-settings-plugin-pilot.adoc`
+* `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
+* `.agents/sessions/305-cb-agent-kernel-us1-typed-tool-contract.adoc`
+* `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`
