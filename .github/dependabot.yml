@@ -1,0 +1,10 @@
+# Dependabot keeps the SHA-pinned GitHub Actions up to date (CNV-HYG-2).
+# Pinned actions carry a trailing "# vX" comment so Dependabot can propose
+# digest bumps with the updated version comment. Renovate is the documented
+# alternative (see .agents/sessions/317-cnv-hyg-2-pilot-actions-pinned.adoc).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

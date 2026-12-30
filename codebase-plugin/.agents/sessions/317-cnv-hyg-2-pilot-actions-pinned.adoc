@@ -1,0 +1,166 @@
+= Session 317 — CNV-HYG-2 : pilote SHA-pinning des actions GitHub (codebase-gradle)
+:date: 2026-12-30
+:session: 317
+:us: CNV-HYG-2
+
+== Mission
+
+Exécuter l'US transverse `CNV-HYG-2` (EPIC `CNV-HYGIENE` cadré dans
+`conventions-gradle`, `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`, décision D1/D2)
+en tant que **pilote consommateur `codebase-gradle`** :
+
+. épingler par SHA de commit 40 hex **tous** les `uses:` externes des
+  workflows GitHub du dépôt (actions tierces **et** composite maison
+  `verify-gradle-wrapper@main`) ;
+. ajouter une garde locale (test JUnit5 pur parsing fichier) ;
+. ajouter une configuration Dependabot pour le renouvellement des pins ;
+. clôturer la gouvernance de session 317 (français, AsciiDoc).
+
+Zéro logique de workflow modifiée — uniquement les refs `uses:` et les
+commentaires de version.
+
+== Pins appliqués
+
+Chaque tag a été résolu par `git ls-remote https://github.com/<owner>/<repo>`
+(`refs/tags/<tag>^{}` privilégié, fallback `refs/tags/<tag>` ; seule la
+référence annotée `gradle/actions@v6` expose un peeled commit). La composite
+maison est épinglée sur le SHA courant de `refs/heads/main` de
+`cccp-education/conventions-gradle`.
+
+[cols="4,2,5", options="header"]
+|===
+| Action (ref d'origine) | Version | SHA épinglé
+
+| `actions/checkout@v7`
+| `v7`
+| `3d3c42e5aac5ba805825da76410c181273ba90b1`
+
+| `actions/setup-java@v6`
+| `v6`
+| `d1374f8ac74474200d16ef8ecee22c7ae7a51880`
+
+| `gradle/actions/setup-gradle@v6`
+| `v6`
+| `e8fca55a592a1b6a1217db26eec54c8faaf5aceb` (peeled)
+
+| `actions/upload-artifact@v7`
+| `v7`
+| `cf430e030ddbb5b0abf93d22962f4752f3646cd9`
+
+| `actions/cache@v6`
+| `v6`
+| `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`
+
+| `crazy-max/ghaction-import-gpg@v6`
+| `v6`
+| `e89d40939c28e39f97cf32126055eeae86ba74ec`
+
+| `cccp-education/conventions-gradle/.github/actions/verify-gradle-wrapper@main`
+| `main (conventions-gradle)`
+| `873f4eba2d96fe4a0b2d41c4a353d8c7e36d130a`
+|===
+
+Fichiers touchés (27 refs au total) :
+
+* `.github/workflows/test.yml` : checkout ×6, setup-java ×4,
+  verify-gradle-wrapper ×2, setup-gradle ×2, upload-artifact ×4, cache ×1,
+  ghaction-import-gpg ×1 ;
+* `.github/workflows/ocr.yml` : checkout ×1, setup-java ×1,
+  verify-gradle-wrapper ×1, setup-gradle ×1 ;
+* `.github/workflows/anonymize.yml` : checkout ×1, setup-java ×1,
+  setup-gradle ×1.
+
+Format retenu : `uses: <owner>/<repo>[/path]@<40-hex> # <tag d'origine>` (ou
+`# main (conventions-gradle)` pour la composite). Les refs locales (`./…`) et
+`docker://…` restent inchangées (aucune dans ce dépôt à ce jour).
+
+== Garde locale
+
+`codebase-plugin/src/test/kotlin/codebase/ci/WorkflowActionsPinnedTest.kt`
+(JUnit5, 2 tests, style `CodebaseCucumberShardCoverageTest` /
+`CodebaseCiOllamaDecouplingTest` — pur parsing fichier, walk-up depuis
+`user.dir` jusqu'à `.github/workflows`, aucun modèle Gradle, zéro réseau) :
+
+* scanne tous les `*.yml`/`*.yaml` sous `.github/workflows` **et** tous les
+  `action.yml`/`action.yaml` sous `.github/actions` (dossier absent toléré →
+  liste vide) ;
+* pour chaque ligne `uses:` : `./...` et `docker://...` autorisés ; sinon
+  exige `@[0-9a-f]{40}` ; toute violation est listée au format
+  `file:line uses=<value> must be pinned to a full commit SHA` ;
+* anti-vacuité : échec si aucun `uses:` n'est scanné ;
+* second test : aucun `uses:` externe ne doit conserver un ref mutable
+  `@main`, `@master`, `@vN` (ou `@vN.M…`) ;
+* échec explicite si `.github/workflows` est introuvable au-dessus de
+  `user.dir` (cohérent avec les gardes CI existantes).
+
+== Dependabot
+
+`.github/dependabot.yml` (version 2) :
+
+* `package-ecosystem: github-actions`, `directory: /`, `schedule.interval:
+  weekly` ;
+* commentaire explicite : les pins SHA sont maintenus par Dependabot (le
+  commentaire `# vX` permet à Dependabot de proposer les bumps de digest avec
+  le commentaire de version mis à jour). **Renovate** est l'alternative
+  documentée (non retenue ici : Dependabot est natif GitHub, zéro fichier
+  d'app hébergé).
+
+== Décisions
+
+* **Pilote = pins + garde locale + Dependabot** : la garde générique
+  `verifyActionsPinned` côté `conventions-plugin` (CNV-HYG-1) n'est pas encore
+  publiée/reprise ; la garde locale couvre le pilote sans dépendre d'une
+  release conventions.
+* **Composite maison épinglée sur le SHA de `main`** (pas sur un tag de
+  release `conventions`) : la consigne pilote exige `# main
+  (conventions-gradle)` et le retrait de `@main` ; le passage à un SHA de
+  release `conventions-plugin` reste la cible D2 (bump via train).
+* **Dependabot plutôt que Renovate** pour ce dépôt ; Renovate reste
+  l'alternative documentée.
+* **Zéro CHANGELOG.md** créé (relève de CNV-HYG-4/5, US ultérieure).
+* **Provenance** : travail original (idée issue de `jbaruch/koog-plugin`,
+  méthode uniquement, aucune licence ni copie).
+
+== Gates (Local = Build, aucun test exécuté)
+
+* `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins --offline -q` → VERT
+* `./gradlew checkKotlinAbi --offline -q` (invocation séparée) → VERT
+* `publishToMavenLocal` : **non requis** — aucune source de production ni ABI
+  modifiée (uniquement test, workflows, `.github/dependabot.yml`, gouvernance).
+* Aucun `test`/`check`/`cucumberTest` exécuté en local.
+
+== Bilan surface
+
+* Surface consommateur modifiée ? **non** (ABI inchangée) → aucun bump, aucun
+  candidat train, aucune publication, aucun tag.
+* Zéro secret, zéro Python, aucun commit/push effectué par la session.
+
+== Risques
+
+* **Cadence de bump de la composite maison** : `verify-gradle-wrapper` est
+  épinglée sur un SHA de `main` ; toute évolution amont ne sera prise qu'au
+  prochain re-pin (manuel ou via train/release conventions). La garde vérifie
+  le format SHA, pas la fraîcheur.
+* **Dependabot** : les PR hebdomadaires de bump de digest doivent être
+  revues (CI manuelle `workflow_dispatch` → pas de validation automatique au
+  push ; la revue humaine reste requise, pas d'auto-merge).
+* **Garde locale** : couvre `.github/workflows` et `.github/actions` du dépôt
+  seulement ; une future action ajoutée hors de ces chemins (ex. workflow
+  réutilisable externe référencé en `uses:`) sera tout de même scannée si
+  elle est dans ces dossiers ; la garde ne vérifie pas les images
+  `docker://` (épinglage par digest hors périmètre D1).
+* **Aucune validation CI** dans cette session : la garde ajoutée sera
+  exécutée en CI (job `unit`) au prochain run manuel / push.
+
+== Livrables
+
+* `.github/workflows/test.yml`, `.github/workflows/ocr.yml`,
+  `.github/workflows/anonymize.yml` (pins SHA).
+* `.github/dependabot.yml` (créé).
+* `codebase-plugin/src/test/kotlin/codebase/ci/WorkflowActionsPinnedTest.kt` (créé).
+* Gouvernance : `.agents/BACKLOG.adoc`, `BACKLOG.adoc`, `.agents/INDEX.adoc`,
+  `.agents/PROMPT_REPRISE.adoc`, `PROMPT_REPRISE.adoc`,
+  `.agents/SESSIONS_HISTORY.adoc`,
+  `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`,
+  `.agents/TEST_COVERAGE_ANALYSIS.adoc`.
+* Ce rapport `.agents/sessions/317-cnv-hyg-2-pilot-actions-pinned.adoc`.

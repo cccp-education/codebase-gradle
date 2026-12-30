@@ -1,52 +1,32 @@
 = Prompt de Reprise — Codebase (Queens N1)
-:session: 316
+:session: 317
 :date: 2026-12-30
-:etat: 🟡 S-316 — **cadrage EPIC CB-LLM-CACHE + CB-STATE-POLICY** (gouvernance pure, zéro code/test/bump/publication/tag) : `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc` (3 US ≈ 7 pts — cache de réponses LLM opt-in, clé SHA-256, mémoire bornée TTL, `-Pcodebase.llmCache`) + `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc` (3 US ≈ 6 pts — `FAIL_FAST`/`LOG_AND_CONTINUE`, rapport explicite, pas de Koog beta) ; prochaine mission S-317 = CB-CACHE-1.
+:etat: ✅ S-317 — **CNV-HYG-2 ✅ pilote SHA-pinning actions GitHub (codebase-gradle)** (US transverse `CNV-HYGIENE`, EPIC dans `conventions-gradle`) : tous les `uses:` externes des 3 workflows épinglés par SHA 40 hex (+ composite `verify-gradle-wrapper` `@main` → `873f4eba2d96fe4a0b2d41c4a353d8c7e36d130a`), garde locale `codebase.ci.WorkflowActionsPinnedTest`, `.github/dependabot.yml` (`github-actions`, `/`, weekly) ; aucune logique de workflow modifiée ; gates locales VERTS ; zéro bump/publication/tag. Prochaine mission S-318 = CB-CACHE-1.
 
 Ce fichier est un **pointeur**. Document opératoire :
 **`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-== Résumé S-316
+== Résumé S-317
 
-* **CB-LLM-CACHE** (idée 8 `jbaruch/koog-plugin`, méthode uniquement) : cache de
-  réponses LLM **opt-in** (off par défaut), distinct du prompt caching provider.
-  Audit : `LlmProvider.call(prompt): String` inchangé ; `LlmProviderResolver`
-  `resolve`/`resolveRouted` + pool 29 ports 11437–11465 ; `OllamaLlmProvider`
-  ne cache que les `OllamaChatModel` (`modelCache`) — aucun cache de réponses.
-  Décisions : décorateur `CachingLlmProvider(delegate, cache, ...)` ; port
-  `LlmResponseCache` + `InMemoryLlmResponseCache` bornée (max entrées + TTL,
-  horloge injectable) ; clé SHA-256 `(provider/modèle/paramètres/prompt)` +
-  `keyVersion`, jamais de prompt brut ; PII mémoire seule par défaut, fichier
-  différé ; métriques hits/misses ; câblage `-Pcodebase.llmCache=true` (défaut
-  `false`) via frontière Gradle + helper additif `LlmProviderResolver` ;
-  non-goals Redis, `cache_control`, cache fichier v1, `ModelStream`.
-  US : CB-CACHE-1 domaine+UT (3), CB-CACHE-2 câblage opt-in+UT/BDD (2),
-  CB-CACHE-3 BDD+doc/config (2).
-* **CB-STATE-POLICY** (idée 9 `manage-state`, méthode uniquement) : politiques
-  d'échec explicites `FAIL_FAST`/`LOG_AND_CONTINUE` pour ingestion/retrieval
-  mémoire/RAG. Audit : `RagVectorStore.ingestWithDoubt` sans `try/catch` par
-  doc/chunk (première erreur propage, écritures partielles possibles),
-  `search`/`searchWithDoubt` propagent, `CodeIndexStore.insertDocument` +
-  `EmbeddingPipeline.embedAll` avortent au premier échec,
-  `CompositeContextBuilder`/`MultiChannelContextGraph` dégradent implicitement
-  en sentinelle, `SessionRepository` propage et ferme en fire-and-forget ;
-  `SessionMemoryContract` (N0) + `PgVectorSessionMemory` vivent hors codebase
-  (workspace-bom / codex N2). Décisions : domaine pur `MemoryFailurePolicy` +
-  `MemoryOperationOutcome(policy, succeeded, failed, skipped, errors bornés)` ;
-  `FAIL_FAST` défaut = backward compat (surcharges additives, signatures
-  existantes inchangées) ; `LOG_AND_CONTINUE` continue et rapporte explicitement
-  (jamais silencieux) ; granularité doc/chunk et requête ; pas de DDL ni
-  re-vectorisation ; **pas d'artefact Koog beta `agents-features-longterm-memory`
-  (`1.3.0-beta`)**. US : CB-STATE-1 domaine+wiring RAG+UT (3), CB-STATE-2
-  wiring `SessionRepository`+UT (2), CB-STATE-3 BDD (1).
-* Gouvernance : cadrages `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc` +
-  `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`, BACKLOG `.agents`/racine,
-  INDEX, PROMPT_REPRISE `.agents`/racine, SESSIONS_HISTORY, archive 2026-12,
-  TEST_COVERAGE (aucun test modifié), rapport
-  `.agents/sessions/316-cadrage-cb-llm-cache-state-policy.adoc`.
-* **Zéro code modifié, zéro test, zéro bump/publication/tag.**
+* **CNV-HYG-2** — pilote SHA-pinning des actions GitHub dans
+  `codebase-gradle` : 7 refs externes épinglées par SHA 40 hex avec
+  commentaire de version (`actions/checkout@v7`,
+  `actions/setup-java@v6`, `gradle/actions/setup-gradle@v6`,
+  `actions/upload-artifact@v7`, `actions/cache@v6`,
+  `crazy-max/ghaction-import-gpg@v6`, composite maison
+  `verify-gradle-wrapper@main` → `873f4eba2d96fe4a0b2d41c4a353d8c7e36d130a`
+  `# main (conventions-gradle)`).
+* **Garde** : `WorkflowActionsPinnedTest` (pur parsing fichier, workflows +
+  actions, `./` et `docker://` autorisés, `@[0-9a-f]{40}` requis,
+  anti-vacuité, refus `@main`/`@vN`, échec explicite si `.github` absent).
+* **Dependabot** : `.github/dependabot.yml` v2 (`github-actions`, `/`,
+  weekly) ; Renovate documenté comme alternative.
+* **Gates** : `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
+  puis `checkKotlinAbi` VERTS (Local = Build, aucun test exécuté) ;
+  `publishToMavenLocal` non requis (aucune source/ABI modifiée).
+* **Zéro bump, aucune publication, aucun tag.**
 
-== Mission S-317
+== Mission S-318
 
 * **CB-CACHE-1** (EPIC `CB-LLM-CACHE`) : domaine pur cache LLM — port
   `LlmResponseCache`, clé canonique SHA-256 (jamais de prompt brut),

@@ -1,6 +1,19 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 317 — CNV-HYG-2 : pilote SHA-pinning (test guard ajouté)
+
+**Test ajouté (exécuté en CI uniquement, Local = Build)** :
+* `codebase.ci.WorkflowActionsPinnedTest` (2 UT, JUnit5, pur parsing fichier) —
+  scanne `.github/workflows` + `.github/actions` (s'il existe) depuis la racine
+  trouvée par walk-up ; ignore `./...` et `docker://...` ; exige
+  `@[0-9a-f]{40}` sur chaque `uses:` externe (format de violation
+  `file:line uses=<value> must be pinned to a full commit SHA`) ; anti-vacuité
+  (≥ 1 `uses:` scanné) ; refuse tout `@main`/`@vN` externe.
+
+**Couverture** : inchangée (aucun code de production modifié, aucun ABI/bump/
+publication/tag).
+
 == Session 316 — cadrage (aucun test modifié)
 
 Session **documentation seule** : zéro test ajouté, modifié ou supprimé, aucune
