@@ -153,11 +153,12 @@ Décision pilote 2026-12-30 — référence complète :
   non couvert par Koog à la version épinglée, avec justification écrite et marqueur
   `LANGCHAIN4J-COMPLEMENT: <raison>` ; revue à chaque bump Koog.
 * **D3 — Zéro duplication** : pas de nouveau cache/SSE/structured-output custom si
-  Koog le fournit ; `codebase.koog.llm.stream` et `codebase.koog.llm.cache` sont
-  transitionnels (réévaluation CB-DOCTRINE-3).
+  Koog le fournit ; `codebase.koog.llm.stream` (gelé) et `codebase.koog.llm.cache`
+  (legacy) sont transitionnels — décision CB-DOCTRINE-3 S-324.
 * **D4 — Confinement** : types `dev.langchain4j` uniquement dans les adapters
-  (`codebase.koog.llm.adapter`, `Gemini*`, `OllamaLlmProvider`, `EmbeddingPipeline`,
-  `ExpertAgent`), jamais dans `contracts.*`, `LlmProvider`, `codebase.store.*`.
+  (`codebase.koog.llm.adapter`, `Gemini*`, `EmbeddingPipeline`, `ExpertAgent`,
+  legacy benchmarks/experts), jamais dans `contracts.*`, `LlmProvider`,
+  `codebase.store.*`. `OllamaLlmProvider` est migré Koog (stable 1.3.0).
 * **D5 — Versions** : `koog-agents` 1.3.0 stable ; satellites `1.3.0-beta` (règle
   module-coordinates) ; aucune dépendance beta `ai.koog` sans décision pilote.
 * **D6 — Sources de vérité** : docs.koog.ai + docs.langchain4j.dev ; en cas de

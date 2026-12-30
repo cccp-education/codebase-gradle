@@ -1,6 +1,7 @@
 = Audit figé — usage LangChain4j en complément (CB-DOCTRINE-1)
 :date: 2026-12-30
 :session: 321
+:mise-a-jour: 2026-12-30, S-324 (CB-DOCTRINE-2)
 :epic: CB-DOCTRINE
 :cadrage: .agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc
 
@@ -8,7 +9,8 @@
 
 Audit **figé** des références `dev.langchain4j` dans `codebase-plugin/src/main/kotlin`,
 établi par `grep -rn "dev\.langchain4j" codebase-plugin/src/main/kotlin`
-(2026-12-30, S-321). Base de la garde d'architecture
+(2026-12-30, S-321), puis mis à jour en S-324 après la migration d'Ollama vers
+Koog (`CB-DOCTRINE-2`). Base de la garde d'architecture
 `codebase.arch.LangChain4jBoundaryTest` (CB-DOCTRINE-4) et de la baseline
 `src/test/resources/arch/langchain4j-baseline.txt`.
 
@@ -18,19 +20,28 @@ Doctrine de référence : **Koog primaire, LangChain4j complément strict**
 (D2/D4). Chaque fichier hors liste blanche d'adapters porte le marqueur
 `// LANGCHAIN4J-COMPLEMENT: <raison>`.
 
-* **12 fichiers** `src/main/kotlin` référencent `dev.langchain4j` (45 lignes).
-* **5 adapters** (liste blanche D4 : bridge + providers + embeddings ONNX).
+* **11 fichiers** `src/main/kotlin` référencent `dev.langchain4j` (44 lignes).
+* **4 adapters** (liste blanche D4 : bridge + Gemini chat/vision + embeddings ONNX).
 * **7 compléments / legacy** (hors liste blanche, marqués
-  `LANGCHAIN4J-COMPLEMENT`), cibles de migration Koog `CB-DOCTRINE-2` ou
-  d'évaluation documentée.
+  `LANGCHAIN4J-COMPLEMENT`), conservés selon D2 (réévaluation à chaque bump Koog).
 
 NOTE: Hors périmètre de la baseline (main uniquement) : 4 fichiers de test
-référencent aussi `dev.langchain4j` (`LlmProviderChatModelAdapterTest`,
-`OllamaLlmProviderTest`, `DatasetEmbeddingSteps`, `PgVectorTestContext`), pour
-tester les adapters / fixtures d'embedding. La garde CB-DOCTRINE-4 scanne
-`src/main/kotlin` seulement.
+référencent encore `dev.langchain4j` (`LangChain4jBoundaryTest` — motif de
+garde —, `LlmProviderChatModelAdapterTest`, `DatasetEmbeddingSteps`,
+`PgVectorTestContext`) pour tester les adapters / fixtures d'embedding. La
+garde CB-DOCTRINE-4 scanne `src/main/kotlin` seulement.
 
-== Inventaire figé (12 fichiers)
+NOTE: S-324 (`CB-DOCTRINE-2`) — `codebase.koog.llm.pool.OllamaLlmProvider` est
+**migré vers Koog** (prompt executor stable `ai.koog:koog-agents:1.3.0`,
+`OllamaClient`), zéro référence `dev.langchain4j`, retiré de la baseline et de
+la liste blanche. Le contrat public `LlmProvider.call(prompt): String` et le
+constructeur public sont inchangés. Gemini reste en **complément LangChain4j
+documenté** : le client Google Koog n'existe qu'en ligne `1.3.0-beta` et la
+règle D5 interdit toute dépendance beta `ai.koog` sans décision pilote
+explicite (marqueur `LANGCHAIN4J-COMPLEMENT` mis à jour dans les deux
+fichiers).
+
+== Inventaire figé (11 fichiers)
 
 |===
 | Fichier (`src/main/kotlin/…`) | Lignes | APIs LangChain4j utilisées | Classe | Raison / migration
@@ -43,26 +54,21 @@ tester les adapters / fixtures d'embedding. La garde CB-DOCTRINE-4 scanne
 | Bridge `LlmProvider` (N1) → `ChatModel` (contrat N2). KDoc adapter + marqueur
   `LANGCHAIN4J-COMPLEMENT: adapter`. Exempté de marque obligatoire (D4).
 
-| `codebase/koog/llm/pool/OllamaLlmProvider.kt`
-| 6
-| `OllamaChatModel`
-| **Adapter**
-| Provider Ollama (pool/rotation). Candidat migration prompt executors Koog
-  (`CB-DOCTRINE-2`), `LlmProvider.call(prompt)` conservé.
-
 | `codebase/koog/llm/GeminiLlmProvider.kt`
 | 4
 | `GoogleAiGeminiChatModel`
 | **Adapter**
 | Provider Gemini chat. Migration Koog = client Google `1.3.0-beta` → décision
-  pilote requise (D5 module-coordinates, `CB-DOCTRINE-2`).
+  pilote requise (D5 module-coordinates, `CB-DOCTRINE-2`). Marqueur
+  `LANGCHAIN4J-COMPLEMENT` explicite (raison : client Google beta bloqué).
 
 | `codebase/koog/llm/GeminiVisionProvider.kt`
 | 6-9
 | `GoogleAiGeminiChatModel`, `UserMessage`, `ImageContent`, `TextContent`
 | **Adapter**
 | Provider vision OCR Gemini. Même voie de migration que `GeminiLlmProvider`
-  (`CB-DOCTRINE-2`, module beta interdit sans décision pilote).
+  (`CB-DOCTRINE-2`, module beta interdit sans décision pilote). Marqueur
+  `LANGCHAIN4J-COMPLEMENT` explicite (raison : client Google beta bloqué).
 
 | `codebase/rag/EmbeddingPipeline.kt`
 | 8-9
@@ -76,45 +82,51 @@ tester les adapters / fixtures d'embedding. La garde CB-DOCTRINE-4 scanne
 | 3-6
 | `OllamaChatModel`, `AiServices`, `SystemMessage`, `UserMessage`
 | **Complément / legacy**
-| Dispatcher d'experts via `AiServices` LC4j. Cible Koog agents/stratégies
-  (`CB-DOCTRINE-2`) ; conservé en attendant. Marqueur requis.
+| Dispatcher d'experts via `AiServices` LC4j. Complément documenté (D2, hors
+  migration providers chat CB-DOCTRINE-2) ; réévaluation au prochain bump Koog.
+  Marqueur requis.
 
 | `codebase/rag/AnonymizationExpert.kt`
 | 3-6
 | `OllamaChatModel`, `AiServices`, `SystemMessage`, `UserMessage`
 | **Complément / legacy**
-| Expert anonymisation RGPD via `AiServices`. Cible Koog agents/stratégies
-  (`CB-DOCTRINE-2`). Marqueur requis.
+| Expert anonymisation RGPD via `AiServices`. Complément documenté (D2, hors
+  migration providers chat CB-DOCTRINE-2) ; réévaluation au prochain bump Koog.
+  Marqueur requis.
 
 | `codebase/benchmark/BenchmarkRunner.kt`
 | 4-8, 173
 | `OllamaChatModel`, `AiServices`, `SystemMessage`, `UserMessage`, `V` (+
   littéral de fixture `dev.langchain4j:langchain4j:1.12.2` ligne 173)
 | **Complément / legacy**
-| Benchmark perception spatiale (5 cercles). Cible Koog agents/benchmarks
-  (`CB-DOCTRINE-2`). Marqueur requis.
+| Benchmark perception spatiale (5 cercles). Complément documenté (D2, hors
+  migration providers chat CB-DOCTRINE-2) ; réévaluation au prochain bump Koog.
+  Marqueur requis.
 
 | `codebase/rag/PertinenceBenchmark.kt`
 | 3-6
 | `OllamaChatModel`, `ChatRequest`, `SystemMessage`, `UserMessage`
 | **Complément / legacy**
-| Benchmark de pertinence RAG. Cible Koog prompt executors
-  (`CB-DOCTRINE-2`). Marqueur requis.
+| Benchmark de pertinence RAG. Complément documenté (D2, hors migration
+  providers chat CB-DOCTRINE-2) ; réévaluation au prochain bump Koog. Marqueur
+  requis.
 
 | `codebase/rag/StimulusCascade.kt`
 | 4-7
 | `OllamaChatModel`, `ChatRequest`, `SystemMessage`, `UserMessage`
 | **Complément / legacy**
-| Routage/dilution STIMULUS (classifieur + routeur). Cible Koog prompt
-  executors (`CB-DOCTRINE-2`). Marqueur requis.
+| Routage/dilution STIMULUS (classifieur + routeur). Complément documenté (D2,
+  hors migration providers chat CB-DOCTRINE-2) ; réévaluation au prochain bump
+  Koog. Marqueur requis.
 
 | `codebase/rag/VisionOpinionClassifier.kt`
 | 3-6, 102-103
 | `OllamaChatModel`, `ChatRequest`, `SystemMessage`, `UserMessage`
   (+ FQN `dev.langchain4j.model.ollama.OllamaChatModel` 102-103)
 | **Complément / legacy**
-| Classification VISION/OPINION. Cible Koog prompt executors
-  (`CB-DOCTRINE-2`). Marqueur requis.
+| Classification VISION/OPINION. Complément documenté (D2, hors migration
+  providers chat CB-DOCTRINE-2) ; réévaluation au prochain bump Koog. Marqueur
+  requis.
 
 | `codebase/store/RagVectorStore.kt`
 | 9-10
@@ -130,13 +142,14 @@ tester les adapters / fixtures d'embedding. La garde CB-DOCTRINE-4 scanne
 Ajoutés en tête de chaque fichier (après imports, avant KDoc/déclaration), sans
 changement de logique :
 
-* **Adapters (5)** — marqueur `adapter` informatif (exempts de la règle
-  bloquante CB-DOCTRINE-4) : `LlmProviderChatModelAdapter`, `OllamaLlmProvider`,
+* **Adapters (4)** — marqueur `adapter` informatif (exempts de la règle
+  bloquante CB-DOCTRINE-4) : `LlmProviderChatModelAdapter`,
   `GeminiLlmProvider`, `GeminiVisionProvider`, `EmbeddingPipeline`.
 * **Compléments / legacy (7)** — marqueur obligatoire (garde CB-DOCTRINE-4) :
   `ExpertAgent`, `AnonymizationExpert`, `BenchmarkRunner`,
   `PertinenceBenchmark`, `StimulusCascade`, `VisionOpinionClassifier`,
   `RagVectorStore`.
+* **Migré hors LangChain4j** : `OllamaLlmProvider` (Koog prompt executor, S-324).
 
 == Vérification du version catalog (`gradle/libs.versions.toml`)
 
@@ -149,16 +162,24 @@ changement de logique :
 * `langchain4j`, `langchain4j-minilm`, `langchain4j-ollama`,
   `googleAiGemini` : **conservés** — utilisés dans `build.gradle.kts`
   (`api(libs.langchain4j)`, `implementation(libs.langchain4j.minilm)`,
-  `implementation(libs.langchain4j.ollama)`,
-  `implementation(libs.googleAiGemini)`).
-* Aucune dépendance ajoutée ; aucun impact POM/ABI (seules des entrées
-  inutilisées du toml disparaissent).
+  `implementation(libs.langchain4j.ollama)` — legacy experts/benchmarks —,
+  `implementation(libs.googleAiGemini)` — Gemini chat/vision bloqués beta).
+* Aucune dépendance ajoutée/retirée en S-324 : `OllamaLlmProvider` consomme
+  `ai.koog:koog-agents:1.3.0` déjà présent (transitif `OllamaClient` +
+  prompt executor) ; aucun impact POM/ABI.
 
 == Suites
 
-* `CB-DOCTRINE-2` 🟡 — migration providers/experts/benchmarks vers Koog
-  (Gemini = décision pilote, module `1.3.0-beta`).
-* `CB-DOCTRINE-3` 🟡 — réévaluation `codebase.koog.llm.stream` et
-  `codebase.koog.llm.cache` (transitionnels).
+* `CB-DOCTRINE-2` ✅ TERMINÉ (S-324) — Ollama migré vers Koog prompt executor
+  stable `1.3.0` (contrat `LlmProvider.call(prompt): String` inchangé) ; Gemini
+  statué en complément LangChain4j documenté (client Google Koog
+  `1.3.0-beta` → règle D5, réévaluation au prochain bump Koog ou sur décision
+  pilote explicite).
+* `CB-DOCTRINE-3` ✅ TERMINÉ (S-324) — décision : `codebase.koog.llm.stream`
+  maintenu transitionnel/gelé (aucune nouvelle feature custom ; Koog Streaming
+  API primaire) et `codebase.koog.llm.cache` maintenu transitionnel legacy
+  (`CachingLlmProvider` sur `LlmProvider.call` ; `CachedPromptExecutor` préféré
+  sur tout nouveau chemin Koog). Détail dans le cadrage.
 * `CB-DOCTRINE-4` ✅ — garde `LangChain4jBoundaryTest` + baseline
-  `langchain4j-baseline.txt` (S-321).
+  `langchain4j-baseline.txt` (S-321, réalignée S-324 : 11 fichiers, 4 adapters,
+  garde anti-beta `ai.koog`).

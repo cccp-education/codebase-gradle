@@ -1,6 +1,7 @@
 = CADRAGE DOCTRINE — Koog primaire, LangChain4j complément
 :date: 2026-12-30
 :session: 320
+:mise-a-jour: S-324 (CB-DOCTRINE-2 + CB-DOCTRINE-3 livrés)
 :epic: CB-DOCTRINE
 
 == Décision pilote (2026-12-30)
@@ -90,10 +91,12 @@ publié, les locks et la provenance.
 | LC4j utilisé pour Ollama (`OllamaLlmProvider`) et Gemini
   (`GeminiLlmProvider`, `GeminiVisionProvider`) via des adapters
   (`LlmProvider` ← bridge). Contrat public `LlmProvider.call(prompt): String`.
-| **Koog primaire** à terme : Ollama est couvert par Koog (stable), Gemini par
-  le client Google **beta** (`1.3.0-beta`). Les adapters LC4j actuels sont
-  **candidats migration** vers les prompt executors Koog — la cible Gemini
-  exige une **décision pilote** (module beta) et la règle module-coordinates.
+| **Koog primaire** — S-324 : Ollama **migré** vers le prompt executor Koog
+  stable (`OllamaClient`, `koog-agents:1.3.0`), `LlmProvider.call(prompt): String`
+  inchangé. Gemini reste **complément LangChain4j documenté**
+  (`LANGCHAIN4J-COMPLEMENT`) : client Google Koog **beta** `1.3.0-beta` → règle
+  D5, dépendance beta interdite sans **décision pilote** explicite ; revue à
+  chaque bump Koog.
 
 | Streaming
 | **Stable** : Streaming API `Flow<StreamFrame>` (`TextDelta`,
@@ -102,10 +105,11 @@ publié, les locks et la provenance.
 | `codebase.koog.llm.stream` : `ModelStream`, `SseDecoder`,
   `OpenAiResponsesStreamDecoder`, `AnthropicMessagesStreamDecoder`,
   `StreamRequestFactory`, `HttpSseTransport`, `LlmStreamResolver` (CB-AK-5/AKW-4).
-| **Chevauchement total → transitionnel/gelé**. Aucune nouvelle feature
-  streaming custom ; toute nouvelle capacité streaming passe par Koog
-  Streaming API. Les briques existantes restent couvertes par tests et ABI
-  jusqu'à décision de transition (retrait ou wrapper Koog).
+| **Chevauchement total → transitionnel/gelé** (décision CB-DOCTRINE-3, S-324).
+  Aucune nouvelle feature streaming custom ; toute nouvelle capacité streaming
+  passe par Koog Streaming API (`Flow<StreamFrame>`,
+  `PromptExecutor.executeStreaming`). Les briques existantes restent couvertes
+  par tests et ABI ; retrait différé (breaking change, accord pilote requis).
 
 | Cache de réponses LLM
 | **Stable** : `CachedPromptExecutor` + `FilePromptCache`. Limites documentées :
@@ -115,10 +119,11 @@ publié, les locks et la provenance.
   provider).
 | `codebase.koog.llm.cache` : `LlmResponseCache`, `InMemoryLlmResponseCache`,
   `CachingLlmProvider` (CB-LLM-CACHE, opt-in off par défaut).
-| **Chevauchement → transitionnel**. Conserver `CachingLlmProvider` pour le
-  chemin **LangChain4j legacy** (wrapper `LlmProvider.call`) ; préférer
-  `CachedPromptExecutor` sur tout nouveau chemin Koog. Pas de nouveau cache
-  custom.
+| **Chevauchement → transitionnel** (décision CB-DOCTRINE-3, S-324). Conserver
+  `CachingLlmProvider`/`InMemoryLlmResponseCache` pour le contrat public
+  `LlmProvider.call` (chemin legacy et providers N1) ; préférer
+  `CachedPromptExecutor` + `FilePromptCache` sur tout nouveau chemin Koog
+  (`PromptExecutor`). Pas de nouveau cache custom.
 
 | Embeddings
 | **Beta** : `embeddings-base` + `embeddings-llm` (Ollama : NOMIC_EMBED_TEXT,
@@ -249,21 +254,22 @@ cadrage pointe la source et la date de consultation.
   `ModelStream`, `StreamRequestFactory`, `HttpSseTransport`, `LlmStreamResolver`)
 | Koog Streaming API (`Flow<StreamFrame>`) + prompt executors
 | **Transitionnel / gelé** — plus de nouvelle feature custom ; conservation ABI/tests
-| CB-DOCTRINE-3
+| CB-DOCTRINE-3 ✅ (S-324)
 
 | `codebase.koog.llm.cache` (CB-LLM-CACHE : `CachingLlmProvider`,
   `InMemoryLlmResponseCache`)
 | Koog `CachedPromptExecutor` + `FilePromptCache` (limites : streaming 1 chunk,
   `moderate()` hors cache, `executeMultipleChoices()` non caché)
-| **Transitionnel** — conserver pour le chemin LC4j legacy ; préférer
-  `CachedPromptExecutor` sur le chemin Koog
-| CB-DOCTRINE-3
+| **Transitionnel** — conserver pour le chemin legacy N1 `LlmProvider.call` ;
+  préférer `CachedPromptExecutor` sur le chemin Koog
+| CB-DOCTRINE-3 ✅ (S-324)
 
-| Providers LC4j (`OllamaLlmProvider`, `GeminiLlmProvider`,
-  `GeminiVisionProvider`, bridge `LlmProviderChatModelAdapter`)
-| Koog prompt executors : Ollama stable, Google beta `1.3.0-beta`
-| **Candidat migration** vers Koog (Google = décision pilote, module beta)
-| CB-DOCTRINE-2
+| Providers LC4j (`GeminiLlmProvider`, `GeminiVisionProvider`, bridge
+  `LlmProviderChatModelAdapter`) — `OllamaLlmProvider` **migré Koog** (S-324)
+| Koog prompt executors : Ollama stable (consommé), Google beta `1.3.0-beta`
+| **Ollama migré** ; Gemini = complément LC4j documenté (beta bloqué, D5) ;
+  bridge LC4j conservé pour contrat N2
+| CB-DOCTRINE-2 ✅ (S-324)
 
 | Embeddings LC4j (`EmbeddingPipeline` ONNX in-JVM `AllMiniLmL6V2`)
 | Koog embeddings (Ollama/OpenAI/Bedrock ; ALL_MINILM via Ollama hébergé)
@@ -291,7 +297,7 @@ cadrage pointe la source et la date de consultation.
 | CB-DOCTRINE-1 ✅ (S-321)
 |===
 
-=== US (statut — S-321 : CB-DOCTRINE-1 ✅ + CB-DOCTRINE-4 ✅, 2/4 US)
+=== US (statut — S-324 : CB-DOCTRINE-1 ✅, CB-DOCTRINE-2 ✅, CB-DOCTRINE-3 ✅, CB-DOCTRINE-4 ✅, 4/4 US ✅ TERMINÉ)
 
 |===
 | US | Description | Pts | Statut
@@ -303,18 +309,78 @@ cadrage pointe la source et la date de consultation.
 | CB-DOCTRINE-2 | **Migration providers Koog** : évaluer/migrer Ollama puis
   Gemini vers les prompt executors Koog (Google = ligne `1.3.0-beta` → décision
   pilote + règle module-coordinates) ; conservation du contrat
-  `LlmProvider.call(prompt): String` et du bridge N2 | 5 | 🟡 CADRÉ
+  `LlmProvider.call(prompt): String` et du bridge N2 | 5 | ✅ TERMINÉ (S-324) — Ollama migré vers Koog prompt executor stable `1.3.0` (`OllamaClient`, `LLModel` Ollama dynamique, cache par `baseUrl|model`, timeout 60 s mappé sur `ConnectionTimeoutConfig`, exception `LLMClientException`) ; Gemini statué en complément LangChain4j documenté (Google `1.3.0-beta`, D5, marqueurs mis à jour) ; contrat public et bridge N2 inchangés
 | CB-DOCTRINE-3 | **Stream / cache transitionnels** : réévaluation de
   `codebase.koog.llm.stream` et `codebase.koog.llm.cache` vs Koog Streaming API
   et `CachedPromptExecutor`/`FilePromptCache` ; décision par brique (wrapper
-  Koog, retrait ou maintien legacy documenté) | 5 | 🟡 CADRÉ
+  Koog, retrait ou maintien legacy documenté) | 5 | ✅ TERMINÉ (S-324) — décision argumentée ci-dessous : stream maintenu transitionnel/gelé, cache maintenu transitionnel legacy, zéro retrait/wrapper dans cette session
 | CB-DOCTRINE-4 | **Garde d'architecture** : test/garde anti-`dev.langchain4j`
   hors liste blanche d'adapters + vérification du marqueur
   `LANGCHAIN4J-COMPLEMENT` ; garde de lignes de version Koog (pas de mélange
-  1.3.0 / 1.3.0-beta non déclaré) | 3 | ✅ TERMINÉ (S-321)
+  1.3.0 / 1.3.0-beta non déclaré) | 3 | ✅ TERMINÉ (S-321, réalignée S-324 — 11 fichiers baseline, 4 adapters, garde `no beta ai koog dependency`)
 |===
 
-== Non-goals (S-320)
+== Décisions CB-DOCTRINE-2 / CB-DOCTRINE-3 (S-324, 2026-12-30)
+
+=== CB-DOCTRINE-2 — Ollama migré, Gemini complément LC4j documenté
+
+* **Ollama (migré Koog)** : `codebase.koog.llm.pool.OllamaLlmProvider` construit
+  un `PromptExecutor` Koog via `PromptExecutor.builder().ollama(baseUrl,
+  timeoutConfig)` (module stable `prompt-executor-ollama-client:1.3.0` déjà
+  transitif de `koog-agents:1.3.0`, aucune dépendance ajoutée au POM), mappe
+  chaque `LlmInstance` sur `LLModel(provider = LLMProvider.Ollama, id =
+  instance.model, capabilities = [Temperature])`, exécute
+  `prompt("ollama-chat") { user(prompt) }` et retourne
+  `Message.Assistant.textContent()`. Le cache `baseUrl|model` (thread-safe)
+  reste, la rotation par `OllamaPoolKeyAdapter` reste, le timeout 60 s est
+  mappé sur `ConnectionTimeoutConfig`. ABI publique inchangée
+  (`LlmProvider.call(prompt): String`, constructeur `OllamaLlmProvider(pool)`).
+  Preuve : compileKotlin/compileTestKotlin locaux verts.
+* **Gemini (complément LC4j documenté)** : le client Google Koog n'existe qu'en
+  `1.3.0-beta` ; D5 interdit toute dépendance beta `ai.koog` au POM sans
+  décision pilote explicite. `GeminiLlmProvider` et `GeminiVisionProvider`
+  restent sur `GoogleAiGeminiChatModel` (LC4j `1.16.3` stable), chacun portant
+  le marqueur `LANGCHAIN4J-COMPLEMENT: adapter — Gemini …; Koog Google client is
+  1.3.0-beta and beta ai.koog deps need a pilot decision (D5)`. Réévaluation à
+  chaque bump Koog ou sur décision pilote d'ajouter la ligne beta.
+* **Legacy LC4j** (`ExpertAgent`, `AnonymizationExpert`, benchmarks,
+  `StimulusCascade`, `VisionOpinionClassifier`, `RagVectorStore`,
+  `EmbeddingPipeline`) : hors périmètre migration providers chat, conservés en
+  compléments documentés (`LANGCHAIN4J-COMPLEMENT`), baseline 11 fichiers.
+
+=== CB-DOCTRINE-3 — Statut stream / cache
+
+* **`codebase.koog.llm.stream` — maintenu transitionnel / gelé, pas de retrait
+  en S-324.** Raisons : (1) retrait = breaking change d'ABI publique
+  (`SseDecoder`, `ModelStream`, `ModelStreamRequest`, `StreamProtocol`,
+  `StreamRequestFactory`, `HttpSseTransport`, `LlmStreamResolver`) exigeant
+  accord pilote, bump et train ; (2) le domaine est pur, sans import LC4j ni
+  Koog, couvert par tests/BDD ; (3) Koog Streaming API (`Flow<StreamFrame>`) est
+  la cible pour **toute nouvelle capacité** streaming
+  (`PromptExecutor.executeStreaming`, `OllamaClient.executeStreaming`). Un
+  wrapper Koog n'apporterait rien sans changer le contrat public
+  (`ModelStream` synchrone `Sequence`) → différé. Aucune nouvelle feature custom
+  n'est autorisée ici (D3).
+* **`codebase.koog.llm.cache` — maintenu transitionnel legacy, pas de retrait
+  en S-324.** Raisons : (1) `CachingLlmProvider` décore le contrat public N1
+  `LlmProvider.call(prompt): String` (opt-in `-Pcodebase.llmCache`, off par
+  défaut), alors que `CachedPromptExecutor` opère sur `PromptExecutor`/`Prompt`/
+  `LLModel` — impossible de le substituer sans changer le contrat consommateur ;
+  (2) Koog `CachedPromptExecutor` + `FilePromptCache` est préféré pour tout
+  nouveau chemin Koog (limites documentées : streaming retourne un seul chunk,
+  `moderate()` hors cache, `executeMultipleChoices()` non mis en cache) ;
+  (3) pas de nouveau cache custom (D3). Option future : exposer un chemin
+  `PromptExecutor` Koog et activer `CachedPromptExecutor`/`FilePromptCache`
+  (décision pilote + bump/train).
+* **Ollama Koog** : le provider utilise désormais un `PromptExecutor` Koog, donc
+  compatible avec un futur branchement `CachedPromptExecutor` ; le cache N1
+  reste `CachingLlmProvider` car activé au niveau `LlmProvider`.
+
+== Non-goals du cadrage initial (S-320)
+
+_Ces non-goals étaient ceux du cadrage S-320 ; les US CB-DOCTRINE-2 et
+CB-DOCTRINE-3 ont été exécutées en S-324 (code, tests, garde, baseline,
+documentation) sans bump, publication ni tag._
 
 * Aucune modification de code, test, build, version, publication ou tag.
 * Aucune dépendance ajoutée/retirée dans `gradle/libs.versions.toml`.

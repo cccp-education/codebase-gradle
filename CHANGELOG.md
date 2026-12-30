@@ -37,7 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `autonomousSession`), one shared ledger across chained sessions.
 - Architecture guard `codebase.arch.LangChain4jBoundaryTest` with a frozen
   baseline, enforcing the Koog-primary / LangChain4j-complement doctrine;
-  audit in `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`.
+  audit in `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`. Baseline realigned
+  (11 files, 4 adapters) and guard extended to reject beta `ai.koog`
+  dependencies without an explicit pilot decision (CB-DOCTRINE-2/4).
 - GitHub Actions pinned by full commit SHA (pilot CNV-HYG-2) with local guard
   `codebase.ci.WorkflowActionsPinnedTest` and Dependabot configuration.
 - Cross-repo hygiene groundwork in `conventions-gradle`: `verifyActionsPinned`
@@ -51,6 +53,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`-Pcodebase.allowWrite`, `-Pcodebase.allowShell`).
 - New opt-in Gradle properties: `-Pcodebase.allowWrite`,
   `-Pcodebase.allowShell`, `-Pcodebase.receipts`, `-Pcodebase.llmCache`.
+- `OllamaLlmProvider` migrated from LangChain4j `OllamaChatModel` to the Koog
+  prompt executor (`OllamaClient`, stable `ai.koog:koog-agents:1.3.0`) with the
+  same public `LlmProvider.call(prompt): String` contract, pool rotation,
+  `baseUrl|model` cache, and 60 s timeout mapped to `ConnectionTimeoutConfig`.
+- Gemini chat/vision providers remain documented LangChain4j complements
+  (`LANGCHAIN4J-COMPLEMENT`): the Koog Google client is only available on the
+  `1.3.0-beta` line and beta `ai.koog` dependencies require an explicit pilot
+  decision (D5); re-evaluate on the next Koog bump.
+- CB-DOCTRINE-3 decision: `codebase.koog.llm.stream` stays transitional/frozen
+  (Koog Streaming API is primary for any new streaming capability) and
+  `codebase.koog.llm.cache` stays a documented legacy adapter over
+  `LlmProvider.call` (`CachedPromptExecutor` + `FilePromptCache` preferred on
+  any new Koog path); no new custom streaming/cache code.
 - Kotlin ABI updated by the additive public surface above (train candidate);
   no version bump, publication, or tag yet.
 
@@ -69,7 +84,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests: Unit 2055 → 2096+ tests (latest known: 2096 tests completed,
   4 skipped, 0 failed on `55e83a5` + fix; the CB-DOCTRINE guard added
   4 tests afterwards); 7 BDD shards green.
-- No bump, no publication, no tag (ABI changed: train candidate).
+- CB-DOCTRINE-2/3 (S-324): local build gates green (`compileKotlin`,
+  `compileTestKotlin`, `ktlintCheck`, `validatePlugins`, `publishToMavenLocal`);
+  tests not run locally (Local = Build, Tests = CI); no bump, no publication,
+  no tag.
 
 ## [0.0.20] - 2026-12-28
 

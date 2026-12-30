@@ -6,13 +6,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
 
-// LANGCHAIN4J-COMPLEMENT: adapter — Gemini chat provider bridge (D4, migration CB-DOCTRINE-2)
+// LANGCHAIN4J-COMPLEMENT: adapter — Gemini chat provider; Koog Google client is 1.3.0-beta and beta ai.koog deps need a pilot decision (D5)
 
 /**
- * Provider Gemini en production — cablé via GeminiConfig.
+ * Production Gemini provider wired through [GeminiConfig].
  *
- * RÈGLE ABSOLUE : la clé API n'est jamais loggée.
- * Le logger est limité à INFO et ne doit jamais afficher la clé.
+ * ABSOLUTE RULE: the API key is never logged (INFO only, key excluded).
  */
 public class GeminiLlmProvider(
     private val config: GeminiConfig,

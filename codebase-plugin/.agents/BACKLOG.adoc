@@ -16,28 +16,30 @@ _Trace du rollout transverse CNV-25 (vague F) pour `codebase-gradle` (sous-build
 
 _Trace : `.agents/sessions/323-nmcp-centralized-rollout.adoc`._
 
-== EPIC CB-DOCTRINE — Koog primaire, LangChain4j complément — 🟡 EN COURS (2/4 US)
+== EPIC CB-DOCTRINE — Koog primaire, LangChain4j complément — ✅ TERMINÉ (S-324) (4/4 US)
 
 _Origine : demande pilote 2026-12-30 — persister la doctrine LLM dans la
-documentation agentique (documentation seule, zéro code). Koog =
-implémentation principale du runtime agentique/LLM ; LangChain4j = complément
-strict pour les périmètres non couverts par Koog à la version épinglée
-(`ai.koog:koog-agents:1.3.0`). Évaluation des périmètres sur les docs officielles
-(fetch 2026-12-30 : docs.koog.ai, docs.langchain4j.dev)._
+documentation agentique (cadrage initial), puis exécution CB-DOCTRINE-2/3 en
+S-324. Koog = implémentation principale du runtime agentique/LLM ; LangChain4j
+= complément strict pour les périmètres non couverts par Koog à la version
+épinglée (`ai.koog:koog-agents:1.3.0`). Évaluation des périmètres sur les docs
+officielles (fetch 2026-12-30 : docs.koog.ai, docs.langchain4j.dev)._
 _Cadrage : `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` (règles D1→D6)._
+_Rapport S-324 : `.agents/sessions/324-cb-doctrine-2-3.adoc`._
 
 |===
 | US | Description | Pts | Statut
-| CB-DOCTRINE-1 | **Audit figé** : geler l'inventaire des imports `ai.koog.*` / `dev.langchain4j.*` (8 vs 12 fichiers `src/main/kotlin`), vérifier zéro `dev.langchain4j` hors adapters autorisés, marqueur `LANGCHAIN4J-COMPLEMENT` sur chaque complément (embeddings ONNX in-JVM, providers Ollama/Gemini, bridge), statut `langchain4j-pgvector` au toml | 2 | ✅ TERMINÉ (S-321 — audit `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`, 5 adapters + 7 compléments/legacy marqués, `langchain4j-pgvector` + bundle `langchain4j-rag` retirés du toml)
-| CB-DOCTRINE-2 | **Migration providers Koog** : évaluer/migrer Ollama puis Gemini vers les prompt executors Koog (Google = ligne `1.3.0-beta` → décision pilote + règle module-coordinates), en conservant `LlmProvider.call(prompt): String` et le bridge N2 | 5 | 🟡 CADRÉ
-| CB-DOCTRINE-3 | **Stream / cache transitionnels** : réévaluation de `codebase.koog.llm.stream` (CB-AK-5/AKW-4) et `codebase.koog.llm.cache` (CB-LLM-CACHE) vs Koog Streaming API (`Flow<StreamFrame>`) et `CachedPromptExecutor`/`FilePromptCache` ; décision par brique (wrapper Koog, retrait ou maintien legacy documenté) | 5 | 🟡 CADRÉ
-| CB-DOCTRINE-4 | **Garde d'architecture** : test/garde anti-`dev.langchain4j` hors liste blanche d'adapters + vérification du marqueur `LANGCHAIN4J-COMPLEMENT` ; garde de lignes de version Koog (pas de mélange `1.3.0` / `1.3.0-beta` non déclaré) | 3 | ✅ TERMINÉ (S-321 — `codebase.arch.LangChain4jBoundaryTest` + baseline `src/test/resources/arch/langchain4j-baseline.txt`, tests à valider en CI)
+| CB-DOCTRINE-1 | **Audit figé** : geler l'inventaire des imports `ai.koog.*` / `dev.langchain4j.*` (8 vs 12 fichiers `src/main/kotlin`), vérifier zéro `dev.langchain4j` hors adapters autorisés, marqueur `LANGCHAIN4J-COMPLEMENT` sur chaque complément (embeddings ONNX in-JVM, providers Ollama/Gemini, bridge), statut `langchain4j-pgvector` au toml | 2 | ✅ TERMINÉ (S-321 — audit `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`, 5 adapters + 7 compléments/legacy marqués, `langchain4j-pgvector` + bundle `langchain4j-rag` retirés du toml ; réaligné S-324 : 11 fichiers / 4 adapters)
+| CB-DOCTRINE-2 | **Migration providers Koog** : évaluer/migrer Ollama puis Gemini vers les prompt executors Koog (Google = ligne `1.3.0-beta` → décision pilote + règle module-coordinates), en conservant `LlmProvider.call(prompt): String` et le bridge N2 | 5 | ✅ TERMINÉ (S-324 — Ollama migré vers Koog prompt executor stable `1.3.0` (`OllamaClient`, `LLModel` Ollama, timeout 60 s, cache `baseUrl|model`, ABI publique inchangée) ; Gemini statué en complément LangChain4j documenté (Google `1.3.0-beta`, D5, marqueurs mis à jour) ; zéro dépendance ajoutée/retirée, zéro bump/publication/tag)
+| CB-DOCTRINE-3 | **Stream / cache transitionnels** : réévaluation de `codebase.koog.llm.stream` (CB-AK-5/AKW-4) et `codebase.koog.llm.cache` (CB-LLM-CACHE) vs Koog Streaming API (`Flow<StreamFrame>`) et `CachedPromptExecutor`/`FilePromptCache` ; décision par brique (wrapper Koog, retrait ou maintien legacy documenté) | 5 | ✅ TERMINÉ (S-324 — décision argumentée dans le cadrage : stream maintenu transitionnel/gelé (Koog Streaming API primaire, retrait différé breaking change), cache maintenu transitionnel legacy N1 (`CachingLlmProvider` sur `LlmProvider.call`, `CachedPromptExecutor` préféré sur tout nouveau chemin Koog), aucun retrait/wrapper, zéro bump/publication/tag)
+| CB-DOCTRINE-4 | **Garde d'architecture** : test/garde anti-`dev.langchain4j` hors liste blanche d'adapters + vérification du marqueur `LANGCHAIN4J-COMPLEMENT` ; garde de lignes de version Koog (pas de mélange `1.3.0` / `1.3.0-beta` non déclaré) | 3 | ✅ TERMINÉ (S-321, réalignée S-324 — `codebase.arch.LangChain4jBoundaryTest` + baseline `src/test/resources/arch/langchain4j-baseline.txt` 11 fichiers, 4 adapters, garde anti-beta `ai.koog` ; tests à valider en CI)
 |===
 
-_Statut global : 🟡 EN COURS (2/4 US) — S-321 : CB-DOCTRINE-1 ✅ (audit figé +
-marqueurs + nettoyage toml) et CB-DOCTRINE-4 ✅ (garde d'architecture, tests à
-valider en CI) ; CB-DOCTRINE-2 et CB-DOCTRINE-3 restent 🟡 CADRÉ. Aucun
-bump/publication/tag, aucun changement de comportement._
+_Statut global : ✅ TERMINÉ (4/4 US) — S-321 : CB-DOCTRINE-1 ✅ (audit figé +
+marqueurs + nettoyage toml) et CB-DOCTRINE-4 ✅ (garde d'architecture) ;
+S-324 : CB-DOCTRINE-2 ✅ (Ollama migré Koog, Gemini complément LC4j documenté
+beta bloqué) et CB-DOCTRINE-3 ✅ (stream/cache maintenus transitionnels,
+décision argumentée). Aucun bump/publication/tag ; ABI publique inchangée._
 
 == EPIC CNV-HYGIENE (pilotes codebase — CNV-HYG-2 + CNV-HYG-5) — ✅ PILOTES TERMINÉS (S-317, S-322)
 

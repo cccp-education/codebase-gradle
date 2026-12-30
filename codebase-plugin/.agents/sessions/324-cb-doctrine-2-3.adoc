@@ -1,0 +1,126 @@
+= Session 324 — CB-DOCTRINE-2 + CB-DOCTRINE-3 : migration Ollama Koog et statut stream/cache
+:date: 2026-12-30
+:session: 324
+:epic: CB-DOCTRINE
+:cadrage: .agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc
+:audit: .agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc
+
+== Contexte
+
+Mission pilote : livrer `CB-DOCTRINE-2` (migration des adapters chat Ollama /
+Gemini de LangChain4j vers les prompt executors Koog) puis `CB-DOCTRINE-3`
+(statuer sur `codebase.koog.llm.stream` et `codebase.koog.llm.cache`), dans le
+respect de la doctrine Koog primaire / LangChain4j complément strict.
+
+Contraintes appliquées : aucune dépendance beta `ai.koog` ajoutée au build ou au
+POM sans décision pilote (règle D5) ; API publique `LlmProvider.call(prompt):
+String` et comportement préservés ; aucun bump (reste `0.0.20`), aucun tag,
+aucune publication distante, aucun commit/push ; tests non exécutés en local
+(Local = Build, Tests = CI).
+
+== CB-DOCTRINE-2 — Migration des providers chat
+
+=== Ollama — migré vers Koog (prompt executor stable 1.3.0)
+
+* `codebase.koog.llm.pool.OllamaLlmProvider` n'importe plus `dev.langchain4j` :
+  il construit un `PromptExecutor` Koog via
+  `PromptExecutor.builder().ollama(baseUrl = instance.baseUrl,
+  timeoutConfig = ConnectionTimeoutConfig(60s))` (transitif de
+  `ai.koog:koog-agents:1.3.0`, module `prompt-executor-ollama-client:1.3.0`
+  stable — aucune dépendance ajoutée).
+* Chaque `LlmInstance` est mappé sur un `LLModel(provider = LLMProvider.Ollama,
+  id = instance.model, capabilities = [Temperature])` ; l'appel exécute
+  `ai.koog.prompt.dsl.prompt("ollama-chat") { user(prompt) }` puis
+  `Message.Assistant.textContent()`.
+* Comportement conservé : cache thread-safe par `baseUrl|model`
+  (`OllamaPromptTarget` = executor + modèle), rotation
+  `OllamaPoolKeyAdapter.callWithRotation`, timeout 60 s, erreur de pool vide
+  (`IllegalStateException`), exceptions Koog `LLMClientException` propagées.
+* Contrat public inchangé : constructeur `OllamaLlmProvider(pool)` et
+  `LlmProvider.call(prompt): String` ; `getCachedModel` reste `internal`
+  (hors ABI publique) et expose désormais `OllamaPromptTarget`.
+* Test adapté : `OllamaLlmProviderTest` (catch `LLMClientException`, nouveau test
+  de mapping instance → modèle Koog Ollama + `PromptExecutor`, tests de cache
+  renommés/alignés).
+
+=== Gemini — complément LangChain4j documenté (blocage beta)
+
+* Le client Google Koog n'existe qu'en ligne `1.3.0-beta`. Conformément à D5
+  (aucune dépendance beta `ai.koog` au POM sans décision pilote explicite),
+  `GeminiLlmProvider` et `GeminiVisionProvider` restent sur
+  `GoogleAiGeminiChatModel` (LangChain4j `1.16.3` stable).
+* Marqueur mis à jour dans les deux fichiers :
+  `// LANGCHAIN4J-COMPLEMENT: adapter — Gemini …; Koog Google client is
+  1.3.0-beta and beta ai.koog deps need a pilot decision (D5)`.
+* Blocage documenté dans l'audit et le cadrage : réévaluation au prochain bump
+  Koog ou sur décision pilote explicite d'ajouter la ligne beta.
+
+=== Audit / baseline / garde
+
+* `AUDIT_LANGCHAIN4J_COMPLEMENT.adoc` : 12 → **11 fichiers**, 5 → **4 adapters**
+  (Ollama retiré), 44 lignes mesurées ; note de migration et décisions
+  Gemini/legacy mises à jour.
+* `src/test/resources/arch/langchain4j-baseline.txt` : entrée
+  `OllamaLlmProvider.kt` retirée, commentaires alignés (11 fichiers).
+* `codebase.arch.LangChain4jBoundaryTest` : liste blanche adapters sans
+  Ollama + nouveau test `no beta ai koog dependency is declared in the build`
+  (garde D5 anti-beta `ai.koog`).
+
+== CB-DOCTRINE-3 — Décision stream / cache
+
+* **`codebase.koog.llm.stream` : maintenu transitionnel / gelé (pas de retrait,
+  pas de wrapper).** Retrait = breaking change d'ABI publique exigeant accord
+  pilote/bump/train ; le domaine est pur (zéro import LC4j/Koog), couvert par
+  tests/BDD. Toute nouvelle capacité streaming doit passer par Koog Streaming
+  API (`Flow<StreamFrame>`, `PromptExecutor.executeStreaming`,
+  `OllamaClient.executeStreaming`) — aucune nouvelle feature custom autorisée
+  (D3).
+* **`codebase.koog.llm.cache` : maintenu transitionnel legacy (pas de retrait).**
+  `CachingLlmProvider` décore le contrat public N1 `LlmProvider.call(prompt):
+  String` (opt-in `-Pcodebase.llmCache`, off par défaut), alors que
+  `CachedPromptExecutor` opère sur `PromptExecutor`/`Prompt`/`LLModel` — pas de
+  substitution directe sans changer le contrat consommateur. `CachedPromptExecutor`
+  + `FilePromptCache` restent préférés sur tout nouveau chemin Koog (limites
+  Koog documentées : streaming 1 chunk, `moderate()` hors cache,
+  `executeMultipleChoices()` non caché). Aucun nouveau cache custom (D3).
+* Décision argumentée persistée dans le cadrage
+  (`CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` § « Décisions CB-DOCTRINE-2 /
+  CB-DOCTRINE-3 (S-324) »), le BACKLOG local et l'audit.
+
+== Fichiers modifiés
+
+* `codebase-plugin/src/main/kotlin/codebase/koog/llm/pool/OllamaLlmProvider.kt`
+* `codebase-plugin/src/main/kotlin/codebase/koog/llm/GeminiLlmProvider.kt`
+* `codebase-plugin/src/main/kotlin/codebase/koog/llm/GeminiVisionProvider.kt`
+* `codebase-plugin/src/test/kotlin/codebase/koog/llm/pool/OllamaLlmProviderTest.kt`
+* `codebase-plugin/src/test/kotlin/codebase/arch/LangChain4jBoundaryTest.kt`
+* `codebase-plugin/src/test/resources/arch/langchain4j-baseline.txt`
+* `codebase-plugin/.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`
+* `codebase-plugin/.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`
+* `codebase-plugin/.agents/BACKLOG.adoc`
+* `codebase-plugin/AGENT.adoc` (résumé doctrine D3/D4 aligné)
+* `CHANGELOG.md` (section `[Unreleased]`)
+* `codebase-plugin/.agents/sessions/324-cb-doctrine-2-3.adoc` (ce rapport)
+
+== Gates locales (Local = Build)
+
+* `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins --offline -q` : **VERT**
+  (1er run rouge ktlint `import-ordering` sur l'alias Koog → alias supprimé,
+  2e run vert).
+* `./gradlew checkKotlinAbi --offline -q` : **VERT** (ABI publique inchangée).
+* `./gradlew publishToMavenLocal --offline -q` : **VERT** (local uniquement,
+  Règle 0 ; aucune publication distante).
+* Tests non exécutés localement (règle Local = Build, Tests = CI) ;
+  validation CI à effectuer après push.
+
+== Statut
+
+* CB-DOCTRINE-1 ✅, CB-DOCTRINE-2 ✅, CB-DOCTRINE-3 ✅, CB-DOCTRINE-4 ✅ —
+  EPIC `CB-DOCTRINE` **TERMINÉ 4/4 US**.
+* Surface consommateur modifiée ? **non** (aucune signature publique changée,
+  aucune dépendance POM ajoutée/retirée) → pas de candidat train nécessaire
+  pour S-324.
+* Aucun bump (reste `0.0.20`), aucun tag, aucune publication distante, aucun
+  commit/push (modifications laissées dans l'arbre de travail).
+* Blocage restant : Gemini Koog nécessite une décision pilote explicite pour
+  la ligne beta `1.3.0-beta` ; hors périmètre actuel.

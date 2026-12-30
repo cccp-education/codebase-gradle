@@ -1,9 +1,9 @@
-# Frozen LangChain4j complement baseline (CB-DOCTRINE-1, S-321).
+# Frozen LangChain4j complement baseline (CB-DOCTRINE-1, S-321; updated CB-DOCTRINE-2, S-324).
 # Doctrine: Koog is primary; LangChain4j is a strict complement (D1/D2/D4).
 # Paths are relative to codebase-plugin/src/main/kotlin, sorted.
+# OllamaLlmProvider migrated to Koog prompt executors (stable 1.3.0) — no longer in baseline.
 # Adapters (D4 allowlist — exempt from the marker requirement):
 #   codebase/koog/llm/adapter/LlmProviderChatModelAdapter.kt
-#   codebase/koog/llm/pool/OllamaLlmProvider.kt
 #   codebase/koog/llm/GeminiLlmProvider.kt
 #   codebase/koog/llm/GeminiVisionProvider.kt
 #   codebase/rag/EmbeddingPipeline.kt
@@ -14,7 +14,6 @@ codebase/koog/expert/ExpertAgent.kt
 codebase/koog/llm/GeminiLlmProvider.kt
 codebase/koog/llm/GeminiVisionProvider.kt
 codebase/koog/llm/adapter/LlmProviderChatModelAdapter.kt
-codebase/koog/llm/pool/OllamaLlmProvider.kt
 codebase/rag/AnonymizationExpert.kt
 codebase/rag/EmbeddingPipeline.kt
 codebase/rag/PertinenceBenchmark.kt

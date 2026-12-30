@@ -1,45 +1,51 @@
 package codebase.koog.llm.pool
 
+import ai.koog.prompt.executor.clients.ConnectionTimeoutConfig
+import ai.koog.prompt.executor.model.PromptExecutor
+import ai.koog.prompt.llm.LLMCapability
+import ai.koog.prompt.llm.LLMProvider
+import ai.koog.prompt.llm.LLModel
 import codebase.koog.llm.LlmProvider
 import contracts.llmpool.LlmInstance
 import contracts.llmpool.LlmInstancePool
-import dev.langchain4j.model.ollama.OllamaChatModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
-import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
-// LANGCHAIN4J-COMPLEMENT: adapter — Ollama chat provider bridge (D4, migration CB-DOCTRINE-2)
+internal class OllamaPromptTarget(
+    internal val executor: PromptExecutor,
+    internal val model: LLModel,
+)
 
 /**
- * Provider Ollama via pool d'instances avec rotation automatique.
+ * Ollama provider backed by an instance pool with automatic rotation.
  *
- * Chaque instance du pool correspond à un conteneur Docker Ollama distinct
- * (port + clé SSH différentes). Le pool gère la rotation quand le quota
- * d'une instance est dépassé (quota exceeded → instance suivante).
+ * Each pool instance maps to a distinct Ollama endpoint (base URL + model).
+ * Rotation happens in [OllamaPoolKeyAdapter] when quota or connectivity fails.
  *
- * Pattern : Clean Architecture — implémente LlmProvider.
- * Utilise OllamaPool (N1) qui implémente LlmInstancePool (N0).
- * Utilise OllamaChatModel de langchain4j pour l'appel HTTP.
+ * Uses the Koog prompt executor (`OllamaClient` under the hood) — Koog is
+ * primary (CB-DOCTRINE-2, `ai.koog:koog-agents:1.3.0`).
  *
- * RÈGLE ABSOLUE : pas de clé API, pas de token SSH en clair.
- * L'instance Docker gère l'auth via sa propre clé SSH montée en volume.
- * On appelle juste l'URL HTTP locale.
- *
- * Timeout : 60s max par appel LLM.
+ * No API key or SSH token is ever read or logged here; auth lives on the
+ * Ollama container side. Timeout: 60s per LLM call.
  */
 public class OllamaLlmProvider(
     private val pool: LlmInstancePool,
 ) : LlmProvider {
     private val log = LoggerFactory.getLogger(OllamaLlmProvider::class.java)
-    private val timeout = Duration.ofSeconds(60)
+    private val timeoutConfig =
+        ConnectionTimeoutConfig(
+            requestTimeoutMillis = TIMEOUT_MILLIS,
+            connectTimeoutMillis = TIMEOUT_MILLIS,
+            socketTimeoutMillis = TIMEOUT_MILLIS,
+        )
 
-    /** Cache des ChatModels par (baseUrl, model) — thread-safe */
-    private val modelCache = ConcurrentHashMap<String, OllamaChatModel>()
+    /** Cache of Koog prompt executors per (baseUrl, model) — thread-safe */
+    private val targetCache = ConcurrentHashMap<String, OllamaPromptTarget>()
 
-    /** Wrapper résilient — rotation proactive sur quota / connexion refusée. */
+    /** Resilient wrapper — proactive rotation on quota / connection failure. */
     private val adapter = OllamaPoolKeyAdapter(pool)
 
     override suspend fun call(prompt: String): String {
@@ -62,32 +68,52 @@ public class OllamaLlmProvider(
             instance.baseUrl,
             instance.model,
         )
-        val model = getOrCreateModel(instance)
-        log.info("[OllamaLlmProvider] Calling Ollama: model={}, promptLength={}", instance.model, prompt.length)
+        val target = getOrCreateTarget(instance)
+        log.info("[OllamaLlmProvider] Calling Ollama (Koog): model={}, promptLength={}", instance.model, prompt.length)
 
+        val request =
+            ai.koog.prompt.dsl.prompt("ollama-chat") {
+                user(prompt)
+            }
         val response =
             withContext(Dispatchers.IO) {
-                model.chat(prompt)
+                target.executor.execute(request, target.model).textContent()
             }
         log.info("[OllamaLlmProvider] Ollama response received: length={}", response.length)
         return response
     }
 
-    private fun getOrCreateModel(instance: LlmInstance): OllamaChatModel {
+    private fun getOrCreateTarget(instance: LlmInstance): OllamaPromptTarget {
         val cacheKey = cacheKey(instance)
-        return modelCache.getOrPut(cacheKey) {
-            log.info("[OllamaLlmProvider] Creating OllamaChatModel: baseUrl={}, model={}", instance.baseUrl, instance.model)
-            OllamaChatModel
-                .builder()
-                .baseUrl(instance.baseUrl)
-                .modelName(instance.model)
-                .timeout(timeout)
-                .build()
+        return targetCache.getOrPut(cacheKey) {
+            log.info(
+                "[OllamaLlmProvider] Creating Koog Ollama prompt executor: baseUrl={}, model={}",
+                instance.baseUrl,
+                instance.model,
+            )
+            val executor =
+                PromptExecutor
+                    .builder()
+                    .ollama(
+                        baseUrl = instance.baseUrl,
+                        timeoutConfig = timeoutConfig,
+                    ).build()
+            val model =
+                LLModel(
+                    provider = LLMProvider.Ollama,
+                    id = instance.model,
+                    capabilities = listOf(LLMCapability.Temperature),
+                )
+            OllamaPromptTarget(executor = executor, model = model)
         }
     }
 
-    /** 🔥 Exposé pour les tests (package-visible) */
-    internal fun getCachedModel(instance: LlmInstance): OllamaChatModel = getOrCreateModel(instance)
+    /** Exposed for tests (package-visible). */
+    internal fun getCachedModel(instance: LlmInstance): OllamaPromptTarget = getOrCreateTarget(instance)
 
     private fun cacheKey(instance: LlmInstance): String = "${instance.baseUrl}|${instance.model}"
+
+    private companion object {
+        private const val TIMEOUT_MILLIS: Long = 60_000L
+    }
 }

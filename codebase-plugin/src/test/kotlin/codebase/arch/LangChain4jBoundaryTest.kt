@@ -37,7 +37,6 @@ class LangChain4jBoundaryTest {
     private val adapters =
         setOf(
             "codebase/koog/llm/adapter/LlmProviderChatModelAdapter.kt",
-            "codebase/koog/llm/pool/OllamaLlmProvider.kt",
             "codebase/koog/llm/GeminiLlmProvider.kt",
             "codebase/koog/llm/GeminiVisionProvider.kt",
             "codebase/rag/EmbeddingPipeline.kt",
@@ -103,6 +102,22 @@ class LangChain4jBoundaryTest {
                 .sorted()
         assertThat(offenders)
             .describedAs("non-adapter LangChain4j files must declare // LANGCHAIN4J-COMPLEMENT: <reason>")
+            .isEmpty()
+    }
+
+    @Test
+    fun `no beta ai koog dependency is declared in the build`() {
+        val catalog = repoRoot.resolve("codebase-plugin/gradle/libs.versions.toml").readText()
+        val buildScript = repoRoot.resolve("codebase-plugin/build.gradle.kts").readText()
+        val forbidden =
+            (catalog + "\n" + buildScript)
+                .lines()
+                .filter { line ->
+                    val declaresKoog = line.contains("ai.koog") || line.contains("koog-agents") || line.contains("koog =")
+                    declaresKoog && line.contains("beta", ignoreCase = true)
+                }
+        assertThat(forbidden)
+            .describedAs("beta ai.koog dependencies are forbidden without an explicit pilot decision (D5)")
             .isEmpty()
     }
 
