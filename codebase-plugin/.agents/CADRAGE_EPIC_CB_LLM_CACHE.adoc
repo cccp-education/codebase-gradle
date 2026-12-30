@@ -1,0 +1,70 @@
+= CADRAGE EPIC CB-LLM-CACHE — Cache de réponses LLM in-process (opt-in) — 🟡 CADRÉ (S-316)
+:date: 2026-12-30
+:session: 316
+:epic: CB-LLM-CACHE
+
+== Origine
+
+Demande pilote 2026-12-30 : reprendre l'**idée** des skills `cache-llm-calls` et
+`enable-prompt-caching` de `jbaruch/koog-plugin` (idée 8 — cache de réponses LLM).
+Le cache visé est un **cache de réponses LLM côté codebase**, distinct du *prompt
+caching* provider (ex. Anthropic `cache_control`).
+
+*Provenance / licence* : `jbaruch/koog-plugin` n'a **aucun fichier de licence** →
+**aucun texte ni exemple n'est copié** ; seule la méthode/idée est reprise. La
+réimplémentation est propre (Kotlin, explicit API, zéro dépendance nouvelle).
+L'idée 9 (`manage-state`) donne `CB-STATE-POLICY` ; l'idée 10 (ACP/CLI agents) va
+vers workspace-gradle ; l'hygiène transverse (`CNV-HYGIENE`) va vers
+conventions-gradle. Seules les idées 8 et 9 sont cadrées ici.
+
+== Audit (codebase-plugin au 2026-12-30, S-316)
+
+| # | Constat | Référence
+| C1 | Contrat LLM = `fun interface LlmProvider { suspend fun call(prompt: String): String }` — un seul prompt + réponse texte, pas de métadonnées provider/modèle/paramètres | `codebase/koog/llm/LlmProvider.kt:8-10`
+| C2 | `LlmProviderResolver.resolve(model)` construit Gemini ou `OllamaLlmProvider(OllamaPool(...))` ; `resolveRoutedTarget`/`resolveRouted` routent un modèle virtuel vers une instance physique ; aucune couture de cache | `codebase/koog/llm/LlmProviderResolver.kt:47-73`, `:93-107`, `:119-126`
+| C3 | Pool Ollama : 29 ports `11437..11465` (`OllamaInstanceFactory.DEFAULT_PORT_RANGE`), 2 modèles cloud cyclés (`gpt-oss:120b-cloud`, `gemma4:31b-cloud`), rotation `ROUND_ROBIN` par défaut et bascule quota | `codebase/koog/llm/pool/OllamaInstanceFactory.kt`, `OllamaPool.kt:17-69`
+| C4 | `OllamaLlmProvider` : `call(prompt)` vérifie le pool puis délègue à `OllamaPoolKeyAdapter.callWithRotation` ; seul cache existant = `modelCache` des `OllamaChatModel` par `(baseUrl, model)` — **pas de cache de réponses** | `codebase/koog/llm/pool/OllamaLlmProvider.kt:31-51`, `:37-38`, `:74-90`
+| C5 | `OllamaPoolKeyAdapter` : rotation sur quota/connexion, instances inactives, collecte des erreurs et `IllegalStateException` explicite à l'épuisement — aucune politique de cache | `codebase/koog/llm/pool/OllamaPoolKeyAdapter.kt:17-137`
+| C6 | `LlmBuildService` expose `provider()` via `LlmServiceResolver.resolveProvider(model)` ; paramètres Gradle `model` + `ollamaPoolPorts` ; c'est la frontière Gradle-safe vers les consommateurs N2 | `codebase/koog/llm/service/LlmBuildService.kt:36-52`, `LlmServiceResolver.kt:17-25`
+| C7 | Consommateurs directs du contrat : `VibecodingTask` (`LlmProviderResolver.resolve(modelName)`), `LlmProviderChatModelAdapter` (bridge N2), `LlmTranslator`, etc. — un décorateur `LlmProvider` est applicable sans les modifier | `codebase/koog/VibecodingTask.kt:190`, `codebase/koog/llm/adapter/LlmProviderChatModelAdapter.kt:30-40`, `codebase/i18n/LlmTranslator.kt:20`
+| C8 | Aucun cache de réponses (recherche `cache` dans `codebase/koog/llm` : seuls `modelCache`/`cachedModel` de modèles) ; aucune propriété `-Pcodebase.llmCache` | `src/main/kotlin/codebase/koog/llm/`
+
+== Décisions
+
+. **Décorateur opt-in** : `CachingLlmProvider(delegate: LlmProvider, cache: LlmResponseCache, providerId: String, model: String, parameters: Map<String, String> = emptyMap()): LlmProvider` — implémente `LlmProvider.call(prompt): String` inchangé (additif, aucune signature existante modifiée). Désactivé par défaut : sans wrapper, le comportement actuel est strictement conservé.
+. **Port `LlmResponseCache`** (domaine pur, sans Gradle) + implémentation `InMemoryLlmResponseCache` bornée : capacité max d'entrées + TTL, horloge injectable `clock: () -> Instant`, accès thread-safe, éviction déterministe (LRU/TTL — à figer par UT, pas de dépendance externe). Cache fichier **différé/évalué** en US ultérieure (opt-in explicite, hors de cette EPIC).
+. **Clé canonique = SHA-256** sur une sérialisation canonique `(providerId, model, parameters triés, prompt)` avec `keyVersion` (invalidation de format) ; **jamais de prompt brut dans la clé** (hex SHA-256 seulement), jamais dans un nom de fichier ni dans un log.
+. **Politique PII / rétention** : cache **mémoire uniquement par défaut** ; aucune persistance brute de prompt ou réponse ; logs = hits/misses/compteurs uniquement (jamais le contenu). Un futur mode fichier devra être opt-in explicite, documenté (rétention, redaction, chiffrement) et hors v1.
+. **Métriques** : objet rapport immuable (`LlmCacheStats`/`LlmCacheReport` : hits, misses, entries, evictions, size), snapshot thread-safe ; pas de métrique externe en v1. Les tests injectent l'horloge et un délégué fake → zéro réseau, déterministe.
+. **Câblage opt-in `-Pcodebase.llmCache=true`** : propriété Gradle lue à la frontière Gradle (`CodebasePlugin`/`LlmBuildService`/`LlmServiceResolver`, défaut `false`) ; `LlmProviderResolver` gagne une **factory/helper additive** (ex. `resolveCached(model, cache, ...)` / `withCache(provider, descriptor)`) sans dépendance Gradle dans l'object. Flag `false` → `resolve(model)`/`resolveRouted(...)` inchangés ; flag `true` → provider enveloppé dans `CachingLlmProvider` avec un cache partagé par build.
+. **Clé et rotation** : la clé porte l'identité logique (provider/modèle/paramètres), pas le port physique ni l'instance Ollama — le routage/la rotation reste hors clé (sinon le cache serait inopérant sur 29 ports). Les paramètres significatifs (ex. température, maxTokens) sont inclus dès qu'ils existent ; `LlmProvider` n'ayant qu'un prompt, le décorateur les reçoit explicitement du point de câblage.
+. **Non-goals** : pas de cache partagé Redis/distribué, pas de remplacement du prompt caching provider (Anthropic `cache_control`, OpenAI prompt caching), pas de cache des chunks de streaming `ModelStream`, pas d'activation par défaut, pas de persistance fichier en v1, pas de dépendance nouvelle.
+
+== US (3 US ≈ 7 pts)
+
+|===
+| US | Description | Pts | Statut
+| CB-CACHE-1 | **Domaine pur** : port `LlmResponseCache`, clé canonique SHA-256 (provider/modèle/paramètres/prompt, `keyVersion`, jamais de prompt brut), `InMemoryLlmResponseCache` bornée (max entrées + TTL, horloge injectable, thread-safe), décorateur `CachingLlmProvider` (hit/miss, pas de mise en cache des erreurs, délégation stricte), rapport métriques + UT (fake delegate, zéro réseau) | 3 | 🟡 À FAIRE
+| CB-CACHE-2 | **Câblage opt-in** : helper/factory additif dans `LlmProviderResolver` + propriété `-Pcodebase.llmCache=true` (défaut `false`) via la frontière Gradle (`LlmBuildService`/`LlmServiceResolver`/`CodebasePlugin`) ; sans flag le provider reste inchangé ; avec flag un seul cache partagé par build ; UT (défaut off, flag on, isolation par modèle, clé identique → hit, pas de réseau) + BDD `@llm_cache_wiring` | 2 | 🟡 À FAIRE
+| CB-CACHE-3 | **BDD + doc/config** : feature Cucumber dédiée (hit/miss, TTL expiré, désactivation par défaut, invalidation par paramètre) si non fusionnée en US-2 + documentation de configuration/limites/PII ; shard `cucumberTestShardVibecoding` ; ABI à jour | 2 | 🟡 À FAIRE
+|===
+
+*EPIC CB-LLM-CACHE 🟡 CADRÉ — 0/3 US (S-316).*
+
+== Risques
+
+|===
+| Risque | Mitigation
+| Réponses périmées / fraîcheur (modèle ou prompt évolue) | Opt-in off par défaut ; TTL court + `keyVersion` ; cache par build ; invalidation explicite (`clear`) prévue par le port
+| Collision de clé / fuite de PII | SHA-256 sur entrée canonique incluant provider/modèle/paramètres/`keyVersion` ; prompt brut jamais exposé ni loggé ; mémoire seule
+| Non-déterminisme des tests / régression | Horloge injectable, délégué fake, cache off par défaut → tests existants inchangés ; UT + BDD sans réseau
+| Coût mémoire (prompts/réponses volumineux) | Borne `maxEntries` + TTL + éviction (LRU/TTL) ; rapport `entries`/`size` ; pas de cache fichier en v1
+| Rotation/ports Ollama (29 ports) | Clé sur identité logique modèle/provider, jamais le port ; le délégué garde la rotation
+| Sécurité des erreurs | Seules les réponses réussies sont mises en cache ; une exception du délégué n'est jamais cachée et remonte telle quelle
+|===
+
+== Questions ouvertes
+
+* Politique d'éviction exacte (LRU vs FIFO vs plus proche TTL) et taille/TTL par défaut à arrêter en CB-CACHE-1 (proposition : `maxEntries = 256`, `ttl = 15 min`, LRU).
+* Emplacement du cache partagé quand flag actif : dans `LlmBuildService` (par build) ou via un `LlmProviderResolver` stateful ? Proposition : `LlmBuildService.Params.llmCache` + cache de build, `LlmProviderResolver` restant pur.
+* Les appels `resolve(model)` directs (`VibecodingTask`) doivent-ils aussi consulter le flag via un helper, ou uniquement `LlmBuildService` ? À trancher en CB-CACHE-2.

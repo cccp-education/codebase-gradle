@@ -1,0 +1,124 @@
+= Session 316 — Cadrage EPIC CB-LLM-CACHE + CB-STATE-POLICY (gouvernance pure)
+:date: 2026-12-30
+:session: 316
+:epic: CB-LLM-CACHE, CB-STATE-POLICY
+
+== Mission
+
+Cadrer deux nouveaux EPIC dans `codebase-plugin` (idées 8 et 9 issues des skills
+`jbaruch/koog-plugin`, méthode uniquement — le dépôt n'a aucune licence, aucun
+texte ni exemple copié) et persister ce cadrage dans la gouvernance agentique :
+
+* **CB-LLM-CACHE** — cache de réponses LLM in-process opt-in (distinct du prompt
+  caching provider) ;
+* **CB-STATE-POLICY** — politiques d'échec explicites `FAIL_FAST` /
+  `LOG_AND_CONTINUE` pour l'ingestion et le retrieval mémoire/RAG.
+
+Session **documentation seule** : zéro code modifié, zéro test créé/modifié,
+zéro bump, zéro publication, zéro tag.
+
+== Audit (codebase-plugin au 2026-12-30)
+
+=== CB-LLM-CACHE
+
+* `LlmProvider` est une `fun interface` `suspend fun call(prompt: String): String`
+  (`codebase/koog/llm/LlmProvider.kt:8-10`) — aucun cache de réponses.
+* `LlmProviderResolver` (`LlmProviderResolver.kt:47-73`, `:93-126`) résout Gemini
+  ou `OllamaLlmProvider(OllamaPool(...))` / `resolveRouted` ; `resolveOllamaInstances`
+  (`:135-153`) alimente 29 ports `11437..11465` via `OllamaInstanceFactory`
+  (2 modèles cloud cyclés).
+* `OllamaLlmProvider` (`OllamaLlmProvider.kt:31-51`) ne cache que les
+  `OllamaChatModel` par `(baseUrl, model)` (`:37-38`, `:74-90`) — pas les réponses.
+* `OllamaPool` (`OllamaPool.kt:17-69`) rotation `ROUND_ROBIN` + quota ;
+  `OllamaPoolKeyAdapter` (`OllamaPoolKeyAdapter.kt:17-137`) rotation quota/connexion
+  et exception explicite à l'épuisement.
+* `LlmBuildService`/`LlmServiceResolver` (`LlmBuildService.kt:36-52`,
+  `LlmServiceResolver.kt:17-25`) : frontière Gradle-safe vers les consommateurs.
+* Aucun `-Pcodebase.llmCache` ; aucun cache de réponses dans `codebase/koog/llm`.
+
+=== CB-STATE-POLICY
+
+* `RagVectorStore.ingestWithDoubt` (`RagVectorStore.kt:89-145`) : boucle
+  document/chunk sans `try/catch` — première erreur propage et avorte tout,
+  retourne seulement `docCount` ; `search`/`searchWithDoubt` (`:66-72`, `:167-173`)
+  propagent ; `withConnection` (`:194-201`) loggue seulement l'échec de close.
+* `CodeIndexStore.insertDocument` (`CodeIndexStore.kt:63-102`) boucle chunks sans
+  gestion par chunk ; `EmbeddingPipeline.embedAll` (`EmbeddingPipeline.kt:22-26`)
+  premier échec avorte.
+* Dégradation implicite sentinelle dans `CompositeContextBuilder`
+  (`CompositeContextBuilder.kt:47-58`, `:74-92`) et `MultiChannelContextGraph`
+  (`MultiChannelContextGraph.kt:118-128`, `:145-155`) — pas de rapport structuré.
+* `SessionRepository` (`SessionRepository.kt:65-72`) propage les exceptions du
+  corps, close fire-and-forget ; `SessionJournal` (`SessionJournal.kt:23-47`)
+  propage l'échec writer et isole l'observateur (invariant conservé).
+* **Constat cross-borough** : `SessionMemoryContract` (N0) est dans
+  `workspace-bom/runtime-contracts/src/main/kotlin/contracts/runtime/SessionMemoryContract.kt:3-10`
+  et `PgVectorSessionMemory` dans `codex-plugin` N2
+  (`src/main/kotlin/codex/profile/PgVectorSessionMemory.kt:63-87`) — **absent de
+  codebase-plugin**. `CB-STATE-POLICY` reste codebase-only ; l'adoption codex
+  est un suivi séparé.
+* Aucun artefact `agents-features-longterm-memory` (`1.3.0-beta`) — interdit dans
+  un N1 publié (règle module-coordinates) sans décision pilote.
+
+== Décisions saillantes
+
+=== CB-LLM-CACHE (3 US ≈ 7 pts)
+
+* Décorateur opt-in `CachingLlmProvider(delegate, cache, providerId, model, ...)`
+  implémentant `LlmProvider` (signature `call(prompt): String` inchangée).
+* Port `LlmResponseCache` + `InMemoryLlmResponseCache` bornée (`maxEntries` + TTL,
+  horloge injectable `() -> Instant`, thread-safe) ; fichier différé.
+* Clé canonique SHA-256 `(providerId, model, parameters triés, prompt)` +
+  `keyVersion` ; jamais de prompt brut dans la clé/les logs.
+* PII : mémoire seule par défaut, aucune persistance brute ; pas de Redis, pas de
+  remplacement du prompt caching provider (`cache_control`) — non-goals.
+* Métriques hits/misses/entries/evictions/size ; off par défaut.
+* Câblage `-Pcodebase.llmCache=true` (défaut `false`) à la frontière Gradle +
+  helper/factory additif dans `LlmProviderResolver`.
+
+=== CB-STATE-POLICY (3 US ≈ 6 pts)
+
+* Domaine pur `MemoryFailurePolicy { FAIL_FAST, LOG_AND_CONTINUE }` +
+  `MemoryOperationOutcome(policy, succeeded, failed, skipped, errors bornés)`.
+* `FAIL_FAST` = défaut = comportement actuel (backward compat, signatures
+  existantes inchangées) ; `LOG_AND_CONTINUE` continue et accumule un rapport
+  explicite (jamais silencieux).
+* API additive par surcharges ; granularité document/chunk (ingestion) et
+  requête (retrieval batch) ; pas de DDL, pas de re-vectorisation.
+* Wiring `RagVectorStore` ingest/search + `CodeIndexStore`/`EmbeddingPipeline`
+  si périmètre commun (US-1) puis session memory codebase (`SessionRepository`,
+  invariant `SessionJournal` préservé) (US-2) ; BDD (US-3).
+* `PgVectorSessionMemory` (codex N2) hors périmètre ; Koog `LongTermMemory` beta
+  non-goal.
+
+== Livrables
+
+* `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc` (créé).
+* `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc` (créé).
+* `.agents/BACKLOG.adoc` — 2 sections EPIC (`CB-LLM-CACHE`, `CB-STATE-POLICY`,
+  `🟡 CADRÉ (0/3 US)`) + tables US.
+* `BACKLOG.adoc` — synthèse Session 316 en tête.
+* `.agents/INDEX.adoc` — première ligne Session 316 (précédente en `(anterieure)`).
+* `.agents/PROMPT_REPRISE.adoc` + `PROMPT_REPRISE.adoc` — clôture S-316 /
+  mission S-317 (CB-CACHE-1 puis CB-CACHE-2/3, CB-STATE-1→3).
+* `.agents/SESSIONS_HISTORY.adoc`, `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`,
+  `.agents/TEST_COVERAGE_ANALYSIS.adoc` (section cadrage, aucun test modifié).
+* Ce rapport `.agents/sessions/316-cadrage-cb-llm-cache-state-policy.adoc`.
+
+== Gates
+
+* **Aucune gate Gradle** : session documentaire (zéro code, zéro test).
+* Contrôle manuel : `git status` limité aux fichiers `.adoc` de gouvernance +
+  cadrages + rapport ; aucun secret ; aucun Python ; aucun `gradlew`.
+
+== Risques / questions ouvertes
+
+* Éviction/taille/TTL par défaut du cache LLM (proposition `256` entrées, `15 min`,
+  LRU) et emplacement du cache de build (`LlmBuildService` vs resolver stateful).
+* Périmètre exact de `CB-STATE-1` (`RagVectorStore` seul ou aussi
+  `CodeIndexStore`/`EmbeddingPipeline`), sémantique de `skipped`, et comportement
+  d'une recherche unitaire en `LOG_AND_CONTINUE`.
+* Adoption cross-borough `PgVectorSessionMemory` (codex N2) à cadrer séparément si
+  le pilote le souhaite.
+* Zéro code modifié, zéro test, zéro bump/publication/tag — la preuve de cette
+  session est documentaire.

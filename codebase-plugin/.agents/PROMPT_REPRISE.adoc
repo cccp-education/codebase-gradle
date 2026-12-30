@@ -1,48 +1,73 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 315 TERMINÉE → 316
-:session: 315
+= Prompt de Reprise — Codebase (Queens N1) — Session 316 TERMINÉE → 317
+:session: 316
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-315 — **EPIC CB-AGENT-KERNEL-WIRING ✅ TERMINÉ (4/4) + CB-AKW-4 ✅ (transport SSE / ModelStream)** : `StreamRequestFactory` pur (corps JSON compact + `endpointUrl` + `HttpRequest` POST par protocole `OPENAI_RESPONSES`/`ANTHROPIC_MESSAGES`), port injectable `SseHttpExchange`/`SseHttpResponse`, `HttpSseTransport` (2xx → lignes SSE, non-2xx → `IllegalStateException` `LLM stream HTTP <status>: <première ligne ≤ 200>` sans en-tête/secret), `JdkHttpExchange` (JDK HttpClient, lecture ligne-à-ligne phase 1), `LlmStreamResolver.create` additif (`LlmProvider.call(): String` conservé) ; 9 UT + 6 UT + 4 BDD `@llm_stream_wiring` ; ABI à jour ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
+:etat: 🟡 S-316 — **cadrage EPIC CB-LLM-CACHE + CB-STATE-POLICY** (gouvernance pure, zéro code/test/bump/publication/tag) : deux cadrages créés (`.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc` 3 US ≈ 7 pts ; `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc` 3 US ≈ 6 pts) + persistance BACKLOG/INDEX/PROMPT_REPRISE/SESSIONS_HISTORY/archive/TEST_COVERAGE + rapport `.agents/sessions/316-cadrage-cb-llm-cache-state-policy.adoc`. Idées 8/9 `jbaruch/koog-plugin` (méthode uniquement, aucune licence, zéro copie).
 
-== Session 315 (CLÔTURÉE) — CB-AKW-4 : transport SSE / ModelStream
+== Session 316 (CLÔTURÉE) — Cadrage CB-LLM-CACHE + CB-STATE-POLICY
 
-* `codebase/koog/llm/stream/StreamRequestFactory.kt` (pur, zéro réseau) :
-  - `jsonBody(request)` : OpenAI Responses `{model, input, stream: true}` (+ `instructions`
-    si `systemPrompt`, + `max_output_tokens` si `maxTokens`) ; Anthropic Messages
-    `{model, max_tokens: maxTokens ?: 1024, messages: [{role: "user", content: prompt}],
-    stream: true}` (+ `system` si `systemPrompt`) ; `buildJsonObject`/`.toString()`.
-  - `endpointUrl(baseUrl, protocol)` : trim des `/` finaux + `/responses` ou `/messages`
-    (le `baseUrl` inclut `/v1`).
-  - `httpRequest(request, baseUrl, apiKey)` : POST, `Content-Type: application/json`,
-    `Authorization: Bearer <key>` (OpenAI) ou `x-api-key: <key>` + `anthropic-version:
-    2023-06-01` (Anthropic) ; clé nulle/blanche = aucun en-tête d'auth.
-* `SseHttpResponse(statusCode, bodyLines)` + port `SseHttpExchange.send(HttpRequest)`.
-* `HttpSseTransport(exchange, baseUrl, apiKeyProvider)` : 2xx → `bodyLines.asSequence()`,
-  non-2xx → `IllegalStateException("LLM stream HTTP <code>: <ligne0 ≤200>")` (aucun
-  secret/header), exceptions propagées.
-* `JdkHttpExchange(client = HttpClient 10 s connectTimeout)` : `send` lit le corps en lignes
-  (`bufferedReader().use { it.lineSequence().toList() }`, trade-off phase 1, corps fermé).
-* `LlmStreamResolver.create(protocol, baseUrl, apiKeyProvider, exchange = JdkHttpExchange())`
-  → `SseModelStream(HttpSseTransport(...))`, additif à `LlmProvider.call(): String`.
-* Tests (non exécutés en local) : `StreamRequestFactoryTest` (9 UT) + `HttpSseTransportTest`
-  (6 UT, échange fake, aucun réseau) + BDD `cb_llm_stream_wiring.feature` 4 scénarios
-  `@llm_stream_wiring` (`LlmStreamWiringSteps`, shard vibecoding, feature enregistrée aux
-  deux endroits).
-* Gouvernance : cadrage/BACKLOG `.agents`/BACKLOG racine/INDEX/SESSIONS_HISTORY/archive/
-  TEST_COVERAGE/rapport `.agents/sessions/315-cb-agent-kernel-wiring-4-llm-stream.adoc`.
+* **CB-LLM-CACHE** (idée 8 — cache de réponses LLM opt-in, distinct du prompt
+  caching provider) : audit `LlmProvider.call(prompt): String` (inchangé),
+  `LlmProviderResolver.resolve`/`resolveRouted`, pool 29 ports 11437–11465,
+  `OllamaLlmProvider` (seul `modelCache` des `OllamaChatModel`, aucun cache de
+  réponses), `LlmBuildService`. Décisions : décorateur
+  `CachingLlmProvider(delegate, cache, providerId, model, parameters)` opt-in
+  off par défaut ; port `LlmResponseCache` + `InMemoryLlmResponseCache` bornée
+  (max entrées + TTL, horloge injectable `() -> Instant`) ; clé canonique
+  SHA-256 `(providerId, model, parameters triés, prompt)` + `keyVersion`,
+  jamais de prompt brut dans la clé/les logs ; PII mémoire seule par défaut
+  (fichier différé) ; métriques hits/misses/entries/evictions/size ; câblage
+  `-Pcodebase.llmCache=true` (défaut `false`) à la frontière Gradle +
+  helper/factory additif `LlmProviderResolver` ; non-goals Redis,
+  `cache_control`, cache fichier v1, cache `ModelStream`. US : CB-CACHE-1
+  (domaine pur + UT), CB-CACHE-2 (câblage opt-in + UT/BDD), CB-CACHE-3
+  (BDD + doc/config).
+* **CB-STATE-POLICY** (idée 9 — politiques d'échec explicites) : audit
+  `RagVectorStore.ingestWithDoubt` (boucle doc/chunk sans `try/catch`, première
+  erreur propage, écritures partielles possibles), `search`/`searchWithDoubt`,
+  `CodeIndexStore.insertDocument`, `EmbeddingPipeline.embedAll`,
+  `CompositeContextBuilder`/`MultiChannelContextGraph` (dégradation implicite
+  sentinelle), `SessionRepository` (close fire-and-forget), constat
+  `SessionMemoryContract` N0 + `PgVectorSessionMemory` dans codex N2 hors
+  codebase. Décisions : domaine pur `MemoryFailurePolicy { FAIL_FAST,
+  LOG_AND_CONTINUE }` + `MemoryOperationOutcome(policy, succeeded, failed,
+  skipped, errors bornés)` ; `FAIL_FAST` défaut = backward compat (surcharges
+  additives, signatures existantes inchangées) ; `LOG_AND_CONTINUE` continue et
+  rapporte explicitement (jamais silencieux) ; granularité doc/chunk et requête
+  ; pas de DDL ni re-vectorisation ; **pas d'artefact Koog beta
+  `agents-features-longterm-memory` (`1.3.0-beta`)** ; `PgVectorSessionMemory`
+  hors périmètre (adoption cross-borough séparée). US : CB-STATE-1 (domaine +
+  wiring RAG + UT), CB-STATE-2 (wiring `SessionRepository` + UT), CB-STATE-3
+  (BDD).
+* Gouvernance : `.agents/BACKLOG.adoc` (2 sections EPIC `🟡 CADRÉ 0/3`),
+  `BACKLOG.adoc` (synthèse S-316), `.agents/INDEX.adoc`,
+  `.agents/PROMPT_REPRISE.adoc` + `PROMPT_REPRISE.adoc`, SESSIONS_HISTORY,
+  archive 2026-12, TEST_COVERAGE (aucun test modifié), rapport
+  `.agents/sessions/316-cadrage-cb-llm-cache-state-policy.adoc`.
+* **Zéro code modifié, zéro test, zéro bump/publication/tag.**
 
-== Mission S-316
+== Mission S-317
 
-* **Valider la CI des commits S-312→S-315** : push puis
-  `gh workflow run test.yml` (déclenchement manuel), vérifier vert (fast-tests, unit,
-  unit-ollama, 7 shards BDD dont `cucumberTestShardVibecoding`).
-* **Puis cadrage / attaque des nouvelles EPIC** (sur demande pilote) :
-  - `CB-LLM-CACHE` (cache des réponses LLM) ;
-  - `CB-STATE-POLICY` (politique d'état agentique) ;
-  - `CNV-HYGIENE` côté conventions-gradle ;
-  - ACP / CLI agents côté workspace-gradle.
-* Baby-step DDD/TDD/BDD strict, Local = Build, Tests = CI ; proposer un train si la surface
-  consommateur change (aucun bump/publication/tag par session).
+* **CB-CACHE-1 — domaine pur du cache LLM** (EPIC `CB-LLM-CACHE`, cadrage
+  `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`) :
+  - port `LlmResponseCache` + clé canonique SHA-256 (provider/modèle/paramètres
+    triés/prompt + `keyVersion`, jamais de prompt brut) ;
+  - `InMemoryLlmResponseCache` bornée (max entrées + TTL, horloge injectable,
+    thread-safe, éviction déterministe) ;
+  - décorateur `CachingLlmProvider(delegate, cache, providerId, model,
+    parameters)` — hit/miss, erreur du délégué jamais cachée, `LlmProvider.call()`
+    inchangé ;
+  - rapport métriques immuable (hits, misses, entries, evictions, size) ;
+  - UT déterministes (fake delegate, horloge injectée, zéro réseau) + BDD si
+    le domaine le justifie.
+* **Puis CB-CACHE-2/3** : helper/factory additif `LlmProviderResolver` +
+  `-Pcodebase.llmCache=true` (défaut `false`, frontière Gradle
+  `LlmBuildService`/`LlmServiceResolver`/`CodebasePlugin`), UT + BDD
+  `@llm_cache_wiring` + doc/config. **Puis CB-STATE-1 → CB-STATE-2 →
+  CB-STATE-3** (cadrage `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`).
+* Baby-step DDD/TDD/BDD strict, Local = Build, Tests = CI ; mettre à jour
+  `api/codebase-plugin.api` ; proposer un train si la surface consommateur
+  change (aucun bump/publication/tag par session).
 
 == Contexte technique
 
@@ -64,9 +89,10 @@
 
 == Références
 
+* `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`
+* `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`
+* `.agents/sessions/316-cadrage-cb-llm-cache-state-policy.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`
 * `.agents/sessions/315-cb-agent-kernel-wiring-4-llm-stream.adoc`
 * `.agents/sessions/314-cb-agent-kernel-wiring-3-model-routing.adoc`
-* `.agents/sessions/313-cb-agent-kernel-wiring-2-receipts.adoc`
-* `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`

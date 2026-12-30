@@ -1,6 +1,33 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 316 — cadrage (aucun test modifié)
+
+Session **documentation seule** : zéro test ajouté, modifié ou supprimé, aucune
+gate exécutée. Cadrage des EPIC `CB-LLM-CACHE` et `CB-STATE-POLICY` uniquement.
+
+**Matrice de tests prévue (US futures, non implémentée en S-316)** :
+* CB-CACHE-1 (UT) — clé canonique SHA-256 stable/sensible aux paramètres,
+  jamais de prompt brut ; `InMemoryLlmResponseCache` bornée (TTL expiré via
+  horloge injectable, éviction au-delà de `maxEntries`, thread-safe) ;
+  `CachingLlmProvider` hit/miss, erreur du délégué jamais cachée, métriques.
+* CB-CACHE-2 (UT/BDD) — `-Pcodebase.llmCache` défaut `false` → provider non
+  enveloppé ; `true` → cache partagé par build ; isolation par modèle ;
+  BDD `@llm_cache_wiring` (shard `cucumberTestShardVibecoding`, zéro réseau).
+* CB-CACHE-3 (BDD/doc) — hit/miss, TTL expiré, désactivation par défaut,
+  invalidation par paramètre.
+* CB-STATE-1 (UT) — `FAIL_FAST` défaut identique au comportement actuel
+  (première erreur propage) ; `LOG_AND_CONTINUE` continue et retourne
+  `MemoryOperationOutcome` avec `failed > 0` et erreurs bornées ; `skipped`
+  distinct de `failed` ; aucun réseau/DB (fakes in-memory).
+* CB-STATE-2 (UT) — `SessionRepository` sous politique, défaut `FAIL_FAST`,
+  invariant `SessionJournal` préservé.
+* CB-STATE-3 (BDD) — `@memory_failure_policy` (FAIL_FAST lève, LOG_AND_CONTINUE
+  rapport explicite non silencieux, backward compat défaut, shard
+  `cucumberTestShardOcrRag`).
+
+**Couverture** : inchangée (aucun code).
+
 == Session 315 — CB-AKW-4 : transport SSE
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

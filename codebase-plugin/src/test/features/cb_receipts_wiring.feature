@@ -33,7 +33,7 @@ Feature: Receipts wiring — opt-in idempotent operation receipts in autonomousS
     And a receipts wiring failing handler
     When the receipts wiring graph runs a plan with identical task "tasks" twice
     Then the receipts wiring handler was invoked 1 time
-    And the receipts wiring error contains "TaskFailed"
+    And the receipts wiring error contains "MaxRetriesExhausted"
     And the receipts wiring last tool result contains "Failed: FAILED: boom"
 
   Scenario: With receipts enabled a dry run creates no receipt

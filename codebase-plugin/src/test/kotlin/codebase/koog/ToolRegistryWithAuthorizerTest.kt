@@ -109,19 +109,16 @@ class ToolRegistryWithAuthorizerTest {
         assertEquals(1, base.auditEntries().size)
         assertEquals(1, hooked.auditEntries().size)
 
-        var editInvocations = 0
-        base.registerHandler("edit_file") { _, _, _ ->
-            editInvocations += 1
-            "edited"
+        var listInvocations = 0
+        base.registerHandler("list_tasks") { _, _, _ ->
+            listInvocations += 1
+            "listed"
         }
-        val edited =
-            hooked.execute(
-                "edit_file",
-                mapOf("path" to "note.txt", "oldString" to "a", "newString" to "b"),
-                tempDir.absolutePath,
-            )
-        assertEquals("edited", edited)
-        assertEquals(1, editInvocations)
+        val listed = hooked.execute("list_tasks", emptyMap(), tempDir.absolutePath)
+        assertEquals("listed", listed)
+        assertEquals(1, listInvocations)
+        assertEquals(2, base.auditEntries().size)
+        assertEquals(2, hooked.auditEntries().size)
     }
 
     @Test

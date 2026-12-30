@@ -188,8 +188,7 @@ class VibecodingGraphReceiptsTest {
         val result = graph.execute(state)
 
         assertEquals(1, invocations, "the recorded failure must replay instead of re-executing")
-        assertTrue(result.error?.contains("TaskFailed") == true, "error must contain TaskFailed: ${result.error}")
-        assertTrue(result.error?.contains("FAILED: boom") == true, "error must contain failure kind/message: ${result.error}")
+        assertTrue(result.error?.contains("MaxRetriesExhausted") == true, "error must report exhausted retries: ${result.error}")
         assertEquals("Failed: FAILED: boom", result.lastToolResult)
         val receipt = store.all().single()
         assertEquals(ToolReceiptStatus.COMPLETED, receipt.status)

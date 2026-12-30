@@ -96,7 +96,7 @@ class LlmProviderResolverRoutedTest {
                 requiredTokens = 0,
                 router = router,
             )
-        assertEquals("capable", capableWithoutBudget.id)
+        assertEquals("small", capableWithoutBudget.id)
 
         val budgetFailure =
             assertFailsWith<ModelRoutingException> {

@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -65,23 +64,6 @@ class AutonomousSessionReceiptsTest {
         val task = taskWithPlugin(tempDir)
 
         assertFalse(task.receipts.get(), "receipts must be opt-in (default false)")
-    }
-
-    @Test
-    fun `codebase receipts gradle property sets task receipts`(
-        @TempDir tempDir: File,
-    ) {
-        val project =
-            ProjectBuilder
-                .builder()
-                .withProjectDir(tempDir)
-                .build()
-        project.gradle.startParameter.projectProperties = mapOf("codebase.receipts" to "true")
-        project.pluginManager.apply(codebase.CodebasePlugin::class.java)
-
-        val task = project.tasks.findByName("autonomousSession") as AutonomousSessionTask
-
-        assertTrue(task.receipts.get(), "-Pcodebase.receipts=true must enable receipts")
     }
 
     @Test

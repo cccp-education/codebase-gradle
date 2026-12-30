@@ -1,0 +1,73 @@
+= CADRAGE EPIC CB-STATE-POLICY — Politiques d'échec explicites mémoire/RAG (`FAIL_FAST` / `LOG_AND_CONTINUE`) — 🟡 CADRÉ (S-316)
+:date: 2026-12-30
+:session: 316
+:epic: CB-STATE-POLICY
+
+== Origine
+
+Demande pilote 2026-12-30 : reprendre l'**idée** `manage-state` du skill
+`jbaruch/koog-plugin` (idée 9) — politiques d'échec explicites
+`FAIL_FAST` / `LOG_AND_CONTINUE`, stockage et retrieval séparés, rapport
+d'opération non silencieux.
+
+*Provenance / licence* : `jbaruch/koog-plugin` n'a **aucun fichier de licence** →
+**aucun texte ni exemple n'est copié** ; seule la méthode/idée est reprise.
+Réimplémentation propre (Kotlin, explicit API, zéro dépendance nouvelle,
+zéro artefact Koog beta). Voir `CB-LLM-CACHE` (idée 8) pour l'autre EPIC cadré
+en S-316.
+
+== Audit (codebase-plugin au 2026-12-30, S-316)
+
+| # | Constat | Référence
+| C1 | `RagVectorStore.ingestWithDoubt(chunks, batchLogger)` : une connexion, schéma initialisé à chaque appel, `groupBy { sourceDocument }`, insertion document puis boucle chunks (`insertChunkWithDoubt` + `computeEmbedding` + `updateEmbedding`) ; **aucun `try/catch`** par document ou par chunk → la première exception propage et avorte tout (écritures partielles possibles, pas de transaction explicite) ; retourne seulement `docCount` | `codebase/store/RagVectorStore.kt:89-145`
+| C2 | Retrieval `search`/`searchWithDoubt` : embedding de la requête puis SELECT similarité ; les erreurs propagent ; wrappers `*Blocking` en `runBlocking` | `codebase/store/RagVectorStore.kt:54-72`, `:156-173`
+| C3 | `withConnection` R2DBC de `RagVectorStore` : fermeture échouée capturée via `Either.catch` et seulement logguée `warn` (avalée) ; même pattern `CodeIndexStore` | `codebase/store/RagVectorStore.kt:194-201`, `CodeIndexStore.kt:240-246`
+| C4 | `CodeIndexStore.insertDocument` : boucle `chunks.forEachIndexed` sans gestion d'échec par chunk ; `updateEmbedding`, `fetchAllChunks`, `querySimilar` propagent ; aucun rapport d'opération | `codebase/store/CodeIndexStore.kt:63-102`, `:109-116`, `:120-134`, `:142-169`
+| C5 | `EmbeddingPipeline.embedAll` : boucle `for` sur les chunks, premier échec d'embedding/store avorte tout ; `embedAndStore`/`embedQuery` propagent | `codebase/rag/EmbeddingPipeline.kt:7-31`
+| C6 | Dégradation implicite « continue » au niveau composite : `CompositeContextBuilder` attrape les erreurs RAG/Docs, loggue en `debug` et remplace par une chaîne sentinelle (`[RAG] pgvector indisponible …`, `[Doc] …`) — pas de politique explicite ni de rapport structuré | `codebase/rag/CompositeContextBuilder.kt:47-58`, `:74-92`
+| C7 | Même dégradation implicite dans `MultiChannelContextGraph` (canaux RAG/Docs : `catch` + `log.debug` + sentinelle) | `codebase/koog/MultiChannelContextGraph.kt:118-128`, `:145-155`
+| C8 | `SessionRepository` (R2DBC, sessions vibecoding) : les exceptions du corps propagent ; fermeture de connexion en `finally { Mono.from(conn.close()).subscribe() }` (fire-and-forget) ; aucun rapport ; `SessionJournal` propage l'échec du writer (invariant journal-avant-visibilité) et isole seulement l'observateur | `codebase/koog/session/SessionRepository.kt:65-72`, `codebase/koog/session/runtime/SessionJournal.kt:23-47`
+| C9 | **Frontière cross-borough** : `SessionMemoryContract` (N0) vit dans `workspace-bom/runtime-contracts` (`save`/`load`, sans politique d'échec) et son implémentation `PgVectorSessionMemory` vit dans `codex-plugin` N2 (`codex/profile/PgVectorSessionMemory.kt`) — **absente de codebase-plugin** ; `save`/`load` propagent, fermeture `awaitFirstOrNull()` avale l'échec de close, aucun batch | `foundry/public/workspace-bom/runtime-contracts/src/main/kotlin/contracts/runtime/SessionMemoryContract.kt:3-10`, `foundry/public/codex-gradle/codex-plugin/src/main/kotlin/codex/profile/PgVectorSessionMemory.kt:63-87`
+| C10 | Aucune dépendance `agents-features-longterm-memory` (Koog `1.3.0-beta`) ; règle module-coordinates : dépendance beta interdite dans un N1 publié sans décision pilote | `codebase-plugin/build.gradle.kts`, `gradle/libs.versions.toml`
+
+== Décisions
+
+. **Domaine pur** (sans Gradle, package proposé `codebase.memory` à figer en US-1) : `MemoryFailurePolicy` enum `FAIL_FAST` / `LOG_AND_CONTINUE` ; `MemoryOperationOutcome(policy, succeeded, failed, skipped, errors: List<MemoryFailure>)` ; `MemoryFailure(scope, index?, message)` ; liste d'erreurs **bornée** (ex. max 50 entrées, message tronqué ≤ 200 caractères, aucun secret/PII) ; compteurs exploitables même si la liste est tronquée.
+. **Défaut = `FAIL_FAST` = comportement actuel (backward compat)** : la première erreur lève, signatures et comportements existants inchangés (`ingestWithDoubt`, `search`, `searchWithDoubt`, `insertDocument`, `embedAll`, etc.).
+. **Mode `LOG_AND_CONTINUE`** : l'opération continue sur les éléments restants (document/chunk en ingestion, requête/élément en retrieval batch), accumule un **rapport explicite** (jamais silencieux : `failed > 0` + entrées d'erreur bornées remontées dans `MemoryOperationOutcome`, logguées en warning synthétique sans contenu sensible) ; le rapport est retourné par les surcharges dédiées. `skipped` = éléments volontairement non traités (ex. contenu vide/blanc), documenté et distinct de `failed`.
+. **API additive** : les signatures existantes restent inchangées (délèguent en `FAIL_FAST`) ; nouvelles surcharges/méthodes retournant un outcome (ex. `ingestWithDoubt(chunks, policy)`, retrieval batch avec `policy`) — l'ajout de surcharges évite toute rupture binaire/source.
+. **Granularité** : ingestion = par document/chunk (un chunk en échec est compté `failed` et les suivants continuent en `LOG_AND_CONTINUE`) ; retrieval = par requête en mode batch (une requête en échec est comptée `failed`, les autres continuent) ; en `LOG_AND_CONTINUE` une recherche unitaire en échec retourne un résultat vide + outcome en échec explicite.
+. **Écritures partielles** : en `LOG_AND_CONTINUE`, l'ingestion peut laisser des écritures partielles (pas de transaction ajoutée en v1) — le rapport rend le phénomène visible ; pas de changement de schéma DDL, pas de re-vectorisation.
+. **Session memory** : câbler la politique sur le chemin codebase `SessionRepository` (persistance session vibecoding, lectures batch) et préserver strictement l'invariant `SessionJournal` (writer d'abord, échec = rien de commité — pas de `LOG_AND_CONTINUE` sur l'écriture du journal). `PgVectorSessionMemory` vit dans `codex-plugin` N2 (constat C9) → **hors périmètre codebase-only** : le domaine N1 est consommable par codex dans une adoption cross-borough ultérieure (à cadrer séparément, non livrée ici).
+. **Pas d'artefact Koog beta** : ne pas ajouter `agents-features-longterm-memory` (`1.3.0-beta`) — dépendance beta interdite dans un N1 publié sans décision pilote (module-coordinates). Migration/évaluation `LongTermMemory` plus tard = **non-goal**.
+. **ABI / publication** : ajouts publics → `api/codebase-plugin.api` à jour ; aucun bump/publication/tag par session (surface modifiée → candidat train).
+
+== US (3 US ≈ 6 pts)
+
+|===
+| US | Description | Pts | Statut
+| CB-STATE-1 | **Domaine + wiring RAG** : `MemoryFailurePolicy`, `MemoryOperationOutcome`/`MemoryFailure` bornés, surcharges additives `RagVectorStore` ingestion/recherche batch (`FAIL_FAST` défaut inchangé, `LOG_AND_CONTINUE` accumule le rapport), application à `CodeIndexStore`/`EmbeddingPipeline` si périmètre commun ; UT sans réseau/DB (fakes/in-memory) | 3 | 🟡 À FAIRE
+| CB-STATE-2 | **Wiring session memory** : politique appliquée à `SessionRepository` (et lectures batch) dans `codebase.koog.session`, invariant `SessionJournal` préservé ; UT (défaut `FAIL_FAST`, `LOG_AND_CONTINUE` rapport explicite) ; note `PgVectorSessionMemory` codex N2 hors périmètre (adoption cross-borough future) | 2 | 🟡 À FAIRE
+| CB-STATE-3 | **BDD Cucumber** : feature `@memory_failure_policy` (première erreur lève en `FAIL_FAST`, continuation + rapport en `LOG_AND_CONTINUE`, backward compat défaut, rapport jamais silencieux) + shard `cucumberTestShardOcrRag` ; ABI à jour | 1 | 🟡 À FAIRE
+|===
+
+*EPIC CB-STATE-POLICY 🟡 CADRÉ — 0/3 US (S-316).*
+
+== Risques
+
+|===
+| Risque | Mitigation
+| Silence d'échec (mode continue) | Rapport `MemoryOperationOutcome` explicite (failed/skipped/errors) + log warning synthétique sans contenu sensible ; tests assertent `failed > 0` et une entrée d'erreur
+| Régression backward compat | `FAIL_FAST` par défaut + signatures existantes inchangées + tests de non-régression dédiés
+| Observabilité / PII | Compteurs agrégés + erreurs bornées/tronquées sans prompt ni secret ; pas de log du contenu du chunk
+| Écritures partielles en ingestion `LOG_AND_CONTINUE` | Rapport explicite ; pas de transaction en v1 (documenté) ; option rollback future hors scope
+| Décalage cross-borough (`PgVectorSessionMemory` dans codex) | Limiter l'EPIC au N1 codebase + tracer l'adoption codex comme suivi séparé (pas de dépendance N1→N2)
+| Dérive de périmètre (Koog beta / LongTermMemory) | Non-goal explicite ; interdiction `agents-features-longterm-memory` beta ; règle module-coordinates
+|===
+
+== Questions ouvertes
+
+* Package et nommage exacts du domaine (`codebase.memory` vs `codebase.store.policy`) et bornes exactes des erreurs (max entrées / troncature).
+* Sémantique précise de `skipped` (chunks vides ? documents sans chunk ?) à figer en US-1.
+* Retrieval unitaire `LOG_AND_CONTINUE` : retour vide + outcome en échec, ou exception conservée et politique limitée au batch ? Proposition : retour vide + outcome explicite pour la surcharge politique.
+* Faut-il étendre l'adoption à `PgVectorSessionMemory` (codex N2) dans une session cross-borough dédiée, ou laisser le domaine N1 prêt à consommer ?

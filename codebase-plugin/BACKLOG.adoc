@@ -4,6 +4,45 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 316 — 2026-12-30)
+
+**Cadrage EPIC CB-LLM-CACHE + CB-STATE-POLICY (gouvernance pure)**
+Demande pilote 2026-12-30 : reprise des **idées** 8 et 9 des skills `jbaruch/koog-plugin`
+(`cache-llm-calls`/`enable-prompt-caching` et `manage-state`) — méthode uniquement (le dépôt
+source n'a **aucune licence**, zéro texte/exemple copié). Cadrages produits :
+`.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc` et `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`.
+
+* **CB-LLM-CACHE** (3 US ≈ 7 pts, `🟡 CADRÉ 0/3`) : cache de réponses LLM **opt-in** (off par
+  défaut), distinct du prompt caching provider. Audit : `LlmProvider.call(prompt): String`
+  inchangé ; `LlmProviderResolver.resolve`/`resolveRouted` + pool 29 ports 11437–11465 ;
+  `OllamaLlmProvider` ne cache que les `OllamaChatModel` (`modelCache`), aucun cache de
+  réponses. Décisions : décorateur `CachingLlmProvider(delegate, cache, ...)` ; port
+  `LlmResponseCache` + `InMemoryLlmResponseCache` bornée (max entrées + TTL, horloge
+  injectable `() -> Instant`) ; clé canonique SHA-256 `(provider/model/paramètres/prompt)`
+  + `keyVersion`, prompt brut jamais exposé ; PII = mémoire seule par défaut, fichier
+  différé ; métriques hits/misses ; câblage `-Pcodebase.llmCache=true` à la frontière
+  Gradle + helper additif `LlmProviderResolver` ; non-goals Redis / `cache_control` /
+  cache fichier par défaut / `ModelStream`. US : CB-CACHE-1 domaine+UT, CB-CACHE-2 câblage
+  opt-in+UT/BDD, CB-CACHE-3 BDD+doc/config.
+* **CB-STATE-POLICY** (3 US ≈ 6 pts, `🟡 CADRÉ 0/3`) : politiques d'échec explicites
+  `FAIL_FAST`/`LOG_AND_CONTINUE` pour ingestion/retrieval mémoire/RAG. Audit :
+  `RagVectorStore.ingestWithDoubt` boucle document/chunk sans `try/catch` (première erreur
+  propage, écritures partielles possibles), `search`/`searchWithDoubt` propagent,
+  `CodeIndexStore.insertDocument`/`EmbeddingPipeline.embedAll` avortent au premier échec,
+  `CompositeContextBuilder`/`MultiChannelContextGraph` dégradent implicitement en sentinelle,
+  `SessionRepository` propage et ferme en fire-and-forget ; **`SessionMemoryContract` (N0)
+  et `PgVectorSessionMemory` vivent hors codebase (workspace-bom / codex N2)**. Décisions :
+  domaine pur `MemoryFailurePolicy` + `MemoryOperationOutcome(succeeded, failed, skipped,
+  errors bornés)` ; `FAIL_FAST` défaut = backward compat (signatures existantes inchangées,
+  surcharges additives) ; `LOG_AND_CONTINUE` continue et rapporte explicitement (jamais
+  silencieux) ; granularité document/chunk et requête ; pas de DDL ni re-vectorisation ;
+  **pas d'artefact Koog beta `agents-features-longterm-memory` (`1.3.0-beta`)** ;
+  `PgVectorSessionMemory` hors périmètre (suivi cross-borough séparé). US : CB-STATE-1
+  domaine+wiring RAG+UT, CB-STATE-2 wiring `SessionRepository`+UT, CB-STATE-3 BDD.
+
+**Session 316 = documentation seule : zéro code modifié, zéro test, zéro bump/publication/tag.**
+Rapport `.agents/sessions/316-cadrage-cb-llm-cache-state-policy.adoc`.
+
 == Synthèse Backlog (Session 315 — 2026-12-30)
 
 **CB-AKW-4 ✅ — EPIC CB-AGENT-KERNEL-WIRING ✅ TERMINÉ (4/4) + transport SSE / ModelStream**

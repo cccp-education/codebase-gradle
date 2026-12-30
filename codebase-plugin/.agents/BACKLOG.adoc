@@ -41,6 +41,38 @@ _Cadrage : `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`._
 
 '''
 
+== EPIC CB-LLM-CACHE — Cache de réponses LLM (opt-in) — 🟡 CADRÉ (0/3 US)
+
+_Origine : demande pilote 2026-12-30 (idée 8, skills `cache-llm-calls` / `enable-prompt-caching` de `jbaruch/koog-plugin` — méthode uniquement, aucune licence dans le dépôt source, zéro copie)._
+_Cadrage : `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`._
+
+|===
+| US | Description | Pts | Statut
+| CB-CACHE-1 | **Domaine pur** : port `LlmResponseCache`, clé canonique SHA-256 (provider/modèle/paramètres/prompt, `keyVersion`, jamais de prompt brut), `InMemoryLlmResponseCache` bornée (max entrées + TTL, horloge injectable), décorateur `CachingLlmProvider`, rapport hits/misses/entries/evictions + UT (fake delegate, zéro réseau) | 3 | 🟡 À FAIRE
+| CB-CACHE-2 | **Câblage opt-in** : helper/factory additif `LlmProviderResolver` + `-Pcodebase.llmCache=true` (défaut `false`) à la frontière Gradle (`LlmBuildService`/`LlmServiceResolver`/`CodebasePlugin`), cache partagé par build, `LlmProvider.call()` inchangé, off par défaut ; UT + BDD `@llm_cache_wiring` | 2 | 🟡 À FAIRE
+| CB-CACHE-3 | **BDD + doc/config** : feature Cucumber (hit/miss, TTL expiré, désactivation par défaut, invalidation par paramètre) si non fusionnée en US-2 + documentation config/limites/PII ; shard `cucumberTestShardVibecoding` ; ABI à jour | 2 | 🟡 À FAIRE
+|===
+
+*EPIC CB-LLM-CACHE 🟡 CADRÉ — 0/3 US (S-316). Non-goals : cache Redis partagé, remplacement du prompt caching provider (`cache_control`), cache fichier par défaut, cache des chunks `ModelStream`.*
+
+'''
+
+== EPIC CB-STATE-POLICY — Politiques d'échec mémoire/RAG FAIL_FAST/LOG_AND_CONTINUE — 🟡 CADRÉ (0/3 US)
+
+_Origine : demande pilote 2026-12-30 (idée 9, skill `manage-state` de `jbaruch/koog-plugin` — méthode uniquement, aucune licence dans le dépôt source, zéro copie)._
+_Cadrage : `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`._
+
+|===
+| US | Description | Pts | Statut
+| CB-STATE-1 | **Domaine + wiring RAG** : `MemoryFailurePolicy { FAIL_FAST, LOG_AND_CONTINUE }`, `MemoryOperationOutcome(policy, succeeded, failed, skipped, errors bornés)`, surcharges additives `RagVectorStore` ingestion/recherche batch (`FAIL_FAST` défaut = comportement actuel inchangé), `CodeIndexStore`/`EmbeddingPipeline` si périmètre commun ; UT sans réseau/DB (fakes/in-memory) | 3 | 🟡 À FAIRE
+| CB-STATE-2 | **Wiring session memory** : politique appliquée à `SessionRepository` (lectures batch) dans `codebase.koog.session`, invariant `SessionJournal` préservé ; UT ; `PgVectorSessionMemory` (codex N2) hors périmètre codebase (adoption cross-borough future) | 2 | 🟡 À FAIRE
+| CB-STATE-3 | **BDD Cucumber** : feature `@memory_failure_policy` (`FAIL_FAST` première erreur lève, `LOG_AND_CONTINUE` continuation + rapport explicite non silencieux, backward compat défaut) + shard `cucumberTestShardOcrRag` ; ABI à jour | 1 | 🟡 À FAIRE
+|===
+
+*EPIC CB-STATE-POLICY 🟡 CADRÉ — 0/3 US (S-316). Non-goals : artefact Koog beta `agents-features-longterm-memory` (`1.3.0-beta`, règle module-coordinates), `LongTermMemory`, changement DDL, re-vectorisation.*
+
+'''
+
 == EPIC KOOG-PIPELINE-DEDUP â Extraction du squelette de pipeline koog partagÃ© (N1) â â TERMINÃ
 
 _Origine : cadrage capsule S-183 (`capsule-plugin/.agents/CADRAGE_EPIC_KOOG_PIPELINE_DEDUP.adoc`),

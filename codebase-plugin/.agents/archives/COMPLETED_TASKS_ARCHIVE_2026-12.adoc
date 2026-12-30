@@ -315,3 +315,27 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
   tests à valider en CI ; zéro bump/publication/tag ; surface consommateur modifiée (ABI) →
   candidat train.
 * Rapport `.agents/sessions/315-cb-agent-kernel-wiring-4-llm-stream.adoc`.
+
+[2026-12-30] Session 316 — cadrage EPIC CB-LLM-CACHE + CB-STATE-POLICY
+
+=== Fait
+* `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc` créé — 3 US ≈ 7 pts (CB-CACHE-1→3) :
+  cache de réponses LLM opt-in, décorateur `CachingLlmProvider`, port
+  `LlmResponseCache` + `InMemoryLlmResponseCache` bornée (TTL + horloge
+  injectable), clé SHA-256 sans prompt brut, métriques, câblage
+  `-Pcodebase.llmCache=true` (défaut `false`).
+* `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc` créé — 3 US ≈ 6 pts
+  (CB-STATE-1→3) : `MemoryFailurePolicy { FAIL_FAST, LOG_AND_CONTINUE }`,
+  `MemoryOperationOutcome` borné, `FAIL_FAST` défaut backward compat,
+  `LOG_AND_CONTINUE` rapport explicite, audit RAG/session, pas de Koog beta
+  `agents-features-longterm-memory`, pas de DDL/re-vectorisation.
+* Gouvernance : BACKLOG `.agents` (2 sections) + racine (synthèse S-316),
+  INDEX, PROMPT_REPRISE `.agents` + racine, SESSIONS_HISTORY, archive 2026-12,
+  TEST_COVERAGE (aucun test modifié), rapport
+  `.agents/sessions/316-cadrage-cb-llm-cache-state-policy.adoc`.
+* Origine : idées 8/9 `jbaruch/koog-plugin` (méthode uniquement, aucune
+  licence, zéro copie).
+
+=== Prochaine session
+* S-317 : CB-CACHE-1 (domaine pur cache LLM + UT), puis CB-CACHE-2/3 et
+  CB-STATE-1→3. Zéro code modifié, zéro test, zéro bump/publication/tag.

@@ -147,6 +147,11 @@ class ReceiptsWiringSteps {
         assertEquals(expected, invocations)
     }
 
+    @Then("the receipts wiring handler was invoked {int} time")
+    fun `receipts wiring handler invocations singular`(expected: Int) {
+        assertEquals(expected, invocations)
+    }
+
     @Then("the receipts wiring last tool result is {string}")
     fun `receipts wiring last tool result`(expected: String) {
         assertEquals(expected, lastResult?.lastToolResult)
