@@ -4,6 +4,33 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 312 — 2026-12-30)
+
+**CB-AKW-1 ✅ — câblage permissions (ToolGrant/Authorizer dans VibecodingTask et SessionProtocolTask, read-only par défaut, opt-in allowWrite/allowShell)**
+EPIC `CB-AGENT-KERNEL-WIRING` (suite de CB-AGENT-KERNEL) — US **CB-AKW-1** :
+`ToolGrant` gagne `allowedPrefixes` (copies défensives, `allows` nom exact ou préfixe+effet,
+`of(...)` paramètre `allowedPrefixes` défaut vide) ; objet pur `TaskToolPermissions.grant(allowWrite,
+allowShell)` — toujours `read_file`/`list_directory`/`exit`/`list_tasks` en `READ` ; `allowWrite`
+ouvre `write_file`/`edit_file` en `WRITE` ; `allowShell` ouvre `exec_shell`/`exec_gradle` en
+`PROCESS` + préfixe `gradle_` en `PROCESS` ; `interceptTools` = noms autorisés, `observeEvents =
+false` ; `ToolRegistry.withAuthorizer`/`withEnforcementHook` retournent une nouvelle instance
+partageant tools/specs/handlers/hooks/effectPolicy/audit et conservant l'autre configuration ;
+`GovernanceEnforcementWirer.wire` utilise `withEnforcementHook` (préserve authorizer, specs,
+handlers, audit ; retour identique quand aucune règle) ; `TaskDiscoveryRegistrar` enregistre les
+`gradle_*` en `ToolSpec(..., ToolEffect.PROCESS, ToolSchema.ANY)` via `register(spec)` ;
+`VibecodingTask`/`SessionProtocolTask`/`SessionProtocolDaemonTask` exposent `allowWrite`/`allowShell`
+(convention `false`), appliquent `withAuthorizer(GrantToolAuthorizer(TaskToolPermissions.grant(...)))`
+avant gouvernance/exécution, et `VibecodingTask` enregistre `list_tasks` en `ToolSpec` `READ` ;
+`CodebasePlugin` câble `-Pcodebase.allowWrite`/`-Pcodebase.allowShell` (défaut `false`) sur
+`vibecode` et `sessionProtocolDaemon`. L'enforcement de gouvernance reste évalué avant l'authorizer
+(messages `ENFORCEMENT BLOCKED [...]` conservés). Tests : 8 UT `TaskToolPermissionsTest` + 5 UT
+`ToolRegistryWithAuthorizerTest` + 4 UT `VibecodingTaskPermissionsTest` + BDD
+`cb_tool_permissions_wiring.feature` 5 scénarios `@tool_permissions_wiring` (`ToolPermissionsWiringSteps`,
+shard vibecoding, feature enregistrée aux deux endroits). `api/codebase-plugin.api` à jour ; gates
+locales `compileKotlin compileTestKotlin ktlintCheck validatePlugins` puis `updateKotlinAbi` puis
+`checkKotlinAbi` puis `publishToMavenLocal` VERTS ; tests à valider en CI. Zéro bump/publication/tag ;
+surface consommateur **modifiée (ABI)** → candidat train. Reste AKW-2/3/4.
+
 == Synthèse Backlog (Session 311 — 2026-12-30)
 
 **CB-AK-5 ✅ — flux LLM (SSE + décodeurs OpenAI Responses / Anthropic Messages + `ModelStream` injectable) — EPIC CB-AGENT-KERNEL ✅ TERMINÉ (7/7 US)**

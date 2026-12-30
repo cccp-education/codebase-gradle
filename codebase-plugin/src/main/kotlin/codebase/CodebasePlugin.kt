@@ -103,6 +103,18 @@ public class CodebasePlugin : Plugin<Project> {
                     .map { it.toInt() }
                     .orElse(10),
             )
+            it.allowWrite.set(
+                project.providers
+                    .gradleProperty("codebase.allowWrite")
+                    .map { v -> v.toBoolean() }
+                    .orElse(false),
+            )
+            it.allowShell.set(
+                project.providers
+                    .gradleProperty("codebase.allowShell")
+                    .map { v -> v.toBoolean() }
+                    .orElse(false),
+            )
         }
 
         project.tasks.register(
@@ -111,6 +123,18 @@ public class CodebasePlugin : Plugin<Project> {
         ) {
             it.group = "generate"
             it.description = "Session protocol daemon — stdin JSON-lines SessionPrompt, stdout SessionResponse, reuses Gradle daemon"
+            it.allowWrite.set(
+                project.providers
+                    .gradleProperty("codebase.allowWrite")
+                    .map { v -> v.toBoolean() }
+                    .orElse(false),
+            )
+            it.allowShell.set(
+                project.providers
+                    .gradleProperty("codebase.allowShell")
+                    .map { v -> v.toBoolean() }
+                    .orElse(false),
+            )
         }
 
         project.tasks.register(

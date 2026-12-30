@@ -1,79 +1,53 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 311 TERMINÉE → 312
-:session: 311
+= Prompt de Reprise — Codebase (Queens N1) — Session 312 TERMINÉE → 313
+:session: 312
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-311 — **EPIC CB-AGENT-KERNEL ✅ TERMINÉ (7/7 US) + CB-AK-5 ✅ (flux LLM)** : domaine pur `codebase.koog.llm.stream` — `StreamProtocol`, `ModelStreamRequest`, `ModelStreamChunk` sealed, `SseEvent`, `SseDecoder` + `SseParser`, `StreamChunkDecoder`, `OpenAiResponsesStreamDecoder`, `AnthropicMessagesStreamDecoder`, `SseTransport`, `ModelStream`, `SseModelStream`, `StreamingTextCollector` ; 9 UT + 7 UT + 8 UT + 6 UT + 5 BDD `@llm_stream` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
+:etat: ✅ S-312 — **CB-AKW-1 ✅ (câblage permissions ToolGrant/Authorizer dans VibecodingTask/SessionProtocolTask, read-only par défaut, opt-in `-Pcodebase.allowWrite`/`-Pcodebase.allowShell`)** : `ToolGrant.allowedPrefixes`, `TaskToolPermissions.grant`, `ToolRegistry.withAuthorizer`/`withEnforcementHook`, `GovernanceEnforcementWirer` simplifié, `TaskDiscoveryRegistrar` en `ToolEffect.PROCESS`, wiring tâches + plugin ; 8 UT + 5 UT + 4 UT + 5 BDD `@tool_permissions_wiring` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
 
-== Session 311 (CLÔTURÉE) — CB-AK-5 : flux LLM
+== Session 312 (CLÔTURÉE) — CB-AKW-1 : câblage permissions
 
-* `codebase/koog/llm/stream/` (domaine pur, sans Gradle, sans HTTP) :
-  - `StreamProtocol` : `OPENAI_RESPONSES`, `ANTHROPIC_MESSAGES`.
-  - `ModelStreamRequest(protocol, model, prompt, systemPrompt = null, maxTokens = null)`.
-  - `ModelStreamChunk` sealed : `TextDelta(text)`, `ReasoningDelta(text)`,
-    `ToolCallDelta(id, name = null, argumentsDelta = "")`,
-    `Done(stopReason = null)`, `Error(message, retryable = false)`.
-  - `SseEvent(event = null, data, id = null)`.
-  - `SseDecoder` (stateful, orienté ligne) : `feed(line)` accumule
-    `event:`/`data:` (multi-lignes joints par `\n`)/`id:`, ligne vide =
-    dispatch (rien si data vide et pas de nom d'événement), commentaires `:`
-    ignorés, `\r` final retiré, ligne sans `:` = champ à valeur vide, champs
-    inconnus ignorés ; `finish()` flush l'événement en attente si data non vide.
-    `SseParser.parse(text)` : commodité sur `lineSequence()` + `finish()`.
-  - `StreamChunkDecoder` fun interface (`decode(event): List<ModelStreamChunk>`).
-  - `OpenAiResponsesStreamDecoder` : `response.output_text.delta` → `TextDelta` ;
-    `response.reasoning_summary_text.delta`/`response.reasoning_text.delta` →
-    `ReasoningDelta` ; `response.function_call_arguments.delta` →
-    `ToolCallDelta(item_id ?: call_id ?: "", null, delta)` ;
-    `response.output_item.added` (`item.type == "function_call"`) →
-    `ToolCallDelta(call_id ?: id ?: "", name, "")` ; `response.completed` →
-    `Done(status ?: "completed")` (sans `response` → `Done(null)`) ;
-    `error`/`response.failed` → `Error(message, retryable = true)` ; inconnu/JSON
-    invalide = liste vide (jamais d'exception).
-  - `AnthropicMessagesStreamDecoder` (stateful, `stop_reason` mémorisé) :
-    `content_block_delta` `text_delta` → `TextDelta`, `thinking_delta` →
-    `ReasoningDelta`, `input_json_delta` → `ToolCallDelta("block-$index", null,
-    partial_json)` ; `content_block_start` (`tool_use`) →
-    `ToolCallDelta(content_block.id ?: "", name, "")` ; `message_delta` mémorise
-    `delta.stop_reason` sans émettre `Done` ; `message_stop` →
-    `Done(stopReason mémorisé)` ; `error` → `Error(..., retryable = true)` ;
-    `type` JSON prioritaire, repli sur le nom d'événement SSE ; inconnu/JSON
-    invalide = liste vide.
-  - `SseTransport` fun interface : `open(request): Sequence<String>` (port, aucune
-    HTTP dans le domaine ; les exceptions du transport se propagent).
-  - `ModelStream` fun interface : `stream(request): Sequence<ModelStreamChunk>`.
-  - `SseModelStream(transport, decoders = defaultDecoders())` : itération
-    paresseuse lignes → `SseDecoder` → décodeur du protocole, `finish()` en fin de
-    lignes ; `defaultDecoders()` recrée des décodeurs frais par `stream()` (pas de
-    fuite d'état Anthropic entre flux) ; `LlmProvider.call(): String` inchangé
-    (additif).
-  - `StreamingTextCollector.collectText(chunks)` : concatène les `TextDelta`.
-* Tests (Local = Build, exécution CI) : 9 UT `SseDecoderTest` + 7 UT
-  `OpenAiResponsesStreamDecoderTest` + 8 UT `AnthropicMessagesStreamDecoderTest`
-  + 6 UT `SseModelStreamTest` + BDD `cb_llm_stream.feature` 5 scénarios
-  `@llm_stream` (`LlmStreamSteps`, shard vibecoding, feature enregistrée aux deux
-  endroits du runner).
-* ABI : `api/codebase-plugin.api` à jour (`updateKotlinAbi`), `checkKotlinAbi`
-  VERT. Surface consommateur **modifiée (ABI)** → candidat train.
-* Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
-  puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS.
-  Zéro test local, zéro bump, zéro publication, zéro tag, zéro secret.
-* Rapport `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`.
+* `contracts/vibecoding/permissions/ToolGrant.kt` : `allowedPrefixes: Map<String, Set<ToolEffect>>`
+  (copies défensives) ; `allows(toolName, effect)` = `allowAll` || nom exact dans `allowedTools`
+  || préfixe de `allowedPrefixes` avec l'effet ; `of(..., allowedPrefixes = emptyMap())`.
+* Nouveau `contracts/vibecoding/permissions/TaskToolPermissions.kt` : `grant(allowWrite, allowShell)` —
+  `read_file`/`list_directory`/`exit`/`list_tasks` toujours en `READ` ; `allowWrite` ouvre
+  `write_file`/`edit_file` en `WRITE` ; `allowShell` ouvre `exec_shell`/`exec_gradle` en `PROCESS`
+  + préfixe `gradle_` en `PROCESS` ; `interceptTools` = noms autorisés ; `observeEvents = false`.
+* `contracts/vibecoding/registry/ToolRegistry.kt` : `withAuthorizer(authorizer)` et
+  `withEnforcementHook(hook)` retournent une nouvelle instance partageant tools/specs/handlers/
+  typedHandlers/preHooks/postHooks/effectPolicy/auditTrail et conservant l'autre configuration.
+* `codebase/koog/agentic/GovernanceEnforcementWirer.kt` : `wire` délègue à `withEnforcementHook`
+  (préserve authorizer/specs/handlers/audit ; retour identique quand aucune règle).
+* `codebase/koog/discovery/TaskDiscoveryRegistrar.kt` : outils `gradle_*` enregistrés en
+  `ToolSpec(name, description, ToolEffect.PROCESS, ToolSchema.ANY)` via `register(spec)`.
+* `VibecodingTask` / `SessionProtocolTask` / `SessionProtocolDaemonTask` : propriétés
+  `allowWrite`/`allowShell` (convention `false`) ; `toolRegistry = toolRegistry.withAuthorizer(
+  GrantToolAuthorizer(TaskToolPermissions.grant(allowWrite.get(), allowShell.get())))` avant
+  gouvernance/exécution ; `VibecodingTask` enregistre `list_tasks` en `ToolSpec` `READ`.
+* `CodebasePlugin` : `-Pcodebase.allowWrite` / `-Pcodebase.allowShell` (défaut `false`) câblés sur
+  `vibecode` et `sessionProtocolDaemon`. (`SessionProtocolTask` n'est pas enregistrée par le plugin,
+  elle est instanciée par les tests/consommateurs ; ses propriétés sont disponibles.)
+* Ordre conservé : enforcement de gouvernance **avant** l'authorizer (`ENFORCEMENT BLOCKED [...]`).
+* Tests : `TaskToolPermissionsTest` (8 UT), `ToolRegistryWithAuthorizerTest` (5 UT),
+  `VibecodingTaskPermissionsTest` (4 UT), BDD `cb_tool_permissions_wiring.feature` 5 scénarios
+  `@tool_permissions_wiring` (`ToolPermissionsWiringSteps`, shard vibecoding, feature enregistrée
+  aux deux endroits). ABI à jour ; rapport
+  `.agents/sessions/312-cb-agent-kernel-wiring-1-permissions.adoc`.
 
-== Mission S-312
+== Mission S-313
 
-* **Valider la CI des commits S-305→S-311** : après push, déclencher
-  `gh workflow run test.yml --repo cccp-education/codebase-gradle`, vérifier
-  `Fast`/`Unit`/`Unit-Ollama`/7 shards BDD verts (dont `@llm_stream`,
-  `@session_runtime`, `@model_routing`, `@tool_permissions`, `@tool_receipts`,
-  `@tool_batch`, `@tool_contract`).
-* Puis considérer (sous décision pilote) les suivis de câblage :
-  - adopter `StreamChunkDecoder`/`ModelStream` dans le chemin LLM ;
-  - câbler `ToolGrant` dans `VibecodingTask`/`SessionProtocolTask` (read-only par
-    défaut) ;
-  - adopter `ToolReceiptLedger` dans `autonomousSession` ;
-  - adopter `VirtualModelRouter` dans `LlmProviderResolver`.
-* Aucun bump/publication/tag par session ; candidat train seulement sur accord
-  pilote (ABI modifiée par S-305→S-311).
+* **CB-AKW-2 — câblage reçus idempotents** (EPIC `CB-AGENT-KERNEL-WIRING`, cadrage
+  `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`) :
+  - adopter `ToolReceiptLedger` dans `autonomousSession` (`AutonomousSessionTask`) avec opt-in
+    `-Pcodebase.receipts` (défaut `false`, aucun reçu si désactivé) ;
+  - ajouter `receiptLedger: ToolReceiptLedger? = null` optionnel dans `VibecodingGraph` / le chemin
+    d'exécution d'outils (READ/dryRun sans reçu, WRITE/PROCESS intent→résultat, jamais de rejeu
+    aveugle, `RECEIPT CONFLICT`/`RECEIPT UNKNOWN` → lookup/reconcile) ;
+  - préserver la backward compat (défaut `null` = comportement actuel) et mettre à jour ABI ;
+  - baby-step DDD/TDD/BDD strict (UT + BDD dédiés), Local = Build, Tests = CI.
+* Considérer ensuite AKW-3 (routage `VirtualModelRouter` dans `LlmProviderResolver`) puis AKW-4
+  (`ModelStream`/`SseTransport` dans le chemin LLM).
+* Aucun bump/publication/tag par session ; candidat train seulement sur accord pilote.
 
 == Contexte technique
 
@@ -96,10 +70,8 @@
 == Références
 
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
-* `.agents/sessions/305-cb-agent-kernel-us1-typed-tool-contract.adoc`
-* `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`
-* `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`
-* `.agents/sessions/308-cb-agent-kernel-us6-permissions.adoc`
-* `.agents/sessions/309-cb-agent-kernel-us7-model-routing.adoc`
-* `.agents/sessions/310-cb-agent-kernel-us4-session-runtime.adoc`
+* `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`
+* `.agents/sessions/312-cb-agent-kernel-wiring-1-permissions.adoc`
 * `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`
+* `.agents/sessions/308-cb-agent-kernel-us6-permissions.adoc`
+* `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`

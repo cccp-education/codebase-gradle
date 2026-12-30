@@ -1,6 +1,34 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 312 — CB-AKW-1 : câblage permissions
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `TaskToolPermissionsTest` (8 UT) — grant par défaut (read tools autorisés en
+  READ ; write/edit/shell/gradle_ niés) ; `allowWrite` ouvre write/edit sans shell ;
+  `allowShell` ouvre shell/gradle et le préfixe `gradle_` sans write ; combinaison
+  complète ; `interceptTools` = noms autorisés + `observeEvents = false` ;
+  `ToolGrant.allowedPrefixes` (préfixe+effet, effet non correspondant nié) ;
+  copies défensives via `ToolGrant.of` et le constructeur.
+* `ToolRegistryWithAuthorizerTest` (5 UT) — `withAuthorizer` nouvelle instance
+  partageant handlers/audit (enregistrements avant/après visibles des deux vues) ;
+  authorizer qui refuse `write_file` → `AUTHORIZER DENIED [write_file]` sans handler ;
+  `withEnforcementHook` préserve l'authorizer (refus effectif) et partage handlers/audit ;
+  préserve un authorizer permissif ; le hook d'enforcement s'exécute avant l'authorizer
+  (message gouvernance gagnant, authorizer non appelé).
+* `VibecodingTaskPermissionsTest` (4 UT) — registre read-only par défaut après
+  `executeVibecoding` (`read_file`/`list_tasks` OK, `write_file` et préfixe `gradle_build`
+  → `AUTHORIZER DENIED`), `allowWrite=true` exécute `write_file` dans le workspace,
+  `allowShell=true` laisse passer `gradle_build` (handler factice), `TaskDiscoveryRegistrar`
+  enregistre `gradle_build` en `ToolEffect.PROCESS` (spécification + `get()` + comptage).
+* BDD `cb_tool_permissions_wiring.feature` (5 scénarios `@tool_permissions_wiring`,
+  `ToolPermissionsWiringSteps`, shard `cucumberTestShardVibecoding`) — vibecoding task
+  read-only par défaut, `allowWrite` ouvre write_file, `allowShell` ouvre le préfixe
+  gradle, gouvernance bloque `exec_shell` avant l'authorizer, `list_tasks` reste autorisé ;
+  partition exhaustive/disjointe préservée (feature enregistrée aux deux endroits).
+
+**Couverture** : non mesurée en local (CI seule).
+
 == Session 311 — CB-AK-5 : flux LLM
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

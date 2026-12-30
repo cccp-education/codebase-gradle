@@ -10,8 +10,12 @@ import codebase.koog.llm.LlmProviderResolver
 import codebase.koog.session.SessionRepository
 import codebase.koog.state.VibecodingState
 import codebase.koog.tracking.TokenTracker
-import contracts.vibecoding.registry.ToolInfo
+import contracts.vibecoding.permissions.GrantToolAuthorizer
+import contracts.vibecoding.permissions.TaskToolPermissions
+import contracts.vibecoding.registry.ToolEffect
 import contracts.vibecoding.registry.ToolRegistry
+import contracts.vibecoding.registry.ToolSpec
+import contracts.vibecoding.schema.ToolSchema
 import io.r2dbc.spi.ConnectionFactory
 import kotlinx.coroutines.runBlocking
 import org.gradle.api.DefaultTask
@@ -47,6 +51,12 @@ import java.time.Instant
  * ```
  * ./gradlew vibecode --intention="Génère un rapport" --model=gemini --maxActions=10
  * ```
+ *
+ * Permissions (CB-AKW-1) : lecture seule par défaut (`read_file`,
+ * `list_directory`, `exit`, `list_tasks`). `-Pcodebase.allowWrite=true` ouvre
+ * `write_file`/`edit_file` ; `-Pcodebase.allowShell=true` ouvre `exec_shell`,
+ * `exec_gradle` et le préfixe `gradle_` (outils dynamiques). Le hook
+ * d'enforcement de gouvernance s'exécute toujours avant l'autorizer.
  */
 @DisableCachingByDefault(because = "Vibecoding LLM agent — non-deterministic LLM calls, non-cacheable")
 public abstract class VibecodingTask : DefaultTask() {
@@ -82,6 +92,16 @@ public abstract class VibecodingTask : DefaultTask() {
     @get:Option(option = "resume", description = "ID de session à reprendre (--resume <sessionId>)")
     public abstract val resume: Property<String>
 
+    @get:Input
+    @get:Optional
+    @get:Option(option = "allowWrite", description = "Autorise les outils d'écriture (write_file, edit_file) — défaut false")
+    public abstract val allowWrite: Property<Boolean>
+
+    @get:Input
+    @get:Optional
+    @get:Option(option = "allowShell", description = "Autorise les outils shell/gradle (exec_shell, exec_gradle, gradle_*) — défaut false")
+    public abstract val allowShell: Property<Boolean>
+
     @get:Internal
     public abstract val workspaceRoot: DirectoryProperty
 
@@ -104,6 +124,8 @@ public abstract class VibecodingTask : DefaultTask() {
         maxActions.convention(10)
         sessionTimeoutSeconds.convention(300)
         resume.convention("")
+        allowWrite.convention(false)
+        allowShell.convention(false)
     }
 
     @TaskAction
@@ -115,6 +137,10 @@ public abstract class VibecodingTask : DefaultTask() {
         val auditFile = File(auditDir, "audit.jsonl")
 
         toolRegistry.clearAudit()
+        toolRegistry =
+            toolRegistry.withAuthorizer(
+                GrantToolAuthorizer(TaskToolPermissions.grant(allowWrite.get(), allowShell.get())),
+            )
 
         val scanner = TaskSchemaScanner(project)
         val registrar = TaskDiscoveryRegistrar(scanner, toolRegistry)
@@ -124,9 +150,13 @@ public abstract class VibecodingTask : DefaultTask() {
         val cache = SchemaCache(project)
 
         toolRegistry.register(
-            ToolInfo(
-                "list_tasks",
-                "List available Gradle tasks with descriptions and options. Use 'group' arg to filter by task group, 'keyword' arg to search by name or description.",
+            ToolSpec(
+                name = "list_tasks",
+                description =
+                    "List available Gradle tasks with descriptions and options. " +
+                        "Use 'group' arg to filter by task group, 'keyword' arg to search by name or description.",
+                effect = ToolEffect.READ,
+                schema = ToolSchema.ANY,
             ),
         )
         toolRegistry.registerHandler("list_tasks") { _, arguments, _ ->

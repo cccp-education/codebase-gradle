@@ -961,6 +961,8 @@ public final class codebase/koog/SessionLifecycleState {
 public abstract class codebase/koog/SessionProtocolDaemonTask : org/gradle/api/DefaultTask {
 	public fun <init> ()V
 	public final fun executeDaemon ()V
+	public abstract fun getAllowShell ()Lorg/gradle/api/provider/Property;
+	public abstract fun getAllowWrite ()Lorg/gradle/api/provider/Property;
 	public final fun getLlmProvider ()Lcodebase/koog/llm/LlmProvider;
 	public final fun getToolRegistry ()Lcontracts/vibecoding/registry/ToolRegistry;
 	public final fun setLlmProvider (Lcodebase/koog/llm/LlmProvider;)V
@@ -1006,6 +1008,8 @@ public abstract class codebase/koog/SessionProtocolTask : org/gradle/api/Default
 	public fun <init> ()V
 	public final fun executeProtocol ()V
 	public abstract fun getAction ()Lorg/gradle/api/provider/Property;
+	public abstract fun getAllowShell ()Lorg/gradle/api/provider/Property;
+	public abstract fun getAllowWrite ()Lorg/gradle/api/provider/Property;
 	public abstract fun getContextFile ()Lorg/gradle/api/file/RegularFileProperty;
 	public final fun getEventStream ()Lcodebase/koog/ToolEventStream;
 	public final fun getLastAgentContext ()Lcontracts/session/AgentContext;
@@ -1110,6 +1114,8 @@ public final class codebase/koog/VibecodingGraph$Companion {
 public abstract class codebase/koog/VibecodingTask : org/gradle/api/DefaultTask {
 	public fun <init> ()V
 	public final fun executeVibecoding ()V
+	public abstract fun getAllowShell ()Lorg/gradle/api/provider/Property;
+	public abstract fun getAllowWrite ()Lorg/gradle/api/provider/Property;
 	public final fun getConnectionFactory ()Lio/r2dbc/spi/ConnectionFactory;
 	public abstract fun getDryRun ()Lorg/gradle/api/provider/Property;
 	public abstract fun getIntention ()Lorg/gradle/api/provider/Property;
@@ -5530,6 +5536,11 @@ public final class contracts/vibecoding/permissions/GrantToolAuthorizer : contra
 	public final fun getGrant ()Lcontracts/vibecoding/permissions/ToolGrant;
 }
 
+public final class contracts/vibecoding/permissions/TaskToolPermissions {
+	public static final field INSTANCE Lcontracts/vibecoding/permissions/TaskToolPermissions;
+	public final fun grant (ZZ)Lcontracts/vibecoding/permissions/ToolGrant;
+}
+
 public abstract interface class contracts/vibecoding/permissions/ToolAuthorizationDecision {
 }
 
@@ -5578,11 +5589,12 @@ public final class contracts/vibecoding/permissions/ToolAuthorizer$DefaultImpls 
 public final class contracts/vibecoding/permissions/ToolGrant {
 	public static final field Companion Lcontracts/vibecoding/permissions/ToolGrant$Companion;
 	public fun <init> ()V
-	public fun <init> (ZLjava/util/Map;Ljava/util/Set;Z)V
-	public synthetic fun <init> (ZLjava/util/Map;Ljava/util/Set;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (ZLjava/util/Map;Ljava/util/Set;ZLjava/util/Map;)V
+	public synthetic fun <init> (ZLjava/util/Map;Ljava/util/Set;ZLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun allows (Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;)Z
 	public final fun allowsIntercept (Ljava/lang/String;)Z
 	public final fun getAllowAll ()Z
+	public final fun getAllowedPrefixes ()Ljava/util/Map;
 	public final fun getAllowedTools ()Ljava/util/Map;
 	public final fun getInterceptTools ()Ljava/util/Set;
 	public final fun getObserveEvents ()Z
@@ -5590,8 +5602,8 @@ public final class contracts/vibecoding/permissions/ToolGrant {
 
 public final class contracts/vibecoding/permissions/ToolGrant$Companion {
 	public final fun all ()Lcontracts/vibecoding/permissions/ToolGrant;
-	public final fun of (Ljava/util/Map;Ljava/util/Set;Z)Lcontracts/vibecoding/permissions/ToolGrant;
-	public static synthetic fun of$default (Lcontracts/vibecoding/permissions/ToolGrant$Companion;Ljava/util/Map;Ljava/util/Set;ZILjava/lang/Object;)Lcontracts/vibecoding/permissions/ToolGrant;
+	public final fun of (Ljava/util/Map;Ljava/util/Set;ZLjava/util/Map;)Lcontracts/vibecoding/permissions/ToolGrant;
+	public static synthetic fun of$default (Lcontracts/vibecoding/permissions/ToolGrant$Companion;Ljava/util/Map;Ljava/util/Set;ZLjava/util/Map;ILjava/lang/Object;)Lcontracts/vibecoding/permissions/ToolGrant;
 	public final fun readOnly ()Lcontracts/vibecoding/permissions/ToolGrant;
 }
 
@@ -5974,6 +5986,8 @@ public final class contracts/vibecoding/registry/ToolRegistry {
 	public final fun specs ()Ljava/util/List;
 	public final fun toolCount ()I
 	public final fun toolNames ()Ljava/util/List;
+	public final fun withAuthorizer (Lcontracts/vibecoding/permissions/ToolAuthorizer;)Lcontracts/vibecoding/registry/ToolRegistry;
+	public final fun withEnforcementHook (Lkotlin/jvm/functions/Function2;)Lcontracts/vibecoding/registry/ToolRegistry;
 }
 
 public final class contracts/vibecoding/registry/ToolRegistry$Companion {

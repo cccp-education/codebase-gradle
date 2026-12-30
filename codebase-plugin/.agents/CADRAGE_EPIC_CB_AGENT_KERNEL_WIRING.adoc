@@ -1,0 +1,87 @@
+= CADRAGE EPIC CB-AGENT-KERNEL-WIRING — Câblage des mécanismes du runtime agentique dans les tâches Gradle (N1)
+:date: 2026-12-30
+:session: 312
+
+== Origine
+
+L'EPIC `CB-AGENT-KERNEL` (S-305→S-311) a livré les briques pures du runtime
+agentique dans `codebase-plugin` : contrat d'outils typé, lots d'outils, reçus
+idempotents, sémantique de session, flux LLM, permissions et routage de modèles.
+Ces domaines sont testés unitairement et en BDD, mais **les tâches Gradle
+historiques ne les consomment pas encore** : `VibecodingTask` et
+`SessionProtocolTask` exécutent avec un `ToolRegistry()` permissif, la tâche
+`autonomousSession` n'utilise pas `ToolReceiptLedger`, `LlmProviderResolver` ne
+passe pas par `VirtualModelRouter`, et le chemin LLM n'utilise pas encore
+`ModelStream`.
+
+Cet EPIC suit la règle du câblage additif et rétrocompatible : chaque US branche
+une brique existante derrière une option explicite ou un défaut sûr.
+
+*Provenance / licence* : AutoDev 4 est MPL 2.0 (copyleft fichier) + NOTICE Pi
+(MIT). Les mécanismes repris restent des **réimplémentations propres** (idiomes
+Kotlin, explicit API, kotlinx.serialization déjà présent) — **aucun fichier
+AutoDev n'est copié** et aucun artefact AutoDev n'est consommé. Les US de cet
+EPIC ne font que câbler les domaines purs déjà livrés dans `codebase-plugin`.
+
+== Audit (codebase-plugin au 2026-12-30, S-312)
+
+| # | Constat | Référence
+| C1 | `VibecodingTask` et `SessionProtocolTask` instancient `ToolRegistry()` sans `authorizer` → lecture, écriture et shell sont tous autorisés par défaut ; aucun `-P` ne permet de choisir write/shell | `codebase/koog/VibecodingTask.kt`, `SessionProtocolTask.kt`
+| C2 | `ToolGrant` ne sait autoriser que des noms exacts ; les outils dynamiques `gradle_*` découverts par tâche ne sont pas exprimables dans un grant | `contracts/vibecoding/permissions/ToolGrant.kt`
+| C3 | `ToolRegistry` n'a pas de fabrique de copie préservant l'état partagé ; `GovernanceEnforcementWirer` recrée un registre vide et recopie seulement les `ToolInfo`, perdant specs, handlers, hooks, politique et authorizer | `contracts/vibecoding/registry/ToolRegistry.kt`, `codebase/koog/agentic/GovernanceEnforcementWirer.kt`
+| C4 | `TaskDiscoveryRegistrar` enregistre les outils `gradle_*` en `ToolInfo` seul → `specOrNull` leur attribue l'effet de repli `READ`, ce qui rend un grant process incohérent | `codebase/koog/discovery/TaskDiscoveryRegistrar.kt`
+| C5 | `autonomousSession` construit sa boucle sans `ToolReceiptLedger` (pas d'idempotence des écritures/process) | `codebase/koog/svo/AutonomousSessionTask.kt`
+| C6 | `LlmProviderResolver` résout un modèle/nom sans routage virtuel par niveau de réflexion / budget | `codebase/koog/llm/LlmProviderResolver.kt`
+| C7 | Le flux LLM reste `LlmProvider.call(): String` ; `ModelStream`/`SseTransport` ne sont pas câblés dans le chemin d'exécution | `codebase/koog/llm/stream/`
+
+== Décisions
+
+. **Câblage dans le sens N1 → tâches uniquement** : les domaines purs
+   (`contracts.vibecoding.*`, `codebase.koog.llm.*`) restent sans dépendance
+   Gradle ; les tâches et `CodebasePlugin` portent le wiring.
+. **Opt-in par propriétés Gradle** : `-Pcodebase.allowWrite` et
+   `-Pcodebase.allowShell` (défaut `false`) pilotent le grant ; les US suivantes
+   suivent le même patron (`-Pcodebase.receipts`, etc.). Aucune option CLI
+   obligatoire, aucun changement de comportement par défaut hors permissions.
+. **Read-only par défaut** : `VibecodingTask`, `SessionProtocolTask` et
+   `SessionProtocolDaemonTask` appliquent `TaskToolPermissions.grant(allowWrite,
+   allowShell)` — `read_file`, `list_directory`, `exit`, `list_tasks` en `READ` ;
+   write en `WRITE` sur opt-in ; shell/gradle en `PROCESS` sur opt-in (préfixe
+   `gradle_` inclus).
+. **Ordre de gouvernance conservé** : le hook d'enforcement de
+   `GovernanceEnforcementWirer` s'exécute **avant** l'authorizer (les tests et
+   messages existants `ENFORCEMENT BLOCKED [...]` restent la priorité).
+. **Partage d'état des registres** : `ToolRegistry.withAuthorizer` et
+   `withEnforcementHook` retournent une nouvelle instance qui partage les cartes
+   mutables (outils, specs, handlers, hooks, politique, audit) et conserve
+   l'autre configuration ; les enregistrements restent visibles des deux vues.
+. **Outils dynamiques `gradle_*` en `PROCESS`** : `TaskDiscoveryRegistrar`
+   enregistre un `ToolSpec(name, description, ToolEffect.PROCESS, ToolSchema.ANY)`
+   via `registry.register(spec)` (qui enregistre aussi le `ToolInfo`), sans
+   changer le comptage ni `get()`.
+. **Backward compat** : `ToolGrant` garde ses constructeurs/factories avec
+   valeurs par défaut (`allowedPrefixes = emptyMap()`) ; `ToolRegistry()` sans
+   authorizer reste permissif ; les tests existants de gouvernance et de session
+   conservent leurs messages et leur comportement.
+. **ABI** : tout ajout public met à jour `api/codebase-plugin.api` ; surface
+   consommateur modifiée → candidat train, aucun bump/publication par session.
+. **Un US par session** (baby-step DDD/TDD/BDD, Local = Build, Tests = CI).
+
+== US (4 US)
+
+|===
+| US | Description | Pts | Statut
+| AKW-1 | **Câblage permissions** : `ToolGrant.allowedPrefixes`, `TaskToolPermissions.grant`, `ToolRegistry.withAuthorizer`/`withEnforcementHook`, simplification `GovernanceEnforcementWirer`, `TaskDiscoveryRegistrar` en `ToolEffect.PROCESS`, propriétés `allowWrite`/`allowShell` sur `VibecodingTask`, `SessionProtocolTask`, `SessionProtocolDaemonTask` et wiring `-Pcodebase.allowWrite`/`-Pcodebase.allowShell` dans `CodebasePlugin` | 3 | ✅ TERMINÉ (S-312 — 8 UT + 5 UT + 4 UT + 5 BDD `@tool_permissions_wiring` ; ABI à jour ; tests à valider en CI)
+| AKW-2 | **Câblage reçus** : adopter `ToolReceiptLedger` dans `autonomousSession` avec opt-in `-Pcodebase.receipts`, `receiptLedger` optionnel dans `VibecodingGraph` (pas de reçu pour READ/dryRun, jamais de rejeu aveugle) | 3 | 🟡 À FAIRE
+| AKW-3 | **Câblage routage de modèles** : adopter `VirtualModelRouter` dans `LlmProviderResolver` (résolution virtuelle par `thinkingLevel`/budget, échec explicite sans repli hors cibles approuvées) | 2 | 🟡 À FAIRE
+| AKW-4 | **Câblage transport / flux** : adopter `ModelStream`/`SseTransport`/`StreamChunkDecoder` dans le chemin LLM (additif, `LlmProvider.call(): String` conservé, transport injectable) | 3 | 🟡 À FAIRE
+|===
+
+== Non-goals
+
+* Adopter AutoDev comme runtime, CLI, ACP ou dépendance.
+* Copier du code MPL 2.0 dans le dépôt Apache 2.0.
+* Supprimer ou casser l'API legacy `ToolRegistry.execute(Map)` /
+  `LlmProvider.call(): String`.
+* Ajouter une dépendance réseau ou HTTP dans les domaines purs.
+* Rendre write/shell permissifs par défaut.

@@ -219,3 +219,29 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
   bump/publication/tag ; surface consommateur modifiée (ABI) → candidat train.
 * **EPIC CB-AGENT-KERNEL TERMINÉ 7/7 US** (AK-1→AK-7, S-305→S-311).
 * Rapport `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`.
+
+== Session 312 (2026-12-30) — CB-AKW-1 câblage permissions
+
+* EPIC `CB-AGENT-KERNEL-WIRING` cadré (`.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`) :
+  AKW-1 permissions (✅ S-312), AKW-2 reçus `autonomousSession` (🟡), AKW-3 routage
+  `LlmProviderResolver` (🟡), AKW-4 transport `ModelStream` (🟡).
+* `ToolGrant` : `allowedPrefixes` (copies défensives, `of(..., allowedPrefixes)`),
+  `allows` nom exact ou préfixe+effet.
+* `TaskToolPermissions.grant(allowWrite, allowShell)` : read-only par défaut
+  (`read_file`/`list_directory`/`exit`/`list_tasks` READ) ; write en opt-in ;
+  shell/gradle (`exec_shell`/`exec_gradle`/préfixe `gradle_`) PROCESS en opt-in ;
+  `interceptTools` = noms autorisés ; `observeEvents = false`.
+* `ToolRegistry.withAuthorizer`/`withEnforcementHook` : nouvelle instance, état partagé
+  (tools/specs/handlers/hooks/effectPolicy/audit), autre configuration conservée.
+* `GovernanceEnforcementWirer.wire` simplifié (`withEnforcementHook`) ; enforcement avant
+  authorizer conservé.
+* `TaskDiscoveryRegistrar` : `gradle_*` en `ToolSpec` `ToolEffect.PROCESS` (`ToolSchema.ANY`).
+* `VibecodingTask`/`SessionProtocolTask`/`SessionProtocolDaemonTask` : `allowWrite`/`allowShell`
+  (default false), authorizer appliqué avant gouvernance/exécution ; `list_tasks` en `ToolSpec`
+  READ ; `CodebasePlugin` câble `-Pcodebase.allowWrite`/`-Pcodebase.allowShell`.
+* Tests : 8 UT `TaskToolPermissionsTest` + 5 UT `ToolRegistryWithAuthorizerTest` + 4 UT
+  `VibecodingTaskPermissionsTest` + 5 BDD `@tool_permissions_wiring`
+  (`cb_tool_permissions_wiring.feature`, `ToolPermissionsWiringSteps`, shard vibecoding) ;
+  ABI à jour ; gates locales VERTS ; tests à valider en CI ; zéro bump/publication/tag ;
+  surface consommateur modifiée (ABI) → candidat train.
+* Rapport `.agents/sessions/312-cb-agent-kernel-wiring-1-permissions.adoc`.

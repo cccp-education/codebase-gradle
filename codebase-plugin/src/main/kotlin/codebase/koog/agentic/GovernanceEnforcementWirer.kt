@@ -22,15 +22,9 @@ public object GovernanceEnforcementWirer {
         val result = GovernanceIngestor(validator).ingest(workspaceRoot)
         val executor = result.executor ?: return toolRegistry
 
-        return ToolRegistry(
-            enforcementHook = { toolName, arguments ->
-                val check = executor.check(toolName, arguments)
-                if (check.allowed) null else formatReason(check)
-            },
-        ).also { wired ->
-            for (name in toolRegistry.toolNames()) {
-                wired.register(toolRegistry.get(name))
-            }
+        return toolRegistry.withEnforcementHook { toolName, arguments ->
+            val check = executor.check(toolName, arguments)
+            if (check.allowed) null else formatReason(check)
         }
     }
 

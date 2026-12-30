@@ -1,0 +1,132 @@
+= Session 312 — CB-AKW-1 ✅ (câblage permissions)
+:date: 2026-12-30
+:session: 312
+:borough: Queens — codebase-gradle (N1)
+
+== Sujet
+
+EPIC `CB-AGENT-KERNEL-WIRING` (suite de `CB-AGENT-KERNEL`) — US **CB-AKW-1** :
+câbler le modèle de permissions (`ToolGrant`/`ToolAuthorizer`) dans les tâches
+agentiques Gradle, **read-only par défaut**, avec opt-in `allowWrite`/`allowShell`
+via `-Pcodebase.allowWrite` / `-Pcodebase.allowShell`. Réimplémentation propre
+des principes AutoDev 4 (MPL 2.0, zéro copie, zéro dépendance).
+
+== Décisions
+
+* **Read-only par défaut** : `TaskToolPermissions.grant(allowWrite, allowShell)`
+  autorise toujours `read_file`/`list_directory`/`exit`/`list_tasks` en `READ` ;
+  `allowWrite` ouvre `write_file`/`edit_file` en `WRITE` ; `allowShell` ouvre
+  `exec_shell`/`exec_gradle` en `PROCESS` et le préfixe `gradle_` en `PROCESS`
+  (outils dynamiques découverts par tâche). `interceptTools` = noms autorisés
+  (les hooks ne s'appliquent qu'aux noms explicitement listés, pas aux `gradle_*`
+  couverts par le préfixe — documenté) ; `observeEvents = false`.
+* **`ToolGrant.allowedPrefixes`** : nouveau champ `Map<String, Set<ToolEffect>>`
+  copié défensivement ; `allows` combine `allowAll`, nom exact et préfixe+effet ;
+  `of(...)` gagne `allowedPrefixes = emptyMap()` en dernier paramètre (backward
+  compat des appels existants).
+* **Registres à état partagé** : `ToolRegistry.withAuthorizer` et
+  `withEnforcementHook` retournent une nouvelle instance qui partage tools,
+  specs, handlers, typedHandlers, hooks, effectPolicy et auditTrail, et conserve
+  l'autre configuration (authorizer conservé par `withEnforcementHook`,
+  enforcementHook conservé par `withAuthorizer`). Le comportement de
+  `ToolRegistry()` (sans authorizer = permissif) est inchangé.
+* **Gouvernance d'abord** : `GovernanceEnforcementWirer.wire` délègue à
+  `withEnforcementHook` (préserve authorizer/specs/handlers/audit ; retour
+  identique quand aucune règle). Le hook d'enforcement reste évalué **avant**
+  l'authorizer → les messages `ENFORCEMENT BLOCKED [...]` existants sont
+  préservés (backward compat des tests S-014/S-016).
+* **Outils `gradle_*` en `PROCESS`** : `TaskDiscoveryRegistrar` enregistre
+  désormais un `ToolSpec(name, description, ToolEffect.PROCESS, ToolSchema.ANY)`
+  via `register(spec)` (qui enregistre aussi le `ToolInfo`) ; comptage et `get()`
+  inchangés.
+* **Tâches** : `VibecodingTask`, `SessionProtocolTask` et
+  `SessionProtocolDaemonTask` exposent `allowWrite`/`allowShell` (convention
+  `false`) et appliquent
+  `toolRegistry = toolRegistry.withAuthorizer(GrantToolAuthorizer(TaskToolPermissions.grant(...)))`
+  avant gouvernance/exécution. `VibecodingTask` enregistre `list_tasks` en
+  `ToolSpec` `READ` (schéma `ANY` conservant les args `group`/`keyword`).
+  (`SessionProtocolTask` n'est pas enregistrée par `CodebasePlugin` — elle est
+  instanciée par les tests/consommateurs ; ses propriétés sont disponibles.)
+* **Wiring Gradle** : `CodebasePlugin` câble `-Pcodebase.allowWrite` et
+  `-Pcodebase.allowShell` (défaut `false`) sur `vibecode` et
+  `sessionProtocolDaemon`.
+* **ABI** : ajouts publics uniquement ; `api/codebase-plugin.api` mis à jour ;
+  surface consommateur **modifiée (ABI)** → candidat train.
+
+== Livré
+
+=== Production
+
+* `contracts/vibecoding/permissions/ToolGrant.kt` — `allowedPrefixes`, `allows`
+  avec préfixe, `of(..., allowedPrefixes = emptyMap())`, KDoc.
+* `contracts/vibecoding/permissions/TaskToolPermissions.kt` — nouveau helper pur
+  `grant(allowWrite, allowShell)`.
+* `contracts/vibecoding/registry/ToolRegistry.kt` — `withAuthorizer`,
+  `withEnforcementHook` (état partagé, configuration conservée).
+* `codebase/koog/agentic/GovernanceEnforcementWirer.kt` — `wire` via
+  `withEnforcementHook`.
+* `codebase/koog/discovery/TaskDiscoveryRegistrar.kt` — `ToolSpec` `PROCESS`
+  pour `gradle_*`.
+* `codebase/koog/VibecodingTask.kt` — `allowWrite`/`allowShell` (Input/Option,
+  convention false), authorizer read-only/opt-in, `list_tasks` en `ToolSpec` READ.
+* `codebase/koog/SessionProtocolTask.kt` — `allowWrite`/`allowShell`, authorizer
+  avant gouvernance/exécution.
+* `codebase/koog/SessionProtocolDaemonTask.kt` — `allowWrite`/`allowShell`,
+  authorizer avant le serveur.
+* `codebase/CodebasePlugin.kt` — `-Pcodebase.allowWrite`/`-Pcodebase.allowShell`
+  sur `vibecode` et `sessionProtocolDaemon`.
+* `api/codebase-plugin.api` — ABI à jour (`TaskToolPermissions`, getters
+  `allowWrite`/`allowShell`, `ToolGrant.allowedPrefixes`/`of`, `ToolRegistry`
+  `withAuthorizer`/`withEnforcementHook`).
+
+=== Tests (Local = Build, exécution CI)
+
+* `src/test/kotlin/codebase/koog/TaskToolPermissionsTest.kt` — 8 UT.
+* `src/test/kotlin/codebase/koog/ToolRegistryWithAuthorizerTest.kt` — 5 UT.
+* `src/test/kotlin/codebase/koog/VibecodingTaskPermissionsTest.kt` — 4 UT.
+* `src/test/features/cb_tool_permissions_wiring.feature` — 5 scénarios
+  `@tool_permissions_wiring` (anglais).
+* `src/test/kotlin/codebase/scenarios/ToolPermissionsWiringSteps.kt` — steps
+  préfixés « tool wiring … », `@Before("@tool_permissions_wiring")`, ProjectBuilder.
+* `CucumberShardVibecodingRunner.kt` — feature enregistrée aux deux endroits
+  (`@SelectClasspathResource` + `FEATURES_PROPERTY_NAME`).
+
+=== Gouvernance
+
+* `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc` — nouvel EPIC AKW-1→AKW-4.
+* `.agents/BACKLOG.adoc` — section `CB-AGENT-KERNEL-WIRING` 🟡 EN COURS (1/4).
+* `BACKLOG.adoc` — `== Synthèse Backlog (Session 312 — 2026-12-30)`.
+* `.agents/INDEX.adoc` — première ligne S-312, ancienne ligne renommée
+  `_Derniere mise a jour (anterieure)_`.
+* `.agents/PROMPT_REPRISE.adoc` — S-312 clôturée + Mission S-313 (CB-AKW-2).
+* `PROMPT_REPRISE.adoc` — pointeur S-312 → 313.
+* `.agents/SESSIONS_HISTORY.adoc` — entrée S-312.
+* `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc` — section S-312.
+* `.agents/TEST_COVERAGE_ANALYSIS.adoc` — section S-312 avant S-311.
+
+== Gates locales (Local = Build, zéro test local)
+
+* `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins --offline` — VERT.
+* `./gradlew updateKotlinAbi --offline -q` — VERT (ABI régénérée).
+* `./gradlew checkKotlinAbi --offline -q` — VERT.
+* `./gradlew publishToMavenLocal --offline -q` — VERT (Règle 0).
+
+== Risques / backward compat
+
+* **Gouvernance avant authorizer** : `GovernanceEnforcementWirer.wire` préserve
+  l'ordre existant ; les tests `V-9.14` et `@epic_v_9_14` (messages
+  `ENFORCEMENT BLOCKED [...]`) restent valides même avec `allowShell = true`.
+* **`list_tasks`** : le passage `ToolInfo` → `ToolSpec` utilise `ToolSchema.ANY`
+  pour conserver l'acceptation des args `group`/`keyword` (sinon rejet de champ
+  inconnu).
+* **`ToolRegistry.withAuthorizer`/`withEnforcementHook`** : l'init du nouveau
+  registre ré-enregistre les 7 specs builtins dans les cartes partagées
+  (définitions identiques) ; aucun handler/outil custom n'est perdu côté cartes.
+* **`TaskDiscoveryRegistrar`** : `ToolSpec` `PROCESS` + `ToolSchema.ANY` conserve
+  les appels `execute` legacy et `spec()` ; le comptage reste basé sur `get()`.
+* **Tests existants** : `VibecodingTaskTest` (`list_tasks`, gouvernance),
+  `SessionProtocolTaskTest` (gouvernance, E2E FakeLlmProvider),
+  `GovernanceEnforcementWirerTest`, `TaskDiscoveryRegistrarTest` vérifiés
+  (comportements/messages conservés) ; exécution CI à confirmer.
+* **ABI** : nouvelle surface publique → candidat train sur accord pilote ;
+  **zéro bump, zéro publication, zéro tag** en session.

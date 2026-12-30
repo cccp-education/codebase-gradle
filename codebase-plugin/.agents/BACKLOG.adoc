@@ -24,6 +24,23 @@ _Cadrage : `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`._
 
 '''
 
+== EPIC CB-AGENT-KERNEL-WIRING — Câblage des mécanismes du runtime agentique dans les tâches Gradle (N1) — 🟡 EN COURS (1/4 US)
+
+_Origine : suite de l'EPIC CB-AGENT-KERNEL (S-305→S-311). Les briques pures existent ;
+cet EPIC les câble dans VibecodingTask, SessionProtocolTask, SessionProtocolDaemonTask,
+autonomousSession et LlmProviderResolver. Réimplémentation propre (zéro copie AutoDev 4 MPL 2.0)._
+_Cadrage : `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`._
+
+|===
+| US | Description | Pts | Statut
+| AKW-1 | **Câblage permissions** : `ToolGrant.allowedPrefixes`, `TaskToolPermissions.grant`, `ToolRegistry.withAuthorizer`/`withEnforcementHook`, `GovernanceEnforcementWirer` simplifié, `TaskDiscoveryRegistrar` en `ToolEffect.PROCESS`, propriétés `allowWrite`/`allowShell` (read-only par défaut) sur VibecodingTask/SessionProtocolTask/SessionProtocolDaemonTask + wiring `-Pcodebase.allowWrite`/`-Pcodebase.allowShell` dans CodebasePlugin | 3 | ✅ TERMINÉ (S-312 — read-only par défaut, write/shell en opt-in, enforcement avant authorizer ; 8 UT + 5 UT + 4 UT + 5 BDD `@tool_permissions_wiring` ; ABI à jour ; tests à valider en CI)
+| AKW-2 | **Câblage reçus** : adopter `ToolReceiptLedger` dans `autonomousSession` avec opt-in `-Pcodebase.receipts`, `receiptLedger` optionnel dans `VibecodingGraph` (READ/dryRun sans reçu, jamais de rejeu aveugle) | 3 | 🟡 À FAIRE
+| AKW-3 | **Câblage routage de modèles** : adopter `VirtualModelRouter` dans `LlmProviderResolver` (résolution virtuelle par `thinkingLevel`/budget, échec explicite sans repli hors cibles approuvées) | 2 | 🟡 À FAIRE
+| AKW-4 | **Câblage transport / flux** : adopter `ModelStream`/`SseTransport`/`StreamChunkDecoder` dans le chemin LLM (additif, `LlmProvider.call(): String` conservé, transport injectable) | 3 | 🟡 À FAIRE
+|===
+
+'''
+
 == EPIC KOOG-PIPELINE-DEDUP â Extraction du squelette de pipeline koog partagÃ© (N1) â â TERMINÃ
 
 _Origine : cadrage capsule S-183 (`capsule-plugin/.agents/CADRAGE_EPIC_KOOG_PIPELINE_DEDUP.adoc`),

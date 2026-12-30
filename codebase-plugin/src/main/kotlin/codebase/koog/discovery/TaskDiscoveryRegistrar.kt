@@ -1,6 +1,9 @@
 package codebase.koog.discovery
 
+import contracts.vibecoding.registry.ToolEffect
 import contracts.vibecoding.registry.ToolRegistry
+import contracts.vibecoding.registry.ToolSpec
+import contracts.vibecoding.schema.ToolSchema
 
 private val TASK_ALLOWLIST =
     listOf(
@@ -32,7 +35,14 @@ public class TaskDiscoveryRegistrar(
             }
             val toolInfo = schema.toToolInfo()
             try {
-                registry.register(toolInfo)
+                registry.register(
+                    ToolSpec(
+                        name = toolInfo.name,
+                        description = toolInfo.description,
+                        effect = ToolEffect.PROCESS,
+                        schema = ToolSchema.ANY,
+                    ),
+                )
             } catch (_: Exception) {
             }
         }

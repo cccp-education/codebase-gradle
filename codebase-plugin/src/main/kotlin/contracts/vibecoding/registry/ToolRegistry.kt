@@ -76,6 +76,45 @@ public class ToolRegistry(
         public fun withGrant(grant: ToolGrant): ToolRegistry = ToolRegistry(authorizer = GrantToolAuthorizer(grant))
     }
 
+    /**
+     * Retourne un nouveau registre portant [authorizer] tout en partageant les
+     * même état mutable que ce registre (outils, spécifications, handlers, hooks,
+     * politique d'effet et audit trail) : les enregistrements restent visibles
+     * des deux instances. L'éventuel `enforcementHook` existant est conservé.
+     */
+    public fun withAuthorizer(authorizer: ToolAuthorizer): ToolRegistry =
+        ToolRegistry(
+            tools = tools,
+            auditTrail = auditTrail,
+            handlers = handlers,
+            enforcementHook = enforcementHook,
+            typedHandlers = typedHandlers,
+            toolSpecs = toolSpecs,
+            preHooks = preHooks,
+            postHooks = postHooks,
+            effectPolicy = effectPolicy,
+            authorizer = authorizer,
+        )
+
+    /**
+     * Retourne un nouveau registre portant [hook] tout en partageant les même
+     * état mutable que ce registre. L'éventuel `authorizer` existant et toute
+     * autre configuration sont conservés.
+     */
+    public fun withEnforcementHook(hook: EnforcementHook): ToolRegistry =
+        ToolRegistry(
+            tools = tools,
+            auditTrail = auditTrail,
+            handlers = handlers,
+            enforcementHook = hook,
+            typedHandlers = typedHandlers,
+            toolSpecs = toolSpecs,
+            preHooks = preHooks,
+            postHooks = postHooks,
+            effectPolicy = effectPolicy,
+            authorizer = authorizer,
+        )
+
     init {
         register(
             ToolSpec(

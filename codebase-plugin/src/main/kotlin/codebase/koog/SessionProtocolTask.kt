@@ -6,6 +6,8 @@ import codebase.koog.llm.LlmProvider
 import contracts.session.AgentContext
 import contracts.session.SessionResponse
 import contracts.session.SessionStatus
+import contracts.vibecoding.permissions.GrantToolAuthorizer
+import contracts.vibecoding.permissions.TaskToolPermissions
 import contracts.vibecoding.registry.ToolRegistry
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.RegularFileProperty
@@ -71,6 +73,16 @@ public abstract class SessionProtocolTask : DefaultTask() {
     @get:Option(option = "action", description = "Action lifecycle: create, resume, close, list")
     public abstract val action: Property<String>
 
+    @get:Input
+    @get:Optional
+    @get:Option(option = "allowWrite", description = "Autorise les outils d'écriture (write_file, edit_file) — défaut false")
+    public abstract val allowWrite: Property<Boolean>
+
+    @get:Input
+    @get:Optional
+    @get:Option(option = "allowShell", description = "Autorise les outils shell/gradle (exec_shell, exec_gradle, gradle_*) — défaut false")
+    public abstract val allowShell: Property<Boolean>
+
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:Optional
@@ -93,6 +105,8 @@ public abstract class SessionProtocolTask : DefaultTask() {
         maxActions.convention(10)
         model.convention("")
         action.convention("create")
+        allowWrite.convention(false)
+        allowShell.convention(false)
     }
 
     private fun resolveLifecycleManager(): SessionProtocolLifecycleManager =
@@ -191,6 +205,12 @@ public abstract class SessionProtocolTask : DefaultTask() {
         lastAgentContext = agentContext
 
         log.info("[SessionProtocol] Executing session {} — prompt={}", sid, promptText)
+
+        // CB-AKW-1 : lecture seule par défaut, write/shell en opt-in.
+        toolRegistry =
+            toolRegistry.withAuthorizer(
+                GrantToolAuthorizer(TaskToolPermissions.grant(allowWrite.get(), allowShell.get())),
+            )
 
         // V-9.14 Auto-activation du hook d'interdiction depuis la gouvernance locale
         val workspaceRootFile = workspaceRoot.asFile.get()
