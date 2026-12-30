@@ -2,6 +2,10 @@ package codebase.store
 
 import arrow.core.Either
 import arrow.fx.coroutines.resourceScope
+import codebase.store.policy.BatchOperationRunner
+import codebase.store.policy.MemoryBatchResult
+import codebase.store.policy.MemoryFailurePolicy
+import codebase.store.policy.MemoryOperationReport
 import dev.langchain4j.data.segment.TextSegment
 import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel
 import io.r2dbc.postgresql.PostgresqlConnectionConfiguration
@@ -145,6 +149,119 @@ public open class RagVectorStore(
         }
 
     /**
+     * Policy-aware ingestion (EPIC CB-STATE-POLICY, additive).
+     *
+     * Same document/chunk persistence as [ingestWithDoubt], but driven by an
+     * explicit [MemoryFailurePolicy]: [MemoryFailurePolicy.FAIL_FAST] keeps
+     * the historical exception semantics (first error propagates);
+     * [MemoryFailurePolicy.LOG_AND_CONTINUE] continues with the remaining
+     * chunks and returns an explicit [MemoryBatchResult] report. Blank chunk
+     * contents are voluntarily skipped (`skipped`, distinct from `failed`).
+     * Partial writes are possible in `LOG_AND_CONTINUE` mode (no transaction
+     * in v1) and made visible by the report. No DDL change, no
+     * re-vectorization.
+     *
+     * @param chunks the chunks to ingest
+     * @param policy failure policy (default [MemoryFailurePolicy.FAIL_FAST])
+     * @param batchLogger optional per-document progress logger
+     * @return successfully ingested chunk ids paired with the report
+     */
+    public open suspend fun ingestWithPolicy(
+        chunks: List<DoubtfulChunk>,
+        policy: MemoryFailurePolicy = MemoryFailurePolicy.FAIL_FAST,
+        batchLogger: (String) -> Unit = {},
+    ): MemoryBatchResult<Long> {
+        if (chunks.isEmpty()) return MemoryBatchResult(emptyList(), MemoryOperationReport.empty(policy))
+        return withConnection { conn ->
+            (
+                StoreStatements.initSchema() +
+                    StoreStatements.doubtSchema() +
+                    StoreStatements.provenanceSchema()
+            ).forEach { conn.createStatement(it).execute().awaitFirst() }
+
+            val nonBlankBySource =
+                chunks
+                    .filter { !it.chunk.content.isBlank() }
+                    .groupBy { it.chunk.sourceDocument }
+            val docIds: MutableMap<String, Long> = mutableMapOf()
+            val docFailures: MutableMap<String, Exception> = mutableMapOf()
+            val sourceIndices: MutableMap<String, Int> = mutableMapOf()
+
+            val batchResult =
+                BatchOperationRunner.run(
+                    items = chunks,
+                    policy = policy,
+                    idOf = { it.chunk.id },
+                ) { _, entry ->
+                    if (entry.chunk.content.isBlank()) return@run null
+                    val source = entry.chunk.sourceDocument
+                    val docId =
+                        docIds[source] ?: docFailures[source]?.let { throw it } ?: run {
+                            try {
+                                val docChunks = nonBlankBySource[source] ?: listOf(entry)
+                                val avgConfidence =
+                                    docChunks
+                                        .map { it.doubt.confidence }
+                                        .average()
+                                        .takeIf { !it.isNaN() } ?: DoubtMetadata.MAX_CONFIDENCE
+                                val insertedDocId =
+                                    conn
+                                        .createStatement(StoreStatements.insertDocument())
+                                        .bind(0, source)
+                                        .bind(1, docChunks.size)
+                                        .bind(2, docChunks.first().chunk.license)
+                                        .execute()
+                                        .awaitFirst()
+                                        .map { r, _ -> r.get("id", Long::class.java)!! }
+                                        .awaitFirst()
+                                batchLogger("$source (${docChunks.size} chunks, avg_confidence=${"%.2f".format(avgConfidence)})")
+                                docIds[source] = insertedDocId
+                                insertedDocId
+                            } catch (error: Exception) {
+                                docFailures[source] = error
+                                throw error
+                            }
+                        }
+                    val localIndex = sourceIndices.getOrDefault(source, 0)
+                    sourceIndices[source] = localIndex + 1
+                    val chunkId =
+                        conn
+                            .createStatement(StoreStatements.insertChunkWithDoubt())
+                            .bind(0, docId)
+                            .bind(1, localIndex)
+                            .bind(2, entry.chunk.content)
+                            .bind(3, entry.chunk.sectionPath)
+                            .bind(4, entry.chunk.headingLevel)
+                            .bind(5, entry.doubt.confidence)
+                            .bind(6, entry.doubt.doubtful)
+                            .bind(7, entry.chunk.pages.joinToString(","))
+                            .execute()
+                            .awaitFirst()
+                            .map { r, _ -> r.get("id", Long::class.java)!! }
+                            .awaitFirst()
+
+                    val vec = computeEmbedding(entry.chunk.content)
+                    conn
+                        .createStatement(StoreStatements.updateEmbedding(vec, chunkId))
+                        .execute()
+                        .awaitFirst()
+                    chunkId
+                }
+            if (batchResult.report.hasFailures()) {
+                log.warn(
+                    "[rag] ingest policy={} succeeded={} failed={} skipped={} errors={}",
+                    batchResult.report.policy,
+                    batchResult.report.succeeded,
+                    batchResult.report.failed,
+                    batchResult.report.skipped,
+                    batchResult.report.errors.size,
+                )
+            }
+            batchResult
+        }
+    }
+
+    /**
      * Synchronous wrapper for [searchWithDoubt] — semantic search that
      * exposes the doubt metadata of each chunk (EPIC OCR-QUALITY US-4).
      *
@@ -170,6 +287,81 @@ public open class RagVectorStore(
     ): List<RetrieveResult> {
         val embedding = computeEmbedding(query)
         return searchSimilarWithDoubt(embedding, topK)
+    }
+
+    /**
+     * Policy-aware single search (EPIC CB-STATE-POLICY, additive).
+     *
+     * In [MemoryFailurePolicy.FAIL_FAST] the historical exception semantics
+     * are preserved; in [MemoryFailurePolicy.LOG_AND_CONTINUE] a failing
+     * query returns an empty result list with an explicit failing report.
+     */
+    public open suspend fun searchWithPolicy(
+        query: String,
+        topK: Int = 10,
+        policy: MemoryFailurePolicy = MemoryFailurePolicy.FAIL_FAST,
+    ): MemoryBatchResult<RetrieveResult> = searchBatchWithPolicy(listOf(query), topK, policy)
+
+    /**
+     * Policy-aware batch search (EPIC CB-STATE-POLICY, additive) — granularity
+     * is the query: a failing query is counted `failed` and the remaining
+     * queries continue in `LOG_AND_CONTINUE` mode.
+     */
+    public open suspend fun searchBatchWithPolicy(
+        queries: List<String>,
+        topK: Int = 10,
+        policy: MemoryFailurePolicy = MemoryFailurePolicy.FAIL_FAST,
+    ): MemoryBatchResult<RetrieveResult> = searchBatchInternal(queries = queries, policy = policy) { query -> search(query, topK) }
+
+    /** Synchronous wrapper for [searchWithPolicy]. */
+    public open fun searchWithPolicyBlocking(
+        query: String,
+        topK: Int = 10,
+        policy: MemoryFailurePolicy = MemoryFailurePolicy.FAIL_FAST,
+    ): MemoryBatchResult<RetrieveResult> = runBlocking { searchWithPolicy(query, topK, policy) }
+
+    /**
+     * Policy-aware single doubt search (EPIC CB-STATE-POLICY, additive) —
+     * mirrors [searchWithDoubt] under [policy].
+     */
+    public open suspend fun searchWithDoubtWithPolicy(
+        query: String,
+        topK: Int = 10,
+        policy: MemoryFailurePolicy = MemoryFailurePolicy.FAIL_FAST,
+    ): MemoryBatchResult<RetrieveResult> = searchWithDoubtBatchWithPolicy(listOf(query), topK, policy)
+
+    /**
+     * Policy-aware doubt batch search (EPIC CB-STATE-POLICY, additive) — same
+     * query granularity as [searchBatchWithPolicy] with doubt metadata.
+     */
+    public open suspend fun searchWithDoubtBatchWithPolicy(
+        queries: List<String>,
+        topK: Int = 10,
+        policy: MemoryFailurePolicy = MemoryFailurePolicy.FAIL_FAST,
+    ): MemoryBatchResult<RetrieveResult> = searchBatchInternal(queries = queries, policy = policy) { query -> searchWithDoubt(query, topK) }
+
+    private suspend fun searchBatchInternal(
+        queries: List<String>,
+        policy: MemoryFailurePolicy,
+        searchOne: suspend (String) -> List<RetrieveResult>,
+    ): MemoryBatchResult<RetrieveResult> {
+        if (queries.isEmpty()) return MemoryBatchResult(emptyList(), MemoryOperationReport.empty(policy))
+        val perQuery =
+            BatchOperationRunner.run(
+                items = queries,
+                policy = policy,
+            ) { _, query -> searchOne(query) }
+        if (perQuery.report.hasFailures()) {
+            log.warn(
+                "[rag] search policy={} succeeded={} failed={} skipped={} errors={}",
+                perQuery.report.policy,
+                perQuery.report.succeeded,
+                perQuery.report.failed,
+                perQuery.report.skipped,
+                perQuery.report.errors.size,
+            )
+        }
+        return MemoryBatchResult(items = perQuery.items.flatten(), report = perQuery.report)
     }
 
     private fun buildConnectionFactory(): ConnectionFactory {

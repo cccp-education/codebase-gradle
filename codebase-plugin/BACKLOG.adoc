@@ -4,6 +4,44 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 319 — 2026-12-30)
+
+**CB-STATE-POLICY ✅ TERMINÉ 3/3 US — politiques d'échec explicites mémoire/RAG (`FAIL_FAST` / `LOG_AND_CONTINUE`)**
+Idée 9 des skills `jbaruch/koog-plugin` (méthode uniquement, aucune licence, zéro copie).
+
+* **CB-STATE-1 — domaine pur** `codebase.store.policy` (sans Gradle API, sans DB) :
+  `MemoryFailurePolicy { FAIL_FAST, LOG_AND_CONTINUE }` ;
+  `MemoryOperationError(index?, id?, message)` borné (message 1 ligne tronqué
+  ≤ 300 chars) ; `MemoryOperationReport(policy, succeeded, failed, skipped,
+  errors)` (`hasFailures()`, max 50 entrées) ; `MemoryBatchResult<T>(items,
+  report)` ; `MemoryOperationAccumulator` ; `BatchOperationRunner`
+  (`FAIL_FAST` rejette la première erreur inchangée, `LOG_AND_CONTINUE`
+  continue, compte succès/échecs/skips, erreurs bornées, `CancellationException`
+  toujours relancée). Câblage additif : `RagVectorStore.ingestWithPolicy`,
+  `searchWithPolicy`/`searchBatchWithPolicy`, `searchWithDoubtWithPolicy`/
+  `searchWithDoubtBatchWithPolicy` (+ `searchWithPolicyBlocking`),
+  `CodeIndexStore.insertDocumentWithPolicy`, `EmbeddingPipeline.embedAllWithPolicy` ;
+  signatures existantes inchangées (`FAIL_FAST` par défaut), contenu blanc →
+  `skipped`, warning agrégé sans contenu, pas de DDL/transaction v1.
+* **CB-STATE-2 — wiring session memory** : `SessionRepository.getSessionsWithPolicy(ids,
+  policy)` (id absent → `skipped`) et `createSessionsWithPolicy(states,
+  confidentialityLevel, policy)` additifs, défaut `FAIL_FAST` ;
+  `LOG_AND_CONTINUE` continue + rapport explicite ; invariant `SessionJournal`
+  préservé (écriture du journal jamais en `LOG_AND_CONTINUE`).
+  `PgVectorSessionMemory` (codex N2) reste hors périmètre (adoption
+  cross-borough future).
+* **CB-STATE-3 — BDD** : `cb_state_policy.feature` 4 scénarios `@state_policy`
+  (FAIL_FAST lève + arrêt, LOG_AND_CONTINUE continue + rapport, défaut
+  FAIL_FAST, batch vide) + `StatePolicySteps` + feature enregistrée aux deux
+  endroits de `CucumberShardOcrRagRunner` ; `api/codebase-plugin.api` à jour.
+* Tests (non exécutés en local, Local = Build) : `MemoryFailurePolicyTest`
+  12 UT + `RagVectorStorePolicyTest` 7 UT + `SessionRepositoryPolicyTest` 4 UT
+  + BDD `@state_policy` 4 scénarios ; zéro réseau/DB.
+* Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
+  puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS.
+* **Zéro bump, aucune publication, aucun tag** ; candidat train (ABI modifiée).
+  Rapport `.agents/sessions/319-cb-state-policy.adoc`.
+
 == Synthèse Backlog (Session 318 — 2026-12-30)
 
 **CB-LLM-CACHE ✅ TERMINÉ 3/3 US — cache de réponses LLM in-process opt-in (off par défaut)**

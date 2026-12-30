@@ -1,0 +1,139 @@
+= Session 319 — EPIC CB-STATE-POLICY ✅ TERMINÉ (politiques d'échec mémoire/RAG)
+:date: 2026-12-30
+:session: 319
+:epic: CB-STATE-POLICY
+
+== Mission
+
+Implémenter l'EPIC `CB-STATE-POLICY` (idée 9 des skills `jbaruch/koog-plugin` —
+méthode uniquement, aucune licence dans le dépôt source, zéro copie) :
+politiques d'échec explicites `FAIL_FAST` / `LOG_AND_CONTINUE` pour les
+opérations mémoire/RAG, stockage et retrieval explicites, rapport d'opération
+jamais silencieux, puis clôturer la gouvernance de session 319.
+
+== Livrables
+
+=== Domaine pur `codebase.store.policy` (zéro Gradle API, zéro DB)
+
+* `MemoryFailurePolicy.kt` — enum `FAIL_FAST` (défaut, comportement historique)
+  / `LOG_AND_CONTINUE`.
+* `MemoryOperationError.kt` — data class `(index: Int? = null, id: String? = null,
+  message: String)` ; `of(...)` / `truncate(...)` bornent le message à 300
+  caractères sur une seule ligne (`MAX_MESSAGE_LENGTH = 300`), jamais de contenu
+  brut/PII.
+* `MemoryOperationReport.kt` — data class `(policy, succeeded, failed,
+  skipped = 0, errors = emptyList())`, `hasFailures()`, `MAX_ERRORS = 50`,
+  `empty(policy)`.
+* `MemoryBatchResult.kt` — data class `MemoryBatchResult<T>(items, report)`.
+* `MemoryOperationAccumulator.kt` — compteurs exacts (`succeeded`, `failed`,
+  `skipped`), erreurs bornées, `errorsSnapshot`, `report()` immuable.
+* `BatchOperationRunner.kt` — `run(items, policy = FAIL_FAST, maxErrors, idOf,
+  onFailure, block)` : FAIL_FAST relance la première erreur inchangée ;
+  LOG_AND_CONTINUE continue, compte, collecte les erreurs bornées et notifie
+  `onFailure` ; un block renvoyant `null` marque l'item `skipped` ;
+  `CancellationException` toujours relancée.
+
+=== Câblage additif (défaut `FAIL_FAST`, signatures existantes inchangées)
+
+* `RagVectorStore` : `ingestWithPolicy(chunks, policy = FAIL_FAST, batchLogger)`
+  (granularité doc/chunk, contenu blanc → `skipped`, warning agrégé sans
+  contenu, écritures partielles rendues visibles, pas de DDL/transaction v1),
+  `searchWithPolicy`, `searchBatchWithPolicy` (granularité requête),
+  `searchWithDoubtWithPolicy`, `searchWithDoubtBatchWithPolicy`,
+  `searchWithPolicyBlocking` — `ingestWithDoubt`, `search`, `searchWithDoubt`
+  inchangés.
+* `CodeIndexStore` : `insertDocumentWithPolicy` (document inséré puis chunks
+  sous politique, blanc → `skipped`, échec d'insertion du document propagé).
+* `EmbeddingPipeline` : `embedAllWithPolicy` (batch de paires id/texte,
+  blanc → `skipped`).
+* `SessionRepository` : `getSessionsWithPolicy(ids, policy)` (id absent →
+  `skipped`) et `createSessionsWithPolicy(states, confidentialityLevel, policy)`
+  (défaut `FAIL_FAST` ; `SessionJournal` inchangé — journal d'abord, échec
+  propagé, jamais `LOG_AND_CONTINUE` sur l'écriture du journal).
+* `PgVectorSessionMemory` (codex-plugin N2, constat C9 du cadrage) : hors
+  périmètre codebase-only — documenté, adoption cross-borough future.
+
+=== Tests (à valider en CI — aucun test exécuté en local)
+
+* `src/test/kotlin/codebase/store/policy/MemoryFailurePolicyTest.kt` (12 UT).
+* `src/test/kotlin/codebase/store/RagVectorStorePolicyTest.kt` (7 UT offline +
+  fake léger ; chemins R2DBC réels couverts par les suites testcontainers
+  `@Tag("integration")` existantes, CI-only).
+* `src/test/kotlin/codebase/koog/session/SessionRepositoryPolicyTest.kt` (4 UT,
+  fake in-memory).
+* BDD `src/test/features/cb_state_policy.feature` (4 scénarios `@state_policy`)
+  + `src/test/kotlin/codebase/scenarios/StatePolicySteps.kt` (préfixes uniques
+  `memory policy`, `@Before("@state_policy")`), feature enregistrée aux **deux**
+  endroits de `CucumberShardOcrRagRunner` (garde
+  `CodebaseCucumberShardCoverageTest` respectée).
+
+=== ABI
+
+* `api/codebase-plugin.api` mis à jour (`updateKotlinAbi` → `checkKotlinAbi`
+  VERTS) : nouveaux types publics du domaine, méthodes additives
+  `RagVectorStore`, `CodeIndexStore`, `EmbeddingPipeline`, `SessionRepository`.
+
+== Décisions
+
+* **Package** : `codebase.store.policy` (nommage retenu au lieu de
+  `codebase.memory` proposé au cadrage).
+* **Noms retenus** : `MemoryOperationReport` / `MemoryOperationError`
+  (au lieu de `MemoryOperationOutcome` / `MemoryFailure`), `MemoryBatchResult<T>`.
+* **Bornes** : message 1 ligne tronqué ≤ 300 chars, erreurs ≤ 50 entrées,
+  compteurs exacts même si la liste est tronquée ; aucun contenu de chunk /
+  prompt / secret dans les erreurs ni les logs (warning agrégé = compteurs).
+* **FAIL_FAST = défaut** : signatures historiques intactes ; nouvelle API
+  additive uniquement.
+* **LOG_AND_CONTINUE** : continuation par document/chunk (ingestion) et par
+  requête (retrieval batch) ; rapport retourné + warning synthétique ; une
+  recherche unitaire en échec retourne une liste vide + rapport en échec.
+* **`skipped`** : éléments volontairement non traités (contenu blanc) —
+  distinct de `failed`.
+* **Écritures partielles** : possibles en `LOG_AND_CONTINUE` (pas de
+  transaction v1), rendues visibles par le rapport.
+* **Session memory** : `SessionRepository` câblé (batch reads/writes),
+  invariant `SessionJournal` préservé ; `PgVectorSessionMemory` codex N2 non
+  modifié (hors périmètre).
+* **Pas d'artefact Koog beta** (`agents-features-longterm-memory` `1.3.0-beta`
+  interdit), pas de DDL, pas de re-vectorisation, aucun JDBC.
+
+== Gates locales (Local = Build, aucun test exécuté)
+
+* `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins --offline -q` → VERT
+* `./gradlew updateKotlinAbi --offline -q` → VERT (invocation séparée)
+* `./gradlew checkKotlinAbi --offline -q` → VERT (invocation séparée)
+* `./gradlew publishToMavenLocal --offline -q` → VERT
+* Aucun `test`/`check`/`cucumberTest` exécuté en local.
+
+== Bilan surface
+
+* Surface consommateur modifiée ? **oui (ABI)** → **candidat train**.
+* Zéro bump, aucune publication, aucun tag, aucun commit/push.
+* Zéro secret, zéro Python.
+
+== Risques
+
+* Silence d'échec en `LOG_AND_CONTINUE` : rapport explicite retourné + warning
+  synthétique ; tests assertent `failed > 0` et l'entrée d'erreur.
+* Régression backward compat : `FAIL_FAST` par défaut, signatures existantes
+  inchangées, tests de non-régression dédiés.
+* PII/observabilité : erreurs bornées/tronquées, aucun contenu de chunk/prompt,
+  warning agrégé sans message.
+* Écritures partielles en ingestion `LOG_AND_CONTINUE` : visibles par le
+  rapport ; rollback/transaction hors scope v1.
+* `PgVectorSessionMemory` (codex N2) non couvert : domaine N1 prêt à consommer,
+  adoption cross-borough à cadrer séparément.
+* Tests à valider en CI : aucun test exécuté localement (Local = Build,
+  Tests = CI) ; la CI `test.yml` validera UT + BDD `@state_policy`.
+
+== Livrables gouvernance
+
+* `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc` (US ✅ + EPIC ✅).
+* `.agents/BACKLOG.adoc` (section EPIC ✅ 3/3).
+* `BACKLOG.adoc` (synthèse S-319).
+* `.agents/INDEX.adoc` (entrée S-319 + S-318 rétrogradée antérieure).
+* `.agents/PROMPT_REPRISE.adoc` (S-319 → S-320) + `PROMPT_REPRISE.adoc`
+  (pointeur).
+* `.agents/SESSIONS_HISTORY.adoc`, archive 2026-12,
+  `.agents/TEST_COVERAGE_ANALYSIS.adoc`.
+* Ce rapport `.agents/sessions/319-cb-state-policy.adoc`.

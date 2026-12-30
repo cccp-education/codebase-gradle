@@ -1,4 +1,4 @@
-= CADRAGE EPIC CB-STATE-POLICY — Politiques d'échec explicites mémoire/RAG (`FAIL_FAST` / `LOG_AND_CONTINUE`) — 🟡 CADRÉ (S-316)
+= CADRAGE EPIC CB-STATE-POLICY — Politiques d'échec explicites mémoire/RAG (`FAIL_FAST` / `LOG_AND_CONTINUE`) — ✅ TERMINÉ (S-319)
 :date: 2026-12-30
 :session: 316
 :epic: CB-STATE-POLICY
@@ -46,12 +46,12 @@ en S-316.
 
 |===
 | US | Description | Pts | Statut
-| CB-STATE-1 | **Domaine + wiring RAG** : `MemoryFailurePolicy`, `MemoryOperationOutcome`/`MemoryFailure` bornés, surcharges additives `RagVectorStore` ingestion/recherche batch (`FAIL_FAST` défaut inchangé, `LOG_AND_CONTINUE` accumule le rapport), application à `CodeIndexStore`/`EmbeddingPipeline` si périmètre commun ; UT sans réseau/DB (fakes/in-memory) | 3 | 🟡 À FAIRE
-| CB-STATE-2 | **Wiring session memory** : politique appliquée à `SessionRepository` (et lectures batch) dans `codebase.koog.session`, invariant `SessionJournal` préservé ; UT (défaut `FAIL_FAST`, `LOG_AND_CONTINUE` rapport explicite) ; note `PgVectorSessionMemory` codex N2 hors périmètre (adoption cross-borough future) | 2 | 🟡 À FAIRE
-| CB-STATE-3 | **BDD Cucumber** : feature `@memory_failure_policy` (première erreur lève en `FAIL_FAST`, continuation + rapport en `LOG_AND_CONTINUE`, backward compat défaut, rapport jamais silencieux) + shard `cucumberTestShardOcrRag` ; ABI à jour | 1 | 🟡 À FAIRE
+| CB-STATE-1 | **Domaine + wiring RAG** : `MemoryFailurePolicy`, `MemoryOperationOutcome`/`MemoryFailure` bornés, surcharges additives `RagVectorStore` ingestion/recherche batch (`FAIL_FAST` défaut inchangé, `LOG_AND_CONTINUE` accumule le rapport), application à `CodeIndexStore`/`EmbeddingPipeline` si périmètre commun ; UT sans réseau/DB (fakes/in-memory) | 3 | ✅ TERMINÉ (S-319 — package `codebase.store.policy` : `MemoryFailurePolicy`, `MemoryOperationError` (message tronqué ≤ 300), `MemoryOperationReport` (`hasFailures()`), `MemoryBatchResult<T>`, `MemoryOperationAccumulator`, `BatchOperationRunner` ; wiring additif `RagVectorStore.ingestWithPolicy`/`searchWithPolicy`/`searchBatchWithPolicy`/`searchWithDoubtWithPolicy`/`searchWithDoubtBatchWithPolicy`, `CodeIndexStore.insertDocumentWithPolicy`, `EmbeddingPipeline.embedAllWithPolicy` ; `FAIL_FAST` défaut inchangé, `LOG_AND_CONTINUE` continue + rapport borné + warning synthétique ; `MemoryFailurePolicyTest` 12 UT + `RagVectorStorePolicyTest` 7 UT ; tests à valider en CI)
+| CB-STATE-2 | **Wiring session memory** : politique appliquée à `SessionRepository` (et lectures batch) dans `codebase.koog.session`, invariant `SessionJournal` préservé ; UT (défaut `FAIL_FAST`, `LOG_AND_CONTINUE` rapport explicite) ; note `PgVectorSessionMemory` codex N2 hors périmètre (adoption cross-borough future) | 2 | ✅ TERMINÉ (S-319 — `SessionRepository.getSessionsWithPolicy` + `createSessionsWithPolicy` additifs (défaut `FAIL_FAST`, `LOG_AND_CONTINUE` continue + rapport explicite, `SessionJournal` inchangé) ; `SessionRepositoryPolicyTest` 4 UT (fake in-memory) ; `PgVectorSessionMemory` codex N2 documenté hors périmètre)
+| CB-STATE-3 | **BDD Cucumber** : feature `@memory_failure_policy` (première erreur lève en `FAIL_FAST`, continuation + rapport en `LOG_AND_CONTINUE`, backward compat défaut, rapport jamais silencieux) + shard `cucumberTestShardOcrRag` ; ABI à jour | 1 | ✅ TERMINÉ (S-319 — `cb_state_policy.feature` 4 scénarios `@state_policy` + `StatePolicySteps` (préfixes uniques, `@Before("@state_policy")`), shard `CucumberShardOcrRagRunner` enregistré aux deux endroits ; `api/codebase-plugin.api` à jour)
 |===
 
-*EPIC CB-STATE-POLICY 🟡 CADRÉ — 0/3 US (S-316).*
+*EPIC CB-STATE-POLICY ✅ TERMINÉ — 3/3 US (S-319). Implémentation : domaine pur `codebase.store.policy` (`MemoryOperationReport`/`MemoryOperationError` — noms retenus au lieu de `MemoryOperationOutcome`/`MemoryFailure`), API additive, DDL inchangé, zéro re-vectorisation, zéro dépendance Koog beta. `PgVectorSessionMemory` (codex N2) laissé hors périmètre (adoption cross-borough future). Surface consommateur modifiée (ABI) → candidat train ; zéro bump/publication/tag.*
 
 == Risques
 

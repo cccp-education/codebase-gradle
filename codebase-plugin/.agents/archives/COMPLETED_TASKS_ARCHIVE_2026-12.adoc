@@ -384,6 +384,25 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * Tests : 8 UT cache + 6 UT décorateur + 3 UT wiring + BDD `@llm_cache` 4 scénarios.
 * ABI `api/codebase-plugin.api` à jour ; gates locales VERTS ; tests à valider CI.
 
+[2026-12-30] Session 319 — EPIC CB-STATE-POLICY ✅ TERMINÉ (3/3 US)
+
+=== Fait
+* Domaine pur `codebase.store.policy` : `MemoryFailurePolicy` (`FAIL_FAST` /
+  `LOG_AND_CONTINUE`), `MemoryOperationError` (message 1 ligne tronqué ≤ 300,
+  `of`/`truncate`), `MemoryOperationReport` (`hasFailures()`, max 50 erreurs),
+  `MemoryBatchResult<T>`, `MemoryOperationAccumulator`, `BatchOperationRunner`
+  (FAIL_FAST relance la première erreur, LOG_AND_CONTINUE continue, null =
+  skipped, `CancellationException` relancée).
+* Câblage additif : `RagVectorStore.ingestWithPolicy`/`searchWithPolicy`/
+  `searchBatchWithPolicy`/`searchWithDoubtWithPolicy`/
+  `searchWithDoubtBatchWithPolicy`/`searchWithPolicyBlocking`,
+  `CodeIndexStore.insertDocumentWithPolicy`,
+  `EmbeddingPipeline.embedAllWithPolicy`,
+  `SessionRepository.getSessionsWithPolicy`/`createSessionsWithPolicy`.
+* Tests : 12 UT + 7 UT + 4 UT + BDD `@state_policy` 4 scénarios (shard ocr-rag).
+* ABI `api/codebase-plugin.api` à jour ; gates locales VERTS ; tests à valider CI.
+
 === Prochaine session
-* S-319 : CB-STATE-1 (`MemoryFailurePolicy` + rapport d'opération + wiring
-  `RagVectorStore`), puis CB-STATE-2/3. Aucun bump/publication/tag.
+* S-320 : validation CI des commits 305→319 ; puis selon décision pilote
+  CNV-HYG-3 (conventions-gradle) ou WSM-ACP-1 (workspace-gradle). Aucun
+  bump/publication/tag.

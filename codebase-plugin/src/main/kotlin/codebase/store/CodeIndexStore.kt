@@ -2,6 +2,9 @@ package codebase.store
 
 import arrow.core.Either
 import arrow.fx.coroutines.resourceScope
+import codebase.store.policy.BatchOperationRunner
+import codebase.store.policy.MemoryBatchResult
+import codebase.store.policy.MemoryFailurePolicy
 import io.r2dbc.postgresql.PostgresqlConnectionConfiguration
 import io.r2dbc.postgresql.PostgresqlConnectionFactory
 import io.r2dbc.spi.Connection
@@ -99,6 +102,74 @@ public open class CodeIndexStore(
                     .awaitFirst()
             }
             docId
+        }
+
+    /**
+     * Policy-aware document insertion (EPIC CB-STATE-POLICY, additive).
+     *
+     * Inserts the document row then processes its chunks under [policy]:
+     * [MemoryFailurePolicy.FAIL_FAST] propagates the first chunk error,
+     * [MemoryFailurePolicy.LOG_AND_CONTINUE] continues with the remaining
+     * chunks and returns an explicit report (partial document writes are
+     * possible, no schema/DDL change). Blank chunks are skipped. A failure to
+     * insert the document row itself always propagates (prerequisite).
+     */
+    public open suspend fun insertDocumentWithPolicy(
+        fileName: String,
+        filePath: String,
+        fileSize: Long,
+        chunks: List<String>,
+        packageName: String? = null,
+        className: String? = null,
+        repoName: String? = null,
+        policy: MemoryFailurePolicy = MemoryFailurePolicy.FAIL_FAST,
+    ): MemoryBatchResult<Long> =
+        withConnection { conn ->
+            val docStatement = conn.createStatement(CodeIndexStatements.insertDocument())
+            docStatement
+                .bind(0, fileName)
+                .bind(1, filePath)
+                .bind(2, fileSize)
+                .bind(3, chunks.size)
+            if (packageName != null) docStatement.bind(4, packageName) else docStatement.bindNull(4, String::class.java)
+            if (className != null) docStatement.bind(5, className) else docStatement.bindNull(5, String::class.java)
+            if (repoName != null) docStatement.bind(6, repoName) else docStatement.bindNull(6, String::class.java)
+            val docId =
+                docStatement
+                    .execute()
+                    .awaitFirst()
+                    .map { row, _ -> row.get("id", Long::class.java)!! }
+                    .awaitFirst()
+
+            val batchResult =
+                BatchOperationRunner.run(
+                    items = chunks,
+                    policy = policy,
+                    idOf = { index -> null },
+                ) { index, text ->
+                    if (text.isBlank()) return@run null
+                    conn
+                        .createStatement(CodeIndexStatements.insertChunk())
+                        .bind(0, docId)
+                        .bind(1, index)
+                        .bind(2, text)
+                        .bind(3, ChunkTokenizer.estimateTokenCount(text))
+                        .execute()
+                        .awaitFirst()
+                        .map { row, _ -> row.get("id", Long::class.java)!! }
+                        .awaitFirst()
+                }
+            if (batchResult.report.hasFailures()) {
+                log.warn(
+                    "[code-index] ingest policy={} succeeded={} failed={} skipped={} errors={}",
+                    batchResult.report.policy,
+                    batchResult.report.succeeded,
+                    batchResult.report.failed,
+                    batchResult.report.skipped,
+                    batchResult.report.errors.size,
+                )
+            }
+            batchResult
         }
 
     public fun updateEmbeddingBlocking(

@@ -3602,8 +3602,12 @@ public abstract interface class codebase/koog/session/SessionRepository {
 	public fun countSessionsSince (Ljava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun createSession (Lcodebase/koog/state/VibecodingState;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun createSession$default (Lcodebase/koog/session/SessionRepository;Lcodebase/koog/state/VibecodingState;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun createSessionsWithPolicy (Ljava/util/List;Ljava/lang/String;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun createSessionsWithPolicy$default (Lcodebase/koog/session/SessionRepository;Ljava/util/List;Ljava/lang/String;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun deleteSession (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getSession (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getSessionsWithPolicy (Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getSessionsWithPolicy$default (Lcodebase/koog/session/SessionRepository;Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun initSchema (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun listSessions (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun listSessions$default (Lcodebase/koog/session/SessionRepository;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -3626,8 +3630,12 @@ public final class codebase/koog/session/SessionRepository$DefaultImpls {
 	public static fun countSessionsSince (Lcodebase/koog/session/SessionRepository;Ljava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun createSession (Lcodebase/koog/session/SessionRepository;Lcodebase/koog/state/VibecodingState;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun createSession$default (Lcodebase/koog/session/SessionRepository;Lcodebase/koog/state/VibecodingState;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static fun createSessionsWithPolicy (Lcodebase/koog/session/SessionRepository;Ljava/util/List;Ljava/lang/String;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun createSessionsWithPolicy$default (Lcodebase/koog/session/SessionRepository;Ljava/util/List;Ljava/lang/String;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun deleteSession (Lcodebase/koog/session/SessionRepository;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun getSession (Lcodebase/koog/session/SessionRepository;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun getSessionsWithPolicy (Lcodebase/koog/session/SessionRepository;Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getSessionsWithPolicy$default (Lcodebase/koog/session/SessionRepository;Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun initSchema (Lcodebase/koog/session/SessionRepository;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun listSessions (Lcodebase/koog/session/SessionRepository;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun listSessions$default (Lcodebase/koog/session/SessionRepository;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -4661,6 +4669,8 @@ public final class codebase/rag/EmbeddingPipeline {
 	public fun <init> (Lcodebase/store/CodeIndexStore;)V
 	public final fun dimension ()I
 	public final fun embedAll (Ljava/util/List;)V
+	public final fun embedAllWithPolicy (Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;)Lcodebase/store/policy/MemoryBatchResult;
+	public static synthetic fun embedAllWithPolicy$default (Lcodebase/rag/EmbeddingPipeline;Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;ILjava/lang/Object;)Lcodebase/store/policy/MemoryBatchResult;
 	public final fun embedAndStore (JLjava/lang/String;)V
 	public final fun embedQuery (Ljava/lang/String;)Ljava/lang/String;
 	public final fun getModel ()Ldev/langchain4j/model/embedding/onnx/allminilml6v2/AllMiniLmL6V2EmbeddingModel;
@@ -5422,6 +5432,8 @@ public class codebase/store/CodeIndexStore {
 	public static synthetic fun insertDocument$default (Lcodebase/store/CodeIndexStore;Ljava/lang/String;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun insertDocumentBlocking (Ljava/lang/String;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)J
 	public static synthetic fun insertDocumentBlocking$default (Lcodebase/store/CodeIndexStore;Ljava/lang/String;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)J
+	public fun insertDocumentWithPolicy (Ljava/lang/String;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun insertDocumentWithPolicy$default (Lcodebase/store/CodeIndexStore;Ljava/lang/String;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun querySimilar (Ljava/lang/String;ILjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun querySimilar$default (Lcodebase/store/CodeIndexStore;Ljava/lang/String;ILjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun querySimilarBlocking (Ljava/lang/String;ILjava/lang/String;)Ljava/util/List;
@@ -5578,14 +5590,26 @@ public class codebase/store/RagVectorStore {
 	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun ingestWithDoubt (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun ingestWithDoubt$default (Lcodebase/store/RagVectorStore;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun ingestWithPolicy (Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ingestWithPolicy$default (Lcodebase/store/RagVectorStore;Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun search (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun search$default (Lcodebase/store/RagVectorStore;Ljava/lang/String;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun searchBatchWithPolicy (Ljava/util/List;ILcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun searchBatchWithPolicy$default (Lcodebase/store/RagVectorStore;Ljava/util/List;ILcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun searchBlocking (Ljava/lang/String;I)Ljava/util/List;
 	public static synthetic fun searchBlocking$default (Lcodebase/store/RagVectorStore;Ljava/lang/String;IILjava/lang/Object;)Ljava/util/List;
 	public fun searchWithDoubt (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun searchWithDoubt$default (Lcodebase/store/RagVectorStore;Ljava/lang/String;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun searchWithDoubtBatchWithPolicy (Ljava/util/List;ILcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun searchWithDoubtBatchWithPolicy$default (Lcodebase/store/RagVectorStore;Ljava/util/List;ILcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun searchWithDoubtBlocking (Ljava/lang/String;I)Ljava/util/List;
 	public static synthetic fun searchWithDoubtBlocking$default (Lcodebase/store/RagVectorStore;Ljava/lang/String;IILjava/lang/Object;)Ljava/util/List;
+	public fun searchWithDoubtWithPolicy (Ljava/lang/String;ILcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun searchWithDoubtWithPolicy$default (Lcodebase/store/RagVectorStore;Ljava/lang/String;ILcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun searchWithPolicy (Ljava/lang/String;ILcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun searchWithPolicy$default (Lcodebase/store/RagVectorStore;Ljava/lang/String;ILcodebase/store/policy/MemoryFailurePolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun searchWithPolicyBlocking (Ljava/lang/String;ILcodebase/store/policy/MemoryFailurePolicy;)Lcodebase/store/policy/MemoryBatchResult;
+	public static synthetic fun searchWithPolicyBlocking$default (Lcodebase/store/RagVectorStore;Ljava/lang/String;ILcodebase/store/policy/MemoryFailurePolicy;ILjava/lang/Object;)Lcodebase/store/policy/MemoryBatchResult;
 }
 
 public final class codebase/store/RetrieveResult {
@@ -5645,6 +5669,104 @@ public final class codebase/store/StoreStatements {
 	public final fun provenanceSchema ()Ljava/util/List;
 	public final fun updateEmbedding (Ljava/lang/String;J)Ljava/lang/String;
 	public final fun updateEmbeddingBindCount ()I
+}
+
+public final class codebase/store/policy/BatchOperationRunner {
+	public static final field INSTANCE Lcodebase/store/policy/BatchOperationRunner;
+	public final fun run (Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun run$default (Lcodebase/store/policy/BatchOperationRunner;Ljava/util/List;Lcodebase/store/policy/MemoryFailurePolicy;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class codebase/store/policy/MemoryBatchResult {
+	public fun <init> (Ljava/util/List;Lcodebase/store/policy/MemoryOperationReport;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Lcodebase/store/policy/MemoryOperationReport;
+	public final fun copy (Ljava/util/List;Lcodebase/store/policy/MemoryOperationReport;)Lcodebase/store/policy/MemoryBatchResult;
+	public static synthetic fun copy$default (Lcodebase/store/policy/MemoryBatchResult;Ljava/util/List;Lcodebase/store/policy/MemoryOperationReport;ILjava/lang/Object;)Lcodebase/store/policy/MemoryBatchResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getItems ()Ljava/util/List;
+	public final fun getReport ()Lcodebase/store/policy/MemoryOperationReport;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/store/policy/MemoryFailurePolicy : java/lang/Enum {
+	public static final field FAIL_FAST Lcodebase/store/policy/MemoryFailurePolicy;
+	public static final field LOG_AND_CONTINUE Lcodebase/store/policy/MemoryFailurePolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcodebase/store/policy/MemoryFailurePolicy;
+	public static fun values ()[Lcodebase/store/policy/MemoryFailurePolicy;
+}
+
+public final class codebase/store/policy/MemoryOperationAccumulator {
+	public fun <init> (Lcodebase/store/policy/MemoryFailurePolicy;I)V
+	public synthetic fun <init> (Lcodebase/store/policy/MemoryFailurePolicy;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getErrorsSnapshot ()Ljava/util/List;
+	public final fun getFailed ()I
+	public final fun getPolicy ()Lcodebase/store/policy/MemoryFailurePolicy;
+	public final fun getSkipped ()I
+	public final fun getSucceeded ()I
+	public final fun hasFailures ()Z
+	public final fun recordFailure (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)Lcodebase/store/policy/MemoryOperationError;
+	public final fun recordFailure (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Throwable;)Lcodebase/store/policy/MemoryOperationError;
+	public static synthetic fun recordFailure$default (Lcodebase/store/policy/MemoryOperationAccumulator;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcodebase/store/policy/MemoryOperationError;
+	public static synthetic fun recordFailure$default (Lcodebase/store/policy/MemoryOperationAccumulator;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lcodebase/store/policy/MemoryOperationError;
+	public final fun recordSkipped ()V
+	public final fun recordSuccess ()V
+	public final fun report ()Lcodebase/store/policy/MemoryOperationReport;
+}
+
+public final class codebase/store/policy/MemoryOperationError {
+	public static final field Companion Lcodebase/store/policy/MemoryOperationError$Companion;
+	public static final field MAX_MESSAGE_LENGTH I
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)Lcodebase/store/policy/MemoryOperationError;
+	public static synthetic fun copy$default (Lcodebase/store/policy/MemoryOperationError;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcodebase/store/policy/MemoryOperationError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getIndex ()Ljava/lang/Integer;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/store/policy/MemoryOperationError$Companion {
+	public final fun of (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)Lcodebase/store/policy/MemoryOperationError;
+	public final fun of (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Throwable;)Lcodebase/store/policy/MemoryOperationError;
+	public static synthetic fun of$default (Lcodebase/store/policy/MemoryOperationError$Companion;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcodebase/store/policy/MemoryOperationError;
+	public static synthetic fun of$default (Lcodebase/store/policy/MemoryOperationError$Companion;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lcodebase/store/policy/MemoryOperationError;
+	public final fun truncate (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class codebase/store/policy/MemoryOperationReport {
+	public static final field Companion Lcodebase/store/policy/MemoryOperationReport$Companion;
+	public static final field MAX_ERRORS I
+	public fun <init> (Lcodebase/store/policy/MemoryFailurePolicy;IIILjava/util/List;)V
+	public synthetic fun <init> (Lcodebase/store/policy/MemoryFailurePolicy;IIILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcodebase/store/policy/MemoryFailurePolicy;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Lcodebase/store/policy/MemoryFailurePolicy;IIILjava/util/List;)Lcodebase/store/policy/MemoryOperationReport;
+	public static synthetic fun copy$default (Lcodebase/store/policy/MemoryOperationReport;Lcodebase/store/policy/MemoryFailurePolicy;IIILjava/util/List;ILjava/lang/Object;)Lcodebase/store/policy/MemoryOperationReport;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getErrors ()Ljava/util/List;
+	public final fun getFailed ()I
+	public final fun getPolicy ()Lcodebase/store/policy/MemoryFailurePolicy;
+	public final fun getSkipped ()I
+	public final fun getSucceeded ()I
+	public final fun hasFailures ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/store/policy/MemoryOperationReport$Companion {
+	public final fun empty (Lcodebase/store/policy/MemoryFailurePolicy;)Lcodebase/store/policy/MemoryOperationReport;
 }
 
 public final class codebase/walker/WorkspaceFile {

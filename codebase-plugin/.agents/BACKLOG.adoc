@@ -68,19 +68,19 @@ _Cadrage : `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`._
 
 '''
 
-== EPIC CB-STATE-POLICY — Politiques d'échec mémoire/RAG FAIL_FAST/LOG_AND_CONTINUE — 🟡 CADRÉ (0/3 US)
+== EPIC CB-STATE-POLICY — Politiques d'échec mémoire/RAG FAIL_FAST/LOG_AND_CONTINUE — ✅ TERMINÉ (S-319) (3/3 US)
 
 _Origine : demande pilote 2026-12-30 (idée 9, skill `manage-state` de `jbaruch/koog-plugin` — méthode uniquement, aucune licence dans le dépôt source, zéro copie)._
 _Cadrage : `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`._
 
 |===
 | US | Description | Pts | Statut
-| CB-STATE-1 | **Domaine + wiring RAG** : `MemoryFailurePolicy { FAIL_FAST, LOG_AND_CONTINUE }`, `MemoryOperationOutcome(policy, succeeded, failed, skipped, errors bornés)`, surcharges additives `RagVectorStore` ingestion/recherche batch (`FAIL_FAST` défaut = comportement actuel inchangé), `CodeIndexStore`/`EmbeddingPipeline` si périmètre commun ; UT sans réseau/DB (fakes/in-memory) | 3 | 🟡 À FAIRE
-| CB-STATE-2 | **Wiring session memory** : politique appliquée à `SessionRepository` (lectures batch) dans `codebase.koog.session`, invariant `SessionJournal` préservé ; UT ; `PgVectorSessionMemory` (codex N2) hors périmètre codebase (adoption cross-borough future) | 2 | 🟡 À FAIRE
-| CB-STATE-3 | **BDD Cucumber** : feature `@memory_failure_policy` (`FAIL_FAST` première erreur lève, `LOG_AND_CONTINUE` continuation + rapport explicite non silencieux, backward compat défaut) + shard `cucumberTestShardOcrRag` ; ABI à jour | 1 | 🟡 À FAIRE
+| CB-STATE-1 | **Domaine + wiring RAG** : `MemoryFailurePolicy { FAIL_FAST, LOG_AND_CONTINUE }`, `MemoryOperationOutcome(policy, succeeded, failed, skipped, errors bornés)`, surcharges additives `RagVectorStore` ingestion/recherche batch (`FAIL_FAST` défaut = comportement actuel inchangé), `CodeIndexStore`/`EmbeddingPipeline` si périmètre commun ; UT sans réseau/DB (fakes/in-memory) | 3 | ✅ TERMINÉ (S-319 — `codebase.store.policy` : `MemoryFailurePolicy`, `MemoryOperationError` (message tronqué ≤ 300, 1 ligne), `MemoryOperationReport` (`hasFailures()`, max 50 erreurs), `MemoryBatchResult<T>`, `MemoryOperationAccumulator`, `BatchOperationRunner` ; `RagVectorStore.ingestWithPolicy` + `searchWithPolicy`/`searchBatchWithPolicy`/`searchWithDoubtWithPolicy`/`searchWithDoubtBatchWithPolicy` + blocking wrapper ; `CodeIndexStore.insertDocumentWithPolicy` ; `EmbeddingPipeline.embedAllWithPolicy` ; défaut `FAIL_FAST` inchangé, `LOG_AND_CONTINUE` continue + rapport explicite + warning synthétique sans contenu ; `MemoryFailurePolicyTest` 12 UT + `RagVectorStorePolicyTest` 7 UT ; ABI à jour ; tests à valider en CI)
+| CB-STATE-2 | **Wiring session memory** : politique appliquée à `SessionRepository` (lectures batch) dans `codebase.koog.session`, invariant `SessionJournal` préservé ; UT ; `PgVectorSessionMemory` (codex N2) hors périmètre codebase (adoption cross-borough future) | 2 | ✅ TERMINÉ (S-319 — `SessionRepository.getSessionsWithPolicy(ids, policy)` (id absent → `skipped`) + `createSessionsWithPolicy(states, confidentialityLevel, policy)` additifs, défaut `FAIL_FAST` ; `LOG_AND_CONTINUE` continue + rapport ; `SessionJournal` inchangé (journal d'abord, échec propagé, jamais `LOG_AND_CONTINUE`) ; `SessionRepositoryPolicyTest` 4 UT (fake in-memory) ; `PgVectorSessionMemory` codex N2 documenté hors périmètre)
+| CB-STATE-3 | **BDD Cucumber** : feature `@memory_failure_policy` (`FAIL_FAST` première erreur lève, `LOG_AND_CONTINUE` continuation + rapport explicite non silencieux, backward compat défaut) + shard `cucumberTestShardOcrRag` ; ABI à jour | 1 | ✅ TERMINÉ (S-319 — `cb_state_policy.feature` 4 scénarios `@state_policy` (FAIL_FAST lève + arrêt, LOG_AND_CONTINUE continue + rapport, défaut FAIL_FAST, batch vide) + `StatePolicySteps` (préfixes `memory policy`, `@Before("@state_policy")`) + feature enregistrée aux deux endroits de `CucumberShardOcrRagRunner` ; `api/codebase-plugin.api` à jour ; tests à valider en CI)
 |===
 
-*EPIC CB-STATE-POLICY 🟡 CADRÉ — 0/3 US (S-316). Non-goals : artefact Koog beta `agents-features-longterm-memory` (`1.3.0-beta`, règle module-coordinates), `LongTermMemory`, changement DDL, re-vectorisation.*
+*EPIC CB-STATE-POLICY ✅ TERMINÉ — 3/3 US (S-319). Décisions : package `codebase.store.policy`, `MemoryOperationReport`/`MemoryOperationError` (bornes 50 entrées / 300 chars, message 1 ligne), défaut `FAIL_FAST` = comportement historique, `LOG_AND_CONTINUE` = continuation + rapport explicite + warning agrégé sans contenu, `skipped` distinct de `failed`, API additive (aucune signature existante cassée), pas de DDL/transaction v1 (écritures partielles rendues visibles), jamais d'écriture `SessionJournal` en `LOG_AND_CONTINUE`. Non-goals : artefact Koog beta `agents-features-longterm-memory` (`1.3.0-beta`, règle module-coordinates), `LongTermMemory`, changement DDL, re-vectorisation, `PgVectorSessionMemory` (codex N2).*
 
 '''
 

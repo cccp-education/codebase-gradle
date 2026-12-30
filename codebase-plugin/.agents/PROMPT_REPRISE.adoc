@@ -1,71 +1,57 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 318 TERMINÉE → 319
-:session: 318
+= Prompt de Reprise — Codebase (Queens N1) — Session 319 TERMINÉE → 320
+:session: 319
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-318 — **EPIC CB-LLM-CACHE ✅ TERMINÉ 3/3 US (cache de réponses LLM in-process opt-in)** : domaine pur `codebase.koog.llm.cache` (`LlmCacheStats`, `LlmResponseCacheKey`/`LlmCacheKeyFactory` SHA-256 `v1` sans prompt brut, `LlmResponseCache`, `InMemoryLlmResponseCache` LRU+TTL thread-safe, `CachingLlmProvider`) ; câblage additif `LlmProviderResolver.resolveCached`/`resolveRoutedCached` + `llmCache` (`false`) sur `VibecodingTask`/`SessionProtocolTask`/`AutonomousSessionTask` + `-Pcodebase.llmCache` ; tests 17 UT + BDD `@llm_cache` 4 scénarios ; ABI à jour (surface consommateur modifiée) ; gates locales VERTS ; zéro bump/publication/tag. Prochaine mission S-319 = CB-STATE-1.
+:etat: ✅ S-319 — **EPIC CB-STATE-POLICY ✅ TERMINÉ 3/3 US (politiques d'échec explicites mémoire/RAG FAIL_FAST/LOG_AND_CONTINUE)** : domaine pur `codebase.store.policy` (`MemoryFailurePolicy`, `MemoryOperationError` borné ≤ 300, `MemoryOperationReport` + `hasFailures()`, `MemoryBatchResult<T>`, `MemoryOperationAccumulator`, `BatchOperationRunner`) ; câblage additif `RagVectorStore` (`ingestWithPolicy`, `searchBatchWithPolicy`, `searchWithDoubtBatchWithPolicy`), `CodeIndexStore.insertDocumentWithPolicy`, `EmbeddingPipeline.embedAllWithPolicy`, `SessionRepository.getSessionsWithPolicy`/`createSessionsWithPolicy` (`SessionJournal` inchangé) ; défaut `FAIL_FAST` = comportement historique, `LOG_AND_CONTINUE` continue + rapport explicite + warning agrégé sans contenu ; tests 23 UT + BDD `@state_policy` 4 scénarios (shard ocr-rag) ; ABI à jour ; gates locales VERTS ; zéro bump/publication/tag. Prochaine mission S-320 = CNV-HYG-3 (conventions-gradle) ou WSM-ACP-1 (workspace-gradle) + validation CI commits 305→319.
 
-== Session 318 (CLÔTURÉE) — EPIC CB-LLM-CACHE ✅ TERMINÉ
+== Session 319 (CLÔTURÉE) — EPIC CB-STATE-POLICY ✅ TERMINÉ
 
-* **Domaine pur** `codebase.koog.llm.cache` (zéro Gradle API) :
-  - `LlmCacheStats(hits, misses, size, maxSize, evictions)` immuable ;
-  - `LlmResponseCacheKey` (value class `@JvmInline`) + `LlmCacheKeyFactory`
-    (SHA-256 hex 64, `keyVersion = v1`, champs `modelKey`/paramètres triés/prompt
-    préfixés par longueur, jamais de prompt brut en clé) ;
-  - port `LlmResponseCache` (`get`/`put`/`clear`/`stats`) ;
-  - `InMemoryLlmResponseCache(maxSize = 256, ttl = 10 min, clock: () -> Instant)`
-    bornée LRU (`LinkedHashMap` access-order) + TTL, thread-safe (`@Synchronized`),
-    entrée expirée = miss + éviction, `maxSize > 0`/`ttl > 0` requis ;
-  - `CachingLlmProvider(delegate, cache, modelKey, parameters)` décorateur opt-in
-    sur `LlmProvider.call(prompt): String` inchangé (hit/miss, exception du délégué
-    jamais cachée donc retry au prochain appel, réponse stockée telle quelle).
-* **Câblage opt-in additif** : `LlmProviderResolver.resolveCached(model, cache)`
-  (`modelKey = "resolve:<model>"`) + `resolveRoutedCached(thinkingLevel,
-  requiredTokens, virtualModel, cache)` (identité logique
-  `resolveRouted:<virtualModel>:<model>:<thinkingLevel>`, jamais le port physique),
-  `resolve`/`resolveRouted` inchangés ; `llmCache: Property<Boolean>` convention
-  `false` sur `VibecodingTask`, `SessionProtocolTask` (enveloppe le provider injecté
-  si présent) et `AutonomousSessionTask` (inerte documenté : `llmProvider = null`) ;
-  `-Pcodebase.llmCache` câblé dans `CodebasePlugin` ; `InMemoryLlmResponseCache()`
-  créé par exécution.
-* **Tests (non exécutés en local, Local = Build)** : `InMemoryLlmResponseCacheTest`
-  8 UT + `CachingLlmProviderTest` 6 UT + `LlmProviderResolverCacheWiringTest` 3 UT
-  + BDD `cb_llm_cache.feature` 4 scénarios `@llm_cache` (`LlmCacheSteps`, shard
-  vibecoding, feature enregistrée aux deux endroits) ; zéro réseau.
-* **Gouvernance** : cadrage, BACKLOG `.agents` + racine (synthèse S-318), INDEX,
-  PROMPT_REPRISE `.agents` + racine, SESSIONS_HISTORY, archive 2026-12,
-  TEST_COVERAGE, rapport `.agents/sessions/318-cb-llm-cache.adoc`.
+* **Domaine pur** `codebase.store.policy` (zéro Gradle API, zéro DB) :
+  - `MemoryFailurePolicy` enum `FAIL_FAST` / `LOG_AND_CONTINUE` ;
+  - `MemoryOperationError(index?, id?, message)` — message 1 ligne tronqué
+    ≤ 300 chars (`of(...)` / `truncate`), jamais de contenu brut/PII ;
+  - `MemoryOperationReport(policy, succeeded, failed, skipped, errors)` +
+    `hasFailures()`, erreurs bornées ≤ 50 (`MAX_ERRORS`) ;
+  - `MemoryBatchResult<T>(items, report)` ;
+  - `MemoryOperationAccumulator` (compteurs + erreurs bornées, `report()` immuable) ;
+  - `BatchOperationRunner.run(items, policy = FAIL_FAST, maxErrors, idOf,
+    onFailure, block)` : FAIL_FAST relance la première erreur, LOG_AND_CONTINUE
+    continue, null = `skipped`, `CancellationException` toujours relancée.
+* **Wiring additif** (signatures existantes inchangées, `FAIL_FAST` défaut) :
+  `RagVectorStore.ingestWithPolicy(chunks, policy, batchLogger)` (doc/chunk,
+  blanc → skipped, warning agrégé sans contenu), `searchWithPolicy` /
+  `searchBatchWithPolicy`, `searchWithDoubtWithPolicy` /
+  `searchWithDoubtBatchWithPolicy`, `searchWithPolicyBlocking` ;
+  `CodeIndexStore.insertDocumentWithPolicy` ; `EmbeddingPipeline.embedAllWithPolicy` ;
+  `SessionRepository.getSessionsWithPolicy` (id absent → skipped) +
+  `createSessionsWithPolicy` — `SessionJournal` inchangé (jamais LOG_AND_CONTINUE).
+  `PgVectorSessionMemory` (codex N2) hors périmètre codebase.
+* **Tests (non exécutés en local, Local = Build)** :
+  `MemoryFailurePolicyTest` 12 UT — `RagVectorStorePolicyTest` 7 UT —
+  `SessionRepositoryPolicyTest` 4 UT (fake in-memory) — BDD
+  `cb_state_policy.feature` 4 scénarios `@state_policy` (`StatePolicySteps`,
+  `CucumberShardOcrRagRunner` aux deux endroits) ; zéro réseau/DB.
+* **Gouvernance** : cadrage, BACKLOG `.agents` + racine (synthèse S-319),
+  INDEX, PROMPT_REPRISE `.agents` + racine, SESSIONS_HISTORY, archive 2026-12,
+  TEST_COVERAGE, rapport `.agents/sessions/319-cb-state-policy.adoc`.
 * **Gates locales** (Local = Build, aucun test exécuté) : `compileKotlin
   compileTestKotlin ktlintCheck validatePlugins` puis `updateKotlinAbi` puis
   `checkKotlinAbi` puis `publishToMavenLocal` VERTS. **Zéro bump, aucune
   publication, aucun tag** — surface consommateur **modifiée (ABI)** → candidat train.
 
-== Mission S-319
+== Mission S-320
 
-* **CB-STATE-1 — domaine `MemoryFailurePolicy` + rapport d'opération + wiring
-  `RagVectorStore`** (EPIC `CB-STATE-POLICY`, cadrage
-  `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`) :
-  - domaine pur (package à figer, proposition `codebase.memory`) :
-    `MemoryFailurePolicy { FAIL_FAST, LOG_AND_CONTINUE }`,
-    `MemoryOperationOutcome(policy, succeeded, failed, skipped, errors: List<MemoryFailure>)`,
-    `MemoryFailure(scope, index?, message)` — liste d'erreurs bornée (max 50,
-    message tronqué ≤ 200 caractères, aucun secret/PII) ;
-  - défaut `FAIL_FAST` = comportement actuel (backward compat), surcharges
-    additives retournant l'outcome ;
-  - `LOG_AND_CONTINUE` : continue sur les éléments restants, accumule un rapport
-    explicite jamais silencieux (log warning synthétique sans contenu sensible) ;
-  - granularité document/chunk en ingestion, requête en retrieval batch ; une
-    recherche unitaire en échec retourne vide + outcome explicite ;
-  - appliquer au périmètre commun `RagVectorStore` (`ingestWithDoubt`,
-    recherche batch), `CodeIndexStore`/`EmbeddingPipeline` si périmètre commun ;
-  - UT sans réseau/DB (fakes/in-memory) ; pas de DDL, pas de re-vectorisation,
-    pas d'artefact Koog beta `agents-features-longterm-memory`.
-* **Puis CB-STATE-2** (wiring `SessionRepository`/lectures batch, invariant
-  `SessionJournal` préservé, `PgVectorSessionMemory` codex N2 hors périmètre)
-  **→ CB-STATE-3** (BDD `@memory_failure_policy`, shard
-  `cucumberTestShardOcrRag`, ABI à jour).
-* Baby-step DDD/TDD/BDD strict, Local = Build, Tests = CI ; mettre à jour
-  `api/codebase-plugin.api` ; proposer un train si la surface consommateur
-  change (aucun bump/publication/tag par session).
+* **Validation CI des commits 305→319** : déclencher `test.yml`
+  (`workflow_dispatch` manuel) et vérifier le vert des 15 sessions
+  (CB-AGENT-KERNEL, CB-AGENT-KERNEL-WIRING, CB-LLM-CACHE, CB-STATE-POLICY,
+  CNV-HYG-2) — preuve de validité (Local = Build, Tests = CI).
+* **Puis selon décision pilote** (une seule priorité par session) :
+  - **CNV-HYG-3** — rollout SHA-pinning dans `conventions-gradle` (EPIC
+    transverse `CNV-HYGIENE`, suite CNV-HYG-2 pilote codebase) ;
+  - **ou WSM-ACP-1** — spécification de l'adapter ACP dans `workspace-gradle`
+    (runtime agentique, hors critical path codebase).
+* Ne rien implémenter d'autre sans décision pilote explicite (backlog codebase
+  vide hors dette/candidat train).
 
 == Contexte technique
 
@@ -92,8 +78,8 @@
 
 * `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`
 * `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`
+* `.agents/sessions/319-cb-state-policy.adoc`
 * `.agents/sessions/318-cb-llm-cache.adoc`
 * `.agents/sessions/317-cnv-hyg-2-pilot-actions-pinned.adoc`
-* `.agents/sessions/316-cadrage-cb-llm-cache-state-policy.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`

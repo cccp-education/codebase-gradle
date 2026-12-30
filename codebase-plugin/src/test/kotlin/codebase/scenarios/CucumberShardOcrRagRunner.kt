@@ -12,8 +12,9 @@ import org.junit.platform.suite.api.Suite
 /**
  * CI shard — OCR / RAG socle / fine-tuning / misc content (OCR pipeline and
  * ingest, page provenance retrieval, RAG socle, corpus ingest, doubt quality,
- * OCR contracts boundary, fine-tuning pipeline, anonymization, perception
- * benchmark, quality gate, STIMULUS cascade, blog narration).
+ * OCR contracts boundary, fine-tuning pipeline, memory failure policy,
+ * anonymization, perception benchmark, quality gate, STIMULUS cascade,
+ * blog narration).
  *
  * One of the exhaustive, disjoint feature shards (see
  * [CucumberShardEpic9Runner] for the rationale). Guarded by
@@ -33,6 +34,7 @@ import org.junit.platform.suite.api.Suite
 @SelectClasspathResource("features/epic_6_quality_gate.feature")
 @SelectClasspathResource("features/epic_10_stimulus_cascade.feature")
 @SelectClasspathResource("features/epic_12_blog_narration.feature")
+@SelectClasspathResource("features/cb_state_policy.feature")
 @ConfigurationParameter(
     key = FEATURES_PROPERTY_NAME,
     value =
@@ -41,7 +43,8 @@ import org.junit.platform.suite.api.Suite
             "src/test/features/codebase_doubt_quality.feature,src/test/features/codebase_ocr_contracts.feature," +
             "src/test/features/codebase_finetuning.feature,src/test/features/epic_2_anonymization_expert.feature," +
             "src/test/features/epic_4_benchmark_perception.feature,src/test/features/epic_6_quality_gate.feature," +
-            "src/test/features/epic_10_stimulus_cascade.feature,src/test/features/epic_12_blog_narration.feature",
+            "src/test/features/epic_10_stimulus_cascade.feature,src/test/features/epic_12_blog_narration.feature," +
+            "src/test/features/cb_state_policy.feature",
 )
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "codebase.scenarios")
 @ConfigurationParameter(

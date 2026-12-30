@@ -2,6 +2,9 @@ package codebase.koog.session
 
 import codebase.koog.state.VibecodingState
 import codebase.koog.tracking.TokenTracker
+import codebase.store.policy.BatchOperationRunner
+import codebase.store.policy.MemoryBatchResult
+import codebase.store.policy.MemoryFailurePolicy
 import io.r2dbc.spi.Connection
 import io.r2dbc.spi.ConnectionFactory
 import kotlinx.coroutines.reactive.awaitSingle
@@ -53,6 +56,45 @@ public interface SessionRepository {
     public suspend fun countSessions(): Int = allSessions().size
 
     public suspend fun countSessionsSince(since: Instant): Int = sessionsSince(since).size
+
+    /**
+     * Policy-aware batch read (EPIC CB-STATE-POLICY, additive).
+     *
+     * Each id is loaded through [getSession]: [MemoryFailurePolicy.FAIL_FAST]
+     * propagates the first error; [MemoryFailurePolicy.LOG_AND_CONTINUE]
+     * continues, counts failures/skips (missing id → skipped) and returns an
+     * explicit report. Read-only; the `SessionJournal` write invariant is
+     * untouched.
+     */
+    public suspend fun getSessionsWithPolicy(
+        ids: List<String>,
+        policy: MemoryFailurePolicy = MemoryFailurePolicy.FAIL_FAST,
+    ): MemoryBatchResult<SessionRecord> =
+        BatchOperationRunner.run(
+            items = ids,
+            policy = policy,
+            idOf = { id -> id },
+        ) { _, id -> getSession(id) }
+
+    /**
+     * Policy-aware batch persistence (EPIC CB-STATE-POLICY, additive).
+     *
+     * Each state is persisted through [createSession] under [policy]:
+     * [MemoryFailurePolicy.FAIL_FAST] propagates the first error;
+     * [MemoryFailurePolicy.LOG_AND_CONTINUE] continues with remaining states
+     * and returns an explicit report with the created session ids. The
+     * `SessionJournal` (journal-before-visibility) is never switched to
+     * `LOG_AND_CONTINUE`: a journal writer failure still propagates.
+     */
+    public suspend fun createSessionsWithPolicy(
+        states: List<VibecodingState>,
+        confidentialityLevel: String = "INTERNAL",
+        policy: MemoryFailurePolicy = MemoryFailurePolicy.FAIL_FAST,
+    ): MemoryBatchResult<String> =
+        BatchOperationRunner.run(
+            items = states,
+            policy = policy,
+        ) { _, state -> createSession(state, confidentialityLevel) }
 
     public companion object {
         public operator fun invoke(connectionFactory: ConnectionFactory): SessionRepository = R2dbcSessionRepository(connectionFactory)

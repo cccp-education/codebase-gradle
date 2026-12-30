@@ -1,6 +1,35 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 319 — CB-STATE-POLICY
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `codebase.store.policy.MemoryFailurePolicyTest` (12 UT) — FAIL_FAST relance
+  la première erreur et s'arrête ; LOG_AND_CONTINUE traite tous les items,
+  compte succès/échecs, erreurs bornées (`maxErrors`) ; `skipped` distinct des
+  échecs ; batch vide ; troncature du message à 300 chars ; fallback nom de
+  classe ; compteurs + `report()` de l'accumulateur ; cap par défaut à 50
+  entrées ; `CancellationException` relancée ; défaut `FAIL_FAST` ; rapport
+  vide porteur de la politique.
+* `codebase.store.RagVectorStorePolicyTest` (7 UT, offline) — contrat
+  `ingestWithDoubt` inchangé (retour `Int`) ; batches vides sans connexion
+  (`ingestWithPolicy`, `searchBatchWithPolicy`, `searchWithDoubtBatchWithPolicy`,
+  `embedAllWithPolicy`) ; présence des méthodes publiques ; fake léger
+  d'ingestion prouvant FAIL_FAST (arrêt + propagation) et LOG_AND_CONTINUE
+  (continuation + rapport). Les chemins R2DBC réels restent couverts par les
+  suites testcontainers `@Tag("integration")` existantes (CI-only).
+* `codebase.koog.session.SessionRepositoryPolicyTest` (4 UT, fake in-memory) —
+  `getSessionsWithPolicy` défaut FAIL_FAST propage, LOG_AND_CONTINUE continue
+  avec `skipped` (id absent) et rapport ; `createSessionsWithPolicy` défaut
+  FAIL_FAST propage, LOG_AND_CONTINUE persiste le reste et rapporte.
+* BDD `cb_state_policy.feature` (4 scénarios `@state_policy`, shard
+  `cucumberTestShardOcrRag`, feature enregistrée aux deux endroits) —
+  FAIL_FAST lève + arrêt, LOG_AND_CONTINUE continue + rapport, défaut FAIL_FAST,
+  batch vide.
+
+**Couverture** : nouveaux types publics couverts par UT + BDD ; ABI
+`api/codebase-plugin.api` mise à jour ; aucun bump/publication/tag.
+
 == Session 318 — CB-LLM-CACHE
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
