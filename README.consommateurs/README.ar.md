@@ -1,18 +1,18 @@
-<!-- translated from README.md rev 0.0.4 -->
+<!-- translated from README.md rev 0.0.20 -->
 # codebase-gradle — دليل المستهلك
 
 > مكوّن Gradle يعتمد على RAG لفهرسة الشيفرة المعزّزة بـ LLM و vibecoding.
 
 [![Maven Central](https://img.shields.io/maven-central/v/education.cccp/codebase-plugin.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/education.cccp/codebase-plugin)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/education.cccp.codebase.svg?label=Plugin%20Portal)](https://plugins.gradle.org/plugin/education.cccp.codebase)
-[![CI](https://img.shields.io/github/actions/workflow/status/cheroliv/codebase-gradle/test.yml?branch=main&label=الاختبارات)](https://github.com/cheroliv/codebase-gradle/actions/workflows/test.yml)
-[![License](https://img.shields.io/github/license/cheroliv/codebase-gradle?label=الرخصة)](../LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/cccp-education/codebase-gradle/test.yml?branch=main&label=الاختبارات)](https://github.com/cccp-education/codebase-gradle/actions/workflows/test.yml)
+[![License](https://img.shields.io/github/license/cccp-education/codebase-gradle?label=الرخصة)](../LICENSE)
 
-- **الإصدار**: `0.0.4` · **المجموعة**: `education.cccp` · **معرّف المكوّن**: `education.cccp.codebase`
-- **البناء**: `./gradlew build` · **الاختبارات**: `./gradlew testAll` (JUnit5 + 48 مجموعة Cucumber)
-- **التغطية**: ≥ 80% (Kover، مُدمج في `check`)
+- **الإصدار**: `0.0.20` · **المجموعة**: `education.cccp` · **معرّف المكوّن**: `education.cccp.codebase`
+- **البناء**: `./gradlew build` · **الاختبارات**: CI (`workflow_dispatch`) (JUnit5 + 67 مجموعة Cucumber)
+- **التغطية**: ≥ 63% (Kover، مُدمج في `check`)
 
-🌐 اللغات: [English](README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | **العربية** | [বাংলা](README.bn.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [اردو](README.ur.md)
+🌐 اللغات: [English](../README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | **العربية** | [বাংলা](README.bn.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [اردو](README.ur.md)
 
 ---
 
@@ -35,7 +35,7 @@
 
 ```gradle
 plugins {
-    id("education.cccp.codebase") version "0.0.4"
+    id("education.cccp.codebase") version "0.0.20"
 }
 ```
 
@@ -50,12 +50,12 @@ plugins {
 
 ```bash
 ./gradlew vibecode \
-  --intention="تحليل البنية" \
-  --dryRun \
-  --maxActions=10
+  -Pintention="تحليل البنية" \
+  -PdryRun=true \
+  -PmaxActions=10
 ```
 
-راجع [VIBECODING_USAGE_GUIDE.adoc](../VIBECODING_USAGE_GUIDE.adoc) للاطلاع على الخيارات الكاملة.
+راجع [VIBECODING_USAGE_GUIDE.adoc](../codebase-plugin/VIBECODING_USAGE_GUIDE.adoc) للاطلاع على الخيارات الكاملة.
 
 ## المهام المتاحة
 
@@ -63,8 +63,8 @@ plugins {
 |------|-------|-------------|
 | `collectFromCodebase`      | collect   | سياق معزّز لكل حي (EAGER/RAG/Graphify) |
 | `collectCompositeContext`  | collect   | سياق مركّب على مستوى مساحة العمل من جميع الأحياء |
-| `generateCompositeContext` | generate  | مركّب N1+N2 (codex + training) → JSON |
-| `generatePlan`             | generate  | تخطيط معزّز — تصنيف النية → EPICs/UserStory/Task |
+| `generateCompositeContext` | generate  | مركّب N1+N2 (RagVectorStore + corpus) → JSON |
+| `generateAugmentedPlan`             | generate  | تخطيط معزّز — تصنيف النية → EPICs/UserStory/Task |
 | `vibecode`                 | generate  | حلقة Koog المستقلة (سياق ← خطة ← تنفيذ ← تدقيق) |
 | `sessionProtocolDaemon`    | generate  | stdin JSON-lines SessionPrompt → stdout SessionResponse |
 | `ingestGovernance`         | generate  | استيعاب ملفات EAGER (AGENT.adoc، INDEX.adoc، BACKLOG.adoc) |
@@ -104,21 +104,18 @@ codebaseGovernance {
 
 ## المتطلبات المسبقة
 
-- **Java** 24+ (سلسلة أدوات Kotlin 2.3.20)
-- **Gradle** 9.5.1+
+- **Java** 25 (سلسلة أدوات Kotlin 2.5.0)
+- **Gradle** 9.9.4
 - **PostgreSQL** 15+ مع امتداد `pgvector`
 - **Docker** (لـ Testcontainers)
 
 ## البناء والاختبار
 
 ```bash
-./gradlew build                    # بناء كامل
-./gradlew testFast                 # Cucumber سريع (≤ 8 دقيقة)
-./gradlew testAll                  # مجموعة كاملة (JUnit5 + كل Cucumber)
-./gradlew testEpics               # كل Cucumber BDD للملحمات
-./gradlew testHelp                 # سرد جميع مهام الاختبار
-./gradlew validateDependencies    # تدقيق CVE + التحقق من التبعيات
-./gradlew publishToMavenLocal      # نشر محلي
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+./gradlew verifyNoJdbc
+./gradlew build -x test
+./gradlew publishToMavenLocal
 ```
 
 ## استكشاف الأخطاء وإصلاحها

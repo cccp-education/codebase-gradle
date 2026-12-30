@@ -1,18 +1,18 @@
-<!-- translated from README.md rev 0.0.4 -->
+<!-- translated from README.md rev 0.0.20 -->
 # codebase-gradle — Руководство потребителя
 
 > Плагин Gradle на базе RAG для индексации кодовой базы с дополнением LLM и vibecoding.
 
 [![Maven Central](https://img.shields.io/maven-central/v/education.cccp/codebase-plugin.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/education.cccp/codebase-plugin)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/education.cccp.codebase.svg?label=Plugin%20Portal)](https://plugins.gradle.org/plugin/education.cccp.codebase)
-[![CI](https://img.shields.io/github/actions/workflow/status/cheroliv/codebase-gradle/test.yml?branch=main&label=Тесты)](https://github.com/cheroliv/codebase-gradle/actions/workflows/test.yml)
-[![License](https://img.shields.io/github/license/cheroliv/codebase-gradle?label=Лицензия)](../LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/cccp-education/codebase-gradle/test.yml?branch=main&label=Тесты)](https://github.com/cccp-education/codebase-gradle/actions/workflows/test.yml)
+[![License](https://img.shields.io/github/license/cccp-education/codebase-gradle?label=Лицензия)](../LICENSE)
 
-- **Версия**: `0.0.4` · **Группа**: `education.cccp` · **ID плагина**: `education.cccp.codebase`
-- **Сборка**: `./gradlew build` · **Тесты**: `./gradlew testAll` (JUnit5 + 48 наборов Cucumber)
-- **Покрытие**: ≥ 80 % (Kover, встроено в `check`)
+- **Версия**: `0.0.20` · **Группа**: `education.cccp` · **ID плагина**: `education.cccp.codebase`
+- **Сборка**: `./gradlew build` · **Тесты**: CI (`workflow_dispatch`) (JUnit5 + 67 наборов Cucumber)
+- **Покрытие**: ≥ 63 % (Kover, встроено в `check`)
 
-🌐 Языки: [English](README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | [Português](README.pt.md) | **Русский** | [اردو](README.ur.md)
+🌐 Языки: [English](../README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | [Português](README.pt.md) | **Русский** | [اردو](README.ur.md)
 
 ---
 
@@ -35,7 +35,7 @@
 
 ```gradle
 plugins {
-    id("education.cccp.codebase") version "0.0.4"
+    id("education.cccp.codebase") version "0.0.20"
 }
 ```
 
@@ -50,12 +50,12 @@ plugins {
 
 ```bash
 ./gradlew vibecode \
-  --intention="Проанализировать архитектуру" \
-  --dryRun \
-  --maxActions=10
+  -Pintention="Проанализировать архитектуру" \
+  -PdryRun=true \
+  -PmaxActions=10
 ```
 
-Полный список параметров см. в [VIBECODING_USAGE_GUIDE.adoc](../VIBECODING_USAGE_GUIDE.adoc).
+Полный список параметров см. в [VIBECODING_USAGE_GUIDE.adoc](../codebase-plugin/VIBECODING_USAGE_GUIDE.adoc).
 
 ## Доступные задачи
 
@@ -63,8 +63,8 @@ plugins {
 |------|-------|-------------|
 | `collectFromCodebase`      | collect   | Расширенный контекст по районам (EAGER/RAG/Graphify) |
 | `collectCompositeContext`  | collect   | Составной контекст уровня рабочего пространства из всех районов |
-| `generateCompositeContext` | generate  | Составной N1+N2 (codex + training) → JSON |
-| `generatePlan`             | generate  | Расширенное планирование — классификация намерения → EPICs/UserStories/Tasks |
+| `generateCompositeContext` | generate  | Составной N1+N2 (RagVectorStore + corpus) → JSON |
+| `generateAugmentedPlan`             | generate  | Расширенное планирование — классификация намерения → EPICs/UserStories/Tasks |
 | `vibecode`                 | generate  | Автономный цикл Koog (контекст → план → выполнение → аудит) |
 | `sessionProtocolDaemon`    | generate  | stdin JSON-lines SessionPrompt → stdout SessionResponse |
 | `ingestGovernance`         | generate  | Загрузка файлов EAGER (AGENT.adoc, INDEX.adoc, BACKLOG.adoc) |
@@ -104,21 +104,18 @@ codebaseGovernance {
 
 ## Требования
 
-- **Java** 24+ (цепочка инструментов Kotlin 2.3.20)
-- **Gradle** 9.5.1+
+- **Java** 25 (цепочка инструментов Kotlin 2.5.0)
+- **Gradle** 9.9.4
 - **PostgreSQL** 15+ с расширением `pgvector`
 - **Docker** (для Testcontainers)
 
 ## Сборка и тесты
 
 ```bash
-./gradlew build                    # полная сборка
-./gradlew testFast                 # быстрый Cucumber (≤ 8 мин)
-./gradlew testAll                  # полный набор (JUnit5 + весь Cucumber)
-./gradlew testEpics               # весь Cucumber BDD EPICs
-./gradlew testHelp                 # список всех тестовых задач
-./gradlew validateDependencies    # аудит CVE + проверка зависимостей
-./gradlew publishToMavenLocal      # локальная публикация
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+./gradlew verifyNoJdbc
+./gradlew build -x test
+./gradlew publishToMavenLocal
 ```
 
 ## Устранение неполадок

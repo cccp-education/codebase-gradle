@@ -1,18 +1,18 @@
-<!-- translated from README.md rev 0.0.4 -->
+<!-- translated from README.md rev 0.0.20 -->
 # codebase-gradle — 消费者指南
 
 > 基于 RAG 的 Gradle 插件，用于 LLM 增强的代码库索引与 vibecoding。
 
 [![Maven Central](https://img.shields.io/maven-central/v/education.cccp/codebase-plugin.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/education.cccp/codebase-plugin)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/education.cccp.codebase.svg?label=Plugin%20Portal)](https://plugins.gradle.org/plugin/education.cccp.codebase)
-[![CI](https://img.shields.io/github/actions/workflow/status/cheroliv/codebase-gradle/test.yml?branch=main&label=测试)](https://github.com/cheroliv/codebase-gradle/actions/workflows/test.yml)
-[![License](https://img.shields.io/github/license/cheroliv/codebase-gradle?label=许可证)](../LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/cccp-education/codebase-gradle/test.yml?branch=main&label=测试)](https://github.com/cccp-education/codebase-gradle/actions/workflows/test.yml)
+[![License](https://img.shields.io/github/license/cccp-education/codebase-gradle?label=许可证)](../LICENSE)
 
-- **版本**：`0.0.4` · **组**：`education.cccp` · **插件 ID**：`education.cccp.codebase`
-- **构建**：`./gradlew build` · **测试**：`./gradlew testAll`（JUnit5 + 48 个 Cucumber 套件）
-- **覆盖率**：≥ 80%（Kover，集成于 `check`）
+- **版本**：`0.0.20` · **组**：`education.cccp` · **插件 ID**：`education.cccp.codebase`
+- **构建**：`./gradlew build` · **测试**：CI (`workflow_dispatch`)（JUnit5 + 67 个 Cucumber 套件）
+- **覆盖率**：≥ 63%（Kover，集成于 `check`）
 
-🌐 语言：[English](README.md) | **中文** | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [اردو](README.ur.md)
+🌐 语言：[English](../README.md) | **中文** | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [اردو](README.ur.md)
 
 ---
 
@@ -32,7 +32,7 @@
 
 ```gradle
 plugins {
-    id("education.cccp.codebase") version "0.0.4"
+    id("education.cccp.codebase") version "0.0.20"
 }
 ```
 
@@ -47,12 +47,12 @@ plugins {
 
 ```bash
 ./gradlew vibecode \
-  --intention="分析架构" \
-  --dryRun \
-  --maxActions=10
+  -Pintention="分析架构" \
+  -PdryRun=true \
+  -PmaxActions=10
 ```
 
-完整选项见 [VIBECODING_USAGE_GUIDE.adoc](../VIBECODING_USAGE_GUIDE.adoc)。
+完整选项见 [VIBECODING_USAGE_GUIDE.adoc](../codebase-plugin/VIBECODING_USAGE_GUIDE.adoc)。
 
 ## 可用任务
 
@@ -60,8 +60,8 @@ plugins {
 |------|----|------|
 | `collectFromCodebase`      | collect   | 各区增强上下文（EAGER/RAG/Graphify） |
 | `collectCompositeContext`  | collect   | 全工作区组合上下文 |
-| `generateCompositeContext` | generate  | 组合 N1+N2（codex + training）→ JSON |
-| `generatePlan`             | generate  | 增强规划 —— 意图分类 → 史诗/故事/任务 |
+| `generateCompositeContext` | generate  | 组合 N1+N2（RagVectorStore + corpus）→ JSON |
+| `generateAugmentedPlan`             | generate  | 增强规划 —— 意图分类 → 史诗/故事/任务 |
 | `vibecode`                 | generate  | Koog 自主循环（上下文 → 规划 → 执行 → 审计） |
 | `sessionProtocolDaemon`    | generate  | stdin JSON-lines SessionPrompt → stdout SessionResponse |
 | `ingestGovernance`         | generate  | 摄取 EAGER 文件（AGENT.adoc、INDEX.adoc、BACKLOG.adoc） |
@@ -101,21 +101,18 @@ codebaseGovernance {
 
 ## 前置条件
 
-- **Java** 24+（Kotlin 2.3.20 工具链）
-- **Gradle** 9.5.1+
+- **Java** 25（Kotlin 2.5.0 工具链）
+- **Gradle** 9.9.4
 - **PostgreSQL** 15+ 且带 `pgvector` 扩展
 - **Docker**（用于 Testcontainers）
 
 ## 构建与测试
 
 ```bash
-./gradlew build                    # 完整构建
-./gradlew testFast                 # 快速 Cucumber（≤ 8 分钟）
-./gradlew testAll                  # 完整套件（JUnit5 + 所有 Cucumber）
-./gradlew testEpics               # 所有 EPIC Cucumber BDD
-./gradlew testHelp                 # 列出所有测试任务
-./gradlew validateDependencies    # CVE 审计 + 依赖校验
-./gradlew publishToMavenLocal      # 本地发布
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+./gradlew verifyNoJdbc
+./gradlew build -x test
+./gradlew publishToMavenLocal
 ```
 
 ## 故障排除

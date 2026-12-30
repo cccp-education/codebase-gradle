@@ -1,18 +1,18 @@
-<!-- translated from README.md rev 0.0.4 -->
+<!-- translated from README.md rev 0.0.20 -->
 # codebase-gradle — ভোক্তা গাইড
 
 > LLM-বর্ধিত কোডবেস ইনডেক্সিং এবং vibecoding-এর জন্য RAG-চালিত Gradle প্লাগইন।
 
 [![Maven Central](https://img.shields.io/maven-central/v/education.cccp/codebase-plugin.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/education.cccp/codebase-plugin)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/education.cccp.codebase.svg?label=Plugin%20Portal)](https://plugins.gradle.org/plugin/education.cccp.codebase)
-[![CI](https://img.shields.io/github/actions/workflow/status/cheroliv/codebase-gradle/test.yml?branch=main&label=পরীক্ষা)](https://github.com/cheroliv/codebase-gradle/actions/workflows/test.yml)
-[![License](https://img.shields.io/github/license/cheroliv/codebase-gradle?label=লাইসেন্স)](../LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/cccp-education/codebase-gradle/test.yml?branch=main&label=পরীক্ষা)](https://github.com/cccp-education/codebase-gradle/actions/workflows/test.yml)
+[![License](https://img.shields.io/github/license/cccp-education/codebase-gradle?label=লাইসেন্স)](../LICENSE)
 
-- **সংস্করণ**: `0.0.4` · **গ্রুপ**: `education.cccp` · **প্লাগইন আইডি**: `education.cccp.codebase`
-- **বিল্ড**: `./gradlew build` · **পরীক্ষা**: `./gradlew testAll` (JUnit5 + 48 Cucumber স্যুট)
-- **কভারেজ**: ≥ 80% (Kover, `check`-এ একত্রিত)
+- **সংস্করণ**: `0.0.20` · **গ্রুপ**: `education.cccp` · **প্লাগইন আইডি**: `education.cccp.codebase`
+- **বিল্ড**: `./gradlew build` · **পরীক্ষা**: CI (`workflow_dispatch`) (JUnit5 + 67 Cucumber স্যুট)
+- **কভারেজ**: ≥ 63% (Kover, `check`-এ একত্রিত)
 
-🌐 ভাষা: [English](README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | **বাংলা** | [Português](README.pt.md) | [Русский](README.ru.md) | [اردو](README.ur.md)
+🌐 ভাষা: [English](../README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | **বাংলা** | [Português](README.pt.md) | [Русский](README.ru.md) | [اردو](README.ur.md)
 
 ---
 
@@ -32,7 +32,7 @@ CCCP Education বহু-প্লাগইন ইকোসিস্টেমে
 
 ```gradle
 plugins {
-    id("education.cccp.codebase") version "0.0.4"
+    id("education.cccp.codebase") version "0.0.20"
 }
 ```
 
@@ -47,12 +47,12 @@ plugins {
 
 ```bash
 ./gradlew vibecode \
-  --intention="আর্কিটেকচার বিশ্লেষণ করুন" \
-  --dryRun \
-  --maxActions=10
+  -Pintention="আর্কিটেকচার বিশ্লেষণ করুন" \
+  -PdryRun=true \
+  -PmaxActions=10
 ```
 
-সম্পূর্ণ বিকল্পের জন্য [VIBECODING_USAGE_GUIDE.adoc](../VIBECODING_USAGE_GUIDE.adoc) দেখুন।
+সম্পূর্ণ বিকল্পের জন্য [VIBECODING_USAGE_GUIDE.adoc](../codebase-plugin/VIBECODING_USAGE_GUIDE.adoc) দেখুন।
 
 ## উপলব্ধ কাজ
 
@@ -60,8 +60,8 @@ plugins {
 |------|------|--------|
 | `collectFromCodebase`      | collect   | প্রতি-বরো বৃদ্ধিত প্রসঙ্গ (EAGER/RAG/Graphify) |
 | `collectCompositeContext`  | collect   | সব বরো থেকে ওয়ার্কস্পেস-স্তরের যৌগিক |
-| `generateCompositeContext` | generate  | যৌগিক N1+N2 (codex + training) → JSON |
-| `generatePlan`             | generate  | বৃদ্ধিত পরিকল্পনা — অভিপ্রায় শ্রেণীবিভাজন → EPIC/UserStory/Task |
+| `generateCompositeContext` | generate  | যৌগিক N1+N2 (RagVectorStore + corpus) → JSON |
+| `generateAugmentedPlan`             | generate  | বৃদ্ধিত পরিকল্পনা — অভিপ্রায় শ্রেণীবিভাজন → EPIC/UserStory/Task |
 | `vibecode`                 | generate  | Koog স্বায়ত্তশাসিত লুপ (প্রসঙ্গ → পরিকল্পনা → সম্পাদন → নিরীক্ষা) |
 | `sessionProtocolDaemon`    | generate  | stdin JSON-lines SessionPrompt → stdout SessionResponse |
 | `ingestGovernance`         | generate  | EAGER ফাইল গ্রহণ (AGENT.adoc, INDEX.adoc, BACKLOG.adoc) |
@@ -101,21 +101,18 @@ codebaseGovernance {
 
 ## পূর্বশর্ত
 
-- **Java** 24+ (Kotlin 2.3.20 টুলচেইন)
-- **Gradle** 9.5.1+
+- **Java** 25 (Kotlin 2.5.0 টুলচেইন)
+- **Gradle** 9.9.4
 - **PostgreSQL** 15+ `pgvector` এক্সটেনশন সহ
 - **Docker** (Testcontainers-এর জন্য)
 
 ## বিল্ড ও পরীক্ষা
 
 ```bash
-./gradlew build                    # সম্পূর্ণ বিল্ড
-./gradlew testFast                 # দ্রুত Cucumber (≤ ৮ মিনিট)
-./gradlew testAll                  # সম্পূর্ণ স্যুট (JUnit5 + সব Cucumber)
-./gradlew testEpics               # সব EPIC Cucumber BDD
-./gradlew testHelp                 # সব পরীক্ষার কাজ তালিকাভুক্ত করুন
-./gradlew validateDependencies    # CVE অডিট + নির্ভরতা যাচাই
-./gradlew publishToMavenLocal      # স্থানীয়ভাবে প্রকাশ করুন
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+./gradlew verifyNoJdbc
+./gradlew build -x test
+./gradlew publishToMavenLocal
 ```
 
 ## সমস্যা সমাধান

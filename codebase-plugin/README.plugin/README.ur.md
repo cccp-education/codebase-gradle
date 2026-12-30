@@ -1,19 +1,19 @@
-<!-- translated from README.md rev 0.0.4 -->
+<!-- translated from README.md rev 0.0.20 -->
 # codebase-gradle — پلگ ان کی اندرونی ساخت
 
 > `codebase-plugin` Gradle پلگ ان کے لیے ڈویلپر اور Contributor گائیڈ۔
 
 [![Maven Central](https://img.shields.io/maven-central/v/education.cccp/codebase-plugin.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/education.cccp/codebase-plugin)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/education.cccp.codebase.svg?label=Plugin%20Portal)](https://plugins.gradle.org/plugin/education.cccp.codebase)
-[![CI](https://img.shields.io/github/actions/workflow/status/cheroliv/codebase-gradle/test.yml?branch=main&label=ٹیسٹ)](https://github.com/cheroliv/codebase-gradle/actions/workflows/test.yml)
-[![Coverage](https://img.shields.io/static/v1?label=کوریج&message=%E2%89%A580%25&color=green)]()
-[![License](https://img.shields.io/github/license/cheroliv/codebase-gradle?label=لائسنس)](../LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/cccp-education/codebase-gradle/test.yml?branch=main&label=ٹیسٹ)](https://github.com/cccp-education/codebase-gradle/actions/workflows/test.yml)
+[![Coverage](https://img.shields.io/static/v1?label=کوریج&message=%E2%89%A563%25&color=green)]()
+[![License](https://img.shields.io/github/license/cccp-education/codebase-gradle?label=لائسنس)](../../LICENSE)
 
-- **ورژن**: `0.0.4` · **گروپ**: `education.cccp` · **پلگ ان آئی ڈی**: `education.cccp.codebase`
-- **ٹول چین**: Java 24 · Kotlin 2.3.20 · Gradle 9.5.1
-- **بلڈ**: `./gradlew build -x test` · **ٹیسٹ**: `./gradlew testAll` · **کوریج گیٹ**: `./gradlew koverVerify` (≥80%)
+- **ورژن**: `0.0.20` · **گروپ**: `education.cccp` · **پلگ ان آئی ڈی**: `education.cccp.codebase`
+- **ٹول چین**: Java 25 · Kotlin 2.5.0 · Gradle 9.9.4
+- **بلڈ**: `./gradlew build -x test` · **ٹیسٹ**: CI (`workflow_dispatch`) · **کوریج گیٹ**: `./gradlew koverVerify` (≥63%)
 
-🌐 زبانیں: [English](README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | [Português](README.pt.md) | [Русский](README.ru.md) | **اردو**
+🌐 زبانیں: [English](../README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | [Português](README.pt.md) | [Русский](README.ru.md) | **اردو**
 
 ---
 
@@ -31,32 +31,32 @@ codebase-plugin/
     │   ├── quality/                    # ONNX کوالٹی گیٹ (جذبات، PII، موضوع سے باہر)
     │   ├── rag/                        # RAG pgvector (VectorStore، embeddings)
     │   └── walker/                     # فائل واکر + گمنامی
-    └── vibecoding/                     # Vibecoding معاہدے (ToolRegistry، وغیرہ)
+    └── contracts/vibecoding/                     # Vibecoding معاہدے (ToolRegistry، وغیرہ)
 ```
 
 ## N0 معاہدے (workspace-bom MEMPHIS سے)
 
 | معاہدہ | آرٹیفیکٹ | فراہم کرتا ہے |
 |----------|----------|----------|
-| `codebase-contracts`   | `education.cccp:codebase-contracts:0.0.1`   | ContextChannel, ChannelBudget, CompositeContext |
-| `agent-contracts`      | `education.cccp:agent-contracts:0.0.1`      | Epic, UserStory, GradleTask, AgentState |
-| `llm-pool-contracts`   | `education.cccp:llm-pool-contracts:0.0.1`   | LlmInstancePool, LlmInstance, QuotaConfig |
-| `opencode-session-contracts` | `education.cccp:opencode-session-contracts:0.0.1` | SessionPrompt, SessionResponse, AgentContext |
-| `i18n-contracts`       | `education.cccp:i18n-contracts:0.0.1`       | SupportedLanguage, LanguageCatalog, I18nConfig |
+| `codebase-contracts`   | `education.cccp:codebase-contracts:0.0.136`   | ContextChannel, ChannelBudget, CompositeContext |
+| `agent-contracts`      | `education.cccp:agent-contracts:0.0.136`      | Epic, UserStory, GradleTask, AgentState |
+| `llm-pool-contracts`   | `education.cccp:llm-pool-contracts:0.0.136`   | LlmInstancePool, LlmInstance, QuotaConfig |
+| `opencode-session-contracts` | `education.cccp:opencode-session-contracts:0.0.136` | SessionPrompt, SessionResponse, AgentContext |
+| `i18n-contracts`       | `education.cccp:i18n-contracts:0.0.136`       | SupportedLanguage, LanguageCatalog, I18nConfig |
+| `ocr-contracts` | `education.cccp:ocr-contracts:0.0.136` | OcrEngine, OcrRequest, OcrResult |
 
 ## N2 انحصارات
 
-- `codex-plugin` — دستاویز انڈیکسنگ (PDF/EPUB → pgvector)
-- `planner-plugin` — LLM prompting SPG/SPD
+- کوئی N1→N2 انحصار نہیں: `codex-plugin` اور `planner-plugin` ہٹا دیے گئے (planner `PlannerPort` کے ذریعے، OCR N0 `ocr-contracts` کے ذریعے)۔
 
 ## اہم لائبریریاں
 
-- **koog-agents** 1.0.0 — DSL Kotlin StateGraph / ConditionalEdges / Checkpoints
+- **koog-agents** 1.3.0 — DSL Kotlin StateGraph / ConditionalEdges / Checkpoints
 - **langchain4j** 1.16.3 — LLM فراہم کنندگان، RAG، embeddings
 - **R2DBC** — reactive PostgreSQL (pgvector)
 - **Testcontainers** — `pgvector/pgvector:pg17`
 - **Jackson** — YAML config، JSON serialization
-- **Kover** 0.9.8 — کوریج گیٹ (≥80%)
+- **Kover** — کوریج گیٹ (≥63%)
 
 ## Ollama مثالیں (عالمی پابندی)
 
@@ -71,7 +71,7 @@ codebase-plugin/
 | `testFast` | تیز Cucumber (≤ 8 منٹ) | 8 منٹ |
 | `testAll` | JUnit5 + تمام Cucumber | — |
 | `testEpics` | تمام EPIC Cucumber BDD | — |
-| `cucumberTest*` (48 ٹاسکس) | ہر EPIC کے لیے ایک | 8–15 منٹ |
+| `cucumberTest*` (67 ٹاسکس) | ہر EPIC کے لیے ایک | 8–15 منٹ |
 
 تصدیقی ٹاسکس: `validateDependencies` (CVE-2015-7501 گارڈ + بھاری transitives)، `koverVerify` (`check` میں ضم)。
 
@@ -84,21 +84,17 @@ codebase-plugin/
 ## بلڈ کمانڈز
 
 ```bash
-./gradlew build                       # مکمل بلڈ (کمپائل + ٹیسٹ)
-./gradlew build -x test               # صرف کمپائل
-./gradlew testFast                    # تیز ٹیسٹ (PR gate، ≤ 8 منٹ)
-./gradlew testAll                     # مکمل سوٹ
-./gradlew koverVerify                 # کوریج ≥ 80%
-./gradlew validateDependencies        # CVE آڈیٹ + بھاری transitives
-./gradlew publishToMavenLocal         # مقامی اشاعت
-./gradlew publishAggregationToCentralPortal --no-daemon   # Maven Central
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+./gradlew verifyNoJdbc
+./gradlew build -x test
+./gradlew publishToMavenLocal
 ```
 
 ## CI پائپ لائن
 
 `.github/workflows/test.yml` تین jobs کی وضاحت کرتا ہے:
 1. **fast-tests** — ہر PR پر `./gradlew testFast -x build` (≤ 15 منٹ)
-2. **full-tests** — main/master پر `./gradlew testAll` (≤ 45 منٹ، رپورٹس اپلوڈ)
+2. **full-tests** — main/master پر CI (`workflow_dispatch`) (≤ 45 منٹ، رپورٹس اپلوڈ)
 3. **publish** — `v*` tags پر `./gradlew publishAggregationToCentralPortal` (GPG ضروری)
 
 ## اشاعت (NMCP)
@@ -111,28 +107,28 @@ POM Apache 2.0، developer `cccp-education`، SCM کا اعلان کرتا ہے 
 
 ## EPIC کی حیثیت
 
-`0.0.4` میں تمام EPICs بند (`.agents/INDEX.adoc` دیکھیں):
+موجودہ ورژن: `0.0.20` (`.agents/INDEX.adoc` دیکھیں):
 V, V-9, K, L, W, X, Y, Z, OCR, PUB, V-LOCAL, CR, session-proTOCOL, 8, TRAD, V-6-POOL。
 
 ## تعاون
 
 1. بلڈ کمپائل ہوتا ہے: `./gradlew build -x test`
-2. تیز ٹیسٹ سبز: `./gradlew testFast`
-3. کوریج کا احترام: `./gradlew koverVerify`
+2. تیز ٹیسٹ سبز: CI (`workflow_dispatch`)
+3. کوریج کا احترام: CI (`check`)
 4. CVE regression نہیں: `./gradlew validateDependencies`
 5. DDD conventions کی پیروی (value objects، ports/adapters، no leaks)
 
 ## آرکیٹیکچر docs
 
-- [BUILDING.md](../codebase-plugin/BUILDING.md) — بلڈ config & JVM tuning
-- [STRATEGIC_ROADMAP.adoc](../codebase-plugin/STRATEGIC_ROADMAP.adoc) — Ecoystem overview
-- [LOCAL_VIBECODING_LOOP.adoc](../codebase-plugin/LOCAL_VIBECODING_LOOP.adoc) — Local dev setup
+- [BUILDING.md](../BUILDING.md) — بلڈ config & JVM tuning
+- [STRATEGIC_ROADMAP.adoc](../STRATEGIC_ROADMAP.adoc) — Ecoystem overview
+- [LOCAL_VIBECODING_LOOP.adoc](../LOCAL_VIBECODING_LOOP.adoc) — Local dev setup
 - [VIBECODING_USAGE_GUIDE.adoc](../VIBECODING_USAGE_GUIDE.adoc) — Usage modes
 - [.agents/INDEX.adoc](../.agents/INDEX.adoc) — EPICs & governance
 
 ## لائسنس
 
-Apache License 2.0 — [LICENSE](../LICENSE) دیکھیں。
+Apache License 2.0 — [LICENSE](../../LICENSE) دیکھیں。
 
 ---
 

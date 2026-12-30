@@ -1,18 +1,18 @@
-<!-- translated from README.md rev 0.0.4 -->
+<!-- translated from README.md rev 0.0.20 -->
 # codebase-gradle — Guia do Consumidor
 
 > Plugin Gradle baseado em RAG para indexação de código-base aumentada por LLM e vibecoding.
 
 [![Maven Central](https://img.shields.io/maven-central/v/education.cccp/codebase-plugin.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/education.cccp/codebase-plugin)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/education.cccp.codebase.svg?label=Plugin%20Portal)](https://plugins.gradle.org/plugin/education.cccp.codebase)
-[![CI](https://img.shields.io/github/actions/workflow/status/cheroliv/codebase-gradle/test.yml?branch=main&label=Testes)](https://github.com/cheroliv/codebase-gradle/actions/workflows/test.yml)
-[![License](https://img.shields.io/github/license/cheroliv/codebase-gradle?label=Licença)](../LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/cccp-education/codebase-gradle/test.yml?branch=main&label=Testes)](https://github.com/cccp-education/codebase-gradle/actions/workflows/test.yml)
+[![License](https://img.shields.io/github/license/cccp-education/codebase-gradle?label=Licença)](../LICENSE)
 
-- **Versão**: `0.0.4` · **Grupo**: `education.cccp` · **ID do plugin**: `education.cccp.codebase`
-- **Build**: `./gradlew build` · **Testes**: `./gradlew testAll` (JUnit5 + 48 suítes Cucumber)
-- **Cobertura**: ≥ 80 % (Kover, integrado em `check`)
+- **Versão**: `0.0.20` · **Grupo**: `education.cccp` · **ID do plugin**: `education.cccp.codebase`
+- **Build**: `./gradlew build` · **Testes**: CI (`workflow_dispatch`) (JUnit5 + 67 suítes Cucumber)
+- **Cobertura**: ≥ 63 % (Kover, integrado em `check`)
 
-🌐 Idiomas: [English](README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | **Português** | [Русский](README.ru.md) | [اردو](README.ur.md)
+🌐 Idiomas: [English](../README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | **Português** | [Русский](README.ru.md) | [اردو](README.ur.md)
 
 ---
 
@@ -35,7 +35,7 @@ intenção do usuário → codex-gradle (indexação) → [codebase-gradle] → 
 
 ```gradle
 plugins {
-    id("education.cccp.codebase") version "0.0.4"
+    id("education.cccp.codebase") version "0.0.20"
 }
 ```
 
@@ -50,12 +50,12 @@ plugins {
 
 ```bash
 ./gradlew vibecode \
-  --intention="Analisar a arquitetura" \
-  --dryRun \
-  --maxActions=10
+  -Pintention="Analisar a arquitetura" \
+  -PdryRun=true \
+  -PmaxActions=10
 ```
 
-Consulte [VIBECODING_USAGE_GUIDE.adoc](../VIBECODING_USAGE_GUIDE.adoc) para opções completas.
+Consulte [VIBECODING_USAGE_GUIDE.adoc](../codebase-plugin/VIBECODING_USAGE_GUIDE.adoc) para opções completas.
 
 ## Tarefas disponíveis
 
@@ -63,8 +63,8 @@ Consulte [VIBECODING_USAGE_GUIDE.adoc](../VIBECODING_USAGE_GUIDE.adoc) para opç
 |------|-------|-------------|
 | `collectFromCodebase`      | collect   | Contexto aumentado por distrito (EAGER/RAG/Graphify) |
 | `collectCompositeContext`  | collect   | Composto em nível de workspace de todos os distritos |
-| `generateCompositeContext` | generate  | Composto N1+N2 (codex + training) → JSON |
-| `generatePlan`             | generate  | Planejamento aumentado — classificar intenção → EPICs/US/Tasks |
+| `generateCompositeContext` | generate  | Composto N1+N2 (RagVectorStore + corpus) → JSON |
+| `generateAugmentedPlan`             | generate  | Planejamento aumentado — classificar intenção → EPICs/US/Tasks |
 | `vibecode`                 | generate  | Ciclo autônomo Koog (contexto → plano → execução → auditoria) |
 | `sessionProtocolDaemon`    | generate  | stdin JSON-lines SessionPrompt → stdout SessionResponse |
 | `ingestGovernance`         | generate  | Ingerir arquivos EAGER (AGENT.adoc, INDEX.adoc, BACKLOG.adoc) |
@@ -104,21 +104,18 @@ codebaseGovernance {
 
 ## Pré-requisitos
 
-- **Java** 24+ (toolchain Kotlin 2.3.20)
-- **Gradle** 9.5.1+
+- **Java** 25 (toolchain Kotlin 2.5.0)
+- **Gradle** 9.9.4
 - **PostgreSQL** 15+ com extensão `pgvector`
 - **Docker** (para Testcontainers)
 
 ## Build e testes
 
 ```bash
-./gradlew build                    # build completo
-./gradlew testFast                 # Cucumber rápido (≤ 8 min)
-./gradlew testAll                  # suíte completa (JUnit5 + todo Cucumber)
-./gradlew testEpics               # todo Cucumber BDD de EPICs
-./gradlew testHelp                 # listar todas as tarefas de teste
-./gradlew validateDependencies    # auditoria CVE + validação de dependências
-./gradlew publishToMavenLocal      # publicar localmente
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+./gradlew verifyNoJdbc
+./gradlew build -x test
+./gradlew publishToMavenLocal
 ```
 
 ## Solução de problemas

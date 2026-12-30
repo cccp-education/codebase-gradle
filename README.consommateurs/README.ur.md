@@ -1,18 +1,18 @@
-<!-- translated from README.md rev 0.0.4 -->
+<!-- translated from README.md rev 0.0.20 -->
 # codebase-gradle — صارفین کی گائیڈ
 
 > LLM کی تقویت یافتہ کوڈبیس انڈیکسنگ اور vibecoding کے لیے RAM پر مبنی Gradle پلگ ان۔
 
 [![Maven Central](https://img.shields.io/maven-central/v/education.cccp/codebase-plugin.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/education.cccp/codebase-plugin)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/education.cccp.codebase.svg?label=Plugin%20Portal)](https://plugins.gradle.org/plugin/education.cccp.codebase)
-[![CI](https://img.shields.io/github/actions/workflow/status/cheroliv/codebase-gradle/test.yml?branch=main&label=ٹیسٹ)](https://github.com/cheroliv/codebase-gradle/actions/workflows/test.yml)
-[![License](https://img.shields.io/github/license/cheroliv/codebase-gradle?label=لائسنس)](../LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/cccp-education/codebase-gradle/test.yml?branch=main&label=ٹیسٹ)](https://github.com/cccp-education/codebase-gradle/actions/workflows/test.yml)
+[![License](https://img.shields.io/github/license/cccp-education/codebase-gradle?label=لائسنس)](../LICENSE)
 
-- **ورژن**: `0.0.4` · **گروپ**: `education.cccp` · **پلگ ان آئی ڈی**: `education.cccp.codebase`
-- **بلڈ**: `./gradlew build` · **ٹیسٹ**: `./gradlew testAll` (JUnit5 + 48 Cucumber سوٹس)
-- **کوریج**: ≥ 80% (Kover، `check` میں ضم)
+- **ورژن**: `0.0.20` · **گروپ**: `education.cccp` · **پلگ ان آئی ڈی**: `education.cccp.codebase`
+- **بلڈ**: `./gradlew build` · **ٹیسٹ**: CI (`workflow_dispatch`) (JUnit5 + 67 Cucumber سوٹس)
+- **کوریج**: ≥ 63% (Kover، `check` میں ضم)
 
-🌐 زبانیں: [English](README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | [Português](README.pt.md) | [Русский](README.ru.md) | **اردو**
+🌐 زبانیں: [English](../README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | [Português](README.pt.md) | [Русский](README.ru.md) | **اردو**
 
 ---
 
@@ -32,7 +32,7 @@ CCCP Education کے ملٹی پلگ ان ماحولیاتی نظام کا حصہ
 
 ```gradle
 plugins {
-    id("education.cccp.codebase") version "0.0.4"
+    id("education.cccp.codebase") version "0.0.20"
 }
 ```
 
@@ -47,12 +47,12 @@ plugins {
 
 ```bash
 ./gradlew vibecode \
-  --intention="آرکیٹیکچر کا تجزیہ کریں" \
-  --dryRun \
-  --maxActions=10
+  -Pintention="آرکیٹیکچر کا تجزیہ کریں" \
+  -PdryRun=true \
+  -PmaxActions=10
 ```
 
-مکمل اختیارات کے لیے [VIBECODING_USAGE_GUIDE.adoc](../VIBECODING_USAGE_GUIDE.adoc) دیکھیں۔
+مکمل اختیارات کے لیے [VIBECODING_USAGE_GUIDE.adoc](../codebase-plugin/VIBECODING_USAGE_GUIDE.adoc) دیکھیں۔
 
 ## دستیاب ٹاسکس
 
@@ -60,8 +60,8 @@ plugins {
 |------|------|--------|
 | `collectFromCodebase`      | collect   | ہر بورو کا بڑھا ہوا سیاق و پیاق (EAGER/RAG/Graphify) |
 | `collectCompositeContext`  | collect   | تمام بوروز سے ورک اسپیس سطح کا مرکب |
-| `generateCompositeContext` | generate  | مرکب N1+N2 (codex + training) → JSON |
-| `generatePlan`             | generate  | بڑھا ہوا منصوبہ — نیت کی درجہ بندی → EPIC/UserStory/Task |
+| `generateCompositeContext` | generate  | مرکب N1+N2 (RagVectorStore + corpus) → JSON |
+| `generateAugmentedPlan`             | generate  | بڑھا ہوا منصوبہ — نیت کی درجہ بندی → EPIC/UserStory/Task |
 | `vibecode`                 | generate  | Koog خودمختار لوپ (سیاق و پیاق ← منصوبہ ← عمل درآمد ← آڈٹ) |
 | `sessionProtocolDaemon`    | generate  | stdin JSON-lines SessionPrompt → stdout SessionResponse |
 | `ingestGovernance`         | generate  | EAGER فائلز کا استعمال (AGENT.adoc، INDEX.adoc، BACKLOG.adoc) |
@@ -101,21 +101,18 @@ codebaseGovernance {
 
 ## ضروریات
 
-- **Java** 24+ (Kotlin 2.3.20 ٹول چین)
-- **Gradle** 9.5.1+
+- **Java** 25 (Kotlin 2.5.0 ٹول چین)
+- **Gradle** 9.9.4
 - **PostgreSQL** 15+ `pgvector` ایکسٹینشن کے ساتھ
 - **Docker** (Testcontainers کے لیے)
 
 ## بلڈ اور ٹیسٹ
 
 ```bash
-./gradlew build                    # مکمل بلڈ
-./gradlew testFast                 # تیز Cucumber (≤ ۸ منٹ)
-./gradlew testAll                  # مکمل سوٹ (JUnit5 + تمام Cucumber)
-./gradlew testEpics               # تمام EPIC Cucumber BDD
-./gradlew testHelp                 # تمام ٹیسٹ ٹاسکس کی فہرست
-./gradlew validateDependencies    # CVE آڈٹ + انحصار کی تصدیق
-./gradlew publishToMavenLocal      # مقامی طور پر شائع کریں
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+./gradlew verifyNoJdbc
+./gradlew build -x test
+./gradlew publishToMavenLocal
 ```
 
 ## مسئلہ حل

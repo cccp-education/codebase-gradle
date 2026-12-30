@@ -1,19 +1,19 @@
-<!-- translated from README.md rev 0.0.4 -->
+<!-- translated from README.md rev 0.0.20 -->
 # codebase-gradle — Internos do Plugin
 
 > Guia para desenvolvedores e contribuidores do plugin Gradle `codebase-plugin`.
 
 [![Maven Central](https://img.shields.io/maven-central/v/education.cccp/codebase-plugin.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/education.cccp/codebase-plugin)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/education.cccp.codebase.svg?label=Plugin%20Portal)](https://plugins.gradle.org/plugin/education.cccp.codebase)
-[![CI](https://img.shields.io/github/actions/workflow/status/cheroliv/codebase-gradle/test.yml?branch=main&label=Testes)](https://github.com/cheroliv/codebase-gradle/actions/workflows/test.yml)
-[![Coverage](https://img.shields.io/static/v1?label=Cobertura&message=%E2%89%A580%25&color=green)]()
-[![License](https://img.shields.io/github/license/cheroliv/codebase-gradle?label=Licença)](../LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/cccp-education/codebase-gradle/test.yml?branch=main&label=Testes)](https://github.com/cccp-education/codebase-gradle/actions/workflows/test.yml)
+[![Coverage](https://img.shields.io/static/v1?label=Cobertura&message=%E2%89%A563%25&color=green)]()
+[![License](https://img.shields.io/github/license/cccp-education/codebase-gradle?label=Licença)](../../LICENSE)
 
-- **Versão**: `0.0.4` · **Grupo**: `education.cccp` · **ID do plugin**: `education.cccp.codebase`
-- **Toolchain**: Java 24 · Kotlin 2.3.20 · Gradle 9.5.1
-- **Build**: `./gradlew build -x test` · **Testes**: `./gradlew testAll` · **Gate cobertura**: `./gradlew koverVerify` (≥80%)
+- **Versão**: `0.0.20` · **Grupo**: `education.cccp` · **ID do plugin**: `education.cccp.codebase`
+- **Toolchain**: Java 25 · Kotlin 2.5.0 · Gradle 9.9.4
+- **Build**: `./gradlew build -x test` · **Testes**: CI (`workflow_dispatch`) · **Gate cobertura**: `./gradlew koverVerify` (≥63%)
 
-🌐 Idiomas: [English](README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | **Português** | [Русский](README.ru.md) | [اردو](README.ur.md)
+🌐 Idiomas: [English](../README.md) | [中文](README.zh.md) | [हिन्दी](README.hi.md) | [Español](README.es.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [বাংলা](README.bn.md) | **Português** | [Русский](README.ru.md) | [اردو](README.ur.md)
 
 ---
 
@@ -31,32 +31,32 @@ codebase-plugin/
     │   ├── quality/                    # Portões de qualidade ONNX (sentimento, PII, off-topic)
     │   ├── rag/                        # RAG pgvector (VectorStore, embeddings)
     │   └── walker/                     # File walker + anonimização
-    └── vibecoding/                     # Contratos Vibecoding (ToolRegistry, etc.)
+    └── contracts/vibecoding/                     # Contratos Vibecoding (ToolRegistry, etc.)
 ```
 
 ## Contratos N0 (de workspace-bom MEMPHIS)
 
 | Contrato | Artefato | Fornece |
 |----------|----------|----------|
-| `codebase-contracts`   | `education.cccp:codebase-contracts:0.0.1`   | ContextChannel, ChannelBudget, CompositeContext |
-| `agent-contracts`      | `education.cccp:agent-contracts:0.0.1`      | Epic, UserStory, GradleTask, AgentState |
-| `llm-pool-contracts`   | `education.cccp:llm-pool-contracts:0.0.1`   | LlmInstancePool, LlmInstance, QuotaConfig |
-| `opencode-session-contracts` | `education.cccp:opencode-session-contracts:0.0.1` | SessionPrompt, SessionResponse, AgentContext |
-| `i18n-contracts`       | `education.cccp:i18n-contracts:0.0.1`       | SupportedLanguage, LanguageCatalog, I18nConfig |
+| `codebase-contracts`   | `education.cccp:codebase-contracts:0.0.136`   | ContextChannel, ChannelBudget, CompositeContext |
+| `agent-contracts`      | `education.cccp:agent-contracts:0.0.136`      | Epic, UserStory, GradleTask, AgentState |
+| `llm-pool-contracts`   | `education.cccp:llm-pool-contracts:0.0.136`   | LlmInstancePool, LlmInstance, QuotaConfig |
+| `opencode-session-contracts` | `education.cccp:opencode-session-contracts:0.0.136` | SessionPrompt, SessionResponse, AgentContext |
+| `i18n-contracts`       | `education.cccp:i18n-contracts:0.0.136`       | SupportedLanguage, LanguageCatalog, I18nConfig |
+| `ocr-contracts` | `education.cccp:ocr-contracts:0.0.136` | OcrEngine, OcrRequest, OcrResult |
 
 ## Dependências N2
 
-- `codex-plugin` — indexação de documentos (PDF/EPUB → pgvector)
-- `planner-plugin` — prompting LLM SPG/SPD
+- Sem dependência N1→N2: `codex-plugin` e `planner-plugin` removidos (planner via `PlannerPort`, OCR via N0 `ocr-contracts`).
 
 ## Bibliotecas principais
 
-- **koog-agents** 1.0.0 — DSL Kotlin StateGraph / ConditionalEdges / Checkpoints
+- **koog-agents** 1.3.0 — DSL Kotlin StateGraph / ConditionalEdges / Checkpoints
 - **langchain4j** 1.16.3 — provedores LLM, RAG, embeddings
 - **R2DBC** — PostgreSQL reativo (pgvector)
 - **Testcontainers** — `pgvector/pgvector:pg17`
 - **Jackson** — config YAML, serialização JSON
-- **Kover** 0.9.8 — gate de cobertura (≥80%)
+- **Kover** — gate de cobertura (≥63%)
 
 ## Instâncias Ollama (restrição global)
 
@@ -71,7 +71,7 @@ Modelos autorizados: `gpt-oss:120b-cloud`, `gemma4:31b-cloud`.
 | `testFast` | Cucumber rápido (≤ 8 min) | 8 min |
 | `testAll` | JUnit5 + todo Cucumber | — |
 | `testEpics` | Todo Cucumber BDD de EPICs | — |
-| `cucumberTest*` (48 tarefas) | Um por EPIC | 8–15 min |
+| `cucumberTest*` (67 tarefas) | Um por EPIC | 8–15 min |
 
 Tarefas de verificação: `validateDependencies` (guarda CVE-2015-7501 + transitivos pesados), `koverVerify` (integrado em `check`).
 
@@ -84,21 +84,17 @@ Tarefas de verificação: `validateDependencies` (guarda CVE-2015-7501 + transit
 ## Comandos de build
 
 ```bash
-./gradlew build                       # build completo (compila + testa)
-./gradlew build -x test               # apenas compilar
-./gradlew testFast                    # testes rápidos (gate PR, ≤ 8 min)
-./gradlew testAll                     # suíte completa
-./gradlew koverVerify                 # cobertura ≥ 80%
-./gradlew validateDependencies        # auditoria CVE + transitivos pesados
-./gradlew publishToMavenLocal         # publicação local
-./gradlew publishAggregationToCentralPortal --no-daemon   # Maven Central
+./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins checkKotlinAbi
+./gradlew verifyNoJdbc
+./gradlew build -x test
+./gradlew publishToMavenLocal
 ```
 
 ## Pipeline CI
 
 `.github/workflows/test.yml` define três jobs:
 1. **fast-tests** — `./gradlew testFast -x build` em cada PR (≤ 15 min)
-2. **full-tests** — `./gradlew testAll` em main/master (≤ 45 min, sobe relatórios)
+2. **full-tests** — CI (`workflow_dispatch`) em main/master (≤ 45 min, sobe relatórios)
 3. **publish** — `./gradlew publishAggregationToCentralPortal` em tags `v*` (requer GPG)
 
 ## Publicação (NMCP)
@@ -111,28 +107,28 @@ POM declara Apache 2.0, desenvolvedor `cccp-education`, SCM apontando para
 
 ## Status dos EPICs
 
-Todos os EPICs fechados em `0.0.4` (ver `.agents/INDEX.adoc`):
+Versão atual: `0.0.20` (ver `.agents/INDEX.adoc`):
 V, V-9, K, L, W, X, Y, Z, OCR, PUB, V-LOCAL, CR, session-proTOCOL, 8, TRAD, V-6-POOL.
 
 ## Contribuir
 
 1. O build compila: `./gradlew build -x test`
-2. Testes rápidos verdes: `./gradlew testFast`
-3. Cobertura respeitada: `./gradlew koverVerify`
+2. Testes rápidos verdes: CI (`workflow_dispatch`)
+3. Cobertura respeitada: CI (`check`)
 4. Sem regressão CVE: `./gradlew validateDependencies`
 5. Seguir convenções DDD (value objects, ports/adapters, sem leaks)
 
 ## Docs de arquitetura
 
-- [BUILDING.md](../codebase-plugin/BUILDING.md) — Config build & ajuste JVM
-- [STRATEGIC_ROADMAP.adoc](../codebase-plugin/STRATEGIC_ROADMAP.adoc) — Visão do ecossistema
-- [LOCAL_VIBECODING_LOOP.adoc](../codebase-plugin/LOCAL_VIBECODING_LOOP.adoc) — Setup dev local
+- [BUILDING.md](../BUILDING.md) — Config build & ajuste JVM
+- [STRATEGIC_ROADMAP.adoc](../STRATEGIC_ROADMAP.adoc) — Visão do ecossistema
+- [LOCAL_VIBECODING_LOOP.adoc](../LOCAL_VIBECODING_LOOP.adoc) — Setup dev local
 - [VIBECODING_USAGE_GUIDE.adoc](../VIBECODING_USAGE_GUIDE.adoc) — Modos de uso
 - [.agents/INDEX.adoc](../.agents/INDEX.adoc) — EPICs & governança
 
 ## Licença
 
-Apache License 2.0 — ver [LICENSE](../LICENSE).
+Apache License 2.0 — ver [LICENSE](../../LICENSE).
 
 ---
 
