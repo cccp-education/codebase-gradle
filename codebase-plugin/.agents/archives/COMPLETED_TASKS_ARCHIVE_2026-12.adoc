@@ -490,3 +490,15 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * S-323 : CNV-HYG-1b (release `conventions-plugin` publiant
   `education.cccp.build.hygiene` via train/DAG) puis CNV-HYG-3 rollout
   SHA-pinning + adoption CHANGELOG, ou CB-DOCTRINE-2 sur décision pilote.
+
+== Session 323 — 2026-12-30 — CNV-25 vague F (centralisation Central Portal/nmcp)
+
+* `settings.gradle.kts` : `com.gradleup.nmcp.settings` retiré,
+  `education.cccp.build.workspace` `0.0.57 → 0.0.61`, `workspaceConventions`
+  et canal/JitPack conservés.
+* `gradle.lockfile` réaligné (`workspace-bom 0.0.278` via conventions,
+  Jackson `2.22.4`, `commons-io 2.22.0`).
+* Gates locales VERTES + `verifyCentralPortalCentralized` OK (1 settings
+  file, 0 finding) ; surface `surface.txt` +2 tâches (142→144) → candidat
+  release/train.
+* Rapport `.agents/sessions/323-nmcp-centralized-rollout.adoc`.

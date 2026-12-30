@@ -132,6 +132,7 @@ task: testShards
 task: unitOllama
 task: updateKotlinAbi
 task: validateDependencies
+task: verifyCentralPortalCentralized
 task: verifyChannel
 task: verifyGradleWrapper
 task: verifyNoDeprecatedBuildScripts
@@ -139,4 +140,5 @@ task: verifyNoJdbc
 task: verifyPluginCompatibility
 task: verifyPublishedPin
 task: verifySmokeCoverage
+task: verifyWorkspaceBomPin
 task: writeSmokeReport

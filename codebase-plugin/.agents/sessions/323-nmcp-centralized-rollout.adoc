@@ -1,0 +1,49 @@
+= Session 323 — CNV-25 vague F : centralisation Central Portal / nmcp via `education.cccp.build.workspace` 0.0.61
+:date: 2026-12-30
+:session: 323
+:borough: Queens — codebase-gradle (N1)
+:statut: ✅ TERMINÉE (rollout CNV-25 vague F, build-only)
+
+== Mission
+
+Rollout CNV-25 vague F pour `codebase-gradle` (sous-build `codebase-plugin`) :
+centraliser la configuration Central Portal / nmcp dans le settings plugin
+`education.cccp.build.workspace` 0.0.61, retirer le plugin local
+`com.gradleup.nmcp.settings` et tout bloc `nmcpSettings`/`globalProps`/
+`ossrh*` du `settings.gradle.kts`, réaligner le lockfile, prouver les gates
+locales et la surface consommateur. Interdits respectés : aucune publication
+distante, aucun bump/tag, aucun test local, aucun secret, aucun Python,
+aucun autre dépôt, aucun fichier gitignoré, jardin secret racine intact.
+
+== Fait
+
+* `codebase-plugin/settings.gradle.kts` : retrait de
+  `id("com.gradleup.nmcp.settings").version("1.5.0")` (les blocs `globalProps`
+  et `nmcpSettings { centralPortal { ... } }` étaient déjà absents) ;
+  `education.cccp.build.workspace` `0.0.57 → 0.0.61` ; `workspaceConventions`
+  (`catalogVersion 0.0.268`, JitPack legacy `0.0.136`/`0.0.19`) et logique
+  canal/JitPack conservés (aucun re-pin de catalogue).
+* Grep de contrôle : `nmcpSettings|globalProps|com.gradleup.nmcp.settings|ossrhUsername|ossrhPassword`
+  → **0** occurrence effective dans `settings.gradle.kts` (seule la mention
+  commentaire « no local ... » subsiste, sans identifiant plugin).
+* Lockfile réaligné : `./gradlew dependencies --write-locks --no-daemon --console=plain`
+  → `gradle.lockfile` : `workspace-bom` `0.0.268` (compileClasspath, pin
+  explicite du build) et **`0.0.278`** (test/functional/runtime, résolu via
+  conventions 0.0.61) ; alignements associés Jackson `2.22.4`
+  (test/functional) et `commons-io 2.22.0`.
+* Gates locales (Local = Build, aucun test/check/publish) :
+  - `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin ktlintCheck validatePlugins checkKotlinAbi --no-daemon --console=plain` → BUILD SUCCESSFUL.
+  - `./gradlew verifyCentralPortalCentralized -PverifyCentralPortalCentralized.enabled=true --no-daemon --console=plain` → `CENTRAL PORTAL CENTRALIZATION OK: 1 settings file(s) analyzed`.
+* Surface (`./gradlew printSurface`) : `codebase-plugin/surface.txt` mis à jour,
+  delta **+2 tâches** apportées par conventions 0.0.61 :
+  `verifyCentralPortalCentralized`, `verifyWorkspaceBomPin` (142 → 144 lignes).
+  **Surface consommateur modifiée → candidat release/train.**
+* CI manuelle : `gh workflow run test.yml --repo cccp-education/codebase-gradle -f note="CNV-25 vague F"` — run id et statut consignés ci-dessous (mise à jour en commit docs séparé).
+  - CI : _à compléter après le run_.
+
+== Gouvernance
+
+Rapport `.agents/sessions/323-nmcp-centralized-rollout.adoc`, `PROMPT_REPRISE.adoc`
+(pointeur + `.agents/PROMPT_REPRISE.adoc`), `.agents/INDEX.adoc`,
+`.agents/SESSIONS_HISTORY.adoc`, `BACKLOG.adoc` + `.agents/BACKLOG.adoc`,
+`TODO.adoc`, archive 2026-12. Aucun test modifié. Zéro bump/publication/tag.

@@ -1,8 +1,16 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 322 TERMINÉE → 323
-:session: 322
+= Prompt de Reprise — Codebase (Queens N1) — Session 323 TERMINÉE → 324
+:session: 323
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-322 — **CNV-HYG-5 ✅ pilote CHANGELOG codebase-gradle** : `CHANGELOG.md` créé à la racine du dépôt (anglais, Keep a Changelog 1.1.0 + SemVer, `## [Unreleased]` sessions 305→321 + `## [0.0.20] - 2026-12-28` S-299, chaque release avec `### Validation` : runs CI, bundle Central `e9084a71…`, Portal, propagation 200 ; renvoi vers `.agents/SESSIONS_HISTORY.adoc` pour les versions antérieures). Documentation seule : zéro code/test/build/Gradle, aucun bump/publication/tag. Garde `verifyChangelogEntry` **non câblée** (convention `education.cccp.build.hygiene` non publiée ; enforcement après CNV-HYG-1b + adoption). Prochaine mission S-323 : CNV-HYG-1b (release `conventions-plugin` publiant `education.cccp.build.hygiene` via train/DAG), puis CNV-HYG-3 rollout SHA-pinning + adoption convention CHANGELOG, ou CB-DOCTRINE-2 migration providers Koog sur décision pilote.
+:etat: ✅ S-323 — **CNV-25 vague F ✅ centralisation Central Portal / nmcp** : `settings.gradle.kts` retire `com.gradleup.nmcp.settings` et passe `education.cccp.build.workspace` `0.0.57 → 0.0.61` ; lockfile réaligné (`workspace-bom 0.0.278` test/functional via conventions, `0.0.268` compile) ; gates locales VERTES + `verifyCentralPortalCentralized` OK ; surface `surface.txt` +2 tâches (`verifyCentralPortalCentralized`, `verifyWorkspaceBomPin`) → surface consommateur modifiée → candidat release/train ; CI manuelle `test.yml` consignée au rapport. Zéro bump/publication/tag. Prochaine mission S-324 : CNV-25 vagues suivantes / CNV-HYG-1b, ou CB-DOCTRINE-2 sur décision pilote.
+
+== Session 323 (CLÔTURÉE) — CNV-25 vague F
+
+* `settings.gradle.kts` centralisé (nmcp settings retiré, workspace 0.0.61),
+  lockfile `gradle.lockfile` réaligné (Jackson 2.22.4, commons-io 2.22.0,
+  workspace-bom 0.0.278 via conventions), gates locales + vérification
+  centralisation VERTES, surface mise à jour (+2 tâches, 142→144).
+* Rapport `.agents/sessions/323-nmcp-centralized-rollout.adoc`.
 
 == Session 322 (CLÔTURÉE) — CNV-HYG-5 pilote CHANGELOG codebase-gradle
 

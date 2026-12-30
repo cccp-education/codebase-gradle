@@ -19,3 +19,6 @@
   `0.0.265` (CI `52394267629`).
 * [x] **CNV-21-4** : convention gelée `education.cccp.build.quality` (0.0.57) —
   explicit API strict, ABI, lockfiles (S-303).
+* [x] **CNV-25 vague F** : centralisation Central Portal / nmcp via
+  `education.cccp.build.workspace` 0.0.61 (S-323 ; `verifyCentralPortalCentralized`
+  OK, surface +2 tâches → candidat release/train).

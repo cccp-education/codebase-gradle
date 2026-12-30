@@ -4,6 +4,25 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 323 — 2026-12-30)
+
+**CNV-25 vague F ✅ — centralisation Central Portal / nmcp via `education.cccp.build.workspace` 0.0.61**
+
+* `settings.gradle.kts` : retrait de `com.gradleup.nmcp.settings` (zéro
+  `nmcpSettings`/`globalProps`/`ossrh*`), `education.cccp.build.workspace`
+  `0.0.57 → 0.0.61`, `workspaceConventions` et logique canal/JitPack conservés.
+* `gradle.lockfile` : réalignement (`workspace-bom 0.0.278` via conventions,
+  Jackson `2.22.4`, `commons-io 2.22.0`).
+* Gates locales VERTES (`compileKotlin compileTestKotlin
+  compileFunctionalTestKotlin ktlintCheck validatePlugins checkKotlinAbi`) +
+  `verifyCentralPortalCentralized` → `CENTRAL PORTAL CENTRALIZATION OK: 1
+  settings file(s) analyzed`.
+* Surface `surface.txt` : +2 tâches (`verifyCentralPortalCentralized`,
+  `verifyWorkspaceBomPin`, 142→144) → surface consommateur modifiée →
+  candidat release/train.
+* Zéro bump/publication/tag. Rapport
+  `.agents/sessions/323-nmcp-centralized-rollout.adoc`.
+
 == Synthèse Backlog (Session 322 — 2026-12-30)
 
 **CNV-HYG-5 ✅ pilote CHANGELOG codebase-gradle — `CHANGELOG.md` (Keep a Changelog 1.1.0 + SemVer)**
