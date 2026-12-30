@@ -1,0 +1,90 @@
+= Session 308 — CB-AK-6 ✅ (permissions)
+:date: 2026-12-30
+:session: 308
+:borough: Queens — codebase-gradle (N1)
+
+== Sujet
+
+EPIC `CB-AGENT-KERNEL` — US **CB-AK-6** : modèle de permissions pour les outils
+vibecoding — grant figé à la création de l'hôte, authorizer évalué sur les
+arguments **finaux** (après pre-hooks + re-validation), read-only par défaut
+(opt-in via factory), séparation write/shell. Réimplémentation propre (AutoDev 4
+MPL 2.0, zéro copie, zéro dépendance).
+
+== Décisions
+
+* **Backward compat** : `ToolRegistry()` reste **permissif** (aucun authorizer →
+  hooks et exécution inchangés pour les appelants legacy et les tests existants).
+  L'usage restreint est **opt-in** via `ToolRegistry.readOnly()` ou
+  `ToolRegistry.withGrant(grant)` ; constructeur exposé `authorizer = null`.
+* **Grant immuable** : `ToolGrant` copie défensivement `allowedTools` (chaque
+  `Set<ToolEffect>` copié) et `interceptTools` à la construction. `observeEvents`
+  est porté par le grant ; le câblage d'un observateur d'événements est **hors
+  scope** de cette US.
+* **Read-only par défaut** (factory) : `ToolGrant.readOnly()` = `read_file`,
+  `list_directory`, `exit` en `ToolEffect.READ` uniquement — ni `WRITE` ni
+  `PROCESS` ; `interceptTools` vide (hooks non interceptables). `write_file`/
+  `edit_file` (WRITE) et `exec_shell`/`exec_gradle` (PROCESS) séparés.
+* **Authorizer sur args finaux** : évalué après `enforcementHook` et
+  `effectPolicy`, avant `executeInternal`, avec le `ToolCall` `current` (arguments
+  réécrits par les pre-hooks puis re-validés). Refus → `ToolOutcome.Failure(BLOCKED,
+  "AUTHORIZER DENIED [<name>]: <reason>")` sans invoquer le handler, audit `error`
+  enregistré par le chemin existant.
+* **Gating des hooks** : pré-hooks et post-hooks ne s'appliquent que si
+  `authorizer?.allowsIntercept(call.name) ?: true` ; sans authorizer, comportement
+  historique conservé. `ToolAuthorizer.allowsIntercept` a un défaut `true`.
+  `GrantToolAuthorizer` délègue `allowsIntercept` au grant.
+* **Périmètre minimal** : `ToolBatchExecutor` et le domaine `receipts` inchangés ;
+  aucun nouvel outil, aucune dépendance, package pur sans Gradle/I/O.
+
+== Livré
+
+=== Nouveau — `contracts/vibecoding/permissions/`
+
+* `ToolGrant.kt` : `ToolGrant(allowAll, allowedTools, interceptTools, observeEvents)`
+  (immuable, copies défensives), `allows(toolName, effect)`,
+  `allowsIntercept(toolName)`, companion `all()`, `readOnly()`, `of(...)`.
+* `ToolAuthorizationRequest.kt` : `data class ToolAuthorizationRequest(call, spec, workspaceRoot)`.
+* `ToolAuthorizationDecision.kt` : `sealed interface` (`Allow` data object, `Deny(reason)`).
+* `ToolAuthorizer.kt` : `fun interface` (`authorize`, `allowsIntercept = true`).
+* `GrantToolAuthorizer.kt` : `GrantToolAuthorizer(grant)`, motif
+  `tool '<name>' with effect <effect> not granted`.
+
+=== Modifié
+
+* `contracts/vibecoding/registry/ToolRegistry.kt` : dernier paramètre
+  `authorizer: ToolAuthorizer? = null` ; factories `readOnly()`/`withGrant(grant)` ;
+  gating des hooks pré/post ; évaluation de l'authorizer avant `executeInternal`
+  sur les arguments finaux ; `applyPostHooks` contourné si interception interdite.
+
+=== Tests (Local = Build, exécution CI)
+
+* `src/test/kotlin/codebase/koog/ToolPermissionTest.kt` — 10 UT : read-only
+  autorise lectures + refuse write (handler non invoqué, audit error) ;
+  refuse shell/gradle ; `withGrant` déclaré autorise/refuse selon outil+effet ;
+  authorizer voit les args finaux réécrits par pre-hook ; authorizer custom avec
+  motif ; gating pré/post par `interceptTools` ; unités `ToolGrant` ; legacy
+  `ToolRegistry()` permissif ; `ToolBatchExecutor` read-only (BLOCKED + Success
+  dans l'ordre) ; `GrantToolAuthorizer` effet + interception.
+* `src/test/features/cb_tool_permissions.feature` — 5 scénarios `@tool_permissions`
+  en anglais (`ToolPermissionSteps`, glue `codebase.scenarios`, préfixe unique
+  « permissions », `@Before("@tool_permissions")` reset) ; feature enregistrée
+  dans `CucumberShardVibecodingRunner` (`@SelectClasspathResource` +
+  `FEATURES_PROPERTY_NAME`), partition exhaustive/disjointe préservée
+  (garde `CodebaseCucumberShardCoverageTest`).
+
+=== ABI / gates
+
+* `api/codebase-plugin.api` mis à jour (`updateKotlinAbi`), `checkKotlinAbi` VERT
+  (invocations séparées).
+* Gates locales : `compileKotlin`, `compileTestKotlin`, `ktlintCheck`,
+  `validatePlugins`, `checkKotlinAbi`, `publishToMavenLocal` VERTS.
+* Surface consommateur **modifiée (ABI)** → **candidat train** ; zéro bump,
+  zéro publication, zéro tag, zéro test local, zéro secret.
+* Tests à valider en **CI** (Local = Build).
+
+== Reste
+
+* Valider les tests S-305→S-308 en CI après commit/push
+  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
+* CB-AK-7 (routage modèles virtuels) → session 309 ; puis AK-4, AK-5.

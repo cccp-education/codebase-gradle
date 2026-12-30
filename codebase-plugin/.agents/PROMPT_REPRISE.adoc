@@ -1,70 +1,55 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 307 TERMINÉE → 308
-:session: 307
+= Prompt de Reprise — Codebase (Queens N1) — Session 308 TERMINÉE → 309
+:session: 308
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-307 — **CB-AK-3 ✅ (reçus idempotents)** : `ToolReceiptLedger` + `ToolOperationKey` + `ToolReceiptStore`/`InMemoryToolReceiptStore`, intent avant / résultat après, `Unknown` → lookup/reconcile, jamais de rejeu aveugle, `ToolBatchExecutor` opt-in ; 12 UT + 5 BDD `@tool_receipts` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
+:etat: ✅ S-308 — **CB-AK-6 ✅ (permissions)** : domaine pur `contracts.vibecoding.permissions` — `ToolGrant` immuable (factories `all()`/`readOnly()`/`of(...)`), `ToolAuthorizationRequest` (args finaux), `ToolAuthorizationDecision` (`Allow`/`Deny`), `ToolAuthorizer` (+ `allowsIntercept`), `GrantToolAuthorizer` ; `ToolRegistry(authorizer = null)` legacy permissif + factories `readOnly()`/`withGrant(grant)`, hooks gatés par `allowsIntercept`, authorizer évalué sur args finaux après hooks/enforcement/effectPolicy → `BLOCKED` `AUTHORIZER DENIED` sans handler ; 10 UT + 5 BDD `@tool_permissions` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
 
-== Session 307 (CLÔTURÉE) — CB-AK-3 : reçus idempotents
+== Session 308 (CLÔTURÉE) — CB-AK-6 : permissions
 
-* `contracts/vibecoding/receipts/` (domaine pur) :
-  - `ToolOperationKey(subject, target, toolName, toolVersion, effect, signature)`
-    + `ToolOperationKey.of(...)` : JSON canonique (clés triées récursivement,
-    sans espaces), cible normalisée (`Paths.normalize`), signature SHA-256 hex
-    sur `effect|canonicalJson` ; `sameNamespace(other)` (sans signature) ;
-    l'égalité inclut la signature.
-  - `ToolReceiptStatus` (`IN_PROGRESS`, `COMPLETED`, `UNKNOWN`), `ToolReceipt`
-    (`key`, `status`, `outcome: ToolOutcome? = null`, `reason: String? = null`,
-    `recordedAt: Instant`).
-  - `ToolReceiptLookup` sealed (`Absent`, `Replay(outcome)`,
-    `Refused(existing, reason)`).
-  - `ToolReceiptStore` (`lookup`, `recordIntent`, `recordResult`,
-    `markUnknown`, `all`) + `InMemoryToolReceiptStore` (ConcurrentHashMap +
-    verrou, conflit namespace dans `recordIntent`, `recordResult`/`markUnknown`
-    upsert).
-  - `ToolReceiptLedger(registry, store = InMemoryToolReceiptStore(),
-    subject = "default", clock = { Instant.now() })` :
-    * spec inconnue → `registry.execute` sans reçu ;
-    * READ ou `dryRun = true` → exécution directe, aucun reçu ;
-    * WRITE/PROCESS → `ToolOperationKey.of(...)` ; même clé + même signature
-      `COMPLETED` → `Replay(outcome)` sans invoquer le handler ; même namespace
-      autre signature → `Refused` → `Failure(BLOCKED, "RECEIPT CONFLICT ...")` ;
-      `IN_PROGRESS`/`UNKNOWN` → `Refused` → `Failure(BLOCKED, "RECEIPT UNKNOWN
-      ... requires lookup/reconcile ...")` ; absent → `recordIntent` (intent
-      avant exécution), exécution, `recordResult` (échecs inclus) ;
-      exception inattendue → `markUnknown` ;
-    * `lookup(key): ToolReceipt?`, `lookupResult(key): ToolReceiptLookup`,
-      `reconcile(key, outcome)` (UNKNOWN/IN_PROGRESS → COMPLETED),
-      `markUnknown(key, reason)`, `all()` ; sections critiques
-      synchronisées (exécution hors verrou).
-* `ToolSpec` : `version: String = "1"` ajouté en dernier paramètre (défaut,
-  source-compatible).
-* `ToolBatchExecutor(registry, parallelism = 4, ledger: ToolReceiptLedger? = null)` :
-  opt-in, `runOne` passe par `ledger.execute` quand non-null ; comportement
-  inchangé par défaut.
-* Tests (Local = Build, exécution CI) : `ToolReceiptLedgerTest` 12 UT +
-  `cb_tool_receipts.feature` 5 scénarios `@tool_receipts` (`ToolReceiptSteps`,
-  shard `cucumberTestShardVibecoding`, feature enregistrée dans les deux
-  endroits du runner).
-* ABI : `api/codebase-plugin.api` à jour (`updateKotlinAbi`), `checkKotlinAbi`
-  VERT. Surface consommateur **modifiée (ABI)** → candidat train.
+* `contracts/vibecoding/permissions/` (domaine pur) :
+  - `ToolGrant` : `allowAll: Boolean = false`, `allowedTools: Map<String, Set<ToolEffect>>`,
+    `interceptTools: Set<String>`, `observeEvents: Boolean = false` (porté par le
+    grant, câblage observateur hors scope), collections copiées défensivement ;
+    `allows(toolName, effect)` = `allowAll || allowedTools[toolName]?.contains(effect) == true`,
+    `allowsIntercept(toolName)` = `allowAll || toolName in interceptTools` ;
+    factories `all()` (allowAll=true), `readOnly()` (`read_file`/`list_directory`/`exit`
+    → `setOf(ToolEffect.READ)`), `of(allowedTools, interceptTools = emptySet(), observeEvents = false)`.
+  - `ToolAuthorizationRequest(call, spec, workspaceRoot)` — `call` porte les
+    arguments **finaux** validés/coercés (après pre-hooks), data class.
+  - `ToolAuthorizationDecision` sealed : `Allow` (data object), `Deny(reason)`.
+  - `ToolAuthorizer` fun interface : `authorize(request)`, `allowsIntercept(toolName) = true`.
+  - `GrantToolAuthorizer(grant)` : `Allow` si `grant.allows(name, effect)` sinon
+    `Deny("tool '<name>' with effect <effect> not granted")` ; `allowsIntercept` délégué.
+* `contracts/vibecoding/registry/ToolRegistry.kt` :
+  - constructeur : dernier paramètre `authorizer: ToolAuthorizer? = null` (après
+    `effectPolicy`) ; `ToolRegistry()` reste permissif (backward compat) ;
+  - factories `readOnly()` = `GrantToolAuthorizer(ToolGrant.readOnly())` et
+    `withGrant(grant)` = `GrantToolAuthorizer(grant)` ;
+  - hooks pré/post appliqués seulement si `authorizer?.allowsIntercept(call.name) ?: true` ;
+  - authorizer évalué après `enforcementHook` et `effectPolicy`, avant
+    `executeInternal`, avec `current` (args finaux post pre-hook re-validés) ;
+    `Deny` → `Failure(BLOCKED, "AUTHORIZER DENIED [name]: reason")` sans handler.
+  - `ToolBatchExecutor` et receipts inchangés.
+* Tests (Local = Build, exécution CI) : `ToolPermissionTest` 10 UT +
+  `cb_tool_permissions.feature` 5 scénarios `@tool_permissions` (`ToolPermissionSteps`,
+  shard `cucumberTestShardVibecoding`, feature enregistrée aux deux endroits).
+* ABI : `api/codebase-plugin.api` à jour (`updateKotlinAbi`), `checkKotlinAbi` VERT.
+  Surface consommateur **modifiée (ABI)** → candidat train.
 * Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins
   checkKotlinAbi publishToMavenLocal` VERTS. Zéro test local, zéro bump,
   zéro publication, zéro tag, zéro secret.
-* Rapport `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`.
+* Rapport `.agents/sessions/308-cb-agent-kernel-us6-permissions.adoc`.
 
-== Mission S-308
+== Mission S-309
 
-* **CB-AK-6 — permissions** (recommandé) : domaine `contracts.vibecoding.permissions`
-  (ou package équivalent) — grant figé (`tools`/`observe`/`intercept`/`commands`),
-  `Authorizer` évalué sur les arguments **finaux** après hooks, **read-only par
-  défaut**, séparation write/shell ; s'appuie sur `ToolEffect` d'AK-1 et
-  s'intègre au chemin `ToolRegistry.execute(ToolCall)`/`ToolReceiptLedger`
-  (opt-in, backward compatible). Baby-step DDD/TDD/BDD, réutiliser
-  `ToolCall`/`ToolSpec`/`ToolOutcome`.
-* Alternative : valider d'abord la CI des commits S-305/S-306/S-307 après push
+* **CB-AK-7 — routage de modèles virtuels** (recommandé) : choix de cible
+  physique par `thinkingLevel`/budget dans le pool de ports 11437–11465 ;
+  domaine pur (sans Gradle/I/O), opt-in, backward compatible ; s'appuie sur le
+  pool existant `codebase/koog/llm/pool/`. Baby-step DDD/TDD/BDD.
+* Alternative : valider d'abord la CI des commits S-305→S-308 après push
   (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
-* Ordre recommandé restant : AK-6 (permissions) → AK-4 (session) → AK-5 (flux
-  LLM) → AK-7 (routage modèles).
+* Ordre recommandé restant : AK-7 (routage modèles) → AK-4 (session) → AK-5
+  (flux LLM).
 
 == Contexte technique
 
@@ -90,3 +75,4 @@
 * `.agents/sessions/305-cb-agent-kernel-us1-typed-tool-contract.adoc`
 * `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`
 * `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`
+* `.agents/sessions/308-cb-agent-kernel-us6-permissions.adoc`

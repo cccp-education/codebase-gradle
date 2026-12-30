@@ -5111,6 +5111,78 @@ public final class codebase/walker/WorkspaceWalker {
 	public final fun walk ()Ljava/util/List;
 }
 
+public final class contracts/vibecoding/permissions/GrantToolAuthorizer : contracts/vibecoding/permissions/ToolAuthorizer {
+	public fun <init> (Lcontracts/vibecoding/permissions/ToolGrant;)V
+	public fun allowsIntercept (Ljava/lang/String;)Z
+	public fun authorize (Lcontracts/vibecoding/permissions/ToolAuthorizationRequest;)Lcontracts/vibecoding/permissions/ToolAuthorizationDecision;
+	public final fun getGrant ()Lcontracts/vibecoding/permissions/ToolGrant;
+}
+
+public abstract interface class contracts/vibecoding/permissions/ToolAuthorizationDecision {
+}
+
+public final class contracts/vibecoding/permissions/ToolAuthorizationDecision$Allow : contracts/vibecoding/permissions/ToolAuthorizationDecision {
+	public static final field INSTANCE Lcontracts/vibecoding/permissions/ToolAuthorizationDecision$Allow;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/permissions/ToolAuthorizationDecision$Deny : contracts/vibecoding/permissions/ToolAuthorizationDecision {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcontracts/vibecoding/permissions/ToolAuthorizationDecision$Deny;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/permissions/ToolAuthorizationDecision$Deny;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/permissions/ToolAuthorizationDecision$Deny;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/permissions/ToolAuthorizationRequest {
+	public fun <init> (Lcontracts/vibecoding/registry/ToolCall;Lcontracts/vibecoding/registry/ToolSpec;Ljava/lang/String;)V
+	public final fun component1 ()Lcontracts/vibecoding/registry/ToolCall;
+	public final fun component2 ()Lcontracts/vibecoding/registry/ToolSpec;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lcontracts/vibecoding/registry/ToolCall;Lcontracts/vibecoding/registry/ToolSpec;Ljava/lang/String;)Lcontracts/vibecoding/permissions/ToolAuthorizationRequest;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/permissions/ToolAuthorizationRequest;Lcontracts/vibecoding/registry/ToolCall;Lcontracts/vibecoding/registry/ToolSpec;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/permissions/ToolAuthorizationRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCall ()Lcontracts/vibecoding/registry/ToolCall;
+	public final fun getSpec ()Lcontracts/vibecoding/registry/ToolSpec;
+	public final fun getWorkspaceRoot ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class contracts/vibecoding/permissions/ToolAuthorizer {
+	public fun allowsIntercept (Ljava/lang/String;)Z
+	public abstract fun authorize (Lcontracts/vibecoding/permissions/ToolAuthorizationRequest;)Lcontracts/vibecoding/permissions/ToolAuthorizationDecision;
+}
+
+public final class contracts/vibecoding/permissions/ToolAuthorizer$DefaultImpls {
+	public static fun allowsIntercept (Lcontracts/vibecoding/permissions/ToolAuthorizer;Ljava/lang/String;)Z
+}
+
+public final class contracts/vibecoding/permissions/ToolGrant {
+	public static final field Companion Lcontracts/vibecoding/permissions/ToolGrant$Companion;
+	public fun <init> ()V
+	public fun <init> (ZLjava/util/Map;Ljava/util/Set;Z)V
+	public synthetic fun <init> (ZLjava/util/Map;Ljava/util/Set;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun allows (Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;)Z
+	public final fun allowsIntercept (Ljava/lang/String;)Z
+	public final fun getAllowAll ()Z
+	public final fun getAllowedTools ()Ljava/util/Map;
+	public final fun getInterceptTools ()Ljava/util/Set;
+	public final fun getObserveEvents ()Z
+}
+
+public final class contracts/vibecoding/permissions/ToolGrant$Companion {
+	public final fun all ()Lcontracts/vibecoding/permissions/ToolGrant;
+	public final fun of (Ljava/util/Map;Ljava/util/Set;Z)Lcontracts/vibecoding/permissions/ToolGrant;
+	public static synthetic fun of$default (Lcontracts/vibecoding/permissions/ToolGrant$Companion;Ljava/util/Map;Ljava/util/Set;ZILjava/lang/Object;)Lcontracts/vibecoding/permissions/ToolGrant;
+	public final fun readOnly ()Lcontracts/vibecoding/permissions/ToolGrant;
+}
+
 public final class contracts/vibecoding/receipts/InMemoryToolReceiptStore : contracts/vibecoding/receipts/ToolReceiptStore {
 	public fun <init> ()V
 	public fun all ()Ljava/util/List;
@@ -5470,8 +5542,8 @@ public final class contracts/vibecoding/registry/ToolRegistry {
 	public static final field MAX_READ_FILE_SIZE J
 	public static final field MAX_WRITE_CHARS I
 	public fun <init> ()V
-	public fun <init> (Ljava/util/Map;Ljava/util/List;Ljava/util/Map;Lkotlin/jvm/functions/Function2;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Lcontracts/vibecoding/registry/ToolEffectPolicy;)V
-	public synthetic fun <init> (Ljava/util/Map;Ljava/util/List;Ljava/util/Map;Lkotlin/jvm/functions/Function2;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Lcontracts/vibecoding/registry/ToolEffectPolicy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/Map;Ljava/util/List;Ljava/util/Map;Lkotlin/jvm/functions/Function2;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Lcontracts/vibecoding/registry/ToolEffectPolicy;Lcontracts/vibecoding/permissions/ToolAuthorizer;)V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/util/List;Ljava/util/Map;Lkotlin/jvm/functions/Function2;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Lcontracts/vibecoding/registry/ToolEffectPolicy;Lcontracts/vibecoding/permissions/ToolAuthorizer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun addPostHook (Lcontracts/vibecoding/registry/ToolPostHook;)V
 	public final fun addPreHook (Lcontracts/vibecoding/registry/ToolPreHook;)V
 	public final fun auditEntries ()Ljava/util/List;
@@ -5493,6 +5565,8 @@ public final class contracts/vibecoding/registry/ToolRegistry {
 }
 
 public final class contracts/vibecoding/registry/ToolRegistry$Companion {
+	public final fun readOnly ()Lcontracts/vibecoding/registry/ToolRegistry;
+	public final fun withGrant (Lcontracts/vibecoding/permissions/ToolGrant;)Lcontracts/vibecoding/registry/ToolRegistry;
 }
 
 public final class contracts/vibecoding/registry/ToolSpec {

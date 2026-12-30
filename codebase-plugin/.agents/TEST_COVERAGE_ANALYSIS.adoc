@@ -1,6 +1,26 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 308 — CB-AK-6 : permissions
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `ToolPermissionTest` (10 UT) — grant read-only autorise `read_file`/`list_directory`/`exit`
+  et refuse `write_file` (`BLOCKED`, message `AUTHORIZER DENIED [write_file]`,
+  handler non invoqué, audit `error` enregistré) ; refus `exec_shell`/`exec_gradle` ;
+  `withGrant(write_file WRITE)` autorise l'écriture et refuse `read_file` ;
+  authorizer évalue les args finaux réécrits par un pre-hook (`forbidden.txt`) et
+  refuse ; authorizer custom refuse avec son motif ; gating des hooks pré/post par
+  `interceptTools` (0 appel sans interception, 1 avec) ; factories/vérifications
+  `ToolGrant` (`all`, `readOnly`, `of`, `observeEvents`) ; `ToolRegistry()` legacy
+  permissif (backward compat) ; `ToolBatchExecutor` sur registre read-only
+  (BLOCKED puis Success dans l'ordre des appels) ; `GrantToolAuthorizer` effet +
+  interception + motif formaté.
+* BDD `cb_tool_permissions.feature` (5 scénarios `@tool_permissions`,
+  `ToolPermissionSteps`, shard `cucumberTestShardVibecoding`) — partition
+  exhaustive/disjointe préservée.
+
+**Couverture** : non mesurée en local (CI seule).
+
 == Session 307 — CB-AK-3 : reçus idempotents
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

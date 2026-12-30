@@ -1,5 +1,10 @@
 package contracts.vibecoding.registry
 
+import contracts.vibecoding.permissions.GrantToolAuthorizer
+import contracts.vibecoding.permissions.ToolAuthorizationDecision
+import contracts.vibecoding.permissions.ToolAuthorizationRequest
+import contracts.vibecoding.permissions.ToolAuthorizer
+import contracts.vibecoding.permissions.ToolGrant
 import contracts.vibecoding.schema.ToolArgumentsResult
 import contracts.vibecoding.schema.ToolField
 import contracts.vibecoding.schema.ToolFieldType
@@ -58,12 +63,17 @@ public class ToolRegistry(
     private val preHooks: MutableList<ToolPreHook> = mutableListOf(),
     private val postHooks: MutableList<ToolPostHook> = mutableListOf(),
     private val effectPolicy: ToolEffectPolicy = ToolEffectPolicy.ALLOW_ALL,
+    private val authorizer: ToolAuthorizer? = null,
 ) {
     public companion object {
         public const val MAX_READ_FILE_SIZE: Long = 10 * 1024 * 1024 // 10 MB
         public const val MAX_OUTPUT_CHARS: Int = 8000
         public const val MAX_WRITE_CHARS: Int = 1_000_000 // ~1 MB
         private const val LEGACY_CALL_ID: String = "legacy"
+
+        public fun readOnly(): ToolRegistry = ToolRegistry(authorizer = GrantToolAuthorizer(ToolGrant.readOnly()))
+
+        public fun withGrant(grant: ToolGrant): ToolRegistry = ToolRegistry(authorizer = GrantToolAuthorizer(grant))
     }
 
     init {
@@ -274,20 +284,23 @@ public class ToolRegistry(
                 is ToolArgumentsResult.Invalid -> return invalidArguments(spec, validation)
             }
 
-        for (hook in preHooks) {
-            when (val decision = hook.before(current, spec)) {
-                is ToolPreHookDecision.Block -> {
-                    return ToolOutcome.Failure(
-                        ToolFailureKind.BLOCKED,
-                        "HOOK BLOCKED [${call.name}]: ${decision.reason}",
-                    )
-                }
-                is ToolPreHookDecision.Proceed -> {
-                    current =
-                        when (val revalidated = ToolSchemaValidator.validate(spec.schema, decision.arguments)) {
-                            is ToolArgumentsResult.Valid -> current.copy(arguments = revalidated.arguments)
-                            is ToolArgumentsResult.Invalid -> return invalidArguments(spec, revalidated)
-                        }
+        val interceptAllowed = authorizer?.allowsIntercept(call.name) ?: true
+        if (interceptAllowed) {
+            for (hook in preHooks) {
+                when (val decision = hook.before(current, spec)) {
+                    is ToolPreHookDecision.Block -> {
+                        return ToolOutcome.Failure(
+                            ToolFailureKind.BLOCKED,
+                            "HOOK BLOCKED [${call.name}]: ${decision.reason}",
+                        )
+                    }
+                    is ToolPreHookDecision.Proceed -> {
+                        current =
+                            when (val revalidated = ToolSchemaValidator.validate(spec.schema, decision.arguments)) {
+                                is ToolArgumentsResult.Valid -> current.copy(arguments = revalidated.arguments)
+                                is ToolArgumentsResult.Invalid -> return invalidArguments(spec, revalidated)
+                            }
+                    }
                 }
             }
         }
@@ -298,6 +311,13 @@ public class ToolRegistry(
         }
         if (!effectPolicy.allows(spec.effect)) {
             return ToolOutcome.Failure(ToolFailureKind.BLOCKED, "EFFECT BLOCKED [${call.name}]: ${spec.effect} not allowed")
+        }
+        val decision = authorizer?.authorize(ToolAuthorizationRequest(current, spec, workspaceRoot))
+        if (decision is ToolAuthorizationDecision.Deny) {
+            return ToolOutcome.Failure(
+                ToolFailureKind.BLOCKED,
+                "AUTHORIZER DENIED [${call.name}]: ${decision.reason}",
+            )
         }
 
         val raw =
@@ -315,6 +335,9 @@ public class ToolRegistry(
                 ToolOutcome.Failure(ToolFailureKind.FAILED, e.message ?: e.javaClass.simpleName)
             }
 
+        if (!interceptAllowed) {
+            return raw
+        }
         return applyPostHooks(current, raw)
     }
 

@@ -148,3 +148,17 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
   VERTS ; tests à valider en CI ; zéro bump/publication/tag ; surface
   consommateur modifiée (ABI) → candidat train.
 * Rapport `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`.
+
+== Session 308 (2026-12-30) — CB-AK-6 permissions
+
+* Domaine pur `contracts.vibecoding.permissions` : `ToolGrant` immuable (copies
+  défensives ; factories `all`/`readOnly`/`of` ; `observeEvents`), `ToolAuthorizationRequest`
+  (args finaux), `ToolAuthorizationDecision` (`Allow`/`Deny`), `ToolAuthorizer`
+  (+ `allowsIntercept` défaut `true`), `GrantToolAuthorizer`.
+* `ToolRegistry(authorizer = null)` legacy permissif + factories `readOnly()`/`withGrant(grant)` ;
+  hooks pré/post gatés par `allowsIntercept` ; authorizer évalué après enforcement/effectPolicy
+  sur les args finaux → `BLOCKED` `AUTHORIZER DENIED` sans exécuter le handler.
+* 10 UT `ToolPermissionTest` + 5 BDD `@tool_permissions` (`cb_tool_permissions.feature`,
+  shard vibecoding) ; ABI à jour ; gates locales VERTS ; tests à valider en CI ;
+  zéro bump/publication/tag ; surface consommateur modifiée (ABI) → candidat train.
+* Rapport `.agents/sessions/308-cb-agent-kernel-us6-permissions.adoc`.

@@ -4,6 +4,28 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 308 — 2026-12-30)
+
+**CB-AK-6 ✅ — permissions (grant figé + authorizer sur args finaux + read-only par défaut)**
+Domaine pur `contracts.vibecoding.permissions` : `ToolGrant` (immuable, copies
+défensives : `allowAll`, `allowedTools`, `interceptTools`, `observeEvents` ;
+`allows(toolName, effect)`, `allowsIntercept(toolName)` ; factories `all()`,
+`readOnly()` — `read_file`/`list_directory`/`exit` en `READ` — et `of(...)`),
+`ToolAuthorizationRequest(call, spec, workspaceRoot)` (arguments **finaux**),
+`ToolAuthorizationDecision` sealed (`Allow`, `Deny(reason)`), `ToolAuthorizer`
+fun interface (`authorize`, `allowsIntercept` défaut `true`),
+`GrantToolAuthorizer(grant)`. `ToolRegistry` : constructeur `authorizer: ToolAuthorizer? = null`
+(legacy permissif), factories `readOnly()` et `withGrant(grant)` ; hooks pré/post
+gatés par `authorizer?.allowsIntercept(call.name) ?: true` ; authorizer évalué
+après `enforcementHook` et `effectPolicy`, avant `executeInternal`, sur les args
+finaux (re-validés après pre-hook) → `Failure(BLOCKED, "AUTHORIZER DENIED [name]: reason")`
+sans exécuter le handler. 10 UT `ToolPermissionTest` + BDD
+`cb_tool_permissions.feature` 5 scénarios `@tool_permissions` (shard vibecoding) ;
+`api/codebase-plugin.api` à jour ; gates locales `compileKotlin compileTestKotlin
+ktlintCheck validatePlugins checkKotlinAbi publishToMavenLocal` VERTS ; tests à
+valider en CI. Zéro bump/publication/tag ; surface consommateur **modifiée (ABI)**
+→ candidat train. Reste AK-4, AK-5, AK-7.
+
 == Synthèse Backlog (Session 307 — 2026-12-30)
 
 **CB-AK-3 ✅ — reçus idempotents (`ToolReceiptLedger`)**
