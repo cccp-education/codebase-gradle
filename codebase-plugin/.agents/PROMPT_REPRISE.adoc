@@ -1,8 +1,17 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 303 TERMINÉE → 304
+= Prompt de Reprise — Codebase (Queens N1) — Session 304 TERMINÉE → 305
 :session: 304
-:date: 2026-12-29
+:date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-303 — **CNV-21-4 TERMINÉ** : convention gelée `education.cccp.build.quality` (0.0.57) adoptée — explicit API strict sur 229 fichiers, `api/codebase-plugin.api`, `gradle.lockfile` + `settings-gradle.lockfile` ; gates locales VERTS ; surface consommateur **non** modifiée.
+:etat: ✅ S-304 — **GBL-019-6 rollout smoke `codebase`** : commit `fd97e2d` ; CI `52706370339` success, `report.json` PASS 11/11 (pgvector+ONNX, doute, pages, similarité 1.00) ; aucun bump/publication/tag. Antérieur S-303 : CNV-21-4 `quality` ✅.
+
+== Session 304 (CLÔTURÉE) — GBL-019-6 rollout smoke `codebase`
+
+* Convention `education.cccp.build.smoke`, `smoke { deliverable = "retrieve" }`,
+  fixture `chunks.json` avec défauts (`[ILLISIBLE]`, chunk legacy sans page),
+  `CodebaseSmokeTest` `@Tag("smoke")`, `ci/run.sh smoke` + job CI `smoke`.
+* Commit `fd97e2d` ; CI run `52706370339` **success** ; `report.json` **PASS
+  11/11** (pgvector+ONNX, doute, pages, similarité 1.00).
+* Rapport `.agents/sessions/304-gbl-019-us6-smoke-retrieve.adoc`.
 
 == Session 303 (CLÔTURÉE) — CNV-21-4 convention `education.cccp.build.quality`
 
