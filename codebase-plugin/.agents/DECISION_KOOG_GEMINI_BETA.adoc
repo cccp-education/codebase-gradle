@@ -4,7 +4,7 @@
 :epic: CB-DOCTRINE
 :cadrage: .agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc
 :audit: .agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc
-:statut: 🟡 DÉCISION PILOTE ATTENDUE — aucune modification code/build/dépendance dans cette session
+:statut: ✅ OPTION A ACTÉE (décision pilote 2026-12-30) — statu quo LC4j documenté, zéro beta `ai.koog` au POM ; réévaluation au prochain bump Koog
 
 == Objet
 
@@ -169,6 +169,14 @@ dépendance beta `ai.koog` exige une décision pilote explicite (règle D5).
   deux dépendances). C2 recoupe A jusqu'au bump ou feu vert explicite.
 
 |===
+
+== Décision pilote (2026-12-30)
+
+**Option A retenue** — `GeminiLlmProvider` et `GeminiVisionProvider` restent en
+complément LangChain4j stable `1.16.3` avec marqueur
+`LANGCHAIN4J-COMPLEMENT` ; aucune dépendance beta `ai.koog` n'est ajoutée au
+POM publié. Réévaluation systématique au prochain bump Koog stable (ou si le
+client Google devient stable au même numéro que `koog-agents`).
 
 == Recommandation
 
