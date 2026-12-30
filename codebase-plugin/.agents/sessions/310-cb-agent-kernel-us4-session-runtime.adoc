@@ -103,3 +103,18 @@ sans nouvelle dépendance. Réimplémentation propre des principes AutoDev 4
   (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
 * CB-AK-5 (flux LLM : SSE + adaptateurs `openai-responses`/`anthropic-messages`,
   `ModelStream` injectable) → session 311 ; dernier US de l'EPIC.
+
+== Correctif CI (preuve run `52772683420` — Unit Tests rouge, fix test-only)
+
+* 2 attentes de test AK-4 erronées révélées par la CI (implémentation conforme
+  au contrat, zéro code prod modifié) :
+  - `SessionInteractionQueueTest.snapshots are defensive copies` — `takeSteering()`
+    draine **tous** les messages de steering (insertion order) ; l'assertion
+    résiduelle attendait `[steered two]` au lieu de `[]` → assertions ajustées
+    (`drained == [steered one, steered two]`, `pendingSteering()` vide).
+  - `CompactionPlannerTest.summarized and kept lists preserve original relative order`
+    — sémantique « reach » (`kept >= keepRecentTokens`, cohérente avec le KDoc et
+    les tests 1/2/4) : `entries(50×5)` + `keepRecentTokens=120` → `kept=[3,4,5]`,
+    `summarized=[1,2]` (l'attente `[4,5]` supposait une sémantique « budget max »).
+* Gates locales `compileKotlin compileTestKotlin ktlintCheck` VERTS après fix ;
+  re-run CI de clôture.

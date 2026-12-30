@@ -76,8 +76,8 @@ class CompactionPlannerTest {
     fun `summarized and kept lists preserve original relative order`() {
         val plan = CompactionPlanner.plan(entries(50, 50, 50, 50, 50), contextWindowTokens = 500, reserveTokens = 0, keepRecentTokens = 120)
 
-        assertEquals(listOf(1L, 2L, 3L), plan.summarized.map { it.seq })
-        assertEquals(listOf(4L, 5L), plan.kept.map { it.seq })
+        assertEquals(listOf(1L, 2L), plan.summarized.map { it.seq })
+        assertEquals(listOf(3L, 4L, 5L), plan.kept.map { it.seq })
     }
 
     @Test

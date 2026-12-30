@@ -151,12 +151,13 @@ class SessionInteractionQueueTest {
         val steeringSnapshot = queue.pendingSteering()
         queue.enqueue("queued two")
         queue.steer("steered two")
-        queue.takeSteering()
+        val drained = queue.takeSteering()
 
         assertEquals(listOf("queued one"), queuedSnapshot)
         assertEquals(listOf("steered one"), steeringSnapshot)
         assertEquals(listOf("queued one", "queued two"), queue.queuedFollowUps())
-        assertEquals(listOf("steered two"), queue.pendingSteering())
+        assertEquals(listOf("steered one", "steered two"), drained)
+        assertTrue(queue.pendingSteering().isEmpty())
     }
 
     @Test
