@@ -1,6 +1,27 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 309 — CB-AK-7 : routage de modèles virtuels
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `VirtualModelRouterTest` (10 UT) — thinking `HIGH` routé vers la cible capable
+  même avec un `costRank` plus élevé, `OFF` vers la moins chère ; tie-break
+  déterministe `costRank` puis `id` ; virtuel inconnu ou blanc →
+  `NO_VIRTUAL_MODEL` ; liste vide → `NO_APPROVED_TARGETS` ; thinking au-dessus de
+  toutes les cibles → `NO_TARGET_SUPPORTS_THINKING_LEVEL` ; budget filtre une
+  cible trop petite et choisit celle qui tient, `requiredTokens = 0` ignore le
+  budget ; capacité `null` = fail closed (`NO_TARGET_FITS_BUDGET`) ; router
+  Ollama par défaut = 29 cibles 11437–11465, modèles autorisés uniquement,
+  `HIGH → gpt-oss:120b-cloud`, `OFF → gemma4:31b-cloud`, baseUrls
+  `http://localhost:114xx` ; `ThinkingLevel.fromString` insensible à la casse +
+  inconnu → `OFF` + ordre des ordinaux ; copie défensive des routes (mutation
+  appelant sans effet).
+* BDD `cb_model_routing.feature` (6 scénarios `@model_routing`,
+  `ModelRoutingSteps`, shard `cucumberTestShardVibecoding`) — partition
+  exhaustive/disjointe préservée (feature enregistrée aux deux endroits du runner).
+
+**Couverture** : non mesurée en local (CI seule).
+
 == Session 308 — CB-AK-6 : permissions
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

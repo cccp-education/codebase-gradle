@@ -2951,6 +2951,112 @@ public abstract interface class codebase/koog/llm/pool/port/InstanceScanner {
 	public abstract fun probe (Ljava/lang/String;ILjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public abstract interface class codebase/koog/llm/routing/ModelRoutingDecision {
+}
+
+public final class codebase/koog/llm/routing/ModelRoutingDecision$Routed : codebase/koog/llm/routing/ModelRoutingDecision {
+	public fun <init> (Lcodebase/koog/llm/routing/ModelTarget;)V
+	public final fun component1 ()Lcodebase/koog/llm/routing/ModelTarget;
+	public final fun copy (Lcodebase/koog/llm/routing/ModelTarget;)Lcodebase/koog/llm/routing/ModelRoutingDecision$Routed;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/routing/ModelRoutingDecision$Routed;Lcodebase/koog/llm/routing/ModelTarget;ILjava/lang/Object;)Lcodebase/koog/llm/routing/ModelRoutingDecision$Routed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTarget ()Lcodebase/koog/llm/routing/ModelTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/routing/ModelRoutingDecision$RoutingFailed : codebase/koog/llm/routing/ModelRoutingDecision {
+	public fun <init> (Lcodebase/koog/llm/routing/ModelRoutingFailure;)V
+	public final fun component1 ()Lcodebase/koog/llm/routing/ModelRoutingFailure;
+	public final fun copy (Lcodebase/koog/llm/routing/ModelRoutingFailure;)Lcodebase/koog/llm/routing/ModelRoutingDecision$RoutingFailed;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/routing/ModelRoutingDecision$RoutingFailed;Lcodebase/koog/llm/routing/ModelRoutingFailure;ILjava/lang/Object;)Lcodebase/koog/llm/routing/ModelRoutingDecision$RoutingFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcodebase/koog/llm/routing/ModelRoutingFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/routing/ModelRoutingFailure : java/lang/Enum {
+	public static final field NO_APPROVED_TARGETS Lcodebase/koog/llm/routing/ModelRoutingFailure;
+	public static final field NO_TARGET_FITS_BUDGET Lcodebase/koog/llm/routing/ModelRoutingFailure;
+	public static final field NO_TARGET_SUPPORTS_THINKING_LEVEL Lcodebase/koog/llm/routing/ModelRoutingFailure;
+	public static final field NO_VIRTUAL_MODEL Lcodebase/koog/llm/routing/ModelRoutingFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcodebase/koog/llm/routing/ModelRoutingFailure;
+	public static fun values ()[Lcodebase/koog/llm/routing/ModelRoutingFailure;
+}
+
+public final class codebase/koog/llm/routing/ModelRoutingRequest {
+	public fun <init> (Ljava/lang/String;Lcodebase/koog/llm/routing/ThinkingLevel;J)V
+	public synthetic fun <init> (Ljava/lang/String;Lcodebase/koog/llm/routing/ThinkingLevel;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcodebase/koog/llm/routing/ThinkingLevel;
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;Lcodebase/koog/llm/routing/ThinkingLevel;J)Lcodebase/koog/llm/routing/ModelRoutingRequest;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/routing/ModelRoutingRequest;Ljava/lang/String;Lcodebase/koog/llm/routing/ThinkingLevel;JILjava/lang/Object;)Lcodebase/koog/llm/routing/ModelRoutingRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRequiredTokens ()J
+	public final fun getThinkingLevel ()Lcodebase/koog/llm/routing/ThinkingLevel;
+	public final fun getVirtualModel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/routing/ModelTarget {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcodebase/koog/llm/routing/ThinkingLevel;Ljava/lang/Long;I)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcodebase/koog/llm/routing/ThinkingLevel;Ljava/lang/Long;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcodebase/koog/llm/routing/ThinkingLevel;
+	public final fun component6 ()Ljava/lang/Long;
+	public final fun component7 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcodebase/koog/llm/routing/ThinkingLevel;Ljava/lang/Long;I)Lcodebase/koog/llm/routing/ModelTarget;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/routing/ModelTarget;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcodebase/koog/llm/routing/ThinkingLevel;Ljava/lang/Long;IILjava/lang/Object;)Lcodebase/koog/llm/routing/ModelTarget;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getCostRank ()I
+	public final fun getId ()Ljava/lang/String;
+	public final fun getMaxContextTokens ()Ljava/lang/Long;
+	public final fun getMaxThinkingLevel ()Lcodebase/koog/llm/routing/ThinkingLevel;
+	public final fun getModel ()Ljava/lang/String;
+	public final fun getProvider ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/routing/OllamaModelRouting {
+	public static final field INSTANCE Lcodebase/koog/llm/routing/OllamaModelRouting;
+	public final fun defaultRoute (Lcodebase/koog/llm/routing/ThinkingLevel;JLkotlin/ranges/IntRange;)Lcodebase/koog/llm/routing/ModelRoutingDecision;
+	public static synthetic fun defaultRoute$default (Lcodebase/koog/llm/routing/OllamaModelRouting;Lcodebase/koog/llm/routing/ThinkingLevel;JLkotlin/ranges/IntRange;ILjava/lang/Object;)Lcodebase/koog/llm/routing/ModelRoutingDecision;
+	public final fun defaultRouter (Lkotlin/ranges/IntRange;)Lcodebase/koog/llm/routing/VirtualModelRouter;
+	public static synthetic fun defaultRouter$default (Lcodebase/koog/llm/routing/OllamaModelRouting;Lkotlin/ranges/IntRange;ILjava/lang/Object;)Lcodebase/koog/llm/routing/VirtualModelRouter;
+}
+
+public final class codebase/koog/llm/routing/ThinkingLevel : java/lang/Enum {
+	public static final field Companion Lcodebase/koog/llm/routing/ThinkingLevel$Companion;
+	public static final field HIGH Lcodebase/koog/llm/routing/ThinkingLevel;
+	public static final field LOW Lcodebase/koog/llm/routing/ThinkingLevel;
+	public static final field MEDIUM Lcodebase/koog/llm/routing/ThinkingLevel;
+	public static final field MINIMAL Lcodebase/koog/llm/routing/ThinkingLevel;
+	public static final field OFF Lcodebase/koog/llm/routing/ThinkingLevel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcodebase/koog/llm/routing/ThinkingLevel;
+	public static fun values ()[Lcodebase/koog/llm/routing/ThinkingLevel;
+}
+
+public final class codebase/koog/llm/routing/ThinkingLevel$Companion {
+	public final fun fromString (Ljava/lang/String;)Lcodebase/koog/llm/routing/ThinkingLevel;
+}
+
+public final class codebase/koog/llm/routing/VirtualModelRouter {
+	public fun <init> (Ljava/util/Map;)V
+	public final fun route (Lcodebase/koog/llm/routing/ModelRoutingRequest;)Lcodebase/koog/llm/routing/ModelRoutingDecision;
+	public final fun targetsFor (Ljava/lang/String;)Ljava/util/List;
+	public final fun virtualModels ()Ljava/util/List;
+}
+
 public abstract class codebase/koog/llm/service/LlmBuildService : org/gradle/api/services/BuildService {
 	public fun <init> ()V
 	public final fun provider ()Lcodebase/koog/llm/LlmProvider;

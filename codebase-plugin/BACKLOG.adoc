@@ -4,6 +4,36 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 309 — 2026-12-30)
+
+**CB-AK-7 ✅ — routage de modèles virtuels (cible physique par `thinkingLevel`/budget)**
+Domaine pur `codebase.koog.llm.routing` (sans Gradle, sans HTTP) : `ThinkingLevel`
+enum ordonné `OFF < MINIMAL < LOW < MEDIUM < HIGH` (+ `fromString` insensible à la
+casse/espaces, inconnu → `OFF`), `ModelTarget` (`id`, `provider`, `model`,
+`baseUrl`, `maxThinkingLevel = OFF`, `maxContextTokens = null`, `costRank = 0`),
+`ModelRoutingRequest(virtualModel, thinkingLevel = OFF, requiredTokens = 0)`,
+`ModelRoutingFailure` (`NO_VIRTUAL_MODEL`, `NO_APPROVED_TARGETS`,
+`NO_TARGET_SUPPORTS_THINKING_LEVEL`, `NO_TARGET_FITS_BUDGET`),
+`ModelRoutingDecision` sealed (`Routed(target)` / `RoutingFailed(reason)`),
+`VirtualModelRouter(routes)` — copie défensive des routes (mutation appelant sans
+effet), `virtualModels()`, `targetsFor(virtualModel)`, `route(request)` : virtuel
+inconnu/blanc → `NO_VIRTUAL_MODEL` ; liste vide → `NO_APPROVED_TARGETS` ; filtre
+thinking (`request.ordinal <= target.maxThinkingLevel.ordinal`) ; budget si
+`requiredTokens > 0` (`maxContextTokens != null && >= requiredTokens`, capacité
+inconnue = fail closed) ; sélection déterministe `costRank` puis `id` ; échec
+jamais de repli sur une cible non approuvée. `OllamaModelRouting` : adaptateur sans
+réseau sur `OllamaInstanceFactory` (29 ports 11437–11465, virtuel `"auto"`),
+capacités `gpt-oss:120b-cloud` → `HIGH`/`costRank 1`, `gemma4:31b-cloud` →
+`MEDIUM`/`costRank 0`, `maxContextTokens = null` (aucun nombre inventé, budget
+positif → fail closed) ; `defaultRouter(portRange)`, `defaultRoute(thinkingLevel,
+requiredTokens, portRange)`. 10 UT `VirtualModelRouterTest` + BDD
+`cb_model_routing.feature` 6 scénarios `@model_routing` (`ModelRoutingSteps`,
+shard vibecoding, feature enregistrée aux deux endroits) ; `api/codebase-plugin.api`
+à jour ; gates locales `compileKotlin compileTestKotlin ktlintCheck validatePlugins
+updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS ; tests à
+valider en CI. Zéro bump/publication/tag ; surface consommateur **modifiée (ABI)**
+→ candidat train. Reste AK-4, AK-5.
+
 == Synthèse Backlog (Session 308 — 2026-12-30)
 
 **CB-AK-6 ✅ — permissions (grant figé + authorizer sur args finaux + read-only par défaut)**

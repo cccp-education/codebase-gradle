@@ -1,0 +1,92 @@
+= Session 309 — CB-AK-7 ✅ (routage de modèles virtuels)
+:date: 2026-12-30
+:session: 309
+:borough: Queens — codebase-gradle (N1)
+
+== Sujet
+
+EPIC `CB-AGENT-KERNEL` — US **CB-AK-7** : routage de modèles virtuels — choix
+d'une **cible physique approuvée** par `thinkingLevel` et budget dans le pool
+Ollama 11437–11465. Domaine pur (`codebase.koog.llm.routing`), sans Gradle, sans
+HTTP, sans nouvelle dépendance. Réimplémentation propre (AutoDev 4 MPL 2.0, zéro
+copie, zéro dépendance).
+
+== Décisions
+
+* **Domaine pur** : package `codebase.koog.llm.routing` — aucune I/O, aucun appel
+  réseau ; l'adaptateur `OllamaModelRouting` lit seulement les constantes
+  existantes de `OllamaInstanceFactory`.
+* **Cibles approuvées uniquement** : le routeur est construit avec une map
+  virtuel → cibles physiques, copiée défensivement (mutation appelant sans
+  effet). Le modèle ne peut ni inventer une cible ni élargir l'ensemble
+  approuvé ; un échec retourne `RoutingFailed` et **jamais** un repli hors
+  cibles approuvées.
+* **Ordre des filtres** : virtuel inconnu/blanc → `NO_VIRTUAL_MODEL` ; liste
+  vide → `NO_APPROVED_TARGETS` ; filtre thinking (`request.ordinal <=
+  target.maxThinkingLevel.ordinal`) → `NO_TARGET_SUPPORTS_THINKING_LEVEL` ;
+  budget seulement si `requiredTokens > 0` (`maxContextTokens != null &&
+  maxContextTokens >= requiredTokens`, capacité inconnue = **fail closed**) →
+  `NO_TARGET_FITS_BUDGET` ; `requiredTokens <= 0` ignore le budget.
+* **Sélection déterministe** : plus petit `costRank`, puis plus petit `id`
+  (tie-break lexicographique stable).
+* **Capacités Ollama documentées, aucun nombre inventé** :
+  `gpt-oss:120b-cloud` → `maxThinkingLevel = HIGH`, `costRank = 1` ;
+  `gemma4:31b-cloud` → `maxThinkingLevel = MEDIUM`, `costRank = 0` ;
+  `maxContextTokens = null` pour les deux (budget positif → fail closed).
+  Modèle hors map → `ThinkingLevel.OFF`, `costRank = 0` (défensif).
+* **Virtuel par défaut** : `"auto"` ; `defaultRouter(portRange)` construit une
+  `ModelTarget` par `LlmInstance` de `OllamaInstanceFactory.create(portRange)`
+  (29 ports 11437–11465, `provider = "ollama"`). `defaultRoute(...)` est un
+  raccourci pratique.
+
+== Livré
+
+=== Nouveau — `src/main/kotlin/codebase/koog/llm/routing/`
+
+* `ThinkingLevel.kt` : enum ordonné `OFF, MINIMAL, LOW, MEDIUM, HIGH` +
+  `fromString(value)` (casse/espaces ignorés, inconnu → `OFF`).
+* `ModelTarget.kt` : `id`, `provider`, `model`, `baseUrl`,
+  `maxThinkingLevel = OFF`, `maxContextTokens = null`, `costRank = 0`.
+* `ModelRoutingRequest.kt` : `virtualModel`, `thinkingLevel = OFF`,
+  `requiredTokens = 0`.
+* `ModelRoutingFailure.kt` : `NO_VIRTUAL_MODEL`, `NO_APPROVED_TARGETS`,
+  `NO_TARGET_SUPPORTS_THINKING_LEVEL`, `NO_TARGET_FITS_BUDGET`.
+* `ModelRoutingDecision.kt` : sealed `Routed(target)`, `RoutingFailed(reason)`.
+* `VirtualModelRouter.kt` : `virtualModels()`, `targetsFor(virtualModel)`,
+  `route(request)`.
+* `OllamaModelRouting.kt` : `defaultRouter(portRange)`,
+  `defaultRoute(thinkingLevel, requiredTokens, portRange)`.
+
+=== Tests (Local = Build, exécution CI)
+
+* `src/test/kotlin/codebase/koog/llm/routing/VirtualModelRouterTest.kt` — 10 UT :
+  `HIGH` → cible capable même avec `costRank` plus élevé / `OFF` → moins chère ;
+  tie-break `costRank` puis `id` ; virtuel inconnu/blanc → `NO_VIRTUAL_MODEL` ;
+  liste vide → `NO_APPROVED_TARGETS` ; thinking au-dessus de toutes les cibles ;
+  budget filtre puis `requiredTokens = 0` l'ignore ; capacité `null` fail closed ;
+  `OllamaModelRouting.defaultRouter()` couvre les 29 ports, modèles autorisés
+  uniquement, `HIGH → gpt-oss:120b-cloud`, `OFF → gemma4:31b-cloud`, baseUrls
+  dans la plage ; `ThinkingLevel.fromString` + ordre des ordinaux ; copie
+  défensive des routes.
+* `src/test/features/cb_model_routing.feature` — 6 scénarios `@model_routing`
+  en anglais, `ModelRoutingSteps` (glue `codebase.scenarios`, préfixe unique
+  « routing », `@Before("@model_routing")` reset) ; feature enregistrée dans
+  `CucumberShardVibecodingRunner` aux deux endroits (`@SelectClasspathResource`
+  + `FEATURES_PROPERTY_NAME`), partition exhaustive/disjointe préservée.
+
+=== ABI / gates
+
+* `api/codebase-plugin.api` mis à jour (`updateKotlinAbi`), `checkKotlinAbi` VERT
+  (invocations séparées).
+* Gates locales : `compileKotlin`, `compileTestKotlin`, `ktlintCheck`,
+  `validatePlugins`, `updateKotlinAbi` → `checkKotlinAbi`,
+  `publishToMavenLocal` VERTS.
+* Surface consommateur **modifiée (ABI)** → **candidat train** ; zéro bump,
+  zéro publication, zéro tag, zéro test local, zéro secret.
+* Tests à valider en **CI** (Local = Build).
+
+== Reste
+
+* Valider les tests S-305→S-309 en CI après commit/push
+  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
+* CB-AK-4 (sémantique de session) → session 310 ; puis CB-AK-5 (flux LLM).

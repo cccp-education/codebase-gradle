@@ -1,59 +1,62 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 308 TERMINÉE → 309
-:session: 308
+= Prompt de Reprise — Codebase (Queens N1) — Session 309 TERMINÉE → 310
+:session: 309
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-308 — **CB-AK-6 ✅ (permissions)** : domaine pur `contracts.vibecoding.permissions` — `ToolGrant` immuable (factories `all()`/`readOnly()`/`of(...)`), `ToolAuthorizationRequest` (args finaux), `ToolAuthorizationDecision` (`Allow`/`Deny`), `ToolAuthorizer` (+ `allowsIntercept`), `GrantToolAuthorizer` ; `ToolRegistry(authorizer = null)` legacy permissif + factories `readOnly()`/`withGrant(grant)`, hooks gatés par `allowsIntercept`, authorizer évalué sur args finaux après hooks/enforcement/effectPolicy → `BLOCKED` `AUTHORIZER DENIED` sans handler ; 10 UT + 5 BDD `@tool_permissions` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
+:etat: ✅ S-309 — **CB-AK-7 ✅ (routage de modèles virtuels)** : domaine pur `codebase.koog.llm.routing` — `ThinkingLevel` (OFF→HIGH, `fromString`), `ModelTarget`, `ModelRoutingRequest`, `ModelRoutingFailure`, `ModelRoutingDecision` (`Routed`/`RoutingFailed`), `VirtualModelRouter` (copie défensive, filtre thinking puis budget, sélection `costRank` puis `id`, jamais de repli non approuvé), `OllamaModelRouting` (pool 11437–11465, 29 cibles, `gpt-oss:120b-cloud` HIGH/1, `gemma4:31b-cloud` MEDIUM/0, `maxContextTokens = null`) ; 10 UT + 6 BDD `@model_routing` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
 
-== Session 308 (CLÔTURÉE) — CB-AK-6 : permissions
+== Session 309 (CLÔTURÉE) — CB-AK-7 : routage de modèles virtuels
 
-* `contracts/vibecoding/permissions/` (domaine pur) :
-  - `ToolGrant` : `allowAll: Boolean = false`, `allowedTools: Map<String, Set<ToolEffect>>`,
-    `interceptTools: Set<String>`, `observeEvents: Boolean = false` (porté par le
-    grant, câblage observateur hors scope), collections copiées défensivement ;
-    `allows(toolName, effect)` = `allowAll || allowedTools[toolName]?.contains(effect) == true`,
-    `allowsIntercept(toolName)` = `allowAll || toolName in interceptTools` ;
-    factories `all()` (allowAll=true), `readOnly()` (`read_file`/`list_directory`/`exit`
-    → `setOf(ToolEffect.READ)`), `of(allowedTools, interceptTools = emptySet(), observeEvents = false)`.
-  - `ToolAuthorizationRequest(call, spec, workspaceRoot)` — `call` porte les
-    arguments **finaux** validés/coercés (après pre-hooks), data class.
-  - `ToolAuthorizationDecision` sealed : `Allow` (data object), `Deny(reason)`.
-  - `ToolAuthorizer` fun interface : `authorize(request)`, `allowsIntercept(toolName) = true`.
-  - `GrantToolAuthorizer(grant)` : `Allow` si `grant.allows(name, effect)` sinon
-    `Deny("tool '<name>' with effect <effect> not granted")` ; `allowsIntercept` délégué.
-* `contracts/vibecoding/registry/ToolRegistry.kt` :
-  - constructeur : dernier paramètre `authorizer: ToolAuthorizer? = null` (après
-    `effectPolicy`) ; `ToolRegistry()` reste permissif (backward compat) ;
-  - factories `readOnly()` = `GrantToolAuthorizer(ToolGrant.readOnly())` et
-    `withGrant(grant)` = `GrantToolAuthorizer(grant)` ;
-  - hooks pré/post appliqués seulement si `authorizer?.allowsIntercept(call.name) ?: true` ;
-  - authorizer évalué après `enforcementHook` et `effectPolicy`, avant
-    `executeInternal`, avec `current` (args finaux post pre-hook re-validés) ;
-    `Deny` → `Failure(BLOCKED, "AUTHORIZER DENIED [name]: reason")` sans handler.
-  - `ToolBatchExecutor` et receipts inchangés.
-* Tests (Local = Build, exécution CI) : `ToolPermissionTest` 10 UT +
-  `cb_tool_permissions.feature` 5 scénarios `@tool_permissions` (`ToolPermissionSteps`,
+* `codebase/koog/llm/routing/` (domaine pur, sans Gradle, sans HTTP) :
+  - `ThinkingLevel` : enum ordonné `OFF, MINIMAL, LOW, MEDIUM, HIGH`
+    (capacité croissante avec `ordinal`) + companion `fromString(value)`
+    insensible à la casse/espaces, inconnu → `OFF`.
+  - `ModelTarget(id, provider, model, baseUrl, maxThinkingLevel = OFF,
+    maxContextTokens = null, costRank = 0)` — cible physique approuvée du pool.
+  - `ModelRoutingRequest(virtualModel, thinkingLevel = OFF, requiredTokens = 0)`.
+  - `ModelRoutingFailure` : `NO_VIRTUAL_MODEL`, `NO_APPROVED_TARGETS`,
+    `NO_TARGET_SUPPORTS_THINKING_LEVEL`, `NO_TARGET_FITS_BUDGET`.
+  - `ModelRoutingDecision` sealed : `Routed(target)`, `RoutingFailed(reason)`.
+  - `VirtualModelRouter(routes)` : copie défensive des routes ; `virtualModels()`,
+    `targetsFor(virtualModel)`, `route(request)` — virtuel inconnu/blanc →
+    `NO_VIRTUAL_MODEL` ; liste vide → `NO_APPROVED_TARGETS` ; filtre thinking
+    (`request.ordinal <= target.maxThinkingLevel.ordinal`) ; budget si
+    `requiredTokens > 0` (`maxContextTokens != null && >= requiredTokens`,
+    capacité inconnue = fail closed) ; sélection déterministe `costRank` puis `id`
+    (lexicographique) ; échec jamais de repli sur cible non approuvée.
+* `OllamaModelRouting` : adaptateur sans réseau sur `OllamaInstanceFactory`
+  (`DEFAULT_PORT_RANGE = 11437..11465`) — virtuel `"auto"`, une `ModelTarget` par
+  `LlmInstance` (`provider = "ollama"`), capacités documentées
+  `gpt-oss:120b-cloud` → `HIGH`/`costRank 1`, `gemma4:31b-cloud` →
+  `MEDIUM`/`costRank 0`, `maxContextTokens = null` (aucun nombre inventé ; budget
+  positif → fail closed), modèle hors map → `OFF`/`costRank 0` ;
+  `defaultRouter(portRange)` + `defaultRoute(thinkingLevel, requiredTokens, portRange)`.
+* Tests (Local = Build, exécution CI) : `VirtualModelRouterTest` 10 UT +
+  `cb_model_routing.feature` 6 scénarios `@model_routing` (`ModelRoutingSteps`,
   shard `cucumberTestShardVibecoding`, feature enregistrée aux deux endroits).
 * ABI : `api/codebase-plugin.api` à jour (`updateKotlinAbi`), `checkKotlinAbi` VERT.
   Surface consommateur **modifiée (ABI)** → candidat train.
-* Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins
-  checkKotlinAbi publishToMavenLocal` VERTS. Zéro test local, zéro bump,
-  zéro publication, zéro tag, zéro secret.
-* Rapport `.agents/sessions/308-cb-agent-kernel-us6-permissions.adoc`.
+* Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
+  puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS.
+  Zéro test local, zéro bump, zéro publication, zéro tag, zéro secret.
+* Rapport `.agents/sessions/309-cb-agent-kernel-us7-model-routing.adoc`.
 
-== Mission S-309
+== Mission S-310
 
-* **CB-AK-7 — routage de modèles virtuels** (recommandé) : choix de cible
-  physique par `thinkingLevel`/budget dans le pool de ports 11437–11465 ;
-  domaine pur (sans Gradle/I/O), opt-in, backward compatible ; s'appuie sur le
-  pool existant `codebase/koog/llm/pool/`. Baby-step DDD/TDD/BDD.
-* Alternative : valider d'abord la CI des commits S-305→S-308 après push
+* **CB-AK-4 — sémantique de session** (recommandé) : `attempt` ID,
+  `stop(attempt)`, queue/steer/sendNow, compaction budgétée, journal avant
+  visibilité. Domaine pur (sans Gradle/I/O), opt-in, backward compatible ;
+  s'appuie sur l'existant `codebase/koog/SessionProtocolServer.kt`. Baby-step
+  DDD/TDD/BDD.
+* Puis **CB-AK-5 — flux LLM** : SSE + adaptateurs `openai-responses` /
+  `anthropic-messages`, `ModelStream` injectable, remplacement additif de la
+  surface `LlmProvider.call(): String`.
+* Alternative : valider d'abord la CI des commits S-305→S-309 après push
   (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
-* Ordre recommandé restant : AK-7 (routage modèles) → AK-4 (session) → AK-5
-  (flux LLM).
+* Ordre recommandé restant : AK-4 (session) → AK-5 (flux LLM).
 
 == Contexte technique
 
-* Build autonome : `cd codebase-plugin && ./gradlew …` (JDK 25).
+* Build autonome : `cd codebase-plugin && ./gradlew … --offline` (JDK 25).
 * Version locale **0.0.20** ; conventions **0.0.57** ; BOM/catalogue Central
   `0.0.268`, JitPack legacy `0.0.136`.
 * Qualité active : explicit API strict, warnings-as-errors, ABI
@@ -76,3 +79,4 @@
 * `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`
 * `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`
 * `.agents/sessions/308-cb-agent-kernel-us6-permissions.adoc`
+* `.agents/sessions/309-cb-agent-kernel-us7-model-routing.adoc`
