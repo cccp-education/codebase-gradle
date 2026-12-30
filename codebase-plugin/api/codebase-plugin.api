@@ -1015,6 +1015,7 @@ public abstract class codebase/koog/SessionProtocolTask : org/gradle/api/Default
 	public final fun getLastAgentContext ()Lcontracts/session/AgentContext;
 	public final fun getLifecycleManager ()Lcodebase/koog/SessionProtocolLifecycleManager;
 	public final fun getLiveContextInjector ()Lcodebase/koog/LiveContextInjector;
+	public abstract fun getLlmCache ()Lorg/gradle/api/provider/Property;
 	public final fun getLlmProvider ()Lcodebase/koog/llm/LlmProvider;
 	public abstract fun getMaxActions ()Lorg/gradle/api/provider/Property;
 	public abstract fun getModel ()Lorg/gradle/api/provider/Property;
@@ -1120,6 +1121,7 @@ public abstract class codebase/koog/VibecodingTask : org/gradle/api/DefaultTask 
 	public final fun getConnectionFactory ()Lio/r2dbc/spi/ConnectionFactory;
 	public abstract fun getDryRun ()Lorg/gradle/api/provider/Property;
 	public abstract fun getIntention ()Lorg/gradle/api/provider/Property;
+	public abstract fun getLlmCache ()Lorg/gradle/api/provider/Property;
 	public abstract fun getMaxActions ()Lorg/gradle/api/provider/Property;
 	public abstract fun getModel ()Lorg/gradle/api/provider/Property;
 	public abstract fun getResume ()Lorg/gradle/api/provider/Property;
@@ -2832,8 +2834,11 @@ public abstract interface class codebase/koog/llm/LlmProvider {
 public final class codebase/koog/llm/LlmProviderResolver {
 	public static final field INSTANCE Lcodebase/koog/llm/LlmProviderResolver;
 	public final fun resolve (Ljava/lang/String;)Lcodebase/koog/llm/LlmProvider;
+	public final fun resolveCached (Ljava/lang/String;Lcodebase/koog/llm/cache/LlmResponseCache;)Lcodebase/koog/llm/LlmProvider;
 	public final fun resolveRouted (Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;)Lcodebase/koog/llm/LlmProvider;
 	public static synthetic fun resolveRouted$default (Lcodebase/koog/llm/LlmProviderResolver;Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;ILjava/lang/Object;)Lcodebase/koog/llm/LlmProvider;
+	public final fun resolveRoutedCached (Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;Lcodebase/koog/llm/cache/LlmResponseCache;)Lcodebase/koog/llm/LlmProvider;
+	public static synthetic fun resolveRoutedCached$default (Lcodebase/koog/llm/LlmProviderResolver;Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;Lcodebase/koog/llm/cache/LlmResponseCache;ILjava/lang/Object;)Lcodebase/koog/llm/LlmProvider;
 	public final fun resolveRoutedTarget (Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;Lcodebase/koog/llm/routing/VirtualModelRouter;)Lcontracts/llmpool/LlmInstance;
 	public static synthetic fun resolveRoutedTarget$default (Lcodebase/koog/llm/LlmProviderResolver;Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;Lcodebase/koog/llm/routing/VirtualModelRouter;ILjava/lang/Object;)Lcontracts/llmpool/LlmInstance;
 }
@@ -2863,6 +2868,79 @@ public final class codebase/koog/llm/adapter/VisionOcrEngineAdapter : contracts/
 	public fun <init> (Lcodebase/koog/llm/VisionProvider;Ljava/lang/String;I)V
 	public synthetic fun <init> (Lcodebase/koog/llm/VisionProvider;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun process (Lcontracts/ocr/OcrRequest;)Lcontracts/ocr/OcrResult;
+}
+
+public final class codebase/koog/llm/cache/CachingLlmProvider : codebase/koog/llm/LlmProvider {
+	public fun <init> (Lcodebase/koog/llm/LlmProvider;Lcodebase/koog/llm/cache/LlmResponseCache;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Lcodebase/koog/llm/LlmProvider;Lcodebase/koog/llm/cache/LlmResponseCache;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun call (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun stats ()Lcodebase/koog/llm/cache/LlmCacheStats;
+}
+
+public final class codebase/koog/llm/cache/InMemoryLlmResponseCache : codebase/koog/llm/cache/LlmResponseCache {
+	public static final field Companion Lcodebase/koog/llm/cache/InMemoryLlmResponseCache$Companion;
+	public static final field DEFAULT_MAX_SIZE I
+	public fun <init> ()V
+	public fun <init> (ILjava/time/Duration;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (ILjava/time/Duration;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun clear ()V
+	public fun get-IqKZaAI (Ljava/lang/String;)Ljava/lang/String;
+	public fun put-E3EghbM (Ljava/lang/String;Ljava/lang/String;)V
+	public fun stats ()Lcodebase/koog/llm/cache/LlmCacheStats;
+}
+
+public final class codebase/koog/llm/cache/InMemoryLlmResponseCache$Companion {
+	public final fun getDEFAULT_TTL ()Ljava/time/Duration;
+}
+
+public final class codebase/koog/llm/cache/LlmCacheKeyFactory {
+	public static final field INSTANCE Lcodebase/koog/llm/cache/LlmCacheKeyFactory;
+	public static final field KEY_VERSION Ljava/lang/String;
+	public final fun key-2PxC73M (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/lang/String;
+	public static synthetic fun key-2PxC73M$default (Lcodebase/koog/llm/cache/LlmCacheKeyFactory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun key-DPoVr84 (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/lang/String;
+	public static synthetic fun key-DPoVr84$default (Lcodebase/koog/llm/cache/LlmCacheKeyFactory;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun sha256Hex (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/cache/LlmCacheStats {
+	public fun <init> (JJIIJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()J
+	public final fun copy (JJIIJ)Lcodebase/koog/llm/cache/LlmCacheStats;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/cache/LlmCacheStats;JJIIJILjava/lang/Object;)Lcodebase/koog/llm/cache/LlmCacheStats;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvictions ()J
+	public final fun getHits ()J
+	public final fun getMaxSize ()I
+	public final fun getMisses ()J
+	public final fun getSize ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class codebase/koog/llm/cache/LlmResponseCache {
+	public abstract fun clear ()V
+	public abstract fun get-IqKZaAI (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun put-E3EghbM (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun stats ()Lcodebase/koog/llm/cache/LlmCacheStats;
+}
+
+public final class codebase/koog/llm/cache/LlmResponseCacheKey {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcodebase/koog/llm/cache/LlmResponseCacheKey;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
 }
 
 public final class codebase/koog/llm/pool/GeminiKeyPool : contracts/llmpool/LlmInstancePool {
@@ -3828,6 +3906,7 @@ public abstract class codebase/koog/svo/AutonomousSessionTask : org/gradle/api/D
 	public fun <init> ()V
 	public final fun executeAutonomousSession ()V
 	public abstract fun getBorough ()Lorg/gradle/api/provider/Property;
+	public abstract fun getLlmCache ()Lorg/gradle/api/provider/Property;
 	public abstract fun getMaxActions ()Lorg/gradle/api/provider/Property;
 	public abstract fun getMaxChainedSessions ()Lorg/gradle/api/provider/Property;
 	public abstract fun getModel ()Lorg/gradle/api/provider/Property;

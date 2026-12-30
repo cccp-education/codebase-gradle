@@ -7,6 +7,7 @@ import codebase.koog.discovery.TaskDiscoveryRegistrar
 import codebase.koog.discovery.TaskListFormatter
 import codebase.koog.discovery.TaskSchemaScanner
 import codebase.koog.llm.LlmProviderResolver
+import codebase.koog.llm.cache.InMemoryLlmResponseCache
 import codebase.koog.session.SessionRepository
 import codebase.koog.state.VibecodingState
 import codebase.koog.tracking.TokenTracker
@@ -102,6 +103,11 @@ public abstract class VibecodingTask : DefaultTask() {
     @get:Option(option = "allowShell", description = "Autorise les outils shell/gradle (exec_shell, exec_gradle, gradle_*) — défaut false")
     public abstract val allowShell: Property<Boolean>
 
+    @get:Input
+    @get:Optional
+    @get:Option(option = "llmCache", description = "Active le cache de réponses LLM en mémoire pour cette exécution (opt-in, défaut false)")
+    public abstract val llmCache: Property<Boolean>
+
     @get:Internal
     public abstract val workspaceRoot: DirectoryProperty
 
@@ -126,6 +132,7 @@ public abstract class VibecodingTask : DefaultTask() {
         resume.convention("")
         allowWrite.convention(false)
         allowShell.convention(false)
+        llmCache.convention(false)
     }
 
     @TaskAction
@@ -186,6 +193,8 @@ public abstract class VibecodingTask : DefaultTask() {
         val llmProvider =
             if (modelName.isBlank()) {
                 null
+            } else if (llmCache.get()) {
+                LlmProviderResolver.resolveCached(modelName, InMemoryLlmResponseCache())
             } else {
                 LlmProviderResolver.resolve(modelName)
             }

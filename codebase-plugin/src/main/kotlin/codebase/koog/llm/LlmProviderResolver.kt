@@ -1,5 +1,7 @@
 package codebase.koog.llm
 
+import codebase.koog.llm.cache.CachingLlmProvider
+import codebase.koog.llm.cache.LlmResponseCache
 import codebase.koog.llm.pool.OllamaInstanceFactory
 import codebase.koog.llm.pool.OllamaInstanceScanner
 import codebase.koog.llm.pool.OllamaLlmProvider
@@ -123,6 +125,38 @@ public object LlmProviderResolver {
     ): LlmProvider {
         val instance = resolveRoutedTarget(thinkingLevel, requiredTokens, virtualModel)
         return OllamaLlmProvider(OllamaPool(listOf(instance)))
+    }
+
+    /**
+     * Wraps [resolve] in an opt-in [CachingLlmProvider] sharing [cache].
+     *
+     * Construction performs no network call; the delegate is only invoked on a
+     * cache miss during [LlmProvider.call]. The model key embeds the resolved
+     * model name (`resolve:<model>`) so different models never share entries.
+     */
+    public fun resolveCached(
+        model: String,
+        cache: LlmResponseCache,
+    ): LlmProvider = CachingLlmProvider(resolve(model), cache, modelKey = "resolve:$model")
+
+    /**
+     * Wraps [resolveRouted] in an opt-in [CachingLlmProvider] sharing [cache].
+     *
+     * The routed target is resolved through [resolveRoutedTarget] (same explicit
+     * failure semantics, no fallback outside approved targets). The cache key
+     * carries the logical identity (`resolveRouted:<virtualModel>:<model>:<thinkingLevel>`),
+     * never the physical port or instance id, so rotation stays outside the key.
+     */
+    public fun resolveRoutedCached(
+        thinkingLevel: ThinkingLevel = ThinkingLevel.OFF,
+        requiredTokens: Long = 0,
+        virtualModel: String = OllamaModelRouting.DEFAULT_VIRTUAL_MODEL,
+        cache: LlmResponseCache,
+    ): LlmProvider {
+        val instance = resolveRoutedTarget(thinkingLevel, requiredTokens, virtualModel)
+        val delegate = OllamaLlmProvider(OllamaPool(listOf(instance)))
+        val modelKey = "resolveRouted:$virtualModel:${instance.model}:${thinkingLevel.name}"
+        return CachingLlmProvider(delegate, cache, modelKey = modelKey)
     }
 
     /**

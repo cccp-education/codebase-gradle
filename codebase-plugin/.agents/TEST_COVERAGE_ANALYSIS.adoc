@@ -1,6 +1,31 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 318 — CB-LLM-CACHE
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `codebase.koog.llm.cache.InMemoryLlmResponseCacheTest` (8 UT) — clé
+  déterministe SHA-256 hex 64, paramètres insensibles à l'ordre et sensibles
+  aux valeurs, aucun prompt/modèle brut en clé ; put/get + hits/misses/size/
+  maxSize/evictions ; expiration TTL via horloge fake (miss + éviction, size 0) ;
+  éviction LRU au-delà de `maxSize` ; rejet `maxSize = 0`/`ttl = 0`/`ttl < 0` ;
+  `clear()` + accès concurrent borné (smoke thread-safety).
+* `codebase.koog.llm.cache.CachingLlmProviderTest` (6 UT) — miss → délégation
+  unique puis hit sans délégation ; prompts distincts délégués séparément ;
+  `modelKey` distinct non partagé ; exception du délégué propagée et non cachée
+  (retry) ; paramètres dans la clé ; réponse blanche stockée telle quelle.
+* `codebase.koog.llm.LlmProviderResolverCacheWiringTest` (3 UT) —
+  `resolveCached`/`resolveRoutedCached` retournent un `CachingLlmProvider` sans
+  réseau ; `llmCache` convention `false` + activation sans appel LLM
+  (`ProjectBuilder`).
+* BDD `cb_llm_cache.feature` (4 scénarios `@llm_cache`, shard
+  `cucumberTestShardVibecoding`, feature enregistrée aux deux endroits) —
+  miss→hit avec compteur, TTL expiré via horloge fake, isolation par modèle,
+  exception du délégué non cachée + retry.
+
+**Couverture** : nouveaux types publics couverts par UT + BDD ; ABI
+`api/codebase-plugin.api` mise à jour ; aucun bump/publication/tag.
+
 == Session 317 — CNV-HYG-2 : pilote SHA-pinning (test guard ajouté)
 
 **Test ajouté (exécuté en CI uniquement, Local = Build)** :

@@ -52,19 +52,19 @@ _Cadrage : `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`._
 
 '''
 
-== EPIC CB-LLM-CACHE — Cache de réponses LLM (opt-in) — 🟡 CADRÉ (0/3 US)
+== EPIC CB-LLM-CACHE — Cache de réponses LLM (opt-in) — ✅ TERMINÉ (S-318) (3/3 US)
 
 _Origine : demande pilote 2026-12-30 (idée 8, skills `cache-llm-calls` / `enable-prompt-caching` de `jbaruch/koog-plugin` — méthode uniquement, aucune licence dans le dépôt source, zéro copie)._
 _Cadrage : `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`._
 
 |===
 | US | Description | Pts | Statut
-| CB-CACHE-1 | **Domaine pur** : port `LlmResponseCache`, clé canonique SHA-256 (provider/modèle/paramètres/prompt, `keyVersion`, jamais de prompt brut), `InMemoryLlmResponseCache` bornée (max entrées + TTL, horloge injectable), décorateur `CachingLlmProvider`, rapport hits/misses/entries/evictions + UT (fake delegate, zéro réseau) | 3 | 🟡 À FAIRE
-| CB-CACHE-2 | **Câblage opt-in** : helper/factory additif `LlmProviderResolver` + `-Pcodebase.llmCache=true` (défaut `false`) à la frontière Gradle (`LlmBuildService`/`LlmServiceResolver`/`CodebasePlugin`), cache partagé par build, `LlmProvider.call()` inchangé, off par défaut ; UT + BDD `@llm_cache_wiring` | 2 | 🟡 À FAIRE
-| CB-CACHE-3 | **BDD + doc/config** : feature Cucumber (hit/miss, TTL expiré, désactivation par défaut, invalidation par paramètre) si non fusionnée en US-2 + documentation config/limites/PII ; shard `cucumberTestShardVibecoding` ; ABI à jour | 2 | 🟡 À FAIRE
+| CB-CACHE-1 | **Domaine pur** : port `LlmResponseCache`, clé canonique SHA-256 (provider/modèle/paramètres/prompt, `keyVersion`, jamais de prompt brut), `InMemoryLlmResponseCache` bornée (max entrées + TTL, horloge injectable), décorateur `CachingLlmProvider`, rapport hits/misses/entries/evictions + UT (fake delegate, zéro réseau) | 3 | ✅ TERMINÉ (S-318 — `codebase.koog.llm.cache` : `LlmCacheStats`, `LlmResponseCacheKey`/`LlmCacheKeyFactory` (`keyVersion = v1`, SHA-256 64 hex, params triés, jamais de prompt brut), `LlmResponseCache` (`get`/`put`/`clear`/`stats`), `InMemoryLlmResponseCache(maxSize = 256, ttl = 10 min, clock injectable)` LRU+TTL thread-safe, `CachingLlmProvider(delegate, cache, modelKey, parameters)` (hit/miss, exception jamais cachée, réponse blanche stockée telle quelle) ; `InMemoryLlmResponseCacheTest` 8 UT + `CachingLlmProviderTest` 6 UT ; `api/codebase-plugin.api` à jour ; tests à valider en CI)
+| CB-CACHE-2 | **Câblage opt-in** : helper/factory additif `LlmProviderResolver` + `-Pcodebase.llmCache=true` (défaut `false`) à la frontière Gradle (`LlmBuildService`/`LlmServiceResolver`/`CodebasePlugin`), cache partagé par build, `LlmProvider.call()` inchangé, off par défaut ; UT + BDD `@llm_cache_wiring` | 2 | ✅ TERMINÉ (S-318 — `LlmProviderResolver.resolveCached(model, cache)` + `resolveRoutedCached(thinkingLevel, requiredTokens, virtualModel, cache)` additifs (identité logique `resolve:<model>` / `resolveRouted:<virtualModel>:<model>:<thinkingLevel>`, jamais le port physique) ; `llmCache: Property<Boolean>` convention `false` sur `VibecodingTask`, `SessionProtocolTask` (enveloppe le provider injecté si présent), `AutonomousSessionTask` (inerte documenté : `llmProvider = null`) ; `-Pcodebase.llmCache` câblé dans `CodebasePlugin` sur `vibecode` + `autonomousSession` ; `InMemoryLlmResponseCache()` créé par exécution ; `LlmProviderResolverCacheWiringTest` 3 UT (zéro réseau, ProjectBuilder) ; `api/codebase-plugin.api` à jour ; tests à valider en CI)
+| CB-CACHE-3 | **BDD + doc/config** : feature Cucumber (hit/miss, TTL expiré, désactivation par défaut, invalidation par paramètre) si non fusionnée en US-2 + documentation config/limites/PII ; shard `cucumberTestShardVibecoding` ; ABI à jour | 2 | ✅ TERMINÉ (S-318 — `cb_llm_cache.feature` 4 scénarios `@llm_cache` (miss→hit compteur, TTL expiré horloge fake, isolation par modèle, exception non cachée) + `LlmCacheSteps` (préfixes uniques, `@Before("@llm_cache")`) + feature enregistrée aux deux endroits de `CucumberShardVibecodingRunner` ; config/limites/PII documentées dans le KDoc + rapport de session ; `api/codebase-plugin.api` à jour ; tests à valider en CI)
 |===
 
-*EPIC CB-LLM-CACHE 🟡 CADRÉ — 0/3 US (S-316). Non-goals : cache Redis partagé, remplacement du prompt caching provider (`cache_control`), cache fichier par défaut, cache des chunks `ModelStream`.*
+*EPIC CB-LLM-CACHE ✅ TERMINÉ — 3/3 US (S-318). Décisions : `maxSize = 256`, `ttl = 10 min`, éviction LRU, `evictions` = capacité + expirations lues, `clear()` vide les entrées (compteurs cumulatifs conservés), clé SHA-256 `v1` sans prompt brut, mémoire seule opt-in off par défaut. Non-goals : cache Redis partagé, remplacement du prompt caching provider (`cache_control`), cache fichier par défaut, cache des chunks `ModelStream`.*
 
 '''
 

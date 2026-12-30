@@ -4,6 +4,45 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 318 — 2026-12-30)
+
+**CB-LLM-CACHE ✅ TERMINÉ 3/3 US — cache de réponses LLM in-process opt-in (off par défaut)**
+Idée 8 des skills `jbaruch/koog-plugin` (méthode uniquement, aucune licence, zéro copie).
+
+* **CB-CACHE-1 — domaine pur** `codebase.koog.llm.cache` (sans Gradle API) :
+  `LlmCacheStats(hits, misses, size, maxSize, evictions)` ;
+  `LlmResponseCacheKey` (value class `@JvmInline`) + `LlmCacheKeyFactory`
+  (SHA-256 hex 64, `keyVersion = v1`, champs `modelKey`/paramètres triés/prompt
+  préfixés par longueur, jamais de prompt brut en clé) ;
+  `LlmResponseCache` (`get`/`put`/`clear`/`stats`) ;
+  `InMemoryLlmResponseCache(maxSize = 256, ttl = 10 min, clock: () -> Instant)`
+  bornée LRU (`LinkedHashMap` access-order) + TTL, thread-safe (`@Synchronized`),
+  entrée expirée = miss + éviction, `maxSize > 0`/`ttl > 0` requis ;
+  `CachingLlmProvider(delegate, cache, modelKey, parameters)` décorateur opt-in
+  sur `LlmProvider.call(prompt): String` inchangé — exception du délégué jamais
+  cachée, réponse stockée telle quelle.
+* **CB-CACHE-2 — câblage opt-in** : `LlmProviderResolver.resolveCached(model, cache)`
+  (`modelKey = "resolve:<model>"`) et `resolveRoutedCached(thinkingLevel,
+  requiredTokens, virtualModel, cache)` (`modelKey` logique
+  `resolveRouted:<virtualModel>:<model>:<thinkingLevel>`, jamais le port physique)
+  additifs, `resolve`/`resolveRouted` inchangés ; `llmCache: Property<Boolean>`
+  convention `false` sur `VibecodingTask`, `SessionProtocolTask` (enveloppe le
+  provider injecté s'il existe) et `AutonomousSessionTask` (inerte documenté car
+  `llmProvider = null` dans `buildVibecodingLoop`) ; `-Pcodebase.llmCache` câblé
+  dans `CodebasePlugin` ; `InMemoryLlmResponseCache()` créé par exécution.
+* **CB-CACHE-3 — BDD + doc/config** : `cb_llm_cache.feature` 4 scénarios
+  `@llm_cache` (miss→hit avec compteur, TTL expiré via horloge fake, isolation
+  par modèle, exception non cachée/retry) + `LlmCacheSteps` + feature enregistrée
+  aux deux endroits dans `CucumberShardVibecodingRunner` ; `api/codebase-plugin.api`
+  à jour (surface consommateur **modifiée (ABI)**).
+* Tests (non exécutés en local, Local = Build) : `InMemoryLlmResponseCacheTest`
+  8 UT + `CachingLlmProviderTest` 6 UT + `LlmProviderResolverCacheWiringTest` 3 UT
+  + BDD `@llm_cache` 4 scénarios ; zéro réseau.
+* Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
+  puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS.
+* **Zéro bump, aucune publication, aucun tag** ; candidat train (ABI modifiée).
+  Rapport `.agents/sessions/318-cb-llm-cache.adoc`.
+
 == Synthèse Backlog (Session 317 — 2026-12-30)
 
 **CNV-HYG-2 ✅ — pilote SHA-pinning des actions GitHub (`codebase-gradle`)**

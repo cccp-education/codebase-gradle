@@ -370,3 +370,20 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * S-318 : CB-CACHE-1 (domaine pur cache LLM `LlmResponseCache` +
   `InMemoryLlmResponseCache` + `CachingLlmProvider` + UT/BDD), puis
   CB-CACHE-2/3 et CB-STATE-1→3.
+
+[2026-12-30] Session 318 — EPIC CB-LLM-CACHE ✅ TERMINÉ (3/3 US)
+
+=== Fait
+* Domaine pur `codebase.koog.llm.cache` : `LlmCacheStats`, `LlmResponseCacheKey` +
+  `LlmCacheKeyFactory` (SHA-256 `v1`, paramètres triés, jamais de prompt brut),
+  `LlmResponseCache`, `InMemoryLlmResponseCache` (256 entrées, TTL 10 min,
+  horloge injectable, LRU+TTL, thread-safe), `CachingLlmProvider`.
+* Câblage opt-in : `LlmProviderResolver.resolveCached`/`resolveRoutedCached`,
+  `llmCache` (`false`) sur `VibecodingTask`/`SessionProtocolTask`/
+  `AutonomousSessionTask`, `-Pcodebase.llmCache` dans `CodebasePlugin`.
+* Tests : 8 UT cache + 6 UT décorateur + 3 UT wiring + BDD `@llm_cache` 4 scénarios.
+* ABI `api/codebase-plugin.api` à jour ; gates locales VERTS ; tests à valider CI.
+
+=== Prochaine session
+* S-319 : CB-STATE-1 (`MemoryFailurePolicy` + rapport d'opération + wiring
+  `RagVectorStore`), puis CB-STATE-2/3. Aucun bump/publication/tag.

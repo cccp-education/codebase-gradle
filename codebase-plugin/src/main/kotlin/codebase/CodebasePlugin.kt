@@ -48,6 +48,12 @@ public class CodebasePlugin : Plugin<Project> {
 
         val fineTuningExt = project.extensions.create("fineTuning", CodebaseFineTuningExtension::class.java)
 
+        val llmCacheProp =
+            project.providers
+                .gradleProperty("codebase.llmCache")
+                .map { v -> v.toBoolean() }
+                .orElse(false)
+
         project.tasks.register(
             "collectFromCodebase",
             PrepareContextTask::class.java,
@@ -115,6 +121,7 @@ public class CodebasePlugin : Plugin<Project> {
                     .map { v -> v.toBoolean() }
                     .orElse(false),
             )
+            it.llmCache.set(llmCacheProp)
         }
 
         project.tasks.register(
@@ -166,6 +173,7 @@ public class CodebasePlugin : Plugin<Project> {
                     .map { v -> v.toBoolean() }
                     .orElse(false),
             )
+            task.llmCache.set(llmCacheProp)
         }
 
         project.tasks.register(

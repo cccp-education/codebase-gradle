@@ -1,64 +1,68 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 317 TERMINÉE → 318
-:session: 317
+= Prompt de Reprise — Codebase (Queens N1) — Session 318 TERMINÉE → 319
+:session: 318
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-317 — **CNV-HYG-2 ✅ pilote SHA-pinning actions GitHub (codebase-gradle)** (US transverse `CNV-HYGIENE`, EPIC dans `conventions-gradle`) : tous les `uses:` externes des 3 workflows épinglés par SHA 40 hex avec commentaire de version (+ composite `verify-gradle-wrapper` `@main` → SHA `main` `873f4eba2d96fe4a0b2d41c4a353d8c7e36d130a`), garde locale `codebase.ci.WorkflowActionsPinnedTest`, `.github/dependabot.yml` (`github-actions`, weekly) ; aucune logique de workflow modifiée ; gates locales VERTS ; zéro bump/publication/tag. Prochaine mission S-318 = CB-CACHE-1.
+:etat: ✅ S-318 — **EPIC CB-LLM-CACHE ✅ TERMINÉ 3/3 US (cache de réponses LLM in-process opt-in)** : domaine pur `codebase.koog.llm.cache` (`LlmCacheStats`, `LlmResponseCacheKey`/`LlmCacheKeyFactory` SHA-256 `v1` sans prompt brut, `LlmResponseCache`, `InMemoryLlmResponseCache` LRU+TTL thread-safe, `CachingLlmProvider`) ; câblage additif `LlmProviderResolver.resolveCached`/`resolveRoutedCached` + `llmCache` (`false`) sur `VibecodingTask`/`SessionProtocolTask`/`AutonomousSessionTask` + `-Pcodebase.llmCache` ; tests 17 UT + BDD `@llm_cache` 4 scénarios ; ABI à jour (surface consommateur modifiée) ; gates locales VERTS ; zéro bump/publication/tag. Prochaine mission S-319 = CB-STATE-1.
 
-== Session 317 (CLÔTURÉE) — CNV-HYG-2 : pilote SHA-pinning
+== Session 318 (CLÔTURÉE) — EPIC CB-LLM-CACHE ✅ TERMINÉ
 
-* **Pin SHA** : tous les `uses:` externes des workflows
-  `.github/workflows/{test,ocr,anonymize}.yml` épinglés par SHA 40 hex avec
-  commentaire de version :
-  - `actions/checkout@v7` → `3d3c42e5aac5ba805825da76410c181273ba90b1`
-  - `actions/setup-java@v6` → `d1374f8ac74474200d16ef8ecee22c7ae7a51880`
-  - `gradle/actions/setup-gradle@v6` → `e8fca55a592a1b6a1217db26eec54c8faaf5aceb`
-  - `actions/upload-artifact@v7` → `cf430e030ddbb5b0abf93d22962f4752f3646cd9`
-  - `actions/cache@v6` → `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`
-  - `crazy-max/ghaction-import-gpg@v6` → `e89d40939c28e39f97cf32126055eeae86ba74ec`
-  - `cccp-education/conventions-gradle/.github/actions/verify-gradle-wrapper@main`
-    → `873f4eba2d96fe4a0b2d41c4a353d8c7e36d130a` (`# main (conventions-gradle)`)
-  Aucune logique/structure de workflow modifiée, uniquement les refs `uses:`
-  et commentaires de version.
-* **Garde locale** : `codebase-plugin/src/test/kotlin/codebase/ci/WorkflowActionsPinnedTest.kt`
-  (JUnit5, pur parsing fichier, walk-up `.github/workflows`) — scanne
-  `.github/workflows` + `.github/actions` (s'il existe), autorise `./...`
-  et `docker://...`, exige `@[0-9a-f]{40}`, anti-vacuité (≥ 1 `uses:` scanné,
-  échec explicite si `.github/workflows` absent), refuse `@main`/`@vN`
-  externes ; violation formatée
-  `file:line uses=<value> must be pinned to a full commit SHA`.
-* **Dependabot** : `.github/dependabot.yml` v2 — écosystème `github-actions`,
-  `directory: /`, `schedule: weekly` (commentaire : les pins SHA sont maintenus
-  par Dependabot via le commentaire `# vX` ; Renovate documenté comme
-  alternative dans le rapport de session).
-* **Gouvernance** : `.agents/BACKLOG.adoc` (section `EPIC CNV-HYGIENE
-  (pilote codebase — CNV-HYG-2)`) + `BACKLOG.adoc` (synthèse S-317), INDEX,
+* **Domaine pur** `codebase.koog.llm.cache` (zéro Gradle API) :
+  - `LlmCacheStats(hits, misses, size, maxSize, evictions)` immuable ;
+  - `LlmResponseCacheKey` (value class `@JvmInline`) + `LlmCacheKeyFactory`
+    (SHA-256 hex 64, `keyVersion = v1`, champs `modelKey`/paramètres triés/prompt
+    préfixés par longueur, jamais de prompt brut en clé) ;
+  - port `LlmResponseCache` (`get`/`put`/`clear`/`stats`) ;
+  - `InMemoryLlmResponseCache(maxSize = 256, ttl = 10 min, clock: () -> Instant)`
+    bornée LRU (`LinkedHashMap` access-order) + TTL, thread-safe (`@Synchronized`),
+    entrée expirée = miss + éviction, `maxSize > 0`/`ttl > 0` requis ;
+  - `CachingLlmProvider(delegate, cache, modelKey, parameters)` décorateur opt-in
+    sur `LlmProvider.call(prompt): String` inchangé (hit/miss, exception du délégué
+    jamais cachée donc retry au prochain appel, réponse stockée telle quelle).
+* **Câblage opt-in additif** : `LlmProviderResolver.resolveCached(model, cache)`
+  (`modelKey = "resolve:<model>"`) + `resolveRoutedCached(thinkingLevel,
+  requiredTokens, virtualModel, cache)` (identité logique
+  `resolveRouted:<virtualModel>:<model>:<thinkingLevel>`, jamais le port physique),
+  `resolve`/`resolveRouted` inchangés ; `llmCache: Property<Boolean>` convention
+  `false` sur `VibecodingTask`, `SessionProtocolTask` (enveloppe le provider injecté
+  si présent) et `AutonomousSessionTask` (inerte documenté : `llmProvider = null`) ;
+  `-Pcodebase.llmCache` câblé dans `CodebasePlugin` ; `InMemoryLlmResponseCache()`
+  créé par exécution.
+* **Tests (non exécutés en local, Local = Build)** : `InMemoryLlmResponseCacheTest`
+  8 UT + `CachingLlmProviderTest` 6 UT + `LlmProviderResolverCacheWiringTest` 3 UT
+  + BDD `cb_llm_cache.feature` 4 scénarios `@llm_cache` (`LlmCacheSteps`, shard
+  vibecoding, feature enregistrée aux deux endroits) ; zéro réseau.
+* **Gouvernance** : cadrage, BACKLOG `.agents` + racine (synthèse S-318), INDEX,
   PROMPT_REPRISE `.agents` + racine, SESSIONS_HISTORY, archive 2026-12,
-  TEST_COVERAGE (garde ajoutée), rapport
-  `.agents/sessions/317-cnv-hyg-2-pilot-actions-pinned.adoc`.
-* **Gates locales** (Local = Build, aucun test exécuté) :
-  `compileKotlin compileTestKotlin ktlintCheck validatePlugins` puis
-  `checkKotlinAbi` VERTS ; `publishToMavenLocal` non requis (aucune source/ABI
-  modifiée). **Zéro bump, aucune publication, aucun tag.**
+  TEST_COVERAGE, rapport `.agents/sessions/318-cb-llm-cache.adoc`.
+* **Gates locales** (Local = Build, aucun test exécuté) : `compileKotlin
+  compileTestKotlin ktlintCheck validatePlugins` puis `updateKotlinAbi` puis
+  `checkKotlinAbi` puis `publishToMavenLocal` VERTS. **Zéro bump, aucune
+  publication, aucun tag** — surface consommateur **modifiée (ABI)** → candidat train.
 
-== Mission S-318
+== Mission S-319
 
-* **CB-CACHE-1 — domaine pur du cache LLM** (EPIC `CB-LLM-CACHE`, cadrage
-  `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`) :
-  - port `LlmResponseCache` + clé canonique SHA-256 (provider/modèle/paramètres
-    triés/prompt + `keyVersion`, jamais de prompt brut) ;
-  - `InMemoryLlmResponseCache` bornée (max entrées + TTL, horloge injectable,
-    thread-safe, éviction déterministe) ;
-  - décorateur `CachingLlmProvider(delegate, cache, providerId, model,
-    parameters)` — hit/miss, erreur du délégué jamais cachée, `LlmProvider.call()`
-    inchangé ;
-  - rapport métriques immuable (hits, misses, entries, evictions, size) ;
-  - UT déterministes (fake delegate, horloge injectée, zéro réseau) + BDD si
-    le domaine le justifie.
-* **Puis CB-CACHE-2/3** : helper/factory additif `LlmProviderResolver` +
-  `-Pcodebase.llmCache=true` (défaut `false`, frontière Gradle
-  `LlmBuildService`/`LlmServiceResolver`/`CodebasePlugin`), UT + BDD
-  `@llm_cache_wiring` + doc/config. **Puis CB-STATE-1 → CB-STATE-2 →
-  CB-STATE-3** (cadrage `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`).
+* **CB-STATE-1 — domaine `MemoryFailurePolicy` + rapport d'opération + wiring
+  `RagVectorStore`** (EPIC `CB-STATE-POLICY`, cadrage
+  `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`) :
+  - domaine pur (package à figer, proposition `codebase.memory`) :
+    `MemoryFailurePolicy { FAIL_FAST, LOG_AND_CONTINUE }`,
+    `MemoryOperationOutcome(policy, succeeded, failed, skipped, errors: List<MemoryFailure>)`,
+    `MemoryFailure(scope, index?, message)` — liste d'erreurs bornée (max 50,
+    message tronqué ≤ 200 caractères, aucun secret/PII) ;
+  - défaut `FAIL_FAST` = comportement actuel (backward compat), surcharges
+    additives retournant l'outcome ;
+  - `LOG_AND_CONTINUE` : continue sur les éléments restants, accumule un rapport
+    explicite jamais silencieux (log warning synthétique sans contenu sensible) ;
+  - granularité document/chunk en ingestion, requête en retrieval batch ; une
+    recherche unitaire en échec retourne vide + outcome explicite ;
+  - appliquer au périmètre commun `RagVectorStore` (`ingestWithDoubt`,
+    recherche batch), `CodeIndexStore`/`EmbeddingPipeline` si périmètre commun ;
+  - UT sans réseau/DB (fakes/in-memory) ; pas de DDL, pas de re-vectorisation,
+    pas d'artefact Koog beta `agents-features-longterm-memory`.
+* **Puis CB-STATE-2** (wiring `SessionRepository`/lectures batch, invariant
+  `SessionJournal` préservé, `PgVectorSessionMemory` codex N2 hors périmètre)
+  **→ CB-STATE-3** (BDD `@memory_failure_policy`, shard
+  `cucumberTestShardOcrRag`, ABI à jour).
 * Baby-step DDD/TDD/BDD strict, Local = Build, Tests = CI ; mettre à jour
   `api/codebase-plugin.api` ; proposer un train si la surface consommateur
   change (aucun bump/publication/tag par session).
@@ -86,12 +90,10 @@
 
 == Références
 
-* `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`
 * `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`
+* `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`
+* `.agents/sessions/318-cb-llm-cache.adoc`
 * `.agents/sessions/317-cnv-hyg-2-pilot-actions-pinned.adoc`
 * `.agents/sessions/316-cadrage-cb-llm-cache-state-policy.adoc`
-* `conventions-plugin/.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`
-* `.agents/sessions/315-cb-agent-kernel-wiring-4-llm-stream.adoc`
-* `.agents/sessions/314-cb-agent-kernel-wiring-3-model-routing.adoc`

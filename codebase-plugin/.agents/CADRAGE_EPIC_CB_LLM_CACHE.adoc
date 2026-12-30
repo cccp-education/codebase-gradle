@@ -1,4 +1,4 @@
-= CADRAGE EPIC CB-LLM-CACHE — Cache de réponses LLM in-process (opt-in) — 🟡 CADRÉ (S-316)
+= CADRAGE EPIC CB-LLM-CACHE — Cache de réponses LLM in-process (opt-in) — ✅ TERMINÉ (S-318)
 :date: 2026-12-30
 :session: 316
 :epic: CB-LLM-CACHE
@@ -44,12 +44,12 @@ conventions-gradle. Seules les idées 8 et 9 sont cadrées ici.
 
 |===
 | US | Description | Pts | Statut
-| CB-CACHE-1 | **Domaine pur** : port `LlmResponseCache`, clé canonique SHA-256 (provider/modèle/paramètres/prompt, `keyVersion`, jamais de prompt brut), `InMemoryLlmResponseCache` bornée (max entrées + TTL, horloge injectable, thread-safe), décorateur `CachingLlmProvider` (hit/miss, pas de mise en cache des erreurs, délégation stricte), rapport métriques + UT (fake delegate, zéro réseau) | 3 | 🟡 À FAIRE
-| CB-CACHE-2 | **Câblage opt-in** : helper/factory additif dans `LlmProviderResolver` + propriété `-Pcodebase.llmCache=true` (défaut `false`) via la frontière Gradle (`LlmBuildService`/`LlmServiceResolver`/`CodebasePlugin`) ; sans flag le provider reste inchangé ; avec flag un seul cache partagé par build ; UT (défaut off, flag on, isolation par modèle, clé identique → hit, pas de réseau) + BDD `@llm_cache_wiring` | 2 | 🟡 À FAIRE
-| CB-CACHE-3 | **BDD + doc/config** : feature Cucumber dédiée (hit/miss, TTL expiré, désactivation par défaut, invalidation par paramètre) si non fusionnée en US-2 + documentation de configuration/limites/PII ; shard `cucumberTestShardVibecoding` ; ABI à jour | 2 | 🟡 À FAIRE
+| CB-CACHE-1 | **Domaine pur** : port `LlmResponseCache`, clé canonique SHA-256 (provider/modèle/paramètres/prompt, `keyVersion`, jamais de prompt brut), `InMemoryLlmResponseCache` bornée (max entrées + TTL, horloge injectable, thread-safe), décorateur `CachingLlmProvider` (hit/miss, pas de mise en cache des erreurs, délégation stricte), rapport métriques + UT (fake delegate, zéro réseau) | 3 | ✅ TERMINÉ (S-318 — domaine `codebase.koog.llm.cache` : `LlmResponseCache`, `LlmResponseCacheKey`/`LlmCacheKeyFactory` SHA-256 `v1`, `InMemoryLlmResponseCache(maxSize=256, ttl=10 min, horloge injectable)` LRU+TTL thread-safe, `CachingLlmProvider`, `LlmCacheStats` ; `InMemoryLlmResponseCacheTest` 8 UT + `CachingLlmProviderTest` 6 UT ; tests à valider en CI)
+| CB-CACHE-2 | **Câblage opt-in** : helper/factory additif dans `LlmProviderResolver` + propriété `-Pcodebase.llmCache=true` (défaut `false`) via la frontière Gradle (`LlmBuildService`/`LlmServiceResolver`/`CodebasePlugin`) ; sans flag le provider reste inchangé ; avec flag un seul cache partagé par build ; UT (défaut off, flag on, isolation par modèle, clé identique → hit, pas de réseau) + BDD `@llm_cache_wiring` | 2 | ✅ TERMINÉ (S-318 — `resolveCached(model, cache)` + `resolveRoutedCached(thinkingLevel, requiredTokens, virtualModel, cache)` additifs ; `llmCache: Property<Boolean>` défaut `false` sur `VibecodingTask`/`SessionProtocolTask`/`AutonomousSessionTask` ; `-Pcodebase.llmCache` câblé dans `CodebasePlugin` ; cache `InMemoryLlmResponseCache()` créé par exécution ; `AutonomousSessionTask` inerte car `llmProvider = null` documenté ; `LlmProviderResolverCacheWiringTest` 3 UT)
+| CB-CACHE-3 | **BDD + doc/config** : feature Cucumber dédiée (hit/miss, TTL expiré, désactivation par défaut, invalidation par paramètre) si non fusionnée en US-2 + documentation de configuration/limites/PII ; shard `cucumberTestShardVibecoding` ; ABI à jour | 2 | ✅ TERMINÉ (S-318 — `cb_llm_cache.feature` 4 scénarios `@llm_cache` + `LlmCacheSteps` + enregistrement aux deux endroits `CucumberShardVibecodingRunner` ; config/limites/PII documentées dans le KDoc et le rapport de session ; `api/codebase-plugin.api` à jour ; tests à valider en CI)
 |===
 
-*EPIC CB-LLM-CACHE 🟡 CADRÉ — 0/3 US (S-316).*
+*EPIC CB-LLM-CACHE ✅ TERMINÉ — 3/3 US (S-318). Décisions figées : `maxSize = 256`, `ttl = 10 min`, éviction LRU (`LinkedHashMap` access-order), compteur `evictions` = évictions capacité + expirations lues, `clear()` vide les entrées sans réinitialiser les compteurs, clé SHA-256 `keyVersion = v1` sur `(modelKey, paramètres triés, prompt)` avec longueurs préfixées, aucun prompt brut en clé/log, cache mémoire seule opt-in off par défaut. Non-goals : cache Redis partagé, remplacement du prompt caching provider (`cache_control`), cache fichier par défaut, cache des chunks `ModelStream`.*
 
 == Risques
 

@@ -87,6 +87,18 @@ public abstract class AutonomousSessionTask : DefaultTask() {
     @get:Option(option = "receipts", description = "Active les reçus idempotents ToolReceiptLedger partagés entre sessions chaînées (défaut false)")
     public abstract val receipts: Property<Boolean>
 
+    /**
+     * Opt-in LLM response cache flag (default false, wired from `-Pcodebase.llmCache`).
+     *
+     * Kept for task-surface parity with [codebase.koog.VibecodingTask]. The
+     * autonomous loop currently builds its graph with `llmProvider = null` (no
+     * provider resolution), so this flag is inert until provider wiring exists.
+     */
+    @get:Input
+    @get:Optional
+    @get:Option(option = "llmCache", description = "Réservé — cache de réponses LLM (inactif tant que la boucle ne résout pas de provider, défaut false)")
+    public abstract val llmCache: Property<Boolean>
+
     @get:Internal
     public abstract val workspaceRoot: DirectoryProperty
 
@@ -99,6 +111,7 @@ public abstract class AutonomousSessionTask : DefaultTask() {
         maxActions.convention(10)
         model.convention("")
         receipts.convention(false)
+        llmCache.convention(false)
     }
 
     @TaskAction

@@ -3,6 +3,8 @@ package codebase.koog
 import codebase.koog.agentic.GovernanceEnforcementWirer
 import codebase.koog.governance.GovernanceContextLoader
 import codebase.koog.llm.LlmProvider
+import codebase.koog.llm.cache.CachingLlmProvider
+import codebase.koog.llm.cache.InMemoryLlmResponseCache
 import contracts.session.AgentContext
 import contracts.session.SessionResponse
 import contracts.session.SessionStatus
@@ -83,6 +85,11 @@ public abstract class SessionProtocolTask : DefaultTask() {
     @get:Option(option = "allowShell", description = "Autorise les outils shell/gradle (exec_shell, exec_gradle, gradle_*) — défaut false")
     public abstract val allowShell: Property<Boolean>
 
+    @get:Input
+    @get:Optional
+    @get:Option(option = "llmCache", description = "Active le cache de réponses LLM en mémoire pour cette exécution (opt-in, défaut false)")
+    public abstract val llmCache: Property<Boolean>
+
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:Optional
@@ -107,6 +114,7 @@ public abstract class SessionProtocolTask : DefaultTask() {
         action.convention("create")
         allowWrite.convention(false)
         allowShell.convention(false)
+        llmCache.convention(false)
     }
 
     private fun resolveLifecycleManager(): SessionProtocolLifecycleManager =
@@ -220,10 +228,18 @@ public abstract class SessionProtocolTask : DefaultTask() {
             toolRegistry = wiredToolRegistry
         }
 
+        val baseProvider = llmProvider
+        val effectiveProvider =
+            if (llmCache.get() && baseProvider != null) {
+                val modelKey = "sessionProtocol:${model.getOrElse("").ifBlank { "default" }}"
+                CachingLlmProvider(baseProvider, InMemoryLlmResponseCache(), modelKey = modelKey)
+            } else {
+                baseProvider
+            }
         val engine =
             SessionProtocolEngine(
                 toolRegistry = toolRegistry,
-                llmProvider = llmProvider,
+                llmProvider = effectiveProvider,
                 eventStream = eventStream,
                 liveContextInjector = liveContextInjector,
             )

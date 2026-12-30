@@ -1,0 +1,141 @@
+= Session 318 — EPIC CB-LLM-CACHE ✅ TERMINÉ (cache de réponses LLM opt-in)
+:date: 2026-12-30
+:session: 318
+:epic: CB-LLM-CACHE
+
+== Mission
+
+Implémenter l'EPIC `CB-LLM-CACHE` (idée 8 des skills `jbaruch/koog-plugin` —
+méthode uniquement, aucune licence dans le dépôt source, zéro copie) :
+cache de réponses LLM **opt-in** (off par défaut), in-process, borné et
+thread-safe, sans casser `LlmProvider.call(prompt): String`, puis clôturer la
+gouvernance de session 318.
+
+== Livrables
+
+=== Domaine pur `codebase.koog.llm.cache` (zéro Gradle API)
+
+* `LlmCacheStats.kt` — `LlmCacheStats(hits, misses, size, maxSize, evictions)`
+  (compteurs `Long`, tailles `Int`).
+* `LlmResponseCacheKey.kt` — `LlmResponseCacheKey` (value class `@JvmInline`
+  portant un hex SHA-256) + `LlmCacheKeyFactory` :
+  - `KEY_VERSION = "v1"` ;
+  - `key(modelKey, prompt, parameters)` et surcharge
+    `key(providerId, model, prompt, parameters)` ;
+  - sérialisation canonique préfixée par longueurs `(keyVersion, modelKey,
+    paramètres triés, prompt)` → SHA-256 hex minuscule 64 caractères ;
+  - jamais de prompt/modèle brut dans la clé.
+* `LlmResponseCache.kt` — port `get(key): String?`, `put(key, value)`,
+  `clear()`, `stats(): LlmCacheStats` (thread-safe par contrat).
+* `InMemoryLlmResponseCache.kt` — `maxSize = 256`, `ttl = 10 min`,
+  `clock: () -> Instant = { Instant.now() }` ; `LinkedHashMap` en access-order
+  (LRU), `@Synchronized` ; TTL vérifié au `get` (entrée expirée retirée, compte
+  comme miss + éviction) ; éviction du plus ancien au-delà de `maxSize` ;
+  `require(maxSize > 0)` et `require(ttl > 0)` ; `clear()` vide les entrées en
+  conservant les compteurs cumulatifs.
+* `CachingLlmProvider.kt` — décorateur
+  `CachingLlmProvider(delegate, cache, modelKey, parameters = emptyMap())` :
+  hit → retour sans délégation ; miss → `delegate.call(prompt)` (suspend) puis
+  `put` ; exception du délégué propagée et jamais cachée ; réponse stockée
+  telle quelle (y compris blanche) ; paramètres copiés défensivement.
+
+=== Câblage opt-in additif
+
+* `LlmProviderResolver` : `resolveCached(model, cache)` et
+  `resolveRoutedCached(thinkingLevel = OFF, requiredTokens = 0,
+  virtualModel = "auto", cache)` — construction sans réseau ; `resolve(model)` et
+  `resolveRouted(...)` inchangés ; clé sur l'identité logique
+  (`resolve:<model>` / `resolveRouted:<virtualModel>:<model>:<thinkingLevel>`),
+  jamais le port physique ni l'instance Ollama.
+* `VibecodingTask` : `llmCache: Property<Boolean>` convention `false` ; si
+  `true`, le provider résolu est enveloppé dans un `InMemoryLlmResponseCache()`
+  créé par exécution de tâche.
+* `SessionProtocolTask` : `llmCache` convention `false` ; enveloppe le provider
+  injecté (`llmProvider`) s'il est présent, cache créé par exécution.
+* `AutonomousSessionTask` : `llmCache` convention `false` (parité de surface) ;
+  **inerte documenté** car `buildVibecodingLoop` construit le graphe avec
+  `llmProvider = null` (aucune résolution de provider).
+* `CodebasePlugin` : propriété `-Pcodebase.llmCache` (défaut `false`) câblée sur
+  `vibecode` et `autonomousSession` (miroir `-Pcodebase.receipts`).
+
+=== Tests (à valider en CI — aucun test exécuté en local)
+
+* `src/test/kotlin/codebase/koog/llm/cache/InMemoryLlmResponseCacheTest.kt`
+  (8 UT).
+* `src/test/kotlin/codebase/koog/llm/cache/CachingLlmProviderTest.kt`
+  (6 UT).
+* `src/test/kotlin/codebase/koog/llm/LlmProviderResolverCacheWiringTest.kt`
+  (3 UT, `ProjectBuilder`, zéro réseau).
+* BDD `src/test/features/cb_llm_cache.feature` (4 scénarios `@llm_cache` :
+  miss→hit compteur, TTL expiré horloge fake, isolation par modèle, exception
+  non cachée + retry) + `src/test/kotlin/codebase/scenarios/LlmCacheSteps.kt`
+  (préfixes uniques, `@Before("@llm_cache")`) ; feature enregistrée aux **deux**
+  endroits de `CucumberShardVibecodingRunner` (`@SelectClasspathResource` +
+  `FEATURES_PROPERTY_NAME`), garde `CodebaseCucumberShardCoverageTest` respectée.
+
+=== ABI
+
+* `api/codebase-plugin.api` mis à jour (`updateKotlinAbi` → `checkKotlinAbi`
+  VERTS) : nouveaux types publics du domaine cache, `LlmProviderResolver`
+  (2 méthodes), `llmCache` sur les 3 tâches.
+
+== Décisions
+
+* **Port `LlmResponseCache`** : `get` incrémente hits/misses (une entrée absente
+  ou expirée est un miss), `put` stocke, `clear` invalide les entrées (compteurs
+  conservés), `stats` retourne un snapshot immuable.
+* **Éviction** : LRU (`LinkedHashMap` access-order), `maxSize = 256`,
+  `ttl = 10 min` ; le compteur `evictions` compte les évictions de capacité et
+  les expirations retirées au `get`.
+* **Clé** : SHA-256 `v1`, préfixes de longueur contre les collisions, paramètres
+  triés (ordre insensible), aucune donnée brute exposée ; le port physique
+  Ollama n'entre jamais dans la clé (rotation hors clé).
+* **Câblage** : opt-in strict (défaut `false`), cache par exécution de tâche
+  (pas d'état mutable global), `LlmProvider.call()` inchangé.
+* **`AutonomousSessionTask`** : drapeau exposé mais inerte (provider `null`
+  aujourd'hui) — documenté, aucune modification du comportement de boucle.
+* **PII / rétention** : mémoire seule, aucun prompt/réponse loggé, fichier
+  différé hors v1 ; aucun secret.
+
+== Gates locales (Local = Build, aucun test exécuté)
+
+* `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins --offline -q` → VERT
+* `./gradlew updateKotlinAbi --offline -q` → VERT (invocation séparée)
+* `./gradlew checkKotlinAbi --offline -q` → VERT (invocation séparée)
+* `./gradlew publishToMavenLocal --offline -q` → VERT
+* Aucun `test`/`check`/`cucumberTest` exécuté en local.
+
+== Bilan surface
+
+* Surface consommateur modifiée ? **oui (ABI)** → **candidat train**.
+* Zéro bump, aucune publication, aucun tag, aucun commit/push.
+* Zéro secret, zéro Python.
+
+== Risques
+
+* Réponses périmées : opt-in off par défaut, TTL court (10 min), `keyVersion`
+  v1, cache par exécution ; invalidation par paramètre dans la clé.
+* Collision/fuite PII : SHA-256 sur entrée canonique préfixée par longueurs,
+  prompt jamais exposé ni loggé, mémoire seule.
+* Tests à valider en CI : aucun test n'a été exécuté localement (règle
+  Local = Build, Tests = CI) ; la CI `test.yml` validera UT + BDD `@llm_cache`
+  au prochain run manuel.
+* `AutonomousSessionTask.llmCache` inerte : à câbler lorsqu'une résolution de
+  provider sera introduite dans la boucle autonome.
+* `SessionProtocolTask` n'est pas enregistrée par `CodebasePlugin` (seule
+  `SessionProtocolDaemonTask` l'est) ; `-Pcodebase.llmCache` est câblé sur les
+  tâches enregistrées qui exposent le drapeau.
+* Compteur `evictions` inclut les expirations lues (choix documenté) ; les
+  entrées expirées non relues restent comptées dans `size` jusqu'à lecture.
+
+== Livrables gouvernance
+
+* `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc` (US ✅ + EPIC ✅).
+* `.agents/BACKLOG.adoc` (section EPIC ✅ 3/3).
+* `BACKLOG.adoc` (synthèse S-318).
+* `.agents/INDEX.adoc` (entrée S-318 + S-317 rétrogradée antérieure).
+* `.agents/PROMPT_REPRISE.adoc` (S-318 → S-319, mission CB-STATE-1) +
+  `PROMPT_REPRISE.adoc` (pointeur).
+* `.agents/SESSIONS_HISTORY.adoc`, archive 2026-12,
+  `.agents/TEST_COVERAGE_ANALYSIS.adoc`.
+* Ce rapport `.agents/sessions/318-cb-llm-cache.adoc`.
