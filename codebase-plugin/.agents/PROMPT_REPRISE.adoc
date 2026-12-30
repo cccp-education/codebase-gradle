@@ -1,68 +1,79 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 310 TERMINÉE → 311
-:session: 310
+= Prompt de Reprise — Codebase (Queens N1) — Session 311 TERMINÉE → 312
+:session: 311
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-310 — **CB-AK-4 ✅ (sémantique de session)** : domaine pur `codebase.koog.session.runtime` — `AttemptId` (value class), `SessionInteractionQueue` (attempt courant, `stop`/`completeAttempt` stale no-op, follow-ups/steering distincts, `sendNow` confirmé), `SessionLogKind`/`SessionLogEntry`, `SessionLogWriter`/`SessionLogObserver`, `SessionJournal` (journal avant visibilité, writer d'abord, observateur isolé), `CompactionPlanner`/`CompactionPlan` (budget déterministe) ; 12 UT + 6 UT + 7 UT + 6 BDD `@session_runtime` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train ; reste AK-5.
+:etat: ✅ S-311 — **EPIC CB-AGENT-KERNEL ✅ TERMINÉ (7/7 US) + CB-AK-5 ✅ (flux LLM)** : domaine pur `codebase.koog.llm.stream` — `StreamProtocol`, `ModelStreamRequest`, `ModelStreamChunk` sealed, `SseEvent`, `SseDecoder` + `SseParser`, `StreamChunkDecoder`, `OpenAiResponsesStreamDecoder`, `AnthropicMessagesStreamDecoder`, `SseTransport`, `ModelStream`, `SseModelStream`, `StreamingTextCollector` ; 9 UT + 7 UT + 8 UT + 6 UT + 5 BDD `@llm_stream` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
 
-== Session 310 (CLÔTURÉE) — CB-AK-4 : sémantique de session
+== Session 311 (CLÔTURÉE) — CB-AK-5 : flux LLM
 
-* `codebase/koog/session/runtime/` (domaine pur, sans Gradle, sans I/O) :
-  - `AttemptId` : `@JvmInline public value class AttemptId(public val value: String)`.
-  - `SessionInteractionQueue` (thread-safe, `synchronized`) :
-    `startAttempt(prompt): AttemptId` (UUID, remplace le courant) ;
-    `stop(attemptId): Boolean` (`true` seulement pour l'attempt courant, efface
-    le courant ; stale/inconnu = `false`) ; `completeAttempt(attemptId):
-    AttemptCompletion` sealed (`Completed(followUps)` draine uniquement la file
-    des follow-ups quand l'attempt est courant et efface le courant ;
-    `StaleAttempt` n'affecte rien et ne draine rien) ; `enqueue(prompt): Int`
-    + `queuedFollowUps()` ; `steer(prompt): Int` + `takeSteering()` +
-    `pendingSteering()` (canal steering distinct, consumption à la frontière de
-    tour) ; `sendNow(prompt, confirmed): SendNowOutcome` sealed
-    (`ConfirmationRequired` sans effet ; `Started(attemptId)` confirmé invalide
-    l'attempt précédent et démarre le nouveau sans drainer) ;
-    `currentAttempt()` / `isCurrent(attemptId)` ; snapshots défensifs.
-  - `SessionLogKind` : 9 types (`ATTEMPT_STARTED`, `USER_PROMPT`,
-    `ASSISTANT_MESSAGE`, `TOOL_CALL`, `TOOL_RESULT`, `STEERING`, `FOLLOW_UP`,
-    `COMPACTION_SUMMARY`, `ATTEMPT_STOPPED`).
-  - `SessionLogEntry(seq, kind, attemptId = null, content = "", estimatedTokens = 0)`.
-  - Ports : `SessionLogWriter.write(entry)` (peut lever) et
-    `SessionLogObserver.onCommitted(entry)`.
-  - `SessionJournal` (thread-safe, journal avant visibilité) : `append` assigne
-    la séquence 1-based monotone, appelle `writer.write(entry)` **d'abord**
-    (échec = rien de commité, observateur non notifié, exception propagée),
-    puis ajoute à l'historique commité et notifie l'observateur (exceptions
-    d'observateur isolées, jamais de rollback) ; `entries()` (snapshot),
-    `size()`, `lastSeq()`.
-  - `CompactionPlanner` (objet pur déterministe) : `plan(entries,
-    contextWindowTokens, reserveTokens, keepRecentTokens): CompactionPlan`
-    (`summarized`, `kept`, `keptTokens`, `fits`), validation `require`
-    (`contextWindow > 0`, `reserve >= 0`, `keepRecent >= 0`,
-    `reserve + keepRecent <= contextWindow`), garde les plus récentes en
-    remontant jusqu'à `keepRecentTokens` (toujours au moins la plus récente si
-    non vide ; `keepRecentTokens = 0` = tout résumé), ordre original préservé
-    dans les deux listes, `fits = keptTokens <= contextWindow - reserve`.
-* Tests (Local = Build, exécution CI) : 12 UT `SessionInteractionQueueTest` +
-  6 UT `SessionJournalTest` + 7 UT `CompactionPlannerTest` +
-  `cb_session_runtime.feature` 6 scénarios `@session_runtime`
-  (`SessionRuntimeSteps`, shard `cucumberTestShardSessionProtocol`, feature
-  enregistrée aux deux endroits du runner).
+* `codebase/koog/llm/stream/` (domaine pur, sans Gradle, sans HTTP) :
+  - `StreamProtocol` : `OPENAI_RESPONSES`, `ANTHROPIC_MESSAGES`.
+  - `ModelStreamRequest(protocol, model, prompt, systemPrompt = null, maxTokens = null)`.
+  - `ModelStreamChunk` sealed : `TextDelta(text)`, `ReasoningDelta(text)`,
+    `ToolCallDelta(id, name = null, argumentsDelta = "")`,
+    `Done(stopReason = null)`, `Error(message, retryable = false)`.
+  - `SseEvent(event = null, data, id = null)`.
+  - `SseDecoder` (stateful, orienté ligne) : `feed(line)` accumule
+    `event:`/`data:` (multi-lignes joints par `\n`)/`id:`, ligne vide =
+    dispatch (rien si data vide et pas de nom d'événement), commentaires `:`
+    ignorés, `\r` final retiré, ligne sans `:` = champ à valeur vide, champs
+    inconnus ignorés ; `finish()` flush l'événement en attente si data non vide.
+    `SseParser.parse(text)` : commodité sur `lineSequence()` + `finish()`.
+  - `StreamChunkDecoder` fun interface (`decode(event): List<ModelStreamChunk>`).
+  - `OpenAiResponsesStreamDecoder` : `response.output_text.delta` → `TextDelta` ;
+    `response.reasoning_summary_text.delta`/`response.reasoning_text.delta` →
+    `ReasoningDelta` ; `response.function_call_arguments.delta` →
+    `ToolCallDelta(item_id ?: call_id ?: "", null, delta)` ;
+    `response.output_item.added` (`item.type == "function_call"`) →
+    `ToolCallDelta(call_id ?: id ?: "", name, "")` ; `response.completed` →
+    `Done(status ?: "completed")` (sans `response` → `Done(null)`) ;
+    `error`/`response.failed` → `Error(message, retryable = true)` ; inconnu/JSON
+    invalide = liste vide (jamais d'exception).
+  - `AnthropicMessagesStreamDecoder` (stateful, `stop_reason` mémorisé) :
+    `content_block_delta` `text_delta` → `TextDelta`, `thinking_delta` →
+    `ReasoningDelta`, `input_json_delta` → `ToolCallDelta("block-$index", null,
+    partial_json)` ; `content_block_start` (`tool_use`) →
+    `ToolCallDelta(content_block.id ?: "", name, "")` ; `message_delta` mémorise
+    `delta.stop_reason` sans émettre `Done` ; `message_stop` →
+    `Done(stopReason mémorisé)` ; `error` → `Error(..., retryable = true)` ;
+    `type` JSON prioritaire, repli sur le nom d'événement SSE ; inconnu/JSON
+    invalide = liste vide.
+  - `SseTransport` fun interface : `open(request): Sequence<String>` (port, aucune
+    HTTP dans le domaine ; les exceptions du transport se propagent).
+  - `ModelStream` fun interface : `stream(request): Sequence<ModelStreamChunk>`.
+  - `SseModelStream(transport, decoders = defaultDecoders())` : itération
+    paresseuse lignes → `SseDecoder` → décodeur du protocole, `finish()` en fin de
+    lignes ; `defaultDecoders()` recrée des décodeurs frais par `stream()` (pas de
+    fuite d'état Anthropic entre flux) ; `LlmProvider.call(): String` inchangé
+    (additif).
+  - `StreamingTextCollector.collectText(chunks)` : concatène les `TextDelta`.
+* Tests (Local = Build, exécution CI) : 9 UT `SseDecoderTest` + 7 UT
+  `OpenAiResponsesStreamDecoderTest` + 8 UT `AnthropicMessagesStreamDecoderTest`
+  + 6 UT `SseModelStreamTest` + BDD `cb_llm_stream.feature` 5 scénarios
+  `@llm_stream` (`LlmStreamSteps`, shard vibecoding, feature enregistrée aux deux
+  endroits du runner).
 * ABI : `api/codebase-plugin.api` à jour (`updateKotlinAbi`), `checkKotlinAbi`
   VERT. Surface consommateur **modifiée (ABI)** → candidat train.
 * Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
   puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS.
   Zéro test local, zéro bump, zéro publication, zéro tag, zéro secret.
-* Rapport `.agents/sessions/310-cb-agent-kernel-us4-session-runtime.adoc`.
+* Rapport `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`.
 
-== Mission S-311
+== Mission S-312
 
-* **CB-AK-5 — flux LLM** (recommandé) : SSE + adaptateurs
-  `openai-responses` / `anthropic-messages`, `ModelStream` injectable,
-  remplacement **additif** de la surface `LlmProvider.call(): String`.
-  Domaine pur (sans Gradle/I/O), opt-in, backward compatible ; baby-step
-  DDD/TDD/BDD. C'est le dernier US de l'EPIC `CB-AGENT-KERNEL` (7/7).
-* Alternative : valider d'abord la CI des commits S-305→S-310 après push
-  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
-* Après AK-5 : candidat train (bump/ABI) si accord pilote.
+* **Valider la CI des commits S-305→S-311** : après push, déclencher
+  `gh workflow run test.yml --repo cccp-education/codebase-gradle`, vérifier
+  `Fast`/`Unit`/`Unit-Ollama`/7 shards BDD verts (dont `@llm_stream`,
+  `@session_runtime`, `@model_routing`, `@tool_permissions`, `@tool_receipts`,
+  `@tool_batch`, `@tool_contract`).
+* Puis considérer (sous décision pilote) les suivis de câblage :
+  - adopter `StreamChunkDecoder`/`ModelStream` dans le chemin LLM ;
+  - câbler `ToolGrant` dans `VibecodingTask`/`SessionProtocolTask` (read-only par
+    défaut) ;
+  - adopter `ToolReceiptLedger` dans `autonomousSession` ;
+  - adopter `VirtualModelRouter` dans `LlmProviderResolver`.
+* Aucun bump/publication/tag par session ; candidat train seulement sur accord
+  pilote (ABI modifiée par S-305→S-311).
 
 == Contexte technique
 
@@ -91,3 +102,4 @@
 * `.agents/sessions/308-cb-agent-kernel-us6-permissions.adoc`
 * `.agents/sessions/309-cb-agent-kernel-us7-model-routing.adoc`
 * `.agents/sessions/310-cb-agent-kernel-us4-session-runtime.adoc`
+* `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`

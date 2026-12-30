@@ -1,44 +1,50 @@
 = Prompt de Reprise — Codebase (Queens N1)
-:session: 310
+:session: 311
 :date: 2026-12-30
-:etat: ✅ S-310 — CB-AK-4 (sémantique de session) : domaine pur `codebase.koog.session.runtime` — `AttemptId` (value class), `SessionInteractionQueue` (attempt courant, `stop(attempt)`/`completeAttempt(attempt)` stale = no-op/`StaleAttempt`, follow-ups en file et steering distincts, `sendNow(prompt, confirmed)` → `ConfirmationRequired`/`Started`, snapshots défensifs), `SessionLogKind`/`SessionLogEntry`, ports `SessionLogWriter`/`SessionLogObserver`, `SessionJournal` (journal avant visibilité : writer d'abord, échec = rien de commité ni notifié, observateur isolé), `CompactionPlanner`/`CompactionPlan` (budget déterministe) ; 12 UT + 6 UT + 7 UT + 6 BDD `@session_runtime` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train ; reste AK-5.
+:etat: ✅ S-311 — **EPIC CB-AGENT-KERNEL ✅ TERMINÉ (7/7 US) + CB-AK-5 ✅ (flux LLM)** : domaine pur `codebase.koog.llm.stream` — `StreamProtocol`, `ModelStreamRequest`, `ModelStreamChunk` sealed (`TextDelta`/`ReasoningDelta`/`ToolCallDelta`/`Done`/`Error`), `SseEvent`, `SseDecoder` + `SseParser`, `StreamChunkDecoder`, `OpenAiResponsesStreamDecoder`, `AnthropicMessagesStreamDecoder` (stop reason mémorisé), `SseTransport` (port injectable), `ModelStream`, `SseModelStream` (décodeurs frais par stream), `StreamingTextCollector` ; `LlmProvider.call(): String` inchangé (additif) ; 9 UT + 7 UT + 8 UT + 6 UT + 5 BDD `@llm_stream` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
 
 Ce fichier est un **pointeur**. Document opératoire :
 **`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-== Résumé S-310
+== Résumé S-311
 
-* **CB-AK-4 ✅** : domaine pur `codebase.koog.session.runtime` —
-  `AttemptId` (`@JvmInline public value class`),
-  `SessionInteractionQueue` (thread-safe : `startAttempt(prompt)` remplace le
-  courant, `stop(attempt)` vrai seulement pour le courant, `completeAttempt`
-  sealed `Completed(followUps)` draine uniquement si courant / `StaleAttempt`
-  sans effet, `enqueue`/`queuedFollowUps` et steering distinct `steer`/
-  `takeSteering`/`pendingSteering`, `sendNow(prompt, confirmed)` sealed
-  `ConfirmationRequired` sans effet ou `Started(attemptId)` invalidant le
-  précédent sans drainer, `currentAttempt`/`isCurrent`),
-  `SessionLogKind` (9 types) + `SessionLogEntry(seq, kind, attemptId, content,
-  estimatedTokens)`, ports `SessionLogWriter`/`SessionLogObserver`,
-  `SessionJournal` (journal avant visibilité : séquence 1-based monotone,
-  writer d'abord — échec = rien de commité, observateur non notifié, exception
-  propagée — puis commit + notification, exceptions d'observateur isolées),
-  `CompactionPlanner`/`CompactionPlan` (objet pur déterministe, validation
-  stricte, garde les plus récentes jusqu'à `keepRecentTokens` avec au moins la
-  plus récente, `keepRecentTokens = 0` = tout résumé, ordre préservé,
-  `fits = keptTokens <= contextWindow - reserve`).
-* Tests ajoutés : 12 UT `SessionInteractionQueueTest` + 6 UT
-  `SessionJournalTest` + 7 UT `CompactionPlannerTest` + BDD
-  `cb_session_runtime.feature` 6 scénarios `@session_runtime`
-  (`SessionRuntimeSteps`, shard session-protocol) — exécutés en CI uniquement.
+* **CB-AK-5 ✅** : domaine pur `codebase.koog.llm.stream` — `StreamProtocol`
+  (`OPENAI_RESPONSES`/`ANTHROPIC_MESSAGES`), `ModelStreamRequest(protocol, model,
+  prompt, systemPrompt = null, maxTokens = null)`, `ModelStreamChunk` sealed
+  (`TextDelta`, `ReasoningDelta`, `ToolCallDelta(id, name = null, argumentsDelta
+  = "")`, `Done(stopReason = null)`, `Error(message, retryable = false)`),
+  `SseEvent(event = null, data, id = null)`, `SseDecoder` (stateful orienté ligne :
+  `feed` accumule `event:`/`data:` multi-lignes joints par `\n`/`id:`, ligne vide
+  = dispatch, commentaires `:` ignorés, CRLF, ligne sans `:`, champs inconnus
+  ignorés ; `finish()` flush l'événement en attente si data non vide) +
+  `SseParser.parse`, `StreamChunkDecoder`, `OpenAiResponsesStreamDecoder`
+  (output_text/reasoning/function_call_arguments/output_item.added/response.completed
+  → `Done`/error → `Error(retryable = true)`, inconnu/JSON invalide ignoré),
+  `AnthropicMessagesStreamDecoder` (text_delta/thinking_delta/input_json_delta/
+  content_block_start tool_use, `message_delta` mémorise `stop_reason`,
+  `message_stop` → `Done`, error, repli sur nom d'événement SSE), `SseTransport`
+  (port injectable, zéro HTTP), `ModelStream`, `SseModelStream(transport,
+  decoders = defaultDecoders())` (itération paresseuse, `finish()` en fin de lignes,
+  décodeurs par défaut recréés frais par `stream()`, exceptions transport
+  propagées), `StreamingTextCollector.collectText`.
+* `LlmProvider.call(): String` **inchangé** — streaming additif.
+* Tests ajoutés : 9 UT `SseDecoderTest` + 7 UT `OpenAiResponsesStreamDecoderTest`
+  + 8 UT `AnthropicMessagesStreamDecoderTest` + 6 UT `SseModelStreamTest` + BDD
+  `cb_llm_stream.feature` 5 scénarios `@llm_stream` (`LlmStreamSteps`, shard
+  vibecoding, feature enregistrée aux deux endroits) — exécutés en CI uniquement.
 * `api/codebase-plugin.api` à jour (`updateKotlinAbi`) ; surface consommateur
-  **modifiée (ABI)** → candidat train.
+  **modifiée (ABI)** → candidat train. **EPIC CB-AGENT-KERNEL TERMINÉ 7/7.**
 * Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
   puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS ;
   aucun test local.
-* Rapport `.agents/sessions/310-cb-agent-kernel-us4-session-runtime.adoc`.
+* Rapport `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`.
 
-== Prochaine session (311)
+== Prochaine session (312)
 
-CB-AK-5 — flux LLM : SSE + adaptateurs `openai-responses` /
-`anthropic-messages`, `ModelStream` injectable, remplacement additif de
-`LlmProvider.call(): String`. Détail : `.agents/PROMPT_REPRISE.adoc`.
+Valider la CI des commits S-305→S-311 après push
+(`gh workflow run test.yml --repo cccp-education/codebase-gradle`), puis
+considérer (sous décision pilote) les câblages de suivi : adopter
+`StreamChunkDecoder`/`ModelStream` dans le chemin LLM, câbler `ToolGrant` dans
+`VibecodingTask`/`SessionProtocolTask` (read-only par défaut), adopter
+`ToolReceiptLedger` dans `autonomousSession`, adopter `VirtualModelRouter` dans
+`LlmProviderResolver`. Détail : `.agents/PROMPT_REPRISE.adoc`.

@@ -1,0 +1,107 @@
+= Session 311 — CB-AK-5 ✅ (flux LLM) + EPIC CB-AGENT-KERNEL TERMINÉ (7/7)
+:date: 2026-12-30
+:session: 311
+:borough: Queens — codebase-gradle (N1)
+
+== Sujet
+
+EPIC `CB-AGENT-KERNEL` — US **CB-AK-5** : flux LLM — SSE + adaptateurs
+`openai-responses`/`anthropic-messages`, `ModelStream` injectable, additif à la
+surface `LlmProvider.call(): String` (inchangée). Domaine pur
+(`codebase.koog.llm.stream`), sans Gradle, sans HTTP, sans nouvelle dépendance.
+Réimplémentation propre des principes AutoDev 4 (MPL 2.0, zéro copie, zéro
+dépendance). Dernier US de l'EPIC → **CB-AGENT-KERNEL TERMINÉ 7/7**.
+
+== Décisions
+
+* **Domaine pur** : package `codebase.koog.llm.stream`, aucune I/O, aucun accès
+  Gradle ; le transport est un port injectable `SseTransport` (aucune HTTP dans le
+  domaine) ; `kotlinx.serialization.json` déjà présent pour décoder les événements.
+* **`LlmProvider` inchangé** : `LlmProvider.call(prompt): String` reste intact
+  (backward compat) ; le streaming est **additif** via `ModelStream` fun interface.
+* **Décodeurs jamais fatals** : JSON invalide, types d'événements inconnus ou
+  champs manquants retournent une liste vide, jamais d'exception. Les exceptions
+  du **transport** se propagent (documenté dans KDoc `SseTransport`/`SseModelStream`).
+* **`SseDecoder` orienté ligne et stateful** : `feed(line)` accumule `event:`,
+  `data:` multi-lignes joints par `\n` et `id:` ; ligne vide = dispatch (rien si
+  data vide et pas de nom d'événement) ; commentaires `:` ignorés ; `\r` final
+  retiré (CRLF == LF) ; ligne sans `:` = champ à valeur vide ; champs inconnus
+  ignorés ; un espace de tête après `:` est retiré (standard SSE) ; `finish()`
+  flush l'événement en attente si data non vide (idempotent) ; `SseParser.parse`
+  commodité sur `lineSequence()` + `finish()`.
+* **OpenAI Responses** : `response.output_text.delta` → `TextDelta` ;
+  `response.reasoning_summary_text.delta`/`response.reasoning_text.delta` →
+  `ReasoningDelta` ; `response.function_call_arguments.delta` → `ToolCallDelta`
+  avec id `item_id ?: call_id ?: ""` ; `response.output_item.added` type
+  `function_call` → `ToolCallDelta(call_id ?: id ?: "", name, "")` ; `response.completed`
+  → `Done(status ?: "completed")` (sans `response` → `Done(null)`) ;
+  `error`/`response.failed` → `Error(message, retryable = true)` avec fallback
+  `"stream error"`.
+* **Anthropic Messages** : décodeur stateful (mémorise `stop_reason` du
+  `message_delta`, émet `Done` sur `message_stop`, jamais sur `message_delta`) ;
+  `text_delta`/`thinking_delta`/`input_json_delta` → `ToolCallDelta("block-$index",
+  null, partial_json)` ; `content_block_start` `tool_use` → `ToolCallDelta(id, name,
+  "")` ; `error` → `Error(..., retryable = true)` ; le champ JSON `type` est
+  prioritaire, repli sur le nom d'événement SSE.
+* **Statefulness par stream** : `SseModelStream` recrée un décodeur frais à chaque
+  `stream()` pour les types par défaut (`defaultDecoders()` par protocole) afin
+  qu'aucun `stop_reason` ne fuite entre deux flux ; un décodeur custom fourni dans
+  la map est utilisé tel quel. Itération paresseuse lignes → `SseDecoder` →
+  décodeur du protocole, `finish()` en fin de lignes.
+* **`StreamingTextCollector.collectText`** : concatène les `TextDelta` dans
+  l'ordre d'émission (ignore les autres chunks).
+* **ABI** : ajouts publics uniquement, `api/codebase-plugin.api` mis à jour
+  (`updateKotlinAbi`) ; surface consommateur **modifiée (ABI)** → candidat train.
+
+== Livré
+
+=== Nouveau — `src/main/kotlin/codebase/koog/llm/stream/`
+
+* `StreamProtocol.kt` : `OPENAI_RESPONSES`, `ANTHROPIC_MESSAGES`.
+* `ModelStreamRequest.kt` : `protocol`, `model`, `prompt`, `systemPrompt = null`,
+  `maxTokens = null`.
+* `ModelStreamChunk.kt` : sealed `TextDelta`/`ReasoningDelta`/`ToolCallDelta`/
+  `Done`/`Error`.
+* `SseEvent.kt` : `event`, `data`, `id`.
+* `SseDecoder.kt` : `SseDecoder` (`feed`, `finish`) + `SseParser.parse`.
+* `StreamChunkDecoder.kt` : fun interface `decode(event)`.
+* `OpenAiResponsesStreamDecoder.kt` : décodeur OpenAI Responses.
+* `AnthropicMessagesStreamDecoder.kt` : décodeur Anthropic Messages (stateful).
+* `SseTransport.kt` : port `open(request): Sequence<String>`.
+* `ModelStream.kt` : fun interface `stream(request)`.
+* `SseModelStream.kt` : `defaultDecoders()` + `SseModelStream`.
+* `StreamingTextCollector.kt` : `collectText(chunks)`.
+
+=== Tests (Local = Build, exécution CI)
+
+* `src/test/kotlin/codebase/koog/llm/stream/SseDecoderTest.kt` — 9 UT.
+* `src/test/kotlin/codebase/koog/llm/stream/OpenAiResponsesStreamDecoderTest.kt` — 7 UT.
+* `src/test/kotlin/codebase/koog/llm/stream/AnthropicMessagesStreamDecoderTest.kt` — 8 UT.
+* `src/test/kotlin/codebase/koog/llm/stream/SseModelStreamTest.kt` — 6 UT.
+* `src/test/features/cb_llm_stream.feature` — 5 scénarios `@llm_stream` en anglais
+  (`LlmStreamSteps`, glue `codebase.scenarios`, préfixes uniques,
+  `@Before("@llm_stream")` reset) ; feature enregistrée dans
+  `CucumberShardVibecodingRunner` aux deux endroits (`@SelectClasspathResource` +
+  `FEATURES_PROPERTY_NAME`), partition exhaustive/disjointe préservée.
+
+=== ABI / gates
+
+* `api/codebase-plugin.api` mis à jour (`updateKotlinAbi`), `checkKotlinAbi` VERT
+  (invocations séparées).
+* Gates locales : `compileKotlin`, `compileTestKotlin`, `ktlintCheck`,
+  `validatePlugins`, puis `updateKotlinAbi` → `checkKotlinAbi`, puis
+  `publishToMavenLocal` VERTS.
+* Surface consommateur **modifiée (ABI)** → **candidat train** ; zéro bump,
+  zéro publication, zéro tag, zéro test local, zéro secret.
+* Tests à valider en **CI** (Local = Build, Tests = CI).
+
+== Reste
+
+* Valider la CI des commits S-305→S-311 après commit/push
+  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
+* Suivis de câblage (sous décision pilote) : adopter
+  `StreamChunkDecoder`/`ModelStream` dans le chemin LLM, câbler `ToolGrant` dans
+  `VibecodingTask`/`SessionProtocolTask` (read-only par défaut), adopter
+  `ToolReceiptLedger` dans `autonomousSession`, adopter `VirtualModelRouter` dans
+  `LlmProviderResolver`.
+* **EPIC CB-AGENT-KERNEL TERMINÉ 7/7 US** (AK-1→AK-7, S-305→S-311).

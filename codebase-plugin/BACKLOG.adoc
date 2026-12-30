@@ -4,6 +4,48 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 311 — 2026-12-30)
+
+**CB-AK-5 ✅ — flux LLM (SSE + décodeurs OpenAI Responses / Anthropic Messages + `ModelStream` injectable) — EPIC CB-AGENT-KERNEL ✅ TERMINÉ (7/7 US)**
+Domaine pur `codebase.koog.llm.stream` (sans Gradle, sans HTTP, transport = port injectable) :
+`StreamProtocol` (`OPENAI_RESPONSES`, `ANTHROPIC_MESSAGES`),
+`ModelStreamRequest(protocol, model, prompt, systemPrompt = null, maxTokens = null)`,
+`ModelStreamChunk` sealed (`TextDelta(text)`, `ReasoningDelta(text)`,
+`ToolCallDelta(id, name = null, argumentsDelta = "")`, `Done(stopReason = null)`,
+`Error(message, retryable = false)`), `SseEvent(event = null, data, id = null)` ;
+`SseDecoder` (orienté ligne : `feed(line)` accumule `event:`/`data:` multi-lignes
+joints par `\n`/`id:`, ligne vide = dispatch, commentaires `:` ignorés, `\r`
+final retiré, ligne sans `:` = champ à valeur vide, champs inconnus ignorés ;
+`finish()` flush l'événement en attente si data non vide) + `SseParser.parse(text)` ;
+`StreamChunkDecoder` fun interface ; `OpenAiResponsesStreamDecoder`
+(`response.output_text.delta` → `TextDelta`, `response.reasoning_summary_text.delta`/
+`response.reasoning_text.delta` → `ReasoningDelta`, `response.function_call_arguments.delta`
+→ `ToolCallDelta(item_id ?: call_id ?: "")`, `response.output_item.added` type
+`function_call` → `ToolCallDelta(call_id ?: id ?: "", name, "")`,
+`response.completed` → `Done(status ?: "completed")` ou `Done(null)` sans `response`,
+`error`/`response.failed` → `Error(message, retryable = true)`, inconnu/JSON invalide
+= liste vide) ; `AnthropicMessagesStreamDecoder` (stateful : `content_block_delta`
+`text_delta` → `TextDelta`, `thinking_delta` → `ReasoningDelta`, `input_json_delta`
+→ `ToolCallDelta("block-$index", null, partial_json)`, `content_block_start`
+`tool_use` → `ToolCallDelta(id, name, "")`, `message_delta` mémorise `stop_reason`
+(sans `Done`), `message_stop` → `Done(stopReason mémorisé)`, `error` → `Error(..., retryable = true)`,
+`type` JSON prioritaire avec repli sur le nom d'événement SSE, inconnu/JSON invalide
+= liste vide) ; `SseTransport.open(request): Sequence<String>` (port, exceptions
+propagées), `ModelStream.stream(request): Sequence<ModelStreamChunk>`,
+`SseModelStream(transport, decoders = defaultDecoders())` (itération paresseuse
+ligne→`SseDecoder`→décodeur, `finish()` en fin de lignes, décodeurs par défaut
+recréés frais par `stream()` pour ne pas partager l'état Anthropic),
+`StreamingTextCollector.collectText(chunks)` (concatène les `TextDelta`).
+`LlmProvider.call(): String` inchangé (streaming additif). Tests : 9 UT
+`SseDecoderTest` + 7 UT `OpenAiResponsesStreamDecoderTest` + 8 UT
+`AnthropicMessagesStreamDecoderTest` + 6 UT `SseModelStreamTest` + BDD
+`cb_llm_stream.feature` 5 scénarios `@llm_stream` (`LlmStreamSteps`, shard
+vibecoding, feature enregistrée aux deux endroits). `api/codebase-plugin.api` à
+jour ; gates locales `compileKotlin compileTestKotlin ktlintCheck validatePlugins`
+puis `updateKotlinAbi` puis `checkKotlinAbi` puis `publishToMavenLocal` VERTS ;
+tests à valider en CI. Zéro bump/publication/tag ; surface consommateur
+**modifiée (ABI)** → candidat train. **EPIC CB-AGENT-KERNEL TERMINÉ 7/7.**
+
 == Synthèse Backlog (Session 310 — 2026-12-30)
 
 **CB-AK-4 ✅ — sémantique de session (attempt ID, stop(attempt), queue/steer/sendNow, compaction budgétée, journal avant visibilité)**

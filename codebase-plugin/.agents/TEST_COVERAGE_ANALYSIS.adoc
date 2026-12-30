@@ -1,6 +1,44 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 311 — CB-AK-5 : flux LLM
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `SseDecoderTest` (9 UT) — dispatch `event:`/`data:`/`id:` sur ligne vide ;
+  multi-lignes `data:` joints par `\n` ; commentaires `:` ignorés ; CRLF décodé
+  comme LF ; ligne sans `:` = champ à valeur vide ; champs inconnus ignorés ;
+  `finish()` flush l'événement en attente et est idempotent ; ligne vide sans data
+  ni événement ne dispatch rien ; `SseParser.parse` multi-événements + queue.
+* `OpenAiResponsesStreamDecoderTest` (7 UT) — `response.output_text.delta` →
+  `TextDelta` ; reasoning summary/text → `ReasoningDelta` ;
+  `function_call_arguments.delta` id `item_id` puis `call_id` puis `""` ;
+  `output_item.added` `function_call` → `ToolCallDelta(call_id, name)` (item
+  `message` ignoré) ; `response.completed` → `Done(status)` / `Done("completed")`
+  sans status / `Done(null)` sans `response` ; `error` et `response.failed` →
+  `Error(retryable = true)` avec fallback `"stream error"` ; inconnus et JSON
+  malformés ignorés.
+* `AnthropicMessagesStreamDecoderTest` (8 UT) — `text_delta` → `TextDelta` ;
+  `thinking_delta` → `ReasoningDelta` ; `input_json_delta` → `ToolCallDelta
+  ("block-$index", null, partial_json)` ; `content_block_start` `tool_use` →
+  `ToolCallDelta(id, name)` (bloc `text` ignoré) ; `message_delta` mémorise
+  `stop_reason` sans `Done` puis `message_stop` → `Done(stopReason)` ; `message_stop`
+  sans stop reason → `Done(null)` ; `error` → `Error(retryable = true)` ;
+  repli sur nom d'événement SSE quand `type` absent + inconnus/JSON malformés
+  ignorés.
+* `SseModelStreamTest` (6 UT) — transport factice `OPENAI_RESPONSES` → deltas
+  ordonnés + `Done` + `collectText` ; `ANTHROPIC_MESSAGES` → thinking, text,
+  `Done(stopReason)` ; événement final sans ligne vide flushé par `finish()` ;
+  flux vide → aucun chunk ; `StreamingTextCollector` concatène les `TextDelta`
+  et ignore les autres ; décodeurs frais par `stream()` (aucune fuite d'état
+  Anthropic entre deux appels).
+* BDD `cb_llm_stream.feature` (5 scénarios `@llm_stream`, `LlmStreamSteps`,
+  shard `cucumberTestShardVibecoding`) — SSE multi-lignes/événement, OpenAI
+  Responses texte+done, Anthropic texte+thinking+done, erreur retryable,
+  transport injectable ordonné ; partition exhaustive/disjointe préservée
+  (feature enregistrée aux deux endroits du runner).
+
+**Couverture** : non mesurée en local (CI seule).
+
 == Session 310 — CB-AK-4 : sémantique de session
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

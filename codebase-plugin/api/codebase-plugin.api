@@ -3072,6 +3072,166 @@ public final class codebase/koog/llm/service/LlmServiceResolver {
 	public final fun resolveProvider (Ljava/lang/String;)Lcodebase/koog/llm/LlmProvider;
 }
 
+public final class codebase/koog/llm/stream/AnthropicMessagesStreamDecoder : codebase/koog/llm/stream/StreamChunkDecoder {
+	public fun <init> ()V
+	public fun decode (Lcodebase/koog/llm/stream/SseEvent;)Ljava/util/List;
+}
+
+public abstract interface class codebase/koog/llm/stream/ModelStream {
+	public abstract fun stream (Lcodebase/koog/llm/stream/ModelStreamRequest;)Lkotlin/sequences/Sequence;
+}
+
+public abstract interface class codebase/koog/llm/stream/ModelStreamChunk {
+}
+
+public final class codebase/koog/llm/stream/ModelStreamChunk$Done : codebase/koog/llm/stream/ModelStreamChunk {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcodebase/koog/llm/stream/ModelStreamChunk$Done;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/stream/ModelStreamChunk$Done;Ljava/lang/String;ILjava/lang/Object;)Lcodebase/koog/llm/stream/ModelStreamChunk$Done;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStopReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/stream/ModelStreamChunk$Error : codebase/koog/llm/stream/ModelStreamChunk {
+	public fun <init> (Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lcodebase/koog/llm/stream/ModelStreamChunk$Error;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/stream/ModelStreamChunk$Error;Ljava/lang/String;ZILjava/lang/Object;)Lcodebase/koog/llm/stream/ModelStreamChunk$Error;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getRetryable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/stream/ModelStreamChunk$ReasoningDelta : codebase/koog/llm/stream/ModelStreamChunk {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcodebase/koog/llm/stream/ModelStreamChunk$ReasoningDelta;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/stream/ModelStreamChunk$ReasoningDelta;Ljava/lang/String;ILjava/lang/Object;)Lcodebase/koog/llm/stream/ModelStreamChunk$ReasoningDelta;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/stream/ModelStreamChunk$TextDelta : codebase/koog/llm/stream/ModelStreamChunk {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcodebase/koog/llm/stream/ModelStreamChunk$TextDelta;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/stream/ModelStreamChunk$TextDelta;Ljava/lang/String;ILjava/lang/Object;)Lcodebase/koog/llm/stream/ModelStreamChunk$TextDelta;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/stream/ModelStreamChunk$ToolCallDelta : codebase/koog/llm/stream/ModelStreamChunk {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcodebase/koog/llm/stream/ModelStreamChunk$ToolCallDelta;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/stream/ModelStreamChunk$ToolCallDelta;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcodebase/koog/llm/stream/ModelStreamChunk$ToolCallDelta;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArgumentsDelta ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/stream/ModelStreamRequest {
+	public fun <init> (Lcodebase/koog/llm/stream/StreamProtocol;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Lcodebase/koog/llm/stream/StreamProtocol;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcodebase/koog/llm/stream/StreamProtocol;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun copy (Lcodebase/koog/llm/stream/StreamProtocol;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Lcodebase/koog/llm/stream/ModelStreamRequest;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/stream/ModelStreamRequest;Lcodebase/koog/llm/stream/StreamProtocol;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lcodebase/koog/llm/stream/ModelStreamRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxTokens ()Ljava/lang/Integer;
+	public final fun getModel ()Ljava/lang/String;
+	public final fun getPrompt ()Ljava/lang/String;
+	public final fun getProtocol ()Lcodebase/koog/llm/stream/StreamProtocol;
+	public final fun getSystemPrompt ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/stream/OpenAiResponsesStreamDecoder : codebase/koog/llm/stream/StreamChunkDecoder {
+	public fun <init> ()V
+	public fun decode (Lcodebase/koog/llm/stream/SseEvent;)Ljava/util/List;
+}
+
+public final class codebase/koog/llm/stream/SseDecoder {
+	public fun <init> ()V
+	public final fun feed (Ljava/lang/String;)Ljava/util/List;
+	public final fun finish ()Ljava/util/List;
+}
+
+public final class codebase/koog/llm/stream/SseEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcodebase/koog/llm/stream/SseEvent;
+	public static synthetic fun copy$default (Lcodebase/koog/llm/stream/SseEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcodebase/koog/llm/stream/SseEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/lang/String;
+	public final fun getEvent ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class codebase/koog/llm/stream/SseModelStream : codebase/koog/llm/stream/ModelStream {
+	public fun <init> (Lcodebase/koog/llm/stream/SseTransport;Ljava/util/Map;)V
+	public synthetic fun <init> (Lcodebase/koog/llm/stream/SseTransport;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun stream (Lcodebase/koog/llm/stream/ModelStreamRequest;)Lkotlin/sequences/Sequence;
+}
+
+public final class codebase/koog/llm/stream/SseModelStreamKt {
+	public static final fun defaultDecoders ()Ljava/util/Map;
+}
+
+public final class codebase/koog/llm/stream/SseParser {
+	public static final field INSTANCE Lcodebase/koog/llm/stream/SseParser;
+	public final fun parse (Ljava/lang/String;)Ljava/util/List;
+}
+
+public abstract interface class codebase/koog/llm/stream/SseTransport {
+	public abstract fun open (Lcodebase/koog/llm/stream/ModelStreamRequest;)Lkotlin/sequences/Sequence;
+}
+
+public abstract interface class codebase/koog/llm/stream/StreamChunkDecoder {
+	public abstract fun decode (Lcodebase/koog/llm/stream/SseEvent;)Ljava/util/List;
+}
+
+public final class codebase/koog/llm/stream/StreamProtocol : java/lang/Enum {
+	public static final field ANTHROPIC_MESSAGES Lcodebase/koog/llm/stream/StreamProtocol;
+	public static final field OPENAI_RESPONSES Lcodebase/koog/llm/stream/StreamProtocol;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcodebase/koog/llm/stream/StreamProtocol;
+	public static fun values ()[Lcodebase/koog/llm/stream/StreamProtocol;
+}
+
+public final class codebase/koog/llm/stream/StreamingTextCollector {
+	public static final field INSTANCE Lcodebase/koog/llm/stream/StreamingTextCollector;
+	public final fun collectText (Ljava/util/List;)Ljava/lang/String;
+}
+
 public abstract interface class codebase/koog/pipeline/PipelineDefinition {
 	public abstract fun generate (Ljava/lang/Object;)Ljava/lang/Object;
 	public abstract fun getName ()Ljava/lang/String;

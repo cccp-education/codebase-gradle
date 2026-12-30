@@ -199,3 +199,23 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
   ABI à jour ; gates locales VERTS ; tests à valider en CI ; zéro bump/publication/tag ;
   surface consommateur modifiée (ABI) → candidat train.
 * Rapport `.agents/sessions/310-cb-agent-kernel-us4-session-runtime.adoc`.
+
+== Session 311 (2026-12-30) — CB-AK-5 flux LLM + EPIC CB-AGENT-KERNEL TERMINÉ
+
+* Domaine pur `codebase.koog.llm.stream` : `StreamProtocol` (`OPENAI_RESPONSES`/
+  `ANTHROPIC_MESSAGES`), `ModelStreamRequest`, `ModelStreamChunk` sealed
+  (`TextDelta`/`ReasoningDelta`/`ToolCallDelta`/`Done`/`Error`), `SseEvent`,
+  `SseDecoder` (multi-lignes, commentaires, CRLF, ligne sans `:`, champs inconnus
+  ignorés, `finish()`) + `SseParser.parse`, `StreamChunkDecoder`,
+  `OpenAiResponsesStreamDecoder`, `AnthropicMessagesStreamDecoder` (stop reason
+  mémorisé, `message_stop` → `Done`), `SseTransport` (port injectable, zéro HTTP),
+  `ModelStream`, `SseModelStream` (décodeurs frais par stream, transport injectable),
+  `StreamingTextCollector`.
+* `LlmProvider.call(): String` inchangé (streaming additif).
+* 9 UT `SseDecoderTest` + 7 UT `OpenAiResponsesStreamDecoderTest` + 8 UT
+  `AnthropicMessagesStreamDecoderTest` + 6 UT `SseModelStreamTest` + 5 BDD
+  `@llm_stream` (`cb_llm_stream.feature`, `LlmStreamSteps`, shard vibecoding) ;
+  ABI à jour ; gates locales VERTS ; tests à valider en CI ; zéro
+  bump/publication/tag ; surface consommateur modifiée (ABI) → candidat train.
+* **EPIC CB-AGENT-KERNEL TERMINÉ 7/7 US** (AK-1→AK-7, S-305→S-311).
+* Rapport `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`.
