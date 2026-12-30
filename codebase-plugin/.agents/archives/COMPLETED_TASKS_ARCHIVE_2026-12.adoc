@@ -502,3 +502,9 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
   file, 0 finding) ; surface `surface.txt` +2 tâches (142→144) → candidat
   release/train.
 * Rapport `.agents/sessions/323-nmcp-centralized-rollout.adoc`.
+
+== Session 329 — 2026-12-31 — Clôture session codebase (backlog vide, CNV-HYG-3 source, docs)
+
+* CB-DOCTRINE-2/3 (`821f051`, CI `52852054340` ✅), Gémini Option A (`76602dd`/`ce3c216`), GBL-034 8/8 (`dd7867e`), README (`a9a2dda`), VIBECODING guide (`f9a8293`), CNV-HYG-3 substitution source (`8944e0f`, CI `52865078082` ✅ verte).
+* Backlog codebase vide ; CNV-HYG-1b gelé ; zéro bump (`0.0.20`), zéro publication/tag/train.
+* Rapport `.agents/sessions/329-cloture-session-codebase.adoc`.

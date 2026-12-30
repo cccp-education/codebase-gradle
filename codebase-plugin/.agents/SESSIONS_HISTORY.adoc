@@ -3,6 +3,11 @@
 :toc: left
 :icons: font
 
+== Session 329 — 2026-12-31
+
+Titre:: Clôture de session codebase — backlog vide, CNV-HYG-3 par substitution source, README/VIBECODING rafraîchis
+Detail:: CB-DOCTRINE-2/3 (`821f051`, CI `52852054340` ✅ : Ollama migré Koog 1.3.0, Gemini Option A, stream/cache transitionnels documentés), GBL-034 8/8 (`dd7867e`), README rafraîchis (`a9a2dda` : `README.md`, `codebase-plugin/README.md`, `BUILDING.md`, locales), `VIBECODING_USAGE_GUIDE.adoc` + `LOCAL_VIBECODING_LOOP.adoc` rafraîchis (`f9a8293`), CNV-HYG-3 ✅ par substitution source (`8944e0f` : `includeBuild` conventions conditionnel dans `settings.gradle.kts`, convention `hygiene` appliquée avec `actionsPinned`/`changelog`/`evals`, action CI `.github/actions/checkout-conventions-source` dans `test.yml`/`ocr.yml`/`anonymize.yml`, garde locale `WorkflowActionsPinnedTest` conservée ; preuves locales compiles/gardes ✅, **CI réelle `52865078082` ✅ verte**). Backlog codebase vide (tous EPICs/US ✅) ; CNV-HYG-1b gelé (pas de release), rollout CNV-HYG-3 autres boroughs côté conventions-gradle. Aucun bump (`0.0.20`), aucune publication/tag/train/commit non documenté. Rapport `.agents/sessions/329-cloture-session-codebase.adoc`.
+
 == Session 293 — 2026-12-18
 
 Titre:: Re-pin catalogue 0.0.250

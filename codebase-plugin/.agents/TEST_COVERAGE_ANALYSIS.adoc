@@ -1278,3 +1278,13 @@ Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`
 == Session 302 — CNV-21-4 pilote settings plugin build.workspace ✅
 
 * Aucun test modifié ; gates statiques locaux VERTS.
+
+== Session 324 → 329 (2026-12-31) — Doctrine LLM, CNV-HYG-3, docs
+
+* CB-DOCTRINE-2/3 : `OllamaLlmProviderTest` et
+  `LangChain4jBoundaryTest` adaptés (Ollama Koog 1.3.0, garde anti-beta
+  `ai.koog`, baseline `langchain4j-baseline.txt` 11 fichiers / 4 adapters).
+* CNV-HYG-3 : adoption `hygiene` validée par les gardes statiques
+  `verifyActionsPinned` / `verifyChangelogEntry` / `verifyEvals` (0 fixture
+  `evals` pour l'instant) ; CI `52865078082` verte (tous jobs + BDD).
+* Documentation README/VIBECODING rafraîchie (aucun test modifié).
