@@ -2832,6 +2832,10 @@ public abstract interface class codebase/koog/llm/LlmProvider {
 public final class codebase/koog/llm/LlmProviderResolver {
 	public static final field INSTANCE Lcodebase/koog/llm/LlmProviderResolver;
 	public final fun resolve (Ljava/lang/String;)Lcodebase/koog/llm/LlmProvider;
+	public final fun resolveRouted (Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;)Lcodebase/koog/llm/LlmProvider;
+	public static synthetic fun resolveRouted$default (Lcodebase/koog/llm/LlmProviderResolver;Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;ILjava/lang/Object;)Lcodebase/koog/llm/LlmProvider;
+	public final fun resolveRoutedTarget (Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;Lcodebase/koog/llm/routing/VirtualModelRouter;)Lcontracts/llmpool/LlmInstance;
+	public static synthetic fun resolveRoutedTarget$default (Lcodebase/koog/llm/LlmProviderResolver;Lcodebase/koog/llm/routing/ThinkingLevel;JLjava/lang/String;Lcodebase/koog/llm/routing/VirtualModelRouter;ILjava/lang/Object;)Lcontracts/llmpool/LlmInstance;
 }
 
 public final class codebase/koog/llm/OllamaOcrProvider : codebase/koog/llm/VisionProvider {
@@ -2983,6 +2987,12 @@ public final class codebase/koog/llm/routing/ModelRoutingDecision$RoutingFailed 
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class codebase/koog/llm/routing/ModelRoutingException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/String;Lcodebase/koog/llm/routing/ModelRoutingFailure;)V
+	public final fun getReason ()Lcodebase/koog/llm/routing/ModelRoutingFailure;
+	public final fun getVirtualModel ()Ljava/lang/String;
+}
+
 public final class codebase/koog/llm/routing/ModelRoutingFailure : java/lang/Enum {
 	public static final field NO_APPROVED_TARGETS Lcodebase/koog/llm/routing/ModelRoutingFailure;
 	public static final field NO_TARGET_FITS_BUDGET Lcodebase/koog/llm/routing/ModelRoutingFailure;
@@ -3034,11 +3044,18 @@ public final class codebase/koog/llm/routing/ModelTarget {
 }
 
 public final class codebase/koog/llm/routing/OllamaModelRouting {
+	public static final field DEFAULT_VIRTUAL_MODEL Ljava/lang/String;
 	public static final field INSTANCE Lcodebase/koog/llm/routing/OllamaModelRouting;
 	public final fun defaultRoute (Lcodebase/koog/llm/routing/ThinkingLevel;JLkotlin/ranges/IntRange;)Lcodebase/koog/llm/routing/ModelRoutingDecision;
 	public static synthetic fun defaultRoute$default (Lcodebase/koog/llm/routing/OllamaModelRouting;Lcodebase/koog/llm/routing/ThinkingLevel;JLkotlin/ranges/IntRange;ILjava/lang/Object;)Lcodebase/koog/llm/routing/ModelRoutingDecision;
 	public final fun defaultRouter (Lkotlin/ranges/IntRange;)Lcodebase/koog/llm/routing/VirtualModelRouter;
 	public static synthetic fun defaultRouter$default (Lcodebase/koog/llm/routing/OllamaModelRouting;Lkotlin/ranges/IntRange;ILjava/lang/Object;)Lcodebase/koog/llm/routing/VirtualModelRouter;
+}
+
+public final class codebase/koog/llm/routing/RoutedModelResolver {
+	public static final field INSTANCE Lcodebase/koog/llm/routing/RoutedModelResolver;
+	public final fun resolve (Lcodebase/koog/llm/routing/VirtualModelRouter;Lcodebase/koog/llm/routing/ModelRoutingRequest;)Lcodebase/koog/llm/routing/ModelTarget;
+	public final fun toLlmInstance (Lcodebase/koog/llm/routing/ModelTarget;)Lcontracts/llmpool/LlmInstance;
 }
 
 public final class codebase/koog/llm/routing/ThinkingLevel : java/lang/Enum {

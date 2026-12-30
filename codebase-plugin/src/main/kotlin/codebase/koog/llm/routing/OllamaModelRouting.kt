@@ -16,7 +16,7 @@ import codebase.koog.llm.pool.OllamaInstanceFactory
  * defensively.
  */
 public object OllamaModelRouting {
-    private const val DEFAULT_VIRTUAL_MODEL: String = "auto"
+    public const val DEFAULT_VIRTUAL_MODEL: String = "auto"
     private const val OLLAMA_PROVIDER: String = "ollama"
 
     private data class ModelCapability(

@@ -1,6 +1,26 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 314 — CB-AKW-3 : câblage routage modèles
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `LlmProviderResolverRoutedTest` (6 UT) — `resolveRoutedTarget(HIGH)` → modèle
+  `gpt-oss:120b-cloud`, port dans 11437..11465, id `ollama-<port>`, `volumeTag == id` ;
+  `resolveRoutedTarget(OFF)` → `gemma4:31b-cloud` (id `ollama-11438`, premier port de la
+  cible la moins coûteuse) ; budget 1000 sur le routeur par défaut → `ModelRoutingException`
+  `NO_TARGET_FITS_BUDGET` ; virtuel inconnu → `ModelRoutingException` `NO_VIRTUAL_MODEL` ;
+  routeur custom deux cibles (capacité 1000/10000, HIGH) + cible LOW → budget 5000 choisit
+  la cible 10000, budget 0 choisit la cible HIGH la moins coûteuse, budget 50000 →
+  `NO_TARGET_FITS_BUDGET`, cible incapable jamais sélectionnée ; `resolveRouted(MEDIUM)` →
+  `OllamaLlmProvider` (aucun réseau à la construction).
+* BDD `cb_model_routing_wiring.feature` (4 scénarios `@model_routing_wiring`,
+  `ModelRoutingWiringSteps`, shard `cucumberTestShardVibecoding`, feature enregistrée aux
+  deux endroits) — HIGH → gpt-oss dans la plage ; OFF → gemma4 ; budget positif sur le
+  routeur par défaut → `NO_TARGET_FITS_BUDGET` pour `auto` ; virtuel inconnu →
+  `NO_VIRTUAL_MODEL` pour `unknown` ; partition exhaustive/disjointe préservée.
+
+**Couverture** : non mesurée en local (CI seule).
+
 == Session 313 — CB-AKW-2 : câblage reçus
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

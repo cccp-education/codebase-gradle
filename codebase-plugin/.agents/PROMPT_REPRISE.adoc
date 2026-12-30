@@ -1,54 +1,52 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 313 TERMINÉE → 314
-:session: 313
+= Prompt de Reprise — Codebase (Queens N1) — Session 314 TERMINÉE → 315
+:session: 314
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-313 — **CB-AKW-2 ✅ (câblage reçus ToolReceiptLedger dans autonomousSession, opt-in `-Pcodebase.receipts`)** : `receiptLedger: ToolReceiptLedger? = null` dernier paramètre de `VibecodingGraph`, `exec_gradle` PROCESS via le ledger (Success → output, Failure → `IllegalStateException` → `TaskFailed`/`Failed: ...`), rejeu idempotent même opération, args différents même namespace → `RECEIPT CONFLICT` `BLOCKED`, échec enregistré/rejoué, dryRun/READ sans reçu ; `AutonomousSessionTask.receipts` (convention false) + UN ledger partagé `subject = "autonomousSession:<root.name>"` sur le registre du graphe pour toute la boucle chaînée ; `-Pcodebase.receipts` câblé dans `CodebasePlugin` ; 5 UT + 4 UT + 5 BDD `@receipts_wiring` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
+:etat: ✅ S-314 — **CB-AKW-3 ✅ (câblage routage modèles dans LlmProviderResolver)** : `RoutedModelResolver` pur (`ModelRoutingException(virtualModel, reason)`, `resolve` → `Routed`/exception explicite, `toLlmInstance` avec `volumeTag = id`), `OllamaModelRouting.DEFAULT_VIRTUAL_MODEL = "auto"` public, `LlmProviderResolver.resolveRoutedTarget(...)` + `resolveRouted(...)` additifs (`resolve(model)` inchangé), échec explicite `NO_VIRTUAL_MODEL`/`NO_TARGET_SUPPORTS_THINKING_LEVEL`/`NO_TARGET_FITS_BUDGET`, budget fail closed sur le routeur par défaut, aucun repli hors cibles approuvées ; 6 UT + 4 BDD `@model_routing_wiring` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
 
-== Session 313 (CLÔTURÉE) — CB-AKW-2 : câblage reçus
+== Session 314 (CLÔTURÉE) — CB-AKW-3 : câblage routage modèles
 
-* `codebase/koog/VibecodingGraph.kt` : dernier paramètre de constructeur
-  `receiptLedger: ToolReceiptLedger? = null` (source/binaire compatible avec les
-  appels existants). Dans `executePlanTasks` : `receiptLedger == null` → chemin
-  historique inchangé (`toolRegistry.execute("exec_gradle", mapOf("task" to task.gradleTask), ...)`).
-  Ledger fourni → `ToolCall(id = "step-${nextIndex + 1}", name = "exec_gradle",
-  arguments = JsonObject(mapOf("task" to JsonPrimitive(task.gradleTask))))` exécuté via
-  `receiptLedger.execute(call, state.workspaceRoot, dryRun = state.dryRun)` ; `Success` →
-  `output` ; `Failure` → `throw IllegalStateException("${outcome.kind}: ${outcome.message}")`
-  (le try/catch existant produit `lastToolResult = "Failed: ..."`, `error = "TaskFailed: ..."`).
-  KDoc : ledger opt-in, PROCESS/WRITE rejoués, args différents même namespace → `RECEIPT CONFLICT`,
-  `UNKNOWN` exige `reconcile`, READ/dryRun sans reçu, même registre que le graphe.
-* `codebase/koog/svo/AutonomousSessionTask.kt` : `receipts: Property<Boolean>` (Input/Option,
-  convention `false`), KDoc de la sémantique partagée entre sessions chaînées ;
-  `buildVibecodingLoop` (rendu `internal` pour la preuve de test) crée **un seul**
-  `ToolReceiptLedger(registry = toolRegistry, subject = "autonomousSession:${root.name}")`
-  sur le registre du graphe (après `GovernanceEnforcementWirer.wire` et
-  `TaskDiscoveryRegistrar`), le partage avec `VibecodingGraph(receiptLedger = ledger)` ;
-  désactivé → `receiptLedger = null`.
-* `codebase/CodebasePlugin.kt` : `-Pcodebase.receipts` (défaut `false`) câblé sur
-  `autonomousSession` (`receipts`), aucun autre changement de tâche.
-* Tests (autorisés, non exécutés en local) : `VibecodingGraphReceiptsTest` (5 UT : sans ledger
-  2 exécutions ; ledger rejeu 1 exécution + même résultat ; args différents → `RECEIPT CONFLICT`
-  `BLOCKED` ; échec enregistré/rejoué `TaskFailed`/`Failed: FAILED: boom` ; dryRun sans reçu) ;
-  `AutonomousSessionReceiptsTest` (4 UT : défaut `false` ; `-Pcodebase.receipts=true` câblé ;
-  receipts false → ledger null + 2 exécutions ; receipts true → UN ledger partagé réutilisé sur
-  deux sessions chaînées + rejeu 1 exécution) ; BDD `cb_receipts_wiring.feature` 5 scénarios
-  `@receipts_wiring` (`ReceiptsWiringSteps`, shard vibecoding, feature enregistrée aux deux endroits).
-  ABI à jour (`api/codebase-plugin.api`) ; rapport
-  `.agents/sessions/313-cb-agent-kernel-wiring-2-receipts.adoc`.
+* `codebase/koog/llm/routing/OllamaModelRouting.kt` : `DEFAULT_VIRTUAL_MODEL`
+  (`"auto"`) rendu `public const val` ; routeur par défaut, capability map et ports
+  **inchangés** (29 ports 11437..11465, `gpt-oss:120b-cloud` HIGH/costRank 1,
+  `gemma4:31b-cloud` MEDIUM/costRank 0, `maxContextTokens = null`).
+* Nouveau `codebase/koog/llm/routing/RoutedModelResolver.kt` (pur, zéro réseau) :
+  `ModelRoutingException(public val virtualModel, public val reason)` (message explicite) ;
+  `resolve(router, request): ModelTarget` — `Routed` → cible, `RoutingFailed` →
+  `ModelRoutingException(request.virtualModel, reason)` (jamais de repli sur une cible
+  non approuvée) ; `toLlmInstance(target): LlmInstance` — `id = target.id`,
+  `baseUrl = target.baseUrl`, `model = target.model`, `volumeTag = target.id`.
+* `codebase/koog/llm/LlmProviderResolver.kt` : API additive
+  `resolveRoutedTarget(thinkingLevel = ThinkingLevel.OFF, requiredTokens = 0,
+  virtualModel = OllamaModelRouting.DEFAULT_VIRTUAL_MODEL,
+  router = OllamaModelRouting.defaultRouter()): LlmInstance` (construit
+  `ModelRoutingRequest`, `RoutedModelResolver.resolve` puis `toLlmInstance`) et
+  `resolveRouted(thinkingLevel, requiredTokens, virtualModel): LlmProvider`
+  (`OllamaLlmProvider(OllamaPool(listOf(instance)))`, aucun appel réseau à la
+  construction). `resolve(model)` et les tests existants sont **inchangés**.
+* KDoc : échec explicite (pas de repli silencieux), budget fail closed (capacités
+  inconnues → `requiredTokens > 0` = `NO_TARGET_FITS_BUDGET`), un modèle fourni par
+  l'appelant ne peut jamais élargir l'ensemble approuvé.
+* Tests (autorisés, non exécutés en local) : `LlmProviderResolverRoutedTest` (6 UT) +
+  BDD `cb_model_routing_wiring.feature` 4 scénarios `@model_routing_wiring`
+  (`ModelRoutingWiringSteps`, shard vibecoding, feature enregistrée aux deux endroits).
+* ABI à jour (`api/codebase-plugin.api`) ; rapport
+  `.agents/sessions/314-cb-agent-kernel-wiring-3-model-routing.adoc`.
 
-== Mission S-314
+== Mission S-315
 
-* **CB-AKW-3 — câblage routage de modèles** (EPIC `CB-AGENT-KERNEL-WIRING`, cadrage
+* **CB-AKW-4 — câblage transport / flux** (EPIC `CB-AGENT-KERNEL-WIRING`, cadrage
   `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`) :
-  - adopter `VirtualModelRouter` dans `LlmProviderResolver` (résolution virtuelle par
-    `thinkingLevel`/budget) ;
-  - mapping pur `target → LlmInstance` (aucune I/O dans le routeur), échec explicite sur
-    cible non routable (`NO_VIRTUAL_MODEL`/`NO_APPROVED_TARGETS`/`NO_TARGET_SUPPORTS_THINKING_LEVEL`/
-    `NO_TARGET_FITS_BUDGET`) — **jamais de repli hors cibles approuvées** ;
-  - préserver la backward compat (routage opt-in ou défaut sûr inchangé), mettre à jour ABI ;
-  - baby-step DDD/TDD/BDD strict (UT + BDD dédiés), Local = Build, Tests = CI.
-* Considérer ensuite AKW-4 (`ModelStream`/`SseTransport` dans le chemin LLM).
-* Aucun bump/publication/tag par session ; candidat train seulement sur accord pilote.
+  - construire un **builder HTTP pur** (request + body) par protocole
+    (`StreamProtocol.OPENAI_RESPONSES` et `StreamProtocol.ANTHROPIC_MESSAGES`), sans
+    réseau ni dépendance Gradle ;
+  - fournir un adaptateur `SseTransport` injectable `HttpSseTransport` au-dessus d'un
+    port d'échange `java.net.http.HttpClient` (client injectable/fake dans les tests) ;
+  - aucun appel réseau dans les tests, additif à `LlmProvider` (`LlmProvider.call(): String`
+    conservé), jamais de secret dans le code ; réutilisation de `ModelStream`/`SseDecoder`/
+    `StreamChunkDecoder` (CB-AK-5) ;
+  - baby-step DDD/TDD/BDD strict (UT + BDD dédiés), Local = Build, Tests = CI ; mettre à
+    jour ABI ; aucun bump/publication/tag par session.
 
 == Contexte technique
 
@@ -72,7 +70,7 @@
 
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`
+* `.agents/sessions/314-cb-agent-kernel-wiring-3-model-routing.adoc`
 * `.agents/sessions/313-cb-agent-kernel-wiring-2-receipts.adoc`
-* `.agents/sessions/312-cb-agent-kernel-wiring-1-permissions.adoc`
+* `.agents/sessions/311-cb-agent-kernel-us5-llm-stream.adoc`
 * `.agents/sessions/309-cb-agent-kernel-us7-model-routing.adoc`
-* `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`

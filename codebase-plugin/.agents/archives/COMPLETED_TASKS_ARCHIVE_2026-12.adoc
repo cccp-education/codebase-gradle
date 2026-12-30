@@ -268,3 +268,27 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
   feature enregistrée aux deux endroits) ; ABI à jour ; gates locales VERTS ; tests à valider
   en CI ; zéro bump/publication/tag ; surface consommateur modifiée (ABI) → candidat train.
 * Rapport `.agents/sessions/313-cb-agent-kernel-wiring-2-receipts.adoc`.
+
+== Session 314 (2026-12-30) — CB-AKW-3 câblage routage modèles
+
+* EPIC `CB-AGENT-KERNEL-WIRING` 3/4 US (AKW-1 permissions ✅ S-312, AKW-2 reçus ✅ S-313,
+  AKW-3 routage ✅ S-314, AKW-4 transport 🟡).
+* `OllamaModelRouting.DEFAULT_VIRTUAL_MODEL = "auto"` public ; routeur par défaut inchangé
+  (29 ports 11437..11465, `gpt-oss:120b-cloud` HIGH/costRank 1, `gemma4:31b-cloud`
+  MEDIUM/costRank 0, `maxContextTokens = null`).
+* `codebase.koog.llm.routing.RoutedModelResolver` pur (zéro réseau) :
+  `ModelRoutingException(virtualModel, reason)`, `resolve(router, request): ModelTarget`
+  (`Routed` → target, `RoutingFailed` → exception explicite, aucun repli hors cibles
+  approuvées), `toLlmInstance(target): LlmInstance` (`id`/`baseUrl`/`model`,
+  `volumeTag = id`).
+* `LlmProviderResolver` : API additive `resolveRoutedTarget(...)` et `resolveRouted(...)`
+  (`OllamaLlmProvider(OllamaPool(listOf(instance)))`, aucun réseau à la construction) ;
+  `resolve(model)` inchangé. Échec explicite (`NO_VIRTUAL_MODEL`,
+  `NO_TARGET_SUPPORTS_THINKING_LEVEL`, `NO_TARGET_FITS_BUDGET`) ; budget fail closed sur
+  le routeur par défaut ; cibles non approuvées jamais sélectionnées.
+* Tests : 6 UT `LlmProviderResolverRoutedTest` + 4 BDD `@model_routing_wiring`
+  (`cb_model_routing_wiring.feature`, `ModelRoutingWiringSteps`, shard vibecoding,
+  feature enregistrée aux deux endroits) ; ABI à jour ; gates locales VERTS ; tests à
+  valider en CI ; zéro bump/publication/tag ; surface consommateur modifiée (ABI) →
+  candidat train.
+* Rapport `.agents/sessions/314-cb-agent-kernel-wiring-3-model-routing.adoc`.

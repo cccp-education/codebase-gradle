@@ -1,0 +1,109 @@
+= Session 314 — CB-AKW-3 : câblage routage modèles (VirtualModelRouter dans LlmProviderResolver)
+:date: 2026-12-30
+:session: 314
+:epic: CB-AGENT-KERNEL-WIRING
+:us: CB-AKW-3
+
+== Mission
+
+Implémenter CB-AKW-3 de l'EPIC `CB-AGENT-KERNEL-WIRING` : adopter `VirtualModelRouter`
+dans `LlmProviderResolver` (résolution virtuelle par `thinkingLevel`/budget, échec explicite
+sur cible non routable, aucun repli hors cibles approuvées), puis clôturer la session 314.
+Provenance : réimplémentation propre, original Kotlin (AutoDev 4 MPL 2.0 jamais copié),
+aucune nouvelle dépendance, aucun réseau dans les tests.
+
+== Décisions
+
+* **Adaptateur pur `RoutedModelResolver`** (nouveau fichier
+  `codebase/koog/llm/routing/RoutedModelResolver.kt`) : `ModelRoutingException(
+  public val virtualModel, public val reason)` hérite d'`IllegalStateException` avec un
+  message explicite ; `resolve(router, request): ModelTarget` convertit
+  `ModelRoutingDecision.RoutingFailed` en `ModelRoutingException` (jamais de repli sur une
+  cible non approuvée) ; `toLlmInstance(target): LlmInstance` mappe `id = target.id`,
+  `baseUrl = target.baseUrl`, `model = target.model`, `volumeTag = target.id`. Seul ce
+  fichier importe `contracts.llmpool.LlmInstance` ; le routeur reste sans I/O.
+* **Constante virtuelle exposée** : `OllamaModelRouting.DEFAULT_VIRTUAL_MODEL`
+  (`"auto"`) passe de `private const val` à `public const val` (explicite).
+  `defaultRouter()`, la capability map et les ports ne sont **pas** modifiés :
+  `gpt-oss:120b-cloud` HIGH/costRank 1, `gemma4:31b-cloud` MEDIUM/costRank 0,
+  29 ports 11437..11465, `maxContextTokens = null`.
+* **API additive de `LlmProviderResolver`** : `resolveRoutedTarget(thinkingLevel =
+  ThinkingLevel.OFF, requiredTokens = 0, virtualModel = OllamaModelRouting.DEFAULT_VIRTUAL_MODEL,
+  router = OllamaModelRouting.defaultRouter()): LlmInstance` construit
+  `ModelRoutingRequest(virtualModel, thinkingLevel, requiredTokens)`, appelle
+  `RoutedModelResolver.resolve` puis `toLlmInstance`. `resolveRouted(thinkingLevel,
+  requiredTokens, virtualModel): LlmProvider` passe par `resolveRoutedTarget` et retourne
+  `OllamaLlmProvider(OllamaPool(listOf(instance)))` (aucun appel réseau à la construction).
+* **Backward compat** : `resolve(model)` et tous les tests existants
+  (`LlmProviderResolverTest`) sont strictement inchangés.
+* **Budget fail closed** : les cibles par défaut ont `maxContextTokens = null` →
+  `requiredTokens > 0` échoue explicitement en `NO_TARGET_FITS_BUDGET`.
+* **Écart constaté sur l'attente de port OFF** : la mission suggérait « `gemma4:31b-cloud`
+  sur le premier port 11437 ». Or `OllamaInstanceFactory.create` cycle les modèles à partir
+  de 11437 (`gpt-oss:120b-cloud` en index 0, `gemma4:31b-cloud` en index 1) ; interdiction
+  de modifier la factory/le routeur → la cible gemma4 la moins coûteuse et d'id
+  lexicographiquement minimal est `ollama-11438`. Le test et le scénario BDD pinnent
+  `ollama-11438` (comportement réel du routeur par défaut).
+
+== Livré
+
+=== Production
+
+* `codebase/koog/llm/routing/RoutedModelResolver.kt` — `ModelRoutingException`,
+  `RoutedModelResolver.resolve`/`toLlmInstance`.
+* `codebase/koog/llm/routing/OllamaModelRouting.kt` — `DEFAULT_VIRTUAL_MODEL` public.
+* `codebase/koog/llm/LlmProviderResolver.kt` — `resolveRoutedTarget` + `resolveRouted`
+  (KDoc échec explicite, fail closed, cibles approuvées uniquement).
+* `api/codebase-plugin.api` — ABI à jour.
+
+=== Tests (compilés en local, exécutés en CI)
+
+* `src/test/kotlin/codebase/koog/llm/LlmProviderResolverRoutedTest.kt` — 6 UT
+  (HIGH → gpt-oss dans la plage 11437..11465 + id/volumeTag ; OFF → gemma4 `ollama-11438` ;
+  budget 1000 routeur par défaut → `NO_TARGET_FITS_BUDGET` ; virtuel inconnu →
+  `NO_VIRTUAL_MODEL` ; routeur custom capacité 1000/10000 + cible LOW → budget 5000 choisit
+  la cible adaptée, budget 0 choisit la cible HIGH la moins coûteuse, budget 50000 →
+  `NO_TARGET_FITS_BUDGET`, cible incapable jamais sélectionnée ; `resolveRouted(MEDIUM)` →
+  `OllamaLlmProvider`).
+* `src/test/features/cb_model_routing_wiring.feature` — 4 scénarios
+  `@model_routing_wiring`.
+* `src/test/kotlin/codebase/scenarios/ModelRoutingWiringSteps.kt` — steps préfixés
+  « model routing wiring », `@Before("@model_routing_wiring")`.
+* `src/test/kotlin/codebase/scenarios/CucumberShardVibecodingRunner.kt` — feature ajoutée
+  aux deux endroits (`@SelectClasspathResource` + `FEATURES_PROPERTY_NAME`).
+
+=== Gouvernance
+
+* `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc` — AKW-3 ✅ TERMINÉ (S-314).
+* `.agents/BACKLOG.adoc` — en-tête EPIC `(3/4 US)`, ligne AKW-3 ✅.
+* `BACKLOG.adoc` — synthèse Session 314.
+* `.agents/INDEX.adoc` — première ligne Session 314.
+* `.agents/PROMPT_REPRISE.adoc` + `PROMPT_REPRISE.adoc` — clôture S-314 / mission S-315
+  (CB-AKW-4 transport/flux).
+* `.agents/SESSIONS_HISTORY.adoc`, `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`,
+  `.agents/TEST_COVERAGE_ANALYSIS.adoc`.
+
+== Gates (Local = Build, aucun test exécuté)
+
+* `./gradlew compileKotlin compileTestKotlin ktlintCheck validatePlugins --offline`
+  → BUILD SUCCESSFUL
+* `./gradlew updateKotlinAbi --offline -q` → OK
+* `./gradlew checkKotlinAbi --offline -q` → OK
+* `./gradlew publishToMavenLocal --offline -q` → OK (Règle 0)
+
+== Risques / points d'attention
+
+* **Tests à valider en CI** : 6 UT + 4 scénarios BDD non exécutés localement
+  (Local = Build). Le scénario OFF pinne `ollama-11438` (voir écart ci-dessus).
+* **Backward compat** : `resolve(model)` non modifié, aucune signature existante changée ;
+  seuls des ajouts publics (ABI +17 lignes) et un changement de visibilité de constante.
+* **Surface consommateur modifiée (ABI)** → candidat train ; aucun bump, publication ou tag
+  en session.
+
+== Leçons
+
+* Le contrat N0 `LlmInstance` n'entre que dans l'adaptateur de sortie
+  (`RoutedModelResolver.toLlmInstance`), le routeur restant pur et sans dépendance.
+* Les capacités inconnues (`maxContextTokens = null`) rendent le budget positif
+  intrinsèquement fail closed : un appelant qui exige un budget doit fournir un routeur
+  aux capacités connues.

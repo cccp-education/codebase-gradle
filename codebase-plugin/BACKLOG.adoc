@@ -4,6 +4,36 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 314 — 2026-12-30)
+
+**CB-AKW-3 ✅ — câblage routage de modèles (VirtualModelRouter dans LlmProviderResolver)**
+EPIC `CB-AGENT-KERNEL-WIRING` — US **CB-AKW-3** : adaptateur pur `codebase.koog.llm.routing.RoutedModelResolver`
+(zéro réseau) — `ModelRoutingException(virtualModel, reason)` levée explicitement sur
+`ModelRoutingDecision.RoutingFailed` (jamais de repli hors cibles approuvées),
+`resolve(router, request): ModelTarget` (`Routed` → cible, `RoutingFailed` → exception),
+`toLlmInstance(target): LlmInstance` (`id = target.id`, `baseUrl = target.baseUrl`,
+`model = target.model`, `volumeTag = target.id`). `OllamaModelRouting.DEFAULT_VIRTUAL_MODEL = "auto"`
+rendu public. `LlmProviderResolver` gagne l'API additive `resolveRoutedTarget(thinkingLevel = OFF,
+requiredTokens = 0, virtualModel = "auto", router = OllamaModelRouting.defaultRouter()): LlmInstance`
+(construit `ModelRoutingRequest`, passe par `RoutedModelResolver.resolve` puis `toLlmInstance`) et
+`resolveRouted(thinkingLevel, requiredTokens, virtualModel): LlmProvider`
+(`OllamaLlmProvider(OllamaPool(listOf(instance)))`, aucun réseau à la construction) ; `resolve(model)`
+et tous les tests existants restent strictement inchangés. Échec explicite sur cible non routable
+(`NO_VIRTUAL_MODEL`, `NO_TARGET_SUPPORTS_THINKING_LEVEL`, `NO_TARGET_FITS_BUDGET`) ; le routeur par
+défaut expose 29 cibles 11437–11465 avec `maxContextTokens = null` → `requiredTokens > 0` échoue en
+`NO_TARGET_FITS_BUDGET` (fail closed) ; un modèle fourni par l'appelant ne peut jamais élargir
+l'ensemble approuvé. Tests (non exécutés en local, Local = Build) : 6 UT `LlmProviderResolverRoutedTest`
+(HIGH → `gpt-oss:120b-cloud` dans la plage 11437..11465, id `ollama-<port>`, `volumeTag == id` ; OFF →
+`gemma4:31b-cloud` port 11438 ; budget 1000 → `NO_TARGET_FITS_BUDGET` ; virtuel inconnu →
+`NO_VIRTUAL_MODEL` ; routeur custom deux cibles 1000/10000 → 5000 choisit la cible adaptée, 50000 →
+`NO_TARGET_FITS_BUDGET`, cible incapable jamais sélectionnée ; `resolveRouted(MEDIUM)` →
+`OllamaLlmProvider`) + BDD `cb_model_routing_wiring.feature` 4 scénarios `@model_routing_wiring`
+(`ModelRoutingWiringSteps`, shard vibecoding, feature enregistrée aux deux endroits).
+`api/codebase-plugin.api` à jour (`updateKotlinAbi` → `checkKotlinAbi` VERT) ; gates locales
+`compileKotlin compileTestKotlin ktlintCheck validatePlugins` puis `updateKotlinAbi` puis
+`checkKotlinAbi` puis `publishToMavenLocal` VERTS ; tests à valider en CI. Zéro bump/publication/tag ;
+surface consommateur **modifiée (ABI)** → candidat train. Reste AKW-4.
+
 == Synthèse Backlog (Session 313 — 2026-12-30)
 
 **CB-AKW-2 ✅ — câblage reçus idempotents (ToolReceiptLedger dans autonomousSession, opt-in `-Pcodebase.receipts`)**

@@ -5,6 +5,11 @@ import codebase.koog.llm.pool.OllamaInstanceScanner
 import codebase.koog.llm.pool.OllamaLlmProvider
 import codebase.koog.llm.pool.OllamaPool
 import codebase.koog.llm.pool.port.EnvironmentReader
+import codebase.koog.llm.routing.ModelRoutingRequest
+import codebase.koog.llm.routing.OllamaModelRouting
+import codebase.koog.llm.routing.RoutedModelResolver
+import codebase.koog.llm.routing.ThinkingLevel
+import codebase.koog.llm.routing.VirtualModelRouter
 import codebase.rag.GeminiConfig
 import contracts.llmpool.LlmInstance
 import contracts.llmpool.RotationStrategy
@@ -66,6 +71,59 @@ public object LlmProviderResolver {
                 OllamaLlmProvider(OllamaPool(listOf(instance)))
             }
         }
+
+    /**
+     * Routes a virtual model request to an approved physical [LlmInstance].
+     *
+     * The default [router] is [OllamaModelRouting.defaultRouter] (29 Ollama ports 11437..11465,
+     * virtual model `"auto"`, `gpt-oss:120b-cloud` HIGH/costRank 1, `gemma4:31b-cloud`
+     * MEDIUM/costRank 0, unknown `maxContextTokens = null`). Routing never accepts a
+     * model-specified target outside the router's approved set and never falls back to an
+     * unapproved target.
+     *
+     * Failure is explicit: an unknown virtual model throws [ModelRoutingException] with
+     * `NO_VIRTUAL_MODEL`, a thinking level no approved target supports throws
+     * `NO_TARGET_SUPPORTS_THINKING_LEVEL`, and a positive [requiredTokens] fails closed
+     * (`NO_TARGET_FITS_BUDGET`) when no target has a known capacity fitting the budget —
+     * default router targets all have `maxContextTokens = null`, so `requiredTokens > 0`
+     * always fails on the default router.
+     *
+     * @throws codebase.koog.llm.routing.ModelRoutingException when the request is unroutable
+     */
+    public fun resolveRoutedTarget(
+        thinkingLevel: ThinkingLevel = ThinkingLevel.OFF,
+        requiredTokens: Long = 0,
+        virtualModel: String = OllamaModelRouting.DEFAULT_VIRTUAL_MODEL,
+        router: VirtualModelRouter = OllamaModelRouting.defaultRouter(),
+    ): LlmInstance {
+        val request =
+            ModelRoutingRequest(
+                virtualModel = virtualModel,
+                thinkingLevel = thinkingLevel,
+                requiredTokens = requiredTokens,
+            )
+        val target = RoutedModelResolver.resolve(router, request)
+        return RoutedModelResolver.toLlmInstance(target)
+    }
+
+    /**
+     * Resolves an [LlmProvider] backed by a single routed Ollama instance.
+     *
+     * The instance is resolved through [resolveRoutedTarget] (same explicit failure
+     * semantics, no silent fallback outside approved targets) and wrapped in an
+     * [OllamaLlmProvider] with a single-instance [OllamaPool]. Construction performs no
+     * network call; the HTTP exchange only happens on [LlmProvider.call].
+     *
+     * @throws codebase.koog.llm.routing.ModelRoutingException when the request is unroutable
+     */
+    public fun resolveRouted(
+        thinkingLevel: ThinkingLevel = ThinkingLevel.OFF,
+        requiredTokens: Long = 0,
+        virtualModel: String = OllamaModelRouting.DEFAULT_VIRTUAL_MODEL,
+    ): LlmProvider {
+        val instance = resolveRoutedTarget(thinkingLevel, requiredTokens, virtualModel)
+        return OllamaLlmProvider(OllamaPool(listOf(instance)))
+    }
 
     /**
      * Détermine la source des instances Ollama par ordre de priorité :
