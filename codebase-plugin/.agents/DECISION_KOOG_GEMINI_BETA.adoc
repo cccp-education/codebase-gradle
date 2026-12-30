@@ -1,0 +1,295 @@
+= Décision pilote — Migration du provider Gemini de LangChain4j vers Koog (beta)
+:date: 2026-12-30
+:session: 326
+:epic: CB-DOCTRINE
+:cadrage: .agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc
+:audit: .agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc
+:statut: 🟡 DÉCISION PILOTE ATTENDUE — aucune modification code/build/dépendance dans cette session
+
+== Objet
+
+Dossier de décision pilote pour débloquer le volet **Gemini** de `CB-DOCTRINE-2`,
+suite à la migration Ollama vers Koog livrée en S-324 (commit `821f051`).
+
+Question posée : **faut-il migrer `GeminiLlmProvider` (chat texte) et
+`GeminiVisionProvider` (vision OCR) de LangChain4j vers le client Google de
+Koog, aujourd'hui disponible uniquement sur la ligne beta `1.3.0-beta` ?**
+
+Contraintes de cette session : **lecture seule** sur le code, le build, les
+dépendances et les versions. Aucun bump (reste `0.0.20`), aucun test exécuté,
+aucune publication, aucun tag, aucun train, aucun commit/push. Le POM publié
+`education.cccp:codebase-plugin` est une donnée de provenance : ajouter une
+dépendance beta `ai.koog` exige une décision pilote explicite (règle D5).
+
+== Constat
+
+=== Koog 1.3.0 stable : ce qui est couvert pour Google Gemini
+
+* **Umbrella stable `ai.koog:koog-agents:1.3.0`** : les modules stables
+  transitifs incluent Ollama (`prompt-executor-ollama-client:1.3.0`), OpenAI,
+  Anthropic, Bedrock, OpenRouter, etc. **Le client Google n'en fait pas
+  partie** : il n'existe pas en `1.3.0` stable.
+* **Coordonnées exactes du satellite beta** (vérifiées sur Maven Central le
+  2026-12-30) :
+  **`ai.koog:prompt-executor-google-client:1.3.0-beta`**
+  (variante JVM `ai.koog:prompt-executor-google-client-jvm:1.3.0-beta`,
+  résolue par Gradle via les métadonnées de module).
+* **Sources consultées (D6)** :
+  * métadonnées Maven —
+    `https://repo1.maven.org/maven2/ai/koog/prompt-executor-google-client/maven-metadata.xml`
+    (et `-jvm`) : versions `… 0.8.0`, puis ligne beta `1.0.0-beta` →
+    `1.5.0-beta` (`latest`/`release` = `1.5.0-beta`, `lastUpdated`
+    2026-12-23) ; **aucune version stable `1.3.0`** du client Google ;
+  * POM `prompt-executor-google-client-1.3.0-beta.pom` (et `-jvm`) : licence
+    **Apache-2.0** ; dépendances runtime vers le **cœur stable `ai.koog:*`
+    `1.3.0`** (`agents-tools`, `http-client-core`, `utils`,
+    `prompt-executor-clients`, `prompt-llm`, `prompt-model`,
+    `prompt-structure`), Kotlin BOM `2.3.10`, `kotlinx-coroutines-core
+    jvm 1.10.2`, `kotlin-logging 8.0.01` — **aucun SDK Google tiers visible
+    dans ce POM** ;
+  * documentation `https://docs.koog.ai/module-versioning/` (consultée
+    2026-12-30, page affichant la ligne `1.5.0`) : `koog-agents` = modules
+    stables ; `prompt-executor-google-client` figure dans la table **Beta**
+    (`1.5.0-beta`) ; une version stable `X.Y.Z` est compatible avec une
+    version beta `X.Y.Z-beta` de la même ligne ;
+  * documentation `https://docs.koog.ai/llm-providers/` (consultée
+    2026-12-30) : Google est marqué **β** ; entrées supportées *text, image,
+    audio, video, document* ; streaming, tools, tool choice, structured
+    output, multiple choices, temperature, completion supportés (selon
+    modèles) ; pas de modération/embeddings/prompt caching Google.
+* **Fait marquant** : même sur la dernière ligne stable `koog-agents:1.5.0`
+  (métadonnées Maven, `latest`/`release` `1.5.0`), le client Google reste en
+  `1.5.0-beta`. La migration vers un client Google **stable** n'est donc pas
+  disponible aujourd'hui, ni en `1.3.0` ni en `1.5.0`.
+
+=== Périmètre Gemini réellement utilisé dans `codebase-plugin`
+
+* **Configuration** (`codebase.rag.GeminiConfig`) :
+  `envVar = "GEMINI_API_KEY"`, `model = "gemini-1.5-flash"`,
+  `baseUrl = "https://generativelanguage.googleapis.com/v1beta"`,
+  `resolveApiKey()` = variable d'environnement ou erreur. Nota : `baseUrl`
+  n'est pas transmis au builder LangChain4j actuel (point de parité à
+  trancher si migration).
+* **`GeminiLlmProvider`** (`codebase.koog.llm`) — chat texte :
+  * constructeur public `GeminiLlmProvider(config: GeminiConfig)` ;
+  * implémente `LlmProvider.call(prompt: String): String` (`suspend`) ;
+  * `GoogleAiGeminiChatModel.builder().apiKey(apiKey).modelName(config.model).build()`,
+    appel `model.chat(prompt)` sous `withContext(Dispatchers.IO)` ;
+  * logs INFO sans la clé ; modèle initialisé en `lazy` ;
+  * câblé par `LlmProviderResolver` (`"gemini" -> GeminiLlmProvider(GeminiConfig())`).
+* **`GeminiVisionProvider`** (`codebase.koog.llm`, `open class`) — vision OCR :
+  * constructeur public `GeminiVisionProvider(config: GeminiConfig = GeminiConfig(),
+    keyPool: GeminiKeyPool? = null)` ;
+  * implémente `VisionProvider.processImage(imageBytes: ByteArray,
+    mimeType: String, language: String = "fr",
+    model: String = "gemini-2.5-flash", maxTokens: Int = 8192): String` ;
+  * message multimodal `UserMessage.from(ImageContent(base64, mimeType),
+    TextContent(ocrPrompt))` ; prompt OCR AsciiDoc construit localement ;
+  * builder `GoogleAiGeminiChatModel` avec `apiKey`, `modelName`,
+    `maxOutputTokens` ; cache de modèle par `modelName` + `maxTokens` ;
+  * rotation de clés via `GeminiKeyPool` (clé extraite de
+    `instance.baseUrl.substringAfter("key=")` ou fallback `config.resolveApiKey()`) ;
+  * détection 429 par inspection du message d'exception
+    (`"429"`/`"Too Many Requests"`) → `keyPool.markRateLimited(instance)` ;
+  * erreur enveloppée en `IllegalStateException("Gemini Vision OCR failed …")` ;
+  * câblé par `OcrTask` (provider réel ou injecté en test via
+    `FakeVisionProvider`).
+* **Dépendances et garde actuelles** :
+  * `gradle/libs.versions.toml` : `langchain4j = "1.16.3"`,
+    `googleAiGemini = dev.langchain4j:langchain4j-google-ai-gemini:1.16.3` ;
+  * `build.gradle.kts` : `api(libs.langchain4j)`,
+    `implementation(libs.googleAiGemini)` (la ligne de chat LC4j reste
+    nécessaire au bridge `LlmProviderChatModelAdapter`) ;
+  * marqueur `LANGCHAIN4J-COMPLEMENT` dans les deux fichiers Gemini ;
+  * audit figé : 11 fichiers `dev.langchain4j`, 4 adapters (dont les deux
+    Gemini) ; baseline `src/test/resources/arch/langchain4j-baseline.txt` ;
+  * garde `LangChain4jBoundaryTest` : liste blanche d'adapters + test
+    `no beta ai koog dependency is declared in the build` (refuse toute ligne
+    contenant `ai.koog`/`koog-agents`/`koog =` et `beta`).
+* **Tests existants** : `GeminiVisionProviderTest` (image synthétique, clé
+  absente, instanciation), `GeminiVisionProvider429Test`, `OcrTaskTest` /
+  `OcrTaskPoolTest` (fakes injectés), `LlmProviderResolverTest`. Aucun test
+  Gemini chat réel réseau (logique : pas de clé en CI).
+
+== Options
+
+[cols="1,4,4,4", options="header"]
+|===
+| Option | Contenu | Impacts | Verdict préliminaire
+
+| **A — Statu quo documenté**
+| Conserver `GeminiLlmProvider` / `GeminiVisionProvider` sur
+  `langchain4j-google-ai-gemini:1.16.3` stable ; complément documenté D2,
+  marqueur `LANGCHAIN4J-COMPLEMENT`, revue à chaque bump Koog.
+| **Build/POM/provenance** : zéro changement, zéro dépendance beta.
+  **Licences** : LangChain4j Apache-2.0 (inchangé).
+  **Risque beta** : nul. **Effort** : 0.
+  **API/ABI** : inchangée.
+| Respecte D2 tant que le client Google Koog reste beta. Ne réduit pas la
+  dette « deux stacks LLM » ni la dépendance LC4j Google.
+
+| **B — Migration complète vers Koog beta**
+| Migrer chat + vision vers le prompt executor Koog construit sur
+  `ai.koog:prompt-executor-google-client:1.3.0-beta` (ou `X.Y.Z-beta` aligné
+  sur le pin `koog-agents:X.Y.Z`), puis retirer
+  `langchain4j-google-ai-gemini` du toml/build.
+| **Build/POM/provenance** : ajout d'une dépendance beta `ai.koog` au
+  catalogue/build/POM publié (et transitifs) ; retrait de
+  `googleAiGemini` ; `api(libs.langchain4j)` conservé (bridge N2) ;
+  lockfile à réaligner ; garde anti-beta à amender par une allowlist
+  explicite liée à la décision ; audit/baseline à réaligner (Gemini sortis
+  des adapters LC4j : 11→9 fichiers, 4→2 adapters).
+  **Licences** : Koog Apache-2.0 (POM `1.3.0-beta` vérifié) ; dépendances
+  POM observées = cœur Koog stable + kotlin-logging (Apache-2.0) — à
+  revérifier sur le lock publié.
+  **Risque beta** : API susceptible d'évoluer entre mineures (politique
+  module-versioning) ; les consommateurs du POM héritent d'un artefact beta ;
+  compatibilité stable/beta garantie uniquement à `X.Y.Z` ↔ `X.Y.Z-beta`.
+  **Effort** : ~3-5 pts, 1-2 sessions (2 adapters + tests + garde + docs).
+  **API/ABI** : signatures publiques conservées (`LlmProvider.call`,
+  `GeminiLlmProvider(GeminiConfig)`, `VisionProvider.processImage`,
+  `GeminiVisionProvider(config, keyPool)` `open`) ; ABI
+  `checkKotlinAbi` à vérifier ; parité comportementale à prouver (rotation
+  clés/429, modèle/maxTokens, logs sans secret, erreurs, timeout).
+| Conforme à D1 à terme, mais introduit une dépendance beta dans le POM
+  publié N1 sans nécessité fonctionnelle immédiate.
+
+| **C — Migration partielle / conditionnelle**
+| Variantes : (C1) migrer **seulement** `GeminiVisionProvider` (chemin OCR
+  le plus utilisé) vers Koog beta et garder `GeminiLlmProvider` sur LC4j ;
+  (C2) n'exécuter B qu'à une condition explicite (ligne alignée au pin Koog,
+  allowlist beta bornée avec revue à chaque bump, ou après bump Koog).
+| **Build/POM/provenance** : C1 ajoute quand même la dépendance beta au POM
+  publié tout en **conservant** `googleAiGemini` (double stack) ; C2 =
+  aucune modification tant que la condition n'est pas levée.
+  **Licences** : idem A/B. **Risque beta** : idem B pour C1 ; maîtrisé pour
+  C2. **Effort** : C1 ~2-3 pts ; C2 ~0 maintenant.
+  **API/ABI** : inchangée.
+| C1 réduit le périmètre mais maximise l'ambiguïté (deux implémentations,
+  deux dépendances). C2 recoupe A jusqu'au bump ou feu vert explicite.
+
+|===
+
+== Recommandation
+
+**Option A — statu quo documenté — en attendant le prochain bump Koog**, avec
+réévaluation systématique et décision B (ou C1) seulement si un critère de
+bascule est atteint.
+
+Arguments :
+
+. **Pas de version stable du client Google chez Koog** : ni à la ligne
+  épinglée `1.3.0`, ni même à la dernière ligne stable `1.5.0` (dernière
+  publication Google = `1.5.0-beta`). La doctrine D1/D2 n'est donc pas encore
+  pleinement satisfaisable sans accepter le beta.
+. **Le POM publié est une donnée de provenance N1** : ajouter
+  `prompt-executor-google-client:1.3.0-beta` (et ses transitifs) exposerait
+  tous les consommateurs de `codebase-plugin` à une API beta susceptible de
+  changer entre mineures, sans gain fonctionnel actuel (LC4j
+  `GoogleAiGeminiChatModel` couvre déjà chat texte et vision multimodale,
+  stable `1.16.3`, Apache-2.0).
+. **Coût/bénéfice** : effort 3-5 pts + mise à jour garde/audit/baseline/tests
+  pour un périmètre déjà couvert ; D2 autorise explicitement un complément
+  documenté avec marqueur et revue à chaque bump Koog.
+. **Traçabilité** : la décision est réversible et documentée ; la garde
+  anti-beta existante continue de protéger le build sans exception.
+
+**Critères de réévaluation au prochain bump Koog** (ou sur demande pilote) :
+
+* le client Google existe en **stable `X.Y.Z`** au même numéro que
+  `koog-agents:X.Y.Z` (vérifier `maven-metadata.xml` de
+  `ai.koog:prompt-executor-google-client` **et** la table « Stable and Beta
+  Modules » de `docs.koog.ai/module-versioning/`) → **basculer en B** ;
+* si le client Google reste beta mais que le pilote accepte explicitement le
+  risque beta dans le POM publié → **B** (préférée à C1 pour éviter le double
+  stack) avec allowlist de garde bornée et revue à chaque bump ;
+* si `langchain4j-google-ai-gemini` devient problématique (CVE, maintenance,
+  fin de support) ou si un besoin Koog-only apparaît (streaming/cache
+  Koog sur Gemini, multimodal avancé) → **B** (ou C1 si le besoin est limité
+  à la vision) ;
+* à chaque bump Koog : vérifier aussi la ligne des autres satellites beta
+  (règle module-coordinates, D5) et ne jamais mélanger deux lignes.
+
+== Plan d'exécution si GO pilote (option B)
+
+. **Préconditions** : décision pilote consignée (option, ligne de version
+   exacte, acceptation du beta dans le POM publié) ; choisir la version
+   alignée sur le pin : à `koog-agents:1.3.0` → `prompt-executor-google-client:1.3.0-beta` ;
+   si bump Koog simultané `X.Y.Z` → `X.Y.Z-beta` (jamais de mélange) ;
+   vérifier métadonnées Maven + POM + API exacte du builder Google sur la
+   source taguée / API reference avant codage (ne rien deviner).
+. **Version catalog** (`codebase-plugin/gradle/libs.versions.toml`) :
+   ajouter l'entrée (ex. version `koog-google-client = "1.3.0-beta"`,
+   library `koog-google-client = { module = "ai.koog:prompt-executor-google-client", version.ref = "koog-google-client" }`) ;
+   conserver `koog = "1.3.0"` ; retirer `googleAiGemini` seulement après
+   migration des deux adapters et vérification zéro référence.
+. **Build** (`codebase-plugin/build.gradle.kts`) : ajouter
+   `implementation(libs.koog.google.client)` (jamais `api`) ; retirer
+   `implementation(libs.googleAiGemini)` ; conserver `api(libs.langchain4j)`
+   (bridge N2) ; relire le POM généré (`publishToMavenLocal` local, Règle 0)
+   pour confirmer la présence de la dépendance beta et l'absence de
+   `googleAiGemini`.
+. **Garde anti-beta** (`LangChain4jBoundaryTest`) : remplacer l'interdiction
+   brute par une allowlist explicite (coordonnée + version + référence de
+   décision), par exemple `ai.koog:prompt-executor-google-client:1.3.0-beta` ;
+   vérifier que toute autre ligne beta `ai.koog` reste refusée (test de la
+   garde) ; retirer les deux fichiers Gemini de la liste blanche adapters et
+   de `src/test/resources/arch/langchain4j-baseline.txt` (11→9 fichiers,
+   4→2 adapters) ; mettre à jour `AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`,
+   `CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` et `BACKLOG.adoc`.
+. **Implémentation** :
+   * `GeminiLlmProvider` : construire un `PromptExecutor` Koog Google
+     (apiKey/model depuis `GeminiConfig`), exécuter un prompt texte Koog,
+     retourner le texte assistant ; conserver le constructeur public,
+     `LlmProvider.call(prompt): String`, `withContext(Dispatchers.IO)`, les
+     logs sans clé et le `lazy` si pertinent.
+   * `GeminiVisionProvider` : prompt Koog multimodal (image + texte OCR),
+     clé par instance `GeminiKeyPool` (éviter toute clé brute en log/cache ;
+     clé de cache = identifiant d'instance ou empreinte, pas le secret),
+     conservation du cache `model`/`maxTokens`, du mapping 429 →
+     `markRateLimited`, de l'enveloppe d'erreur et de la méthode
+     `open processImage`.
+   * documenter les écarts de parité acceptés (ex. `GeminiConfig.baseUrl`
+     aujourd'hui inutilisé par LC4j ; timeout/retry par défaut Koog vs LC4j).
+. **Tests à écrire / adapter** (Local = Build, Tests = CI) :
+   * unitaires `GeminiLlmProvider` : mapping config → modèle Koog,
+     appel/retour texte, erreur propagée, logs sans clé (fake executor
+     injectable ou seam interne, zéro réseau) ;
+   * unitaires `GeminiVisionProvider` : prompt multimodal (image base64 +
+     texte), cache modèle/maxTokens, rotation de clé (instance suivante),
+     429 → rate-limited, erreur enveloppée, clé absente ;
+   * garde : allowlist beta accepte la coordonnée déclarée et refuse une
+     autre dépendance beta ; baseline LC4j à jour (aucune entrée obsolète) ;
+   * non-régression : `OcrTaskTest`, `OcrTaskPoolTest`, `OcrTaskAiOnlyBoundaryTest`,
+     `LlmProviderResolverTest`, suites BDD OCR et ABI (`checkKotlinAbi`).
+. **Gates** : `compileKotlin compileTestKotlin ktlintCheck validatePlugins
+   checkKotlinAbi` puis `publishToMavenLocal` (local uniquement) ; CI après
+   push (aucun test local) ; vérifier POM/lock/provenance.
+. **Docs** : marqueurs `LANGCHAIN4J-COMPLEMENT` retirés des adapters
+   migrés, audit/cadrage/BACKLOG/rapport de session, ligne `[Unreleased]`
+   dans `CHANGELOG.md` (anglais).
+. **Rollback** : avant publication, revert du commit unique (restauration
+   `googleAiGemini` + implémentations LC4j + garde/baseline) ; après
+   publication, jamais republier la même version : correctif par nouvelle
+   version/train, ou retrait de la dépendance beta dans la version suivante.
+   Pas de bump/publication dans la session d'implémentation sans décision
+   explicite.
+
+== Questions ouvertes pilote
+
+. **Option retenue** : A (statu quo recommandé), B (migration beta
+   complète) ou C (C1 vision seule / C2 conditionnelle) ?
+. Si B/C1 : le pilote accepte-t-il explicitement une dépendance beta
+   `ai.koog` dans le **POM publié** de `codebase-plugin` (et ses transitifs) ?
+. Si B/C1 : migrer sur le pin actuel `1.3.0-beta`, ou d'abord bumper Koog
+   vers `1.5.0` puis utiliser `1.5.0-beta` (le client Google reste beta) ?
+   Faut-il un train/bump dédié (surface POM modifiée) ?
+. Faut-il migrer les **deux** providers ou seulement la vision (chemin OCR
+   de production) ?
+. Parité `GeminiConfig.baseUrl` : ignorer comme aujourd'hui (LC4j ne le
+   passe pas) ou l'honorer via le client Koog (changement de comportement) ?
+. Timeout/retry : conserver les défauts LC4j ou expliciter un
+   `ConnectionTimeoutConfig` comme pour Ollama ?
+. Les compléments LC4j restants (`langchain4j`, `langchain4j-ollama`,
+   experts/benchmarks legacy, embeddings ONNX) restent-ils inchangés dans
+   cette décision (hors périmètre Gemini) ?

@@ -1,0 +1,92 @@
+= Session 326 — CB-DOCTRINE-2 volet Gemini : dossier de décision pilote (migration Koog beta)
+:date: 2026-12-30
+:session: 326
+:epic: CB-DOCTRINE
+:cadrage: .agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc
+:audit: .agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc
+:dossier: .agents/DECISION_KOOG_GEMINI_BETA.adoc
+
+== Contexte
+
+Mission : produire le dossier de décision pilote débloquant le volet **Gemini**
+de `CB-DOCTRINE-2` (migration éventuelle du provider Gemini LangChain4j → Koog),
+suite à la migration Ollama livrée (commit `821f051`, S-324).
+
+Contraintes : aucune modification de code, dépendance ou build ; aucun test ;
+aucun bump (reste `0.0.20`) ; aucune publication/tag/train ; aucun commit/push ;
+zéro secret ; zéro Python ; gouvernance en français AsciiDoc, code/CHANGELOG en
+anglais.
+
+== Sources lues
+
+* `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`
+* `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`
+* `.agents/sessions/324-cb-doctrine-2-3.adoc`
+* `AGENT.adoc`, `CHANGELOG.md` (racine dépôt), `gradle/libs.versions.toml`,
+  `build.gradle.kts`
+* `src/main/kotlin/codebase/koog/llm/GeminiLlmProvider.kt`,
+  `GeminiVisionProvider.kt`, `VisionProvider.kt`, `pool/GeminiKeyPool.kt`,
+  `codebase/rag/LlmConfig.kt`
+* `src/test/kotlin/codebase/arch/LangChain4jBoundaryTest.kt` +
+  `src/test/resources/arch/langchain4j-baseline.txt`
+
+== Vérifications externes (sans invention)
+
+* Métadonnées Maven Central (consultées 2026-12-30) :
+  `ai.koog:prompt-executor-google-client` et `-jvm` — versions `0.8.0` puis
+  ligne beta `1.0.0-beta` → `1.5.0-beta` (`latest`/`release` `1.5.0-beta`,
+  `lastUpdated` 2026-12-23) ; **aucune stable `1.3.0`**.
+* POM `ai.koog:prompt-executor-google-client:1.3.0-beta` (et `-jvm`) :
+  licence Apache-2.0 ; dépend de `ai.koog:*` **stable `1.3.0`** + Kotlin
+  BOM `2.3.10` + coroutines `1.10.2` + `kotlin-logging 8.0.01` ; aucun SDK
+  Google tiers dans le POM.
+* `ai.koog:koog-agents` Maven Central : `1.3.0` épinglé, `latest`/`release`
+  `1.5.0` stable.
+* `https://docs.koog.ai/module-versioning/` : `koog-agents` = modules stables ;
+  `prompt-executor-google-client` = module beta (`1.5.0-beta` sur la page) ;
+  compatibilité stable `X.Y.Z` ↔ beta `X.Y.Z-beta` sur la même ligne.
+* `https://docs.koog.ai/llm-providers/` : Google β ; entrées text/image/
+  audio/video/document ; streaming, tools, structured output, temperature,
+  completion (selon modèles) ; pas de modération/embeddings/prompt caching.
+
+== Recommandation
+
+**Option A — statu quo documenté** : conserver `GeminiLlmProvider` et
+`GeminiVisionProvider` sur `langchain4j-google-ai-gemini:1.16.3` stable
+(complément LC4j D2, marqueur `LANGCHAIN4J-COMPLEMENT`, revue à chaque bump
+Koog). Motifs : aucune version stable du client Google Koog (même en `1.5.0`),
+risque d'exposer une dépendance beta dans le POM publié N1 sans gain
+fonctionnel, couverture actuelle stable et testée. Réévaluation : basculer en
+option B si `prompt-executor-google-client:X.Y.Z` stable existe au même numéro
+que `koog-agents:X.Y.Z`, ou sur feu vert pilote explicite acceptant le beta
+dans le POM publié (allowlist bornée + revue à chaque bump).
+
+== Livrables produits
+
+* **Créé** : `.agents/DECISION_KOOG_GEMINI_BETA.adoc` — constat (couverture
+  Koog 1.3.0, coordonnées exactes + sources Maven/docs, périmètre Gemini
+  texte+vision), options A/B/C (impacts build/POM/provenance, licences, risque
+  beta, effort, API/ABI), recommandation + critères de réévaluation, plan
+  d'exécution si GO (étapes, fichiers, garde anti-beta, tests, gates, rollback),
+  questions ouvertes pilote.
+* **Modifié** : `.agents/BACKLOG.adoc` — note légère sous `CB-DOCTRINE`
+  (volet Gemini, statut 🟡 décision pilote requise, lien dossier/rapport).
+* **Modifié** : `CHANGELOG.md` (racine, `[Unreleased]`, anglais) — ligne
+  documentaire sur le dossier de décision, zéro changement code/build/dépendance.
+* **Créé** : ce rapport `.agents/sessions/326-cb-doctrine-2-gemini-decision.adoc`.
+
+== Gates / vérifications
+
+* Lecture seule sur le code et le build : `git diff` limité aux fichiers de
+  gouvernance/documentation ci-dessus.
+* Aucun test exécuté (Local = Build, Tests = CI ; session documentaire).
+* Aucun bump (`0.0.20`), aucune publication, aucun tag, aucun commit/push.
+* Zéro secret, zéro Python.
+
+== Statut
+
+* CB-DOCTRINE (4/4 US) reste ✅ TERMINÉ ; volet Gemini = **décision pilote
+  en attente** (option A recommandée).
+* Surface consommateur modifiée ? **non** (zéro code, zéro POM).
+* Prochaine étape : arbitrage pilote (A vs B/C et, si B/C1, acceptation du
+  beta dans le POM publié + ligne de version).

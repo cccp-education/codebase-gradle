@@ -41,6 +41,26 @@ S-324 : CB-DOCTRINE-2 ✅ (Ollama migré Koog, Gemini complément LC4j document�
 beta bloqué) et CB-DOCTRINE-3 ✅ (stream/cache maintenus transitionnels,
 décision argumentée). Aucun bump/publication/tag ; ABI publique inchangée._
 
+=== CB-DOCTRINE-2 — volet Gemini (blocage ligne beta) — 🟡 DÉCISION PILOTE REQUISE (S-326)
+
+_Dossier de décision : `.agents/DECISION_KOOG_GEMINI_BETA.adoc` (S-326,
+2026-12-30). Rapport : `.agents/sessions/326-cb-doctrine-2-gemini-decision.adoc`._
+
+* **Constat** : `ai.koog:prompt-executor-google-client` n'existe qu'en ligne
+  beta (`1.3.0-beta`, jusqu'à `1.5.0-beta` — `latest` Maven Central au
+  2026-12-30) ; aucune version stable `1.3.0` ni `1.5.0` du client Google.
+  `GeminiLlmProvider` et `GeminiVisionProvider` restent en complément
+  LangChain4j stable `1.16.3` (`LANGCHAIN4J-COMPLEMENT`).
+* **Options** : A statu quo documenté (recommandée) ; B migration complète
+  Koog beta (dépendance beta dans le POM publié) ; C migration partielle
+  (vision seule) / conditionnelle.
+* **Recommandation** : **A** jusqu'au prochain bump Koog ; basculer en B si
+  le client Google devient stable `X.Y.Z` au même numéro que
+  `koog-agents:X.Y.Z`, ou sur décision pilote explicite acceptant le beta
+  dans le POM publié. Critères de réévaluation détaillés dans le dossier.
+* **Statut** : 🟡 en attente d'arbitrage pilote — aucune modification
+  code/build/dépendance, aucun bump (`0.0.20`), aucun commit/push.
+
 == EPIC CNV-HYGIENE (pilotes codebase — CNV-HYG-2 + CNV-HYG-5) — ✅ PILOTES TERMINÉS (S-317, S-322)
 
 _Origine : EPIC transverse `CNV-HYGIENE` cadré dans `conventions-gradle` (`conventions-plugin/.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`). L'EPIC et ses 6 US vivent dans le backlog `conventions-gradle` ; cette section trace les pilotes consommateurs `codebase-gradle`._

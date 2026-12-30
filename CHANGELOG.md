@@ -45,6 +45,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cross-repo hygiene groundwork in `conventions-gradle`: `verifyActionsPinned`
   and `verifyChangelogEntry` conventions (the changelog guard is not yet wired
   in this repository; enforcement arrives with CNV-HYG-1b).
+- Pilot decision dossier for the Gemini provider Koog migration
+  (`.agents/DECISION_KOOG_GEMINI_BETA.adoc`): Koog's Google client is beta-only
+  (`ai.koog:prompt-executor-google-client:1.3.0-beta`, latest `1.5.0-beta`);
+  recommended option A keeps the documented stable LangChain4j complement until
+  the Google client is stable on the pinned Koog line (or a pilot decision
+  accepts the beta dependency in the published POM). No code, build, dependency,
+  version, or publication change.
 
 ### Changed
 
