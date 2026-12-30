@@ -1,0 +1,73 @@
+= Session 304 — GBL-019 US-6 : smoke de livrable `codebase` (rollout retrieve)
+:session: 304
+:date: 2026-12-30
+:epic: GBL-019 (owner MEMPHIS) — US-6 livrée (rollout `codebase`)
+:statut: 🟡 IMPLÉMENTÉ — compilation/gardes locales VERTS, preuve d'exécution = CI
+
+== Contexte
+
+GBL-019 (`MEM-SMOKE-LIVRABLE`) : la boucle s'arrête au build ; l'étage **USAGE**
+n'existe pas. La convention `education.cccp.build.smoke` (déjà pinée en
+`conventions 0.0.57`) fournit la mécanique (`smokeTest`, `writeSmokeReport`,
+`verifySmokeCoverage`) ; l'assertion appartient au borough (D1 du cadrage).
+`codebase` est un borough de rollout (GBL-019-6) : le livrable est le **retrieve
+RAG** sur pgvector.
+
+== Fait
+
+* `codebase-plugin/build.gradle.kts` :
+  * `id("education.cccp.build.smoke")` appliqué ;
+  * `functionalTestImplementation` enrichi de la sortie `main` (le smoke appelle
+    le domaine de production in-process) ;
+  * `smoke { deliverable = "retrieve" }` (active `verifySmokeCoverage` sur `check`) ;
+  * `functionalTest` : `failOnNoDiscoveredTests = false` (codebase n'a aucun test
+    fonctionnel hors smoke, le tag `smoke` étant exclu de `functionalTest` par la
+    convention) ;
+  * kover : `disabledForTestTasks.add("smokeTest")` (ne pas ramener le smoke
+    dans `check` via l'agrégation kover) ;
+  * `gradle.lockfile` régénéré (`dependencies --write-locks`) pour les
+    configurations `functionalTest*`.
+* `src/functionalTest/resources/smoke/chunks.json` — fixture réduite
+  **versionnée** (3 chunks, format N2→N1 `List<DocumentChunk>`) portant deux
+  **défauts du domaine** : le marqueur OCR `[ILLISIBLE]` (chunk douteux) et un
+  chunk legacy sans provenance de page (`pages: []`).
+* `src/functionalTest/kotlin/codebase/smoke/CodebaseSmokeTest.kt` —
+  `@Tag("smoke")`. Rejoue la **production** : décodage `DocumentChunk` (N1),
+  `DoubtPolicy.mark` (doute dérivé, confiance 0.0), `RagVectorStore`
+  (`ingestWithDoubt` + `searchWithDoubtBlocking`) sur pgvector **testcontainers**
+  réel (`pgvector/pgvector:pg17`, embeddings ONNX réels, zéro réseau/LLM), et
+  l'exposition `CompositeContextEntries.docsMetaLine`.
+  Checks TSV : `fixture-loaded`, `fixture-defect`, `chunks-json-roundtrip`,
+  `doubt-policy`, `ingest-documents`, `retrieve-results` (3/3), `similarity-floor`
+  (≥ 0,50), `pages-exposed` (`[10]` / `[11,12]`), `doubt-transported`
+  (`doubtful=true, confidence=0.0`), `legacy-pages-empty`, `docs-exposition`
+  (`pages=[10]` exposé, absent sur le chunk legacy).
+  Le fichier de checks est écrit **même quand le harness casse** (`finally` +
+  check `smoke-harness`) ; Docker indisponible → FAIL actionnable, jamais de
+  skip silencieux.
+* `ci/run.sh smoke` + job CI **`Smoke (deliverable retrieve)`** dans
+  `test.yml` (image `cccp-ci-base`, socket Docker monté pour testcontainers,
+  rapport `build/smoke/` uploadé ; hors `check`, non gaté sur `publish`).
+
+== Preuves (Local = Build, aucun test local)
+
+----
+./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin \
+  ktlintCheck validatePlugins assemble verifySmokeCoverage --console=plain
+BUILD SUCCESSFUL
+----
+
+* `check --dry-run` : `verifySmokeCoverage` présent, `smokeTest` **absent**.
+* `smoke --dry-run` : `smokeTest` → `writeSmokeReport` → `smoke`.
+* Aucun `test`/`functionalTest`/`cucumberTest`/`check`/`smokeTest` exécuté en
+  local ; zéro bump, zéro publication, zéro tag, zéro commit/push.
+
+== Limites / prérequis CI
+
+* Preuve d'exécution = run `workflow_dispatch` `test.yml` (job `smoke`) sur
+  `main` ; le job n'est pas encore requis (GBL-019 D6, promotion après 2
+  semaines vertes).
+* Le smoke exige Docker (socket monté dans le job CI) pour le conteneur
+  pgvector ; sans Docker il échoue avec `smoke-harness` actionnable.
+* Seuils `similarity-floor` (0,50) et fixture sont des données du borough à
+  ajuster sur le retour du premier run CI.

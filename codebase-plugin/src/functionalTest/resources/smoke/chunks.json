@@ -1,0 +1,29 @@
+[
+  {
+    "id": "chk-smoke-01",
+    "sourceDocument": "codebase-smoke-book",
+    "sectionPath": "Page One",
+    "headingLevel": 1,
+    "content": "Semantic retrieval smoke fixture: page provenance and doubt transport are asserted on a reduced real corpus.",
+    "license": "CC-BY-4.0",
+    "pages": [10]
+  },
+  {
+    "id": "chk-smoke-02",
+    "sourceDocument": "codebase-smoke-book",
+    "sectionPath": "Page Two",
+    "headingLevel": 1,
+    "content": "The scan of this page was partly unreadable: the OCR engine left the marker [ILLISIBLE] where the ink smudged, so the chunk must travel as doubtful with zero confidence.",
+    "license": "CC-BY-4.0",
+    "pages": [11, 12]
+  },
+  {
+    "id": "chk-smoke-03",
+    "sourceDocument": "codebase-smoke-book",
+    "sectionPath": "Page Three",
+    "headingLevel": 1,
+    "content": "The closing page was read in full and carries no page provenance: legacy chunks must stay backward compatible.",
+    "license": "CC-BY-4.0",
+    "pages": []
+  }
+]

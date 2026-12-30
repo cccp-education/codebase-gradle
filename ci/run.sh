@@ -21,9 +21,15 @@ case "$job" in
   test)
     ./gradlew test ktlintCheck verifyChannel -Pchannel="$channel" --no-daemon --console=plain
     ;;
+  smoke)
+    # GBL-019 US-6 — the deliverable smoke: the reduced fixture is ingested into
+    # a real pgvector (testcontainers) and the retrieval usage properties are
+    # asserted. Deliberately outside `check`.
+    ./gradlew smokeTest -Pchannel="$channel" --no-daemon --console=plain
+    ;;
   *)
     printf 'unsupported job for codebase-gradle: %s\n' "${job:-<none>}" >&2
-    printf 'supported: fast | test\n' >&2
+    printf 'supported: fast | test | smoke\n' >&2
     exit 2
     ;;
 esac

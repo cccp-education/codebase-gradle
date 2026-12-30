@@ -20,6 +20,8 @@ plugins {
     id("education.cccp.build.lint")
     // GBL-034 US-7 — PostgreSQL access is R2DBC-only (ADR_GBL_034).
     id("education.cccp.build.jdbc")
+    // GBL-019 US-6 — deliverable smoke (usable retrieve, @Tag("smoke"), never in check).
+    id("education.cccp.build.smoke")
     // CNV-21-4 — frozen quality convention: allWarningsAsErrors, explicit API
     // strict on `compileKotlin`, Kotlin ABI validation, dependency locking.
     id("education.cccp.build.quality")
@@ -145,6 +147,21 @@ dependencies {
 
 tasks.named("pluginUnderTestMetadata").configure { dependsOn("jar") }
 tasks.named("validatePlugins").configure { dependsOn("jar") }
+
+// GBL-019 US-6 — the deliverable smoke drives the production N1 domain in
+// process (DoubtPolicy, RagVectorStore, CompositeContextEntries), so the
+// functional test classpath needs the plugin's own classes (pilots' seam).
+configurations.named("functionalTestImplementation") {
+    dependencies.add(project.dependencies.create(project.files(sourceSets.main.get().output)))
+}
+
+// GBL-019 US-6 — the deliverable is a *usable* retrieve (results found,
+// similarity above the floor, pages exposed, doubt transported), proven by the
+// @Tag("smoke") CodebaseSmokeTest. Declaring the deliverable enables
+// `verifySmokeCoverage` (wired to `check`).
+smoke {
+    deliverable = "retrieve"
+}
 
 // MEM-CAT — the publication hygiene guard must never read a neighbour
 // repository's working tree (racy between sessions, absent from an isolated CI
@@ -580,6 +597,12 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform {
         excludeTags("integration")
     }
+    if (name == "functionalTest") {
+        // GBL-019 US-6 — codebase ships no non-smoke functional test: the smoke
+        // convention excludes @Tag("smoke") from functionalTest, so an empty run
+        // is the expected state (the smoke runs via `smokeTest`).
+        failOnNoDiscoveredTests.set(false)
+    }
     if (isCI()) {
         jvmArgs("-XX:+UseG1GC", "-XX:MaxGCPauseMillis=200", "-XX:+ParallelRefProcEnabled")
     } else {
@@ -663,6 +686,12 @@ kover {
     currentProject {
         sources {
             excludedSourceSets.add("test")
+        }
+        instrumentation {
+            // GBL-019 US-6 — kover aggregates every Test task into its total
+            // report, which would drag `smokeTest` back into `check` (the smoke
+            // convention forbids it).
+            disabledForTestTasks.add("smokeTest")
         }
     }
     reports {

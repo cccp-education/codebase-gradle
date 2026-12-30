@@ -177,6 +177,38 @@ jobs:
           name: reports-unit-ollama
           path: codebase-plugin/build/reports/
 
+  # GBL-019 US-6 — the deliverable smoke: the reduced versioned fixture is
+  # ingested into a real pgvector (testcontainers, docker socket mounted) and
+  # the retrieval usage properties are asserted (results, similarity floor,
+  # pages exposed, doubt transported). Deliberately kept out of `check`.
+  smoke:
+    name: Smoke (deliverable retrieve)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    container:
+      image: cccpeducation/cccp-ci-base@sha256:03ead3787ed8f09068cc582191e4cd8f5e48e3ce696fe53836ecd826de57ea1f
+      options: --volume /var/run/docker.sock:/var/run/docker.sock
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify Gradle wrapper version
+        uses: cccp-education/conventions-gradle/.github/actions/verify-gradle-wrapper@main
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Deliverable smoke (smokeTest)
+        run: ci/run.sh smoke
+        env:
+          CI: "true"
+
+      - name: Upload smoke report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-report
+          path: codebase-plugin/build/smoke/
+
   # ── BDD shards (parallel machines) ─────────────────────────────────────────────
   # The monolithic `testAll` BDD run is split into EXHAUSTIVE, DISJOINT feature
   # shards, each on its own runner, in a single JVM (keeps the aggregate's
