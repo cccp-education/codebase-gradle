@@ -130,3 +130,21 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * 9 UT + 4 BDD `@tool_batch` ; ABI à jour ; gates locales VERTS ; tests en CI ;
   zéro bump/publication/tag.
 * Rapport `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`.
+
+== Session 307 (2026-12-30) — CB-AK-3 reçus idempotents
+
+* Domaine pur `contracts.vibecoding.receipts` : `ToolOperationKey` (signature
+  SHA-256 canonique, cible normalisée, `sameNamespace`), `ToolReceiptStatus`
+  (`IN_PROGRESS`/`COMPLETED`/`UNKNOWN`), `ToolReceipt`, `ToolReceiptLookup`
+  (`Absent`/`Replay`/`Refused`), `ToolReceiptStore` + `InMemoryToolReceiptStore`,
+  `ToolReceiptLedger` (READ/dryRun sans reçu ; WRITE/PROCESS intent avant →
+  résultat après ; rejeu = outcome enregistré ; conflit = `BLOCKED`
+  `RECEIPT CONFLICT` ; `IN_PROGRESS`/`UNKNOWN` = `BLOCKED` `RECEIPT UNKNOWN`
+  → lookup/reconcile, jamais de rejeu aveugle) ; `reconcile`/`markUnknown`.
+* `ToolSpec.version = "1"` (dernier paramètre, défaut) ;
+  `ToolBatchExecutor(ledger = null)` opt-in.
+* 12 UT `ToolReceiptLedgerTest` + 5 BDD `@tool_receipts`
+  (`cb_tool_receipts.feature`, shard vibecoding) ; ABI à jour ; gates locales
+  VERTS ; tests à valider en CI ; zéro bump/publication/tag ; surface
+  consommateur modifiée (ABI) → candidat train.
+* Rapport `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`.

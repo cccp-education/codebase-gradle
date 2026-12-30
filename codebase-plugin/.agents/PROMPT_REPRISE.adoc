@@ -1,53 +1,70 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 306 TERMINÉE → 307
-:session: 306
+= Prompt de Reprise — Codebase (Queens N1) — Session 307 TERMINÉE → 308
+:session: 307
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-306 — **CB-AK-2 ✅ (lots d'outils parallèles/sériels)** : `ToolBatchExecutor` + `ToolProgressObserver`, ordre des résultats garanti, événements d'achèvement réels ; 9 UT + 4 BDD `@tool_batch` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
+:etat: ✅ S-307 — **CB-AK-3 ✅ (reçus idempotents)** : `ToolReceiptLedger` + `ToolOperationKey` + `ToolReceiptStore`/`InMemoryToolReceiptStore`, intent avant / résultat après, `Unknown` → lookup/reconcile, jamais de rejeu aveugle, `ToolBatchExecutor` opt-in ; 12 UT + 5 BDD `@tool_receipts` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
 
-== Session 306 (CLÔTURÉE) — CB-AK-2 : lots d'outils parallèles/sériels
+== Session 307 (CLÔTURÉE) — CB-AK-3 : reçus idempotents
 
-* `contracts/vibecoding/registry/ToolBatchExecutor.kt` :
-  - `ToolBatchExecutor(registry, parallelism = DEFAULT_PARALLELISM=4)` ;
-    `execute(calls, workspaceRoot, dryRun, forceSerial, observer): ToolBatchResult`.
-  - sérialisation si `forceSerial` OU `parallelism <= 1` OU **un** appel dont
-    le spec porte `requiresSerialExecution = true` (tout le lot en séquentiel).
-  - sinon pool `newFixedThreadPool(min(parallelism, calls.size))` ; résultats
-    **dans l'ordre des appels** ; 1 `ToolCallResult` par `callId` (outil inconnu,
-    hook bloqué, exception, interruption/Error → `Failure(FAILED, "Tool call did
-    not complete")`).
-  - `ToolProgressObserver` : `STARTED` avant exécution, `COMPLETED` après avec
-    `completionOrder` 1..n (ordre réel d'achèvement) + `outcome` ; exception
-    d'observateur isolée (n'interrompt pas le lot) ; observer thread-safe
-    (appelé depuis plusieurs threads en parallèle).
-* `ToolRegistry` : `specOrNull(name)` public (remplace `resolveSpec` interne,
-  `spec(name)` l'utilise) ; builtins `write_file`, `edit_file`, `exec_shell`,
-  `exec_gradle` marqués `requiresSerialExecution = true` ; audit trail
-  (`recordAudit`, `auditEntries`, `clearAudit`) synchronisé pour le parallélisme.
-* Tests (Local = Build, exécution CI) : `ToolBatchExecutorTest` 9 UT (rendez-vous
-  latch prouvant le parallélisme, ordre résultats vs ordre achèvement, sérial
-  imposé par outil, `forceSerial`, `parallelism=1`, 1 résultat par appel sur
-  mix inconnu/exception/hook bloqué, observateur défaillant isolé, dryRun
-  propagé, lot vide) + `cb_tool_batch.feature` 4 scénarios `@tool_batch`
-  (`ToolBatchSteps`, shard `cucumberTestShardVibecoding`).
+* `contracts/vibecoding/receipts/` (domaine pur) :
+  - `ToolOperationKey(subject, target, toolName, toolVersion, effect, signature)`
+    + `ToolOperationKey.of(...)` : JSON canonique (clés triées récursivement,
+    sans espaces), cible normalisée (`Paths.normalize`), signature SHA-256 hex
+    sur `effect|canonicalJson` ; `sameNamespace(other)` (sans signature) ;
+    l'égalité inclut la signature.
+  - `ToolReceiptStatus` (`IN_PROGRESS`, `COMPLETED`, `UNKNOWN`), `ToolReceipt`
+    (`key`, `status`, `outcome: ToolOutcome? = null`, `reason: String? = null`,
+    `recordedAt: Instant`).
+  - `ToolReceiptLookup` sealed (`Absent`, `Replay(outcome)`,
+    `Refused(existing, reason)`).
+  - `ToolReceiptStore` (`lookup`, `recordIntent`, `recordResult`,
+    `markUnknown`, `all`) + `InMemoryToolReceiptStore` (ConcurrentHashMap +
+    verrou, conflit namespace dans `recordIntent`, `recordResult`/`markUnknown`
+    upsert).
+  - `ToolReceiptLedger(registry, store = InMemoryToolReceiptStore(),
+    subject = "default", clock = { Instant.now() })` :
+    * spec inconnue → `registry.execute` sans reçu ;
+    * READ ou `dryRun = true` → exécution directe, aucun reçu ;
+    * WRITE/PROCESS → `ToolOperationKey.of(...)` ; même clé + même signature
+      `COMPLETED` → `Replay(outcome)` sans invoquer le handler ; même namespace
+      autre signature → `Refused` → `Failure(BLOCKED, "RECEIPT CONFLICT ...")` ;
+      `IN_PROGRESS`/`UNKNOWN` → `Refused` → `Failure(BLOCKED, "RECEIPT UNKNOWN
+      ... requires lookup/reconcile ...")` ; absent → `recordIntent` (intent
+      avant exécution), exécution, `recordResult` (échecs inclus) ;
+      exception inattendue → `markUnknown` ;
+    * `lookup(key): ToolReceipt?`, `lookupResult(key): ToolReceiptLookup`,
+      `reconcile(key, outcome)` (UNKNOWN/IN_PROGRESS → COMPLETED),
+      `markUnknown(key, reason)`, `all()` ; sections critiques
+      synchronisées (exécution hors verrou).
+* `ToolSpec` : `version: String = "1"` ajouté en dernier paramètre (défaut,
+  source-compatible).
+* `ToolBatchExecutor(registry, parallelism = 4, ledger: ToolReceiptLedger? = null)` :
+  opt-in, `runOne` passe par `ledger.execute` quand non-null ; comportement
+  inchangé par défaut.
+* Tests (Local = Build, exécution CI) : `ToolReceiptLedgerTest` 12 UT +
+  `cb_tool_receipts.feature` 5 scénarios `@tool_receipts` (`ToolReceiptSteps`,
+  shard `cucumberTestShardVibecoding`, feature enregistrée dans les deux
+  endroits du runner).
 * ABI : `api/codebase-plugin.api` à jour (`updateKotlinAbi`), `checkKotlinAbi`
   VERT. Surface consommateur **modifiée (ABI)** → candidat train.
 * Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins
   checkKotlinAbi publishToMavenLocal` VERTS. Zéro test local, zéro bump,
   zéro publication, zéro tag, zéro secret.
-* Rapport `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`.
+* Rapport `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`.
 
-== Mission S-307
+== Mission S-308
 
-* **CB-AK-3 — reçus idempotents** : domaine `contracts.vibecoding.receipts`
-  (clé d'opération stable = sujet/cible/workspace/outil/version/effet/args
-  normalisés ; intent avant exécution ; résultat après ; `Unknown` → lookup
-  obligatoire, jamais de rejeu aveugle) + intégration `ToolBatchExecutor`/
-  `ToolRegistry` (opt-in). Baby-step DDD/TDD/BDD, réutiliser `ToolCall`/
-  `ToolOutcome`.
-* Alternative : valider d'abord la CI des commits S-305/S-306 après push
+* **CB-AK-6 — permissions** (recommandé) : domaine `contracts.vibecoding.permissions`
+  (ou package équivalent) — grant figé (`tools`/`observe`/`intercept`/`commands`),
+  `Authorizer` évalué sur les arguments **finaux** après hooks, **read-only par
+  défaut**, séparation write/shell ; s'appuie sur `ToolEffect` d'AK-1 et
+  s'intègre au chemin `ToolRegistry.execute(ToolCall)`/`ToolReceiptLedger`
+  (opt-in, backward compatible). Baby-step DDD/TDD/BDD, réutiliser
+  `ToolCall`/`ToolSpec`/`ToolOutcome`.
+* Alternative : valider d'abord la CI des commits S-305/S-306/S-307 après push
   (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
-* Ordre recommandé restant : AK-3 (reçus) → AK-6 (permissions) → AK-4 (session)
-  → AK-5 (flux LLM) → AK-7 (routage modèles).
+* Ordre recommandé restant : AK-6 (permissions) → AK-4 (session) → AK-5 (flux
+  LLM) → AK-7 (routage modèles).
 
 == Contexte technique
 
@@ -72,3 +89,4 @@
 * `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
 * `.agents/sessions/305-cb-agent-kernel-us1-typed-tool-contract.adoc`
 * `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`
+* `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`

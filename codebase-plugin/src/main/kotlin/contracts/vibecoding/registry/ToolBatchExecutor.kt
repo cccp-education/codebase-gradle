@@ -1,5 +1,6 @@
 package contracts.vibecoding.registry
 
+import contracts.vibecoding.receipts.ToolReceiptLedger
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -65,6 +66,7 @@ public data class ToolBatchResult(
 public class ToolBatchExecutor(
     private val registry: ToolRegistry,
     private val parallelism: Int = DEFAULT_PARALLELISM,
+    private val ledger: ToolReceiptLedger? = null,
 ) {
     public companion object {
         public const val DEFAULT_PARALLELISM: Int = 4
@@ -183,7 +185,11 @@ public class ToolBatchExecutor(
         dryRun: Boolean,
     ): ToolOutcome =
         try {
-            registry.execute(call, workspaceRoot, dryRun)
+            if (ledger != null) {
+                ledger.execute(call, workspaceRoot, dryRun)
+            } else {
+                registry.execute(call, workspaceRoot, dryRun)
+            }
         } catch (e: Exception) {
             ToolOutcome.Failure(ToolFailureKind.FAILED, e.message ?: e.javaClass.simpleName)
         }

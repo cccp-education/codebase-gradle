@@ -19,6 +19,7 @@ public data class ToolSpec(
     val effect: ToolEffect,
     val schema: ToolSchema = ToolSchema(),
     val requiresSerialExecution: Boolean = false,
+    val version: String = "1",
 )
 
 public data class ToolCall(

@@ -4,6 +4,28 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 307 — 2026-12-30)
+
+**CB-AK-3 ✅ — reçus idempotents (`ToolReceiptLedger`)**
+Domaine pur `contracts.vibecoding.receipts` : `ToolOperationKey` (sujet, cible
+normalisée, outil, version, effet, signature SHA-256 sur JSON canonique trié
+récursivement), `ToolReceiptStatus` (`IN_PROGRESS`/`COMPLETED`/`UNKNOWN`),
+`ToolReceipt`, `ToolReceiptLookup` (`Absent`/`Replay`/`Refused`),
+`ToolReceiptStore` + `InMemoryToolReceiptStore` (ConcurrentHashMap),
+`ToolReceiptLedger` : spec inconnue déléguée sans reçu, READ/dryRun sans reçu,
+WRITE/PROCESS → intent avant exécution (`IN_PROGRESS`), résultat après (échecs
+inclus), rejeu même clé = outcome enregistré sans ré-exécution, même namespace
+avec args différents = `BLOCKED` `RECEIPT CONFLICT`, `IN_PROGRESS`/`UNKNOWN` =
+`BLOCKED` `RECEIPT UNKNOWN … requires lookup/reconcile` (jamais de rejeu
+aveugle), `reconcile` + `markUnknown`. `ToolSpec.version = "1"` (dernier param,
+défaut) ; `ToolBatchExecutor(ledger = null)` opt-in. 12 UT
+`ToolReceiptLedgerTest` + BDD `cb_tool_receipts.feature` 5 scénarios
+`@tool_receipts` (shard vibecoding) ; `api/codebase-plugin.api` à jour ; gates
+locales `compileKotlin compileTestKotlin ktlintCheck validatePlugins
+checkKotlinAbi publishToMavenLocal` VERTS ; tests à valider en CI. Zéro
+bump/publication/tag ; surface consommateur **modifiée (ABI)** → candidat train.
+Reste AK-6, AK-4, AK-5, AK-7.
+
 == Synthèse Backlog (Session 306 — 2026-12-30)
 
 **CB-AK-2 ✅ — lots d'outils parallèles/sériels (`ToolBatchExecutor`)**

@@ -1,6 +1,23 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 307 — CB-AK-3 : reçus idempotents
+
+**Tests ajoutés (exécutés en CI uniquement, Local = Build)** :
+* `ToolReceiptLedgerTest` (12 UT) — READ sans reçu ; WRITE intent `IN_PROGRESS`
+  observé au handler puis `COMPLETED` ; rejeu même clé/args sans ré-exécution ;
+  même namespace args différents → `BLOCKED` `RECEIPT CONFLICT` ; `IN_PROGRESS`
+  bloque le retry ; `UNKNOWN` bloque puis `reconcile` autorise le rejeu ;
+  `markUnknown` après complétion bloque ; échecs enregistrés et rejoués à
+  l'identique ; dryRun sans reçu ; outil inconnu sans reçu ; `ToolBatchExecutor`
+  avec ledger opt-in (rejeu + ordre des résultats) ; signature canonique
+  insensible à l'ordre des clés/espaces + cible normalisée.
+* BDD `cb_tool_receipts.feature` (5 scénarios `@tool_receipts`,
+  `ToolReceiptSteps`, shard `cucumberTestShardVibecoding`) — partition
+  exhaustive/disjointe préservée.
+
+**Couverture** : non mesurée en local (CI seule).
+
 == Session 306 — CB-AK-2 : lots d'outils parallèles/sériels
 
 **Tests ajoutés (exécutés en CI uniquement, Local = Build)** :

@@ -1,30 +1,36 @@
 = Prompt de Reprise — Codebase (Queens N1)
-:session: 306
+:session: 307
 :date: 2026-12-30
-:etat: ✅ S-306 — CB-AK-2 (lots d'outils parallèles/sériels) : `ToolBatchExecutor` + `ToolProgressObserver` ; 9 UT + 4 BDD `@tool_batch` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
+:etat: ✅ S-307 — CB-AK-3 (reçus idempotents) : `ToolReceiptLedger` + `ToolOperationKey` + `ToolReceiptStore`/`InMemoryToolReceiptStore`, intent avant / résultat après, `Unknown` → lookup/reconcile, jamais de rejeu aveugle, `ToolBatchExecutor` opt-in ; 12 UT + 5 BDD `@tool_receipts` ; gates locales VERTS, tests à valider en CI ; zéro bump/publication/tag.
 
 Ce fichier est un **pointeur**. Document opératoire :
 **`.agents/PROMPT_REPRISE.adoc`** (mis à jour à chaque clôture).
 
-== Résumé S-306
+== Résumé S-307
 
-* **CB-AK-2 ✅** : `contracts.vibecoding.registry.ToolBatchExecutor` — sérialisation
-  si `requiresSerialExecution`/`forceSerial`/`parallelism<=1`, sinon pool borné ;
-  résultats dans l'ordre des appels, 1 résultat par `callId` ; événements
-  `STARTED`/`COMPLETED` via `ToolProgressObserver` (ordre réel, `completionOrder`,
-  exceptions isolées).
-* `ToolRegistry` : `specOrNull`, builtins WRITE/PROCESS `requiresSerialExecution = true`,
-  audit trail synchronisé (sûr en parallèle).
-* Tests ajoutés : 9 UT `ToolBatchExecutorTest` + BDD `cb_tool_batch.feature`
-  4 scénarios `@tool_batch` (shard vibecoding) — exécutés en CI uniquement.
+* **CB-AK-3 ✅** : domaine pur `contracts.vibecoding.receipts` —
+  `ToolOperationKey` (signature SHA-256 sur JSON canonique trié récursivement,
+  cible normalisée, égalité incluant la signature), `ToolReceiptStatus`
+  (`IN_PROGRESS`/`COMPLETED`/`UNKNOWN`), `ToolReceipt`, `ToolReceiptLookup`
+  (`Absent`/`Replay`/`Refused`), `ToolReceiptStore` +
+  `InMemoryToolReceiptStore` (thread-safe), `ToolReceiptLedger` (READ/dryRun
+  sans reçu ; WRITE/PROCESS : intent avant → résultat après, rejeu = outcome
+  enregistré, conflit args = `BLOCKED` `RECEIPT CONFLICT`, `IN_PROGRESS`/
+  `UNKNOWN` = `BLOCKED` `RECEIPT UNKNOWN … requires lookup/reconcile`,
+  `reconcile`/`markUnknown`).
+* `ToolSpec` : `version: String = "1"` (dernier paramètre, défaut).
+  `ToolBatchExecutor(registry, parallelism, ledger = null)` opt-in.
+* Tests ajoutés : 12 UT `ToolReceiptLedgerTest` + BDD
+  `cb_tool_receipts.feature` 5 scénarios `@tool_receipts` (shard vibecoding) —
+  exécutés en CI uniquement.
 * `api/codebase-plugin.api` à jour (`updateKotlinAbi`) ; surface consommateur
   **modifiée (ABI)** → candidat train.
 * Gates locales : `compileKotlin compileTestKotlin ktlintCheck validatePlugins
   checkKotlinAbi publishToMavenLocal` VERTS ; aucun test local.
-* Rapport `.agents/sessions/306-cb-agent-kernel-us2-tool-batch.adoc`.
+* Rapport `.agents/sessions/307-cb-agent-kernel-us3-receipts.adoc`.
 
-== Prochaine session (307)
+== Prochaine session (308)
 
-CB-AK-3 — reçus idempotents (clé stable, intent/result, `Unknown` → lookup,
-jamais de rejeu aveugle) ; puis AK-6, AK-4, AK-5, AK-7. Détail :
-`.agents/PROMPT_REPRISE.adoc`.
+CB-AK-6 — permissions (grant figé tools/observe/intercept/commands,
+`Authorizer` sur args finaux après hooks, read-only par défaut, séparation
+write/shell) ; puis AK-4, AK-5, AK-7. Détail : `.agents/PROMPT_REPRISE.adoc`.

@@ -1,0 +1,93 @@
+= Session 307 — CB-AK-3 ✅ (reçus idempotents)
+:date: 2026-12-30
+:session: 307
+:borough: Queens — codebase-gradle (N1)
+
+== Sujet
+
+EPIC `CB-AGENT-KERNEL` — US **CB-AK-3** : reçus idempotents pour les opérations
+d'outils `WRITE`/`PROCESS` (clé d'opération stable, intent avant exécution,
+résultat après, statut `Unknown` → lookup/reconcile obligatoire, jamais de rejeu
+aveugle). Réimplémentation propre (AutoDev 4 MPL 2.0, zéro copie, zéro
+dépendance).
+
+== Livré
+
+=== Nouveau — `contracts/vibecoding/receipts/`
+
+* `ToolOperationKey.kt` : `ToolOperationKey(subject, target, toolName,
+  toolVersion, effect, signature)`, `sameNamespace(other)` (sans signature),
+  `ToolOperationKey.of(...)` — JSON canonique (clés triées récursivement, sans
+  espaces) + cible normalisée via `Paths.normalize` + signature SHA-256 hex
+  sur `effect|canonicalJson` (MessageDigest, JDK).
+* `ToolReceipt.kt` : `ToolReceiptStatus` (`IN_PROGRESS`, `COMPLETED`,
+  `UNKNOWN`), `ToolReceipt(key, status, outcome: ToolOutcome? = null,
+  reason: String? = null, recordedAt: Instant)`, `ToolReceiptLookup` sealed
+  (`Absent`, `Replay(outcome)`, `Refused(existing, reason)`).
+* `ToolReceiptStore.kt` : interface (`lookup`, `recordIntent`,
+  `recordResult`, `markUnknown`, `all` — timestamps `recordedAt` par défaut
+  `Instant.now()` pour rester compatible avec les signatures à 1/2 args) +
+  `InMemoryToolReceiptStore` (ConcurrentHashMap + verrou : `recordIntent`
+  refuse un conflit de namespace, `recordResult`/`markUnknown` upsert).
+* `ToolReceiptLedger.kt` : orchestrateur pur
+  `ToolReceiptLedger(registry, store = InMemoryToolReceiptStore(),
+  subject = "default", clock = { Instant.now() })` :
+  - spec inconnue → `registry.execute` (retourne `UNKNOWN_TOOL`), aucun reçu ;
+  - READ ou `dryRun = true` → `registry.execute`, aucun reçu ;
+  - WRITE/PROCESS → clé `(subject, workspaceRoot, name, spec.version,
+    spec.effect, arguments)` :
+    * existant même signature `COMPLETED` → `Replay(outcome)` sans invoquer le
+      handler ;
+    * existant même namespace autre signature → `Refused` →
+      `Failure(BLOCKED, "RECEIPT CONFLICT ...")` sans exécuter ;
+    * existant `IN_PROGRESS`/`UNKNOWN` → `Refused` → `Failure(BLOCKED,
+      "RECEIPT UNKNOWN ... requires lookup/reconcile ...")` sans exécuter ;
+    * absent → `recordIntent` (intent avant exécution), exécute, `recordResult`
+      (les échecs sont enregistrés comme résultats) ; exception inattendue →
+      `markUnknown` ;
+  - `lookup(key): ToolReceipt?`, `lookupResult(key): ToolReceiptLookup`,
+    `reconcile(key, outcome)` (UNKNOWN/IN_PROGRESS → COMPLETED),
+    `markUnknown(key, reason)`, `all()` ; décisions et mutations sous verrou,
+    exécution hors verrou (sûr en parallèle).
+
+=== Modifié
+
+* `contracts/vibecoding/registry/ToolContract.kt` : `ToolSpec` gagne
+  `val version: String = "1"` en dernier paramètre (défaut, source-compatible).
+* `contracts/vibecoding/registry/ToolBatchExecutor.kt` : constructeur
+  `ToolBatchExecutor(registry, parallelism = DEFAULT_PARALLELISM,
+  ledger: ToolReceiptLedger? = null)` (dernier paramètre, opt-in) ; `runOne`
+  passe par `ledger.execute(call, workspaceRoot, dryRun)` quand non-null,
+  comportement inchangé sinon ; API existante préservée.
+
+=== Tests (Local = Build, exécution CI)
+
+* `src/test/kotlin/codebase/koog/ToolReceiptLedgerTest.kt` — 12 UT : READ sans
+  reçu ; WRITE `IN_PROGRESS` observé au handler puis `COMPLETED` (handler 1×) ;
+  rejeu même clé/args = outcome enregistré sans ré-exécution ; même namespace
+  args différents → `BLOCKED` `RECEIPT CONFLICT` ; `IN_PROGRESS` bloque le
+  retry ; `UNKNOWN` bloque puis `reconcile` autorise le rejeu ; `markUnknown`
+  après complétion bloque ; échecs enregistrés et rejoués à l'identique ;
+  `dryRun` sans reçu ; outil inconnu sans reçu ; `ToolBatchExecutor` avec
+  ledger opt-in (rejeu + ordre des résultats) ; signature canonique insensible
+  à l'ordre des clés/espaces + cible normalisée.
+* `src/test/features/cb_tool_receipts.feature` — 5 scénarios `@tool_receipts`
+  en anglais (`ToolReceiptSteps`, glue `codebase.scenarios`, préfixes uniques,
+  `@Before("@tool_receipts")` reset) ; feature enregistrée dans
+  `CucumberShardVibecodingRunner` (`@SelectClasspathResource` +
+  `FEATURES_PROPERTY_NAME`), partition exhaustive/disjointe préservée
+  (garde `CodebaseCucumberShardCoverageTest`).
+
+=== ABI / gates
+
+* `api/codebase-plugin.api` mis à jour (`updateKotlinAbi`), `checkKotlinAbi` VERT.
+* Gates locales : `compileKotlin`, `compileTestKotlin`, `ktlintCheck`,
+  `validatePlugins`, `checkKotlinAbi`, `publishToMavenLocal` VERTS.
+* Surface consommateur **modifiée (ABI)** → candidat train ; zéro bump,
+  zéro publication, zéro tag, zéro test local, zéro secret.
+
+== Reste
+
+* Valider les tests S-305/S-306/S-307 en CI après commit/push
+  (`gh workflow run test.yml --repo cccp-education/codebase-gradle`).
+* CB-AK-6 (permissions) → session 308 ; puis AK-4, AK-5, AK-7.

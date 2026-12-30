@@ -5111,6 +5111,135 @@ public final class codebase/walker/WorkspaceWalker {
 	public final fun walk ()Ljava/util/List;
 }
 
+public final class contracts/vibecoding/receipts/InMemoryToolReceiptStore : contracts/vibecoding/receipts/ToolReceiptStore {
+	public fun <init> ()V
+	public fun all ()Ljava/util/List;
+	public fun lookup (Lcontracts/vibecoding/receipts/ToolOperationKey;)Lcontracts/vibecoding/receipts/ToolReceipt;
+	public fun markUnknown (Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/lang/String;Ljava/time/Instant;)V
+	public fun recordIntent (Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/time/Instant;)Z
+	public fun recordResult (Lcontracts/vibecoding/receipts/ToolOperationKey;Lcontracts/vibecoding/registry/ToolOutcome;Ljava/time/Instant;)V
+}
+
+public final class contracts/vibecoding/receipts/ToolOperationKey {
+	public static final field Companion Lcontracts/vibecoding/receipts/ToolOperationKey$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcontracts/vibecoding/registry/ToolEffect;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;)Lcontracts/vibecoding/receipts/ToolOperationKey;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/receipts/ToolOperationKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEffect ()Lcontracts/vibecoding/registry/ToolEffect;
+	public final fun getSignature ()Ljava/lang/String;
+	public final fun getSubject ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public final fun getToolName ()Ljava/lang/String;
+	public final fun getToolVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun sameNamespace (Lcontracts/vibecoding/receipts/ToolOperationKey;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/receipts/ToolOperationKey$Companion {
+	public final fun of (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lkotlinx/serialization/json/JsonObject;)Lcontracts/vibecoding/receipts/ToolOperationKey;
+}
+
+public final class contracts/vibecoding/receipts/ToolReceipt {
+	public fun <init> (Lcontracts/vibecoding/receipts/ToolOperationKey;Lcontracts/vibecoding/receipts/ToolReceiptStatus;Lcontracts/vibecoding/registry/ToolOutcome;Ljava/lang/String;Ljava/time/Instant;)V
+	public synthetic fun <init> (Lcontracts/vibecoding/receipts/ToolOperationKey;Lcontracts/vibecoding/receipts/ToolReceiptStatus;Lcontracts/vibecoding/registry/ToolOutcome;Ljava/lang/String;Ljava/time/Instant;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcontracts/vibecoding/receipts/ToolOperationKey;
+	public final fun component2 ()Lcontracts/vibecoding/receipts/ToolReceiptStatus;
+	public final fun component3 ()Lcontracts/vibecoding/registry/ToolOutcome;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/time/Instant;
+	public final fun copy (Lcontracts/vibecoding/receipts/ToolOperationKey;Lcontracts/vibecoding/receipts/ToolReceiptStatus;Lcontracts/vibecoding/registry/ToolOutcome;Ljava/lang/String;Ljava/time/Instant;)Lcontracts/vibecoding/receipts/ToolReceipt;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/receipts/ToolReceipt;Lcontracts/vibecoding/receipts/ToolOperationKey;Lcontracts/vibecoding/receipts/ToolReceiptStatus;Lcontracts/vibecoding/registry/ToolOutcome;Ljava/lang/String;Ljava/time/Instant;ILjava/lang/Object;)Lcontracts/vibecoding/receipts/ToolReceipt;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Lcontracts/vibecoding/receipts/ToolOperationKey;
+	public final fun getOutcome ()Lcontracts/vibecoding/registry/ToolOutcome;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getRecordedAt ()Ljava/time/Instant;
+	public final fun getStatus ()Lcontracts/vibecoding/receipts/ToolReceiptStatus;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/receipts/ToolReceiptLedger {
+	public fun <init> (Lcontracts/vibecoding/registry/ToolRegistry;Lcontracts/vibecoding/receipts/ToolReceiptStore;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcontracts/vibecoding/registry/ToolRegistry;Lcontracts/vibecoding/receipts/ToolReceiptStore;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun all ()Ljava/util/List;
+	public final fun execute (Lcontracts/vibecoding/registry/ToolCall;Ljava/lang/String;Z)Lcontracts/vibecoding/registry/ToolOutcome;
+	public static synthetic fun execute$default (Lcontracts/vibecoding/receipts/ToolReceiptLedger;Lcontracts/vibecoding/registry/ToolCall;Ljava/lang/String;ZILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolOutcome;
+	public final fun lookup (Lcontracts/vibecoding/receipts/ToolOperationKey;)Lcontracts/vibecoding/receipts/ToolReceipt;
+	public final fun lookupResult (Lcontracts/vibecoding/receipts/ToolOperationKey;)Lcontracts/vibecoding/receipts/ToolReceiptLookup;
+	public final fun markUnknown (Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/lang/String;)V
+	public static synthetic fun markUnknown$default (Lcontracts/vibecoding/receipts/ToolReceiptLedger;Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun reconcile (Lcontracts/vibecoding/receipts/ToolOperationKey;Lcontracts/vibecoding/registry/ToolOutcome;)V
+}
+
+public abstract interface class contracts/vibecoding/receipts/ToolReceiptLookup {
+}
+
+public final class contracts/vibecoding/receipts/ToolReceiptLookup$Absent : contracts/vibecoding/receipts/ToolReceiptLookup {
+	public static final field INSTANCE Lcontracts/vibecoding/receipts/ToolReceiptLookup$Absent;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/receipts/ToolReceiptLookup$Refused : contracts/vibecoding/receipts/ToolReceiptLookup {
+	public fun <init> (Lcontracts/vibecoding/receipts/ToolReceipt;Ljava/lang/String;)V
+	public final fun component1 ()Lcontracts/vibecoding/receipts/ToolReceipt;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcontracts/vibecoding/receipts/ToolReceipt;Ljava/lang/String;)Lcontracts/vibecoding/receipts/ToolReceiptLookup$Refused;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/receipts/ToolReceiptLookup$Refused;Lcontracts/vibecoding/receipts/ToolReceipt;Ljava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/receipts/ToolReceiptLookup$Refused;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExisting ()Lcontracts/vibecoding/receipts/ToolReceipt;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/receipts/ToolReceiptLookup$Replay : contracts/vibecoding/receipts/ToolReceiptLookup {
+	public fun <init> (Lcontracts/vibecoding/registry/ToolOutcome;)V
+	public final fun component1 ()Lcontracts/vibecoding/registry/ToolOutcome;
+	public final fun copy (Lcontracts/vibecoding/registry/ToolOutcome;)Lcontracts/vibecoding/receipts/ToolReceiptLookup$Replay;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/receipts/ToolReceiptLookup$Replay;Lcontracts/vibecoding/registry/ToolOutcome;ILjava/lang/Object;)Lcontracts/vibecoding/receipts/ToolReceiptLookup$Replay;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOutcome ()Lcontracts/vibecoding/registry/ToolOutcome;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class contracts/vibecoding/receipts/ToolReceiptStatus : java/lang/Enum {
+	public static final field COMPLETED Lcontracts/vibecoding/receipts/ToolReceiptStatus;
+	public static final field IN_PROGRESS Lcontracts/vibecoding/receipts/ToolReceiptStatus;
+	public static final field UNKNOWN Lcontracts/vibecoding/receipts/ToolReceiptStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcontracts/vibecoding/receipts/ToolReceiptStatus;
+	public static fun values ()[Lcontracts/vibecoding/receipts/ToolReceiptStatus;
+}
+
+public abstract interface class contracts/vibecoding/receipts/ToolReceiptStore {
+	public abstract fun all ()Ljava/util/List;
+	public abstract fun lookup (Lcontracts/vibecoding/receipts/ToolOperationKey;)Lcontracts/vibecoding/receipts/ToolReceipt;
+	public abstract fun markUnknown (Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/lang/String;Ljava/time/Instant;)V
+	public static synthetic fun markUnknown$default (Lcontracts/vibecoding/receipts/ToolReceiptStore;Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/lang/String;Ljava/time/Instant;ILjava/lang/Object;)V
+	public abstract fun recordIntent (Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/time/Instant;)Z
+	public static synthetic fun recordIntent$default (Lcontracts/vibecoding/receipts/ToolReceiptStore;Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/time/Instant;ILjava/lang/Object;)Z
+	public abstract fun recordResult (Lcontracts/vibecoding/receipts/ToolOperationKey;Lcontracts/vibecoding/registry/ToolOutcome;Ljava/time/Instant;)V
+	public static synthetic fun recordResult$default (Lcontracts/vibecoding/receipts/ToolReceiptStore;Lcontracts/vibecoding/receipts/ToolOperationKey;Lcontracts/vibecoding/registry/ToolOutcome;Ljava/time/Instant;ILjava/lang/Object;)V
+}
+
+public final class contracts/vibecoding/receipts/ToolReceiptStore$DefaultImpls {
+	public static synthetic fun markUnknown$default (Lcontracts/vibecoding/receipts/ToolReceiptStore;Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/lang/String;Ljava/time/Instant;ILjava/lang/Object;)V
+	public static synthetic fun recordIntent$default (Lcontracts/vibecoding/receipts/ToolReceiptStore;Lcontracts/vibecoding/receipts/ToolOperationKey;Ljava/time/Instant;ILjava/lang/Object;)Z
+	public static synthetic fun recordResult$default (Lcontracts/vibecoding/receipts/ToolReceiptStore;Lcontracts/vibecoding/receipts/ToolOperationKey;Lcontracts/vibecoding/registry/ToolOutcome;Ljava/time/Instant;ILjava/lang/Object;)V
+}
+
 public final class contracts/vibecoding/registry/AuditEntry {
 	public fun <init> (Ljava/time/Instant;Ljava/lang/String;Ljava/util/Map;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public synthetic fun <init> (Ljava/time/Instant;Ljava/lang/String;Ljava/util/Map;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -5138,8 +5267,8 @@ public final class contracts/vibecoding/registry/AuditEntry {
 public final class contracts/vibecoding/registry/ToolBatchExecutor {
 	public static final field Companion Lcontracts/vibecoding/registry/ToolBatchExecutor$Companion;
 	public static final field DEFAULT_PARALLELISM I
-	public fun <init> (Lcontracts/vibecoding/registry/ToolRegistry;I)V
-	public synthetic fun <init> (Lcontracts/vibecoding/registry/ToolRegistry;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcontracts/vibecoding/registry/ToolRegistry;ILcontracts/vibecoding/receipts/ToolReceiptLedger;)V
+	public synthetic fun <init> (Lcontracts/vibecoding/registry/ToolRegistry;ILcontracts/vibecoding/receipts/ToolReceiptLedger;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun execute (Ljava/util/List;Ljava/lang/String;ZZLcontracts/vibecoding/registry/ToolProgressObserver;)Lcontracts/vibecoding/registry/ToolBatchResult;
 	public static synthetic fun execute$default (Lcontracts/vibecoding/registry/ToolBatchExecutor;Ljava/util/List;Ljava/lang/String;ZZLcontracts/vibecoding/registry/ToolProgressObserver;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolBatchResult;
 }
@@ -5367,21 +5496,23 @@ public final class contracts/vibecoding/registry/ToolRegistry$Companion {
 }
 
 public final class contracts/vibecoding/registry/ToolSpec {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;Z)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;ZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lcontracts/vibecoding/registry/ToolEffect;
 	public final fun component4 ()Lcontracts/vibecoding/schema/ToolSchema;
 	public final fun component5 ()Z
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;Z)Lcontracts/vibecoding/registry/ToolSpec;
-	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolSpec;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;ZILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolSpec;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;ZLjava/lang/String;)Lcontracts/vibecoding/registry/ToolSpec;
+	public static synthetic fun copy$default (Lcontracts/vibecoding/registry/ToolSpec;Ljava/lang/String;Ljava/lang/String;Lcontracts/vibecoding/registry/ToolEffect;Lcontracts/vibecoding/schema/ToolSchema;ZLjava/lang/String;ILjava/lang/Object;)Lcontracts/vibecoding/registry/ToolSpec;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDescription ()Ljava/lang/String;
 	public final fun getEffect ()Lcontracts/vibecoding/registry/ToolEffect;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getRequiresSerialExecution ()Z
 	public final fun getSchema ()Lcontracts/vibecoding/schema/ToolSchema;
+	public final fun getVersion ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
