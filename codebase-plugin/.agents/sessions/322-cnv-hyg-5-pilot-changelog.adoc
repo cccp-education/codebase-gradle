@@ -1,0 +1,154 @@
+= Session 322 — CNV-HYG-5 : pilote CHANGELOG codebase-gradle (Keep a Changelog 1.1.0 + SemVer)
+:date: 2026-12-30
+:session: 322
+:borough: Queens — codebase-gradle (N1)
+:statut: ✅ TERMINÉE (US transverse CNV-HYG-5, documentation seule)
+
+== Mission
+
+Implémenter le pilote **CNV-HYG-5** de l'EPIC transverse `CNV-HYGIENE`
+(owner `conventions-gradle`, cadrage
+`conventions-gradle/conventions-plugin/.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`) :
+créer le `CHANGELOG.md` de `codebase-gradle` au format **Keep a Changelog
+1.1.0** + **Semantic Versioning**, en **anglais**, avec une section
+`### Validation` par section (preuve CI / gates / publication), puis clôturer
+la session 322. Documentation seule : zéro code, zéro test, zéro build, zéro
+Gradle, zéro bump/publication/tag, zéro commit/push.
+
+== Fait
+
+=== `CHANGELOG.md` (racine du dépôt)
+
+* Fichier créé : `foundry/public/codebase-gradle/CHANGELOG.md` (hors
+  `codebase-plugin/`, à la racine git du dépôt).
+* Format **Keep a Changelog 1.1.0** + **SemVer** : `# Changelog`, intro courte
+  avec liens vers Keep a Changelog 1.1.0 et Semantic Versioning, puis :
+  - `## [Unreleased]` — Added / Changed / Fixed / `### Validation` :
+    - **Added** : contrat d'outils typé
+      (`contracts.vibecoding.schema.ToolSchema`/`ToolSchemaValidator`,
+      `ToolEffect`, `ToolSpec`/`ToolCall`/`ToolOutcome`, hooks pré/post,
+      `ToolEffectPolicy`) ; `ToolBatchExecutor` (lots parallèles/sériels,
+      résultats ordonnés, événements de progression) ; reçus idempotents
+      (`contracts.vibecoding.receipts`) ; permissions
+      (`contracts.vibecoding.permissions`) câblées read-only par défaut
+      (`-Pcodebase.allowWrite`, `-Pcodebase.allowShell`) ; sémantique de session
+      (`AttemptId`, `SessionInteractionQueue`, `SessionJournal`,
+      `CompactionPlanner`) ; routage de modèles virtuels (`ThinkingLevel`,
+      `VirtualModelRouter`, `OllamaModelRouting`,
+      `LlmProviderResolver.resolveRouted`) ; flux LLM + transport SSE
+      (`codebase.koog.llm.stream`, `LlmStreamResolver`) ; cache LLM opt-in
+      (`codebase.koog.llm.cache`, `-Pcodebase.llmCache`) ; politiques d'échec
+      mémoire (`codebase.store.policy` `FAIL_FAST`/`LOG_AND_CONTINUE`) ;
+      ledger opt-in (`-Pcodebase.receipts` dans `autonomousSession`) ; garde
+      `LangChain4jBoundaryTest` + doctrine Koog-primary/LangChain4j-complement ;
+      actions GitHub SHA-pinned (pilote CNV-HYG-2) + `WorkflowActionsPinnedTest`
+      + Dependabot ; groundwork conventions-gradle
+      `verifyActionsPinned`/`verifyChangelogEntry` (avec note : garde
+      CHANGELOG non câblée ici).
+    - **Changed** : tâches agentiques (`vibecode`, `sessionProtocolDaemon`,
+      `autonomousSession`) read-only par défaut ; nouvelles propriétés opt-in
+      `-Pcodebase.allowWrite`, `-Pcodebase.allowShell`, `-Pcodebase.receipts`,
+      `-Pcodebase.llmCache` ; ABI mise à jour (candidat train, sans bump).
+    - **Fixed** : namespace des reçus scopé par call id (tâches Gradle
+      distinctes = opérations distinctes) ; corrections d'attentes CI
+      (sessions 310/311, 313, 319).
+    - **Validation** : runs CI `52768079243`, `52773670859`,
+      `52781336008` + fix `52786515431`, `52782705986`, `52783510731`,
+      `52788970867` ; commits `550c824..a9dc33d` ; tests Unit 2055→2096+
+      (dernier connu : 2096 terminés, 4 skippés, 0 échec sur `55e83a5` + fix ;
+      la garde CB-DOCTRINE ajoute 4 tests ensuite), 7 shards BDD verts ;
+      ABI modifiée → candidat train, zéro bump/publication/tag.
+  - `## [0.0.20] - 2026-12-28` (seule release détaillée ; faits S-299 vérifiés
+    dans `.agents/sessions/299-cb-i18n-safety-us1-us3.adoc` / SESSIONS_HISTORY) :
+    - **Added** : `TranslationSafetyVerdict` + `TranslationSafetyReason` (6
+      codes), `TranslationSafetyWrapper` pur, câblage
+      `LlmTranslator.guardOutput`, `TranslationRetryPolicy` (1..5) +
+      `ResilientTranslationService`, BDD `@translation_safety` (6 scénarios,
+      runner + tâche `cucumberTestTranslationSafety`, shard
+      `session-protocol`).
+    - **Changed** : `LlmTranslator` transforme une sortie rejetée en
+      `TranslationResult.Failure` (`translation safety [code]: detail`).
+    - **Validation** : CI pré-release `52314134126` (commit `b9fa588`, re-run
+      ciblé `BDD · epic9` flake Plugin Portal) ; CI release `52394267629`
+      (commit `657f1f3`, tag `v0.0.20`) ; Central bundle
+      `e9084a71-46d9-4f8f-ab40-12464c54447c` + Portal (`publishPlugins`) +
+      propagation POM/JAR/module 200 ; train MEMPHIS `0.0.265` (lock `03871ae`,
+      tag `v0.0.265`, CI `52399142917`) ; adoption aval document S-342
+      `DOC-OUT-3` (commits `cb991ed`/`3c64d3b`, CI `52401747889`, 8 UT
+      `TranslationSafetyTest`) ; bakery S-359 aligné (CI `52405423750`).
+  - Note de renvoi : les versions antérieures (0.0.1→0.0.19) sont documentées
+    dans `codebase-plugin/.agents/SESSIONS_HISTORY.adoc` — aucune date ni
+    contenu inventé.
+
+=== Gouvernance (clôture S-322)
+
+* `.agents/BACKLOG.adoc` : section `EPIC CNV-HYGIENE` mise à jour (titre
+  pilotes CNV-HYG-2 + CNV-HYG-5, ligne `CNV-HYG-5 ✅ TERMINÉ (S-322)`, reprise
+  CNV-HYG-1b puis CNV-HYG-3).
+* `BACKLOG.adoc` (racine) : `== Synthèse Backlog (Session 322 — 2026-12-30)`
+  insérée avant Session 321.
+* `.agents/INDEX.adoc` : nouvelle première entrée S-322 (`_Derniere mise a
+  jour_`) ; l'entrée S-321 devient `_Derniere mise a jour (anterieure)_`.
+* `.agents/PROMPT_REPRISE.adoc` : réécrit 322 → 323 (mission S-323 :
+  CNV-HYG-1b release/train `education.cccp.build.hygiene`, puis CNV-HYG-3
+  rollout SHA-pinning + adoption CHANGELOG, ou CB-DOCTRINE-2 migration
+  providers Koog sur décision pilote) ; sections technique/règles/références
+  conservées.
+* `PROMPT_REPRISE.adoc` (racine) : pointeur mis à jour S-322 → S-323.
+* `.agents/SESSIONS_HISTORY.adoc` : entrée `[2026-12-30] Session 322`
+  ajoutée.
+* `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc` : section S-322
+  ajoutée.
+* `.agents/TEST_COVERAGE_ANALYSIS.adoc` : section `Session 322 — CNV-HYG-5
+  (doc seule, aucun test modifié)` insérée avant Session 321.
+* Rapport : ce fichier `.agents/sessions/322-cnv-hyg-5-pilot-changelog.adoc`.
+
+=== Garde `verifyChangelogEntry` — non câblée (assumé)
+
+* La convention `education.cccp.build.hygiene` (CNV-HYG-1 + CNV-HYG-4 dans
+  `conventions-gradle`) **n'est pas encore publiée** : sa release/train est
+  **CNV-HYG-1b** (DAG/train conventions-gradle).
+* L'enforcement arrive donc avec **CNV-HYG-1b + adoption de la convention**
+  (CNV-HYG-3). Si `CHANGELOG.md` reste à la racine du dépôt et le `rootDir`
+  du build est `codebase-plugin/`, configurer la convention avec
+  `changelog { file = "../CHANGELOG.md" }`.
+
+== Vérifications
+
+* **Aucun Gradle** exécuté (documentation seule) ; aucun fichier source, test,
+  build, catalogue de versions ou lockfile modifié.
+* Contrôle de format : `CHANGELOG.md` — titres `# Changelog`,
+  `## [Unreleased]`, `## [0.0.20] - 2026-12-28` (date `YYYY-MM-DD` valide),
+  catégories `### Added` / `### Changed` / `### Fixed` / `### Validation`
+  conformes Keep a Changelog 1.1.0.
+* Zéro secret, zéro Python, aucun commit/push.
+* Working tree avant session : propre (`git status`).
+
+== Décisions
+
+* Une seule release détaillée (`0.0.20`) : contenu et preuves documentés dans
+  les rapports de session ; les versions antérieures restent dans
+  `SESSIONS_HISTORY.adoc` (pas de reconstitution de dates/contenus non
+  documentés).
+* La mention `verifyChangelogEntry` figure dans `[Unreleased]` comme groundwork
+  conventions-gradle avec la note explicite « guard not yet wired in this
+  repository », pour éviter tout faux positif de conformité.
+* Aucune modification du build pour câbler la garde (convention indisponible).
+
+== Risques / points de vigilance
+
+* La CI manuelle n'est pas déclenchée : aucun code à valider.
+* Le futur commit devra inclure `CHANGELOG.md` + les fichiers de gouvernance ;
+  ne pas oublier la configuration `changelog { file = "../CHANGELOG.md" }` lors
+  du câblage CNV-HYG-3.
+* Chaque future release devra déplacer les entrées `[Unreleased]` vers la
+  nouvelle version datée et ajouter sa section `### Validation`.
+
+== Prochaine session (S-323)
+
+* **CNV-HYG-1b** : release `conventions-plugin` publiant
+  `education.cccp.build.hygiene` via train/DAG.
+* Puis **CNV-HYG-3** : rollout SHA-pinning + adoption de la convention
+  CHANGELOG (dont `verifyChangelogEntry` sur `codebase-gradle`).
+* Alternative sur décision pilote : **CB-DOCTRINE-2** (migration providers
+  Ollama/Gemini vers Koog).

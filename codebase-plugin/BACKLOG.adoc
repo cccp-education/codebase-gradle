@@ -4,6 +4,32 @@
 
 _Ce fichier est le suivi prioritaire des tâches. L'INDEX.adoc est la source de vérité pour les statuts globaux. Pour le backlog à jour détaillé, voir `.agents/BACKLOG.adoc`._
 
+== Synthèse Backlog (Session 322 — 2026-12-30)
+
+**CNV-HYG-5 ✅ pilote CHANGELOG codebase-gradle — `CHANGELOG.md` (Keep a Changelog 1.1.0 + SemVer)**
+
+* **Livrable** : `CHANGELOG.md` créé à la racine du dépôt
+  (`foundry/public/codebase-gradle/CHANGELOG.md`), en **anglais**, format
+  **Keep a Changelog 1.1.0** + **Semantic Versioning** : `# Changelog` +
+  intro + liens, `## [Unreleased]` (Added / Changed / Fixed / Validation,
+  sessions 305→321, commits `550c824..a9dc33d`, runs CI `52768079243`,
+  `52773670859`, `52781336008` + `52786515431`, `52782705986`, `52783510731`,
+  `52788970867`), `## [0.0.20] - 2026-12-28` (CB-I18N-SAFETY, S-299, CI
+  `52394267629`, Central `e9084a71…` + Portal, propagation 200, train
+  `0.0.265`), et note de renvoi vers `.agents/SESSIONS_HISTORY.adoc` pour les
+  versions antérieures.
+* **Documentation seule** : aucun code, test, build ou Gradle modifié ; aucun
+  bump, aucune publication, aucun tag.
+* **Garde non câblée** : `verifyChangelogEntry` (`education.cccp.build.hygiene`)
+  n'est pas encore publiée ; l'enforcement arrive avec **CNV-HYG-1b** (release
+  `conventions-plugin` via train/DAG) puis l'adoption de la convention
+  (`changelog { file = "../CHANGELOG.md" }` si `rootDir` = `codebase-plugin`).
+* **Gouvernance** : `.agents/BACKLOG.adoc` (section CNV-HYGIENE : ligne
+  CNV-HYG-5 ✅ S-322), `BACKLOG.adoc` racine (cette synthèse), INDEX,
+  PROMPT_REPRISE `.agents` + racine, SESSIONS_HISTORY, archive 2026-12,
+  TEST_COVERAGE (doc seule), rapport
+  `.agents/sessions/322-cnv-hyg-5-pilot-changelog.adoc`.
+
 == Synthèse Backlog (Session 321 — 2026-12-30)
 
 **CB-DOCTRINE-1 ✅ + CB-DOCTRINE-4 ✅ — audit figé LangChain4j + garde d'architecture**

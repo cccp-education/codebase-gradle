@@ -1,6 +1,18 @@
 = Test Coverage Analysis — Codebase Gradle
 :date: 2026-12-30
 
+== Session 322 — CNV-HYG-5 (doc seule, aucun test modifié)
+
+**Aucun test ajouté, modifié ou supprimé** — session documentation seule
+(`CHANGELOG.md` à la racine du dépôt, Keep a Changelog 1.1.0 + SemVer ;
+gouvernance de clôture). Aucune modification de `src/main`, `src/test`,
+`src/functionalTest`, du build ou du catalogue de versions ; ABI inchangée.
+
+* Le statut des tests des sessions précédentes reste celui publié (CB-DOCTRINE
+  S-321 à valider en CI).
+* La garde `verifyChangelogEntry` n'est pas encore adoptée (convention
+  `education.cccp.build.hygiene` non publiée → CNV-HYG-1b puis adoption).
+
 == Session 321 — CB-DOCTRINE-1/4 (audit + garde archi)
 
 **Test ajouté (exécuté en CI uniquement, Local = Build)** :

@@ -1,55 +1,50 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 321 TERMINÉE → 322
-:session: 321
+= Prompt de Reprise — Codebase (Queens N1) — Session 322 TERMINÉE → 323
+:session: 322
 :date: 2026-12-30
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-321 — **CB-DOCTRINE-1 ✅ (audit figé LangChain4j + marqueurs + nettoyage toml) + CB-DOCTRINE-4 ✅ (garde d'architecture `LangChain4jBoundaryTest`)** : audit `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc` (12 fichiers `src/main/kotlin` : 5 adapters D4 + 7 compléments/legacy) ; marqueur `// LANGCHAIN4J-COMPLEMENT: <raison>` sur les 12 fichiers ; retrait toml `langchain4j-pgvector` + bundle `langchain4j-rag` (zéro référence prouvée) ; garde JUnit `codebase.arch.LangChain4jBoundaryTest` + baseline `src/test/resources/arch/langchain4j-baseline.txt` (4 tests, pur scan fichier, anti-vacuité, pas de BDD — garde d'architecture pattern `CodebaseCucumberShardCoverageTest`) ; EPIC `CB-DOCTRINE` 2/4 US ; zéro bump/publication/tag, aucun changement de comportement, ABI inchangée ; tests à valider en CI (Local = Build). Prochaine mission S-322 : CNV-HYG-5 pilote CHANGELOG codebase-gradle (Keep-a-Changelog 1.1.0 + SemVer + `### Validation`, `CHANGELOG.md` en anglais, cf. `CADRAGE_EPIC_CNV_HYGIENE.adoc`), puis CNV-HYG-3 rollout.
+:etat: ✅ S-322 — **CNV-HYG-5 ✅ pilote CHANGELOG codebase-gradle** : `CHANGELOG.md` créé à la racine du dépôt (anglais, Keep a Changelog 1.1.0 + SemVer, `## [Unreleased]` sessions 305→321 + `## [0.0.20] - 2026-12-28` S-299, chaque release avec `### Validation` : runs CI, bundle Central `e9084a71…`, Portal, propagation 200 ; renvoi vers `.agents/SESSIONS_HISTORY.adoc` pour les versions antérieures). Documentation seule : zéro code/test/build/Gradle, aucun bump/publication/tag. Garde `verifyChangelogEntry` **non câblée** (convention `education.cccp.build.hygiene` non publiée ; enforcement après CNV-HYG-1b + adoption). Prochaine mission S-323 : CNV-HYG-1b (release `conventions-plugin` publiant `education.cccp.build.hygiene` via train/DAG), puis CNV-HYG-3 rollout SHA-pinning + adoption convention CHANGELOG, ou CB-DOCTRINE-2 migration providers Koog sur décision pilote.
 
-== Session 321 (CLÔTURÉE) — CB-DOCTRINE-1 + CB-DOCTRINE-4
+== Session 322 (CLÔTURÉE) — CNV-HYG-5 pilote CHANGELOG codebase-gradle
 
-* **CB-DOCTRINE-1 — audit figé** : `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`
-  (French AsciiDoc) établi depuis `grep -rn "dev\.langchain4j" src/main/kotlin`
-  (12 fichiers, 45 lignes) : **5 adapters** liste blanche D4
-  (`LlmProviderChatModelAdapter`, `OllamaLlmProvider`, `GeminiLlmProvider`,
-  `GeminiVisionProvider`, `EmbeddingPipeline` = embeddings ONNX in-JVM D2) +
-  **7 compléments/legacy** (`ExpertAgent`, `AnonymizationExpert`,
-  `BenchmarkRunner`, `PertinenceBenchmark`, `StimulusCascade`,
-  `VisionOpinionClassifier`, `RagVectorStore`). Marqueur
-  `// LANGCHAIN4J-COMPLEMENT: <raison>` ajouté en tête des 12 fichiers (après
-  imports, zéro logique modifiée).
-* **Nettoyage toml** : `langchain4j-pgvector` et le bundle `langchain4j-rag`
-  étaient **sans aucune référence** (`src/main`, `src/test`, `src/functionalTest`,
-  `build.gradle.kts`) → retirés de `gradle/libs.versions.toml` ; `langchain4j`,
-  `langchain4j-minilm`, `langchain4j-ollama`, `googleAiGemini` conservés car
-  utilisés dans `build.gradle.kts`. Aucune dépendance ajoutée, POM/ABI inchangés.
-* **CB-DOCTRINE-4 — garde d'architecture** :
-  `src/test/kotlin/codebase/arch/LangChain4jBoundaryTest.kt` (JUnit5, pur scan
-  de fichiers, walk-up racine repo via `.github/workflows/test.yml`) +
-  baseline `src/test/resources/arch/langchain4j-baseline.txt` (12 entrées,
-  commentaires `#` par catégorie). 4 tests : (1) tout fichier main référençant
-  `dev.langchain4j` est dans la baseline (échec explicite « new LangChain4j
-  usage is forbidden: Koog is primary ») ; (2) aucune entrée baseline périmée ;
-  (3) marqueur `LANGCHAIN4J-COMPLEMENT:` obligatoire hors liste blanche
-  d'adapters ; (4) aucun import `dev.langchain4j.store`/`PgVectorEmbeddingStore`
-  (GBL-034 R2DBC-only). Anti-vacuité (≥ 1 fichier trouvé). Pas de BDD : garde
-  d'architecture JUnit pure, pattern `CodebaseCucumberShardCoverageTest`.
-* **Gouvernance** : `CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc` (CB-DOCTRINE-1/4
-  `✅ TERMINÉ (S-321)`, 2/3 restent 🟡), BACKLOG `.agents` (2/4 US), BACKLOG
-  racine (synthèse S-321), INDEX, PROMPT_REPRISE `.agents` + racine,
-  SESSIONS_HISTORY, archive 2026-12, TEST_COVERAGE, rapport
-  `.agents/sessions/321-cb-doctrine-1-4-audit-guard.adoc`.
-* **Aucun bump, aucune publication, aucun tag** ; aucun commit/push (agent
-  principal) ; aucun fichier hors scope ; ABI inchangée (aucun changement de
-  surface publique) ; tests à valider en CI.
+* **Livré** : `CHANGELOG.md` racine (anglais, Keep a Changelog 1.1.0 +
+  SemVer) — `# Changelog` + intro/liens ; `## [Unreleased]`
+  (Added / Changed / Fixed / Validation : contrat d'outils typé, lots, reçus,
+  permissions read-only par défaut, session runtime, routage modèles, flux LLM
+  + transport SSE, cache LLM opt-in, politiques d'échec mémoire,
+  `LangChain4jBoundaryTest` + doctrine Koog-primary/LangChain4j-complement,
+  actions GitHub SHA-pinned CNV-HYG-2, groundwork conventions
+  `verifyActionsPinned`/`verifyChangelogEntry` ; propriétés opt-in
+  `-Pcodebase.allowWrite`/`allowShell`/`receipts`/`llmCache` ; corrections
+  reçus scopés par call id + attentes CI S-310/311/313/319 ; preuve CI
+  `52768079243`, `52773670859`, `52781336008` + `52786515431`, `52782705986`,
+  `52783510731`, `52788970867`, commits `550c824..a9dc33d`, Unit 2055→2096+,
+  7 shards BDD verts, ABI modifiée = candidat train) ; `## [0.0.20] -
+  2026-12-28` (CB-I18N-SAFETY : `TranslationSafetyWrapper`/verdict 6 raisons,
+  `LlmTranslator.guardOutput`, `TranslationRetryPolicy` 1..5 +
+  `ResilientTranslationService`, BDD `@translation_safety` 6 scénarios ;
+  preuve CI `52314134126`/`52394267629`, tag `v0.0.20` commit `657f1f3`,
+  Central `e9084a71-46d9-4f8f-ab40-12464c54447c` + Portal, propagation 200,
+  train `0.0.265` CI `52399142917`, adoption document S-342 CI `52401747889`,
+  bakery S-359 CI `52405423750`) ; note vers `.agents/SESSIONS_HISTORY.adoc`.
+* **Gouvernance** : `.agents/BACKLOG.adoc` (section CNV-HYGIENE : CNV-HYG-5 ✅
+  S-322), `BACKLOG.adoc` racine (synthèse S-321→S-322), INDEX, PROMPT_REPRISE
+  `.agents` + racine, SESSIONS_HISTORY, archive 2026-12, TEST_COVERAGE
+  (doc seule), rapport `.agents/sessions/322-cnv-hyg-5-pilot-changelog.adoc`.
+* **Garde non câblée** : `verifyChangelogEntry` attend la publication de
+  `education.cccp.build.hygiene` (CNV-HYG-1b release/train + adoption) ;
+  configurer `changelog { file = "../CHANGELOG.md" }` si `rootDir` =
+  `codebase-plugin`.
+* Aucun code/test/build modifié, aucun bump/publication/tag, aucun commit/push.
 
-== Mission S-322
+== Mission S-323
 
-* **CNV-HYG-5 (pilote `codebase-gradle`)** : CHANGELOG codebase-gradle —
-  format **Keep a Changelog 1.1.0** + **SemVer**, section `### Validation`
-  (preuve CI / gates), fichier(s) `CHANGELOG.md` **en anglais**, cf. cadrage
-  conventions `CADRAGE_EPIC_CNV_HYGIENE.adoc`
-  (`conventions-gradle/conventions-plugin/.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`).
-* **Puis CNV-HYG-3 rollout** (selon cadrage conventions-gradle et décision
-  pilote).
+* **CNV-HYG-1b (release/train conventions-gradle)** : publier
+  `education.cccp.build.hygiene` (et les conventions associées) via le train /
+  ordre DAG ; puis **CNV-HYG-3** rollout SHA-pinning + adoption de la convention
+  CHANGELOG (dont `verifyChangelogEntry` sur `codebase-gradle`).
+* **Alternative sur décision pilote** : **CB-DOCTRINE-2** migration des
+  providers Ollama/Gemini vers Koog (Google = beta `1.3.0-beta` → décision
+  pilote + règle module-coordinates), en conservant `LlmProvider.call(prompt)`.
 * Une seule priorité par session ; ne rien implémenter d'autre sans décision
   pilote explicite.
 
@@ -67,6 +62,7 @@
 * Actions GitHub épinglées par SHA (CNV-HYG-2, S-317) ; composite maison
   `verify-gradle-wrapper` sur `873f4eba2d96fe4a0b2d41c4a353d8c7e36d130a` ;
   garde `WorkflowActionsPinnedTest` ; Dependabot `github-actions` weekly.
+* CHANGELOG : `CHANGELOG.md` à la racine du dépôt (hors `codebase-plugin/`).
 
 == Règles absolues
 
@@ -85,12 +81,10 @@
 
 == Références
 
+* `CHANGELOG.md` (racine du dépôt)
+* `.agents/sessions/322-cnv-hyg-5-pilot-changelog.adoc`
+* `conventions-gradle/conventions-plugin/.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`
 * `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`
 * `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`
 * `.agents/sessions/321-cb-doctrine-1-4-audit-guard.adoc`
-* `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL.adoc`
-* `.agents/CADRAGE_EPIC_CB_AGENT_KERNEL_WIRING.adoc`
-* `.agents/CADRAGE_EPIC_CB_LLM_CACHE.adoc`
-* `.agents/CADRAGE_EPIC_CB_STATE_POLICY.adoc`
-* `.agents/sessions/320-doctrine-koog-primaire-langchain4j-complement.adoc`
-* `.agents/BACKLOG.adoc` (§ EPIC CB-DOCTRINE)
+* `.agents/BACKLOG.adoc` (§ EPIC CNV-HYGIENE, § EPIC CB-DOCTRINE)

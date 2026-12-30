@@ -28,16 +28,17 @@ marqueurs + nettoyage toml) et CB-DOCTRINE-4 ✅ (garde d'architecture, tests à
 valider en CI) ; CB-DOCTRINE-2 et CB-DOCTRINE-3 restent 🟡 CADRÉ. Aucun
 bump/publication/tag, aucun changement de comportement._
 
-== EPIC CNV-HYGIENE (pilote codebase — CNV-HYG-2) — ✅ PILOTE TERMINÉ (S-317)
+== EPIC CNV-HYGIENE (pilotes codebase — CNV-HYG-2 + CNV-HYG-5) — ✅ PILOTES TERMINÉS (S-317, S-322)
 
-_Origine : EPIC transverse `CNV-HYGIENE` cadré dans `conventions-gradle` (`conventions-plugin/.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`). L'EPIC et ses 6 US vivent dans le backlog `conventions-gradle` ; cette section trace le pilote consommateur `codebase-gradle`._
+_Origine : EPIC transverse `CNV-HYGIENE` cadré dans `conventions-gradle` (`conventions-plugin/.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`). L'EPIC et ses 6 US vivent dans le backlog `conventions-gradle` ; cette section trace les pilotes consommateurs `codebase-gradle`._
 
 |===
 | US | Description | Pts | Statut
 | CNV-HYG-2 | **Pilote SHA-pinning `codebase-gradle`** : actions tierces + composite maison `verify-gradle-wrapper` épinglées par SHA 40 hex avec commentaire de version ; garde locale `codebase.ci.WorkflowActionsPinnedTest` (workflows + actions, anti-vacuité, zéro `@main`/`@vN`) ; config Dependabot `github-actions` hebdomadaire (Renovate documenté comme alternative) | 3 | ✅ TERMINÉ (S-317)
+| CNV-HYG-5 | **Pilote CHANGELOG `codebase-gradle`** : `CHANGELOG.md` à la racine du dépôt (Keep a Changelog 1.1.0 + SemVer, anglais, section `### Validation`), `[Unreleased]` (sessions 305→321) + `[0.0.20] - 2026-12-28` (S-299) ; documentation seule, aucun code/test/build modifié ; garde `verifyChangelogEntry` **non câblée** dans cette session (convention `education.cccp.build.hygiene` non publiée → release/train CNV-HYG-1b puis adoption ; configurer `changelog { file = "../CHANGELOG.md" }` si `rootDir` = `codebase-plugin`) | 3 | ✅ TERMINÉ (S-322 — CHANGELOG à la racine, zéro code, zéro bump/publication/tag)
 |===
 
-_Reprise : release de `conventions-plugin` 0.0.58 pour la convention `verifyActionsPinned` (CNV-HYG-1), puis rollout CNV-HYG-3._
+_Reprise : CNV-HYG-1b (release `conventions-plugin` publiant `education.cccp.build.hygiene` via train/DAG, puis adoption de la garde `verifyChangelogEntry`), puis rollout CNV-HYG-3 (SHA-pinning + adoption CHANGELOG). Trace S-322 dans `.agents/sessions/322-cnv-hyg-5-pilot-changelog.adoc`._
 
 == EPIC CB-AGENT-KERNEL — Reprise des mécanismes du runtime AutoDev 4 dans codebase (N1) — ✅ TERMINÉ (S-311) (7/7 US)
 

@@ -461,3 +461,32 @@ Rien de bloquant côté codebase ; surveiller la dérive wrapper / catalogue.
 * S-322 : CNV-HYG-5 pilote CHANGELOG codebase-gradle (Keep-a-Changelog 1.1.0 +
   SemVer + section `### Validation`, `CHANGELOG.md` anglais, cf.
   `CADRAGE_EPIC_CNV_HYGIENE.adoc`), puis CNV-HYG-3 rollout.
+
+[2026-12-30] Session 322 — CNV-HYG-5 ✅ pilote CHANGELOG codebase-gradle
+
+=== Fait
+* `CHANGELOG.md` créé à la racine du dépôt (anglais, Keep a Changelog 1.1.0 +
+  SemVer) : `# Changelog` + intro/liens ; `## [Unreleased]`
+  (Added / Changed / Fixed / Validation — sessions 305→321, commits
+  `550c824..a9dc33d`, runs CI `52768079243`, `52773670859`, `52781336008` +
+  `52786515431`, `52782705986`, `52783510731`, `52788970867`, Unit 2055→2096+,
+  7 shards BDD verts, ABI modifiée = candidat train) ; `## [0.0.20] -
+  2026-12-28` (CB-I18N-SAFETY S-299, CI `52314134126`/`52394267629`, tag
+  `v0.0.20` commit `657f1f3`, Central `e9084a71…` + Portal, propagation 200,
+  train `0.0.265` CI `52399142917`) ; note de renvoi vers
+  `.agents/SESSIONS_HISTORY.adoc` pour les versions antérieures.
+* Documentation seule : zéro code/test/build/Gradle, zéro bump/publication/tag,
+  zéro commit/push.
+* Garde `verifyChangelogEntry` non câblée (convention
+  `education.cccp.build.hygiene` non publiée → CNV-HYG-1b release/train puis
+  adoption ; configurer `changelog { file = "../CHANGELOG.md" }` si `rootDir` =
+  `codebase-plugin`).
+* Gouvernance : BACKLOG `.agents` (CNV-HYG-5 ✅ S-322), BACKLOG racine
+  (synthèse S-322), INDEX, PROMPT_REPRISE `.agents` + racine, SESSIONS_HISTORY,
+  archive 2026-12, TEST_COVERAGE (doc seule), rapport
+  `.agents/sessions/322-cnv-hyg-5-pilot-changelog.adoc`.
+
+=== Prochaine session
+* S-323 : CNV-HYG-1b (release `conventions-plugin` publiant
+  `education.cccp.build.hygiene` via train/DAG) puis CNV-HYG-3 rollout
+  SHA-pinning + adoption CHANGELOG, ou CB-DOCTRINE-2 sur décision pilote.
