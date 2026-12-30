@@ -1,0 +1,100 @@
+= Session 327 — Gouvernance : synchronisation GBL-034 (clôture) et CNV-HYG-3 (gel)
+:date: 2026-12-31
+:session: 327
+:borough: Queens — codebase-gradle (N1)
+:nature: gouvernance seule (zéro code, zéro test, zéro build, zéro bump/publication/commit/push)
+
+== Mission
+
+Synchroniser la gouvernance `.agents/BACKLOG.adoc` avec l'état réel du dépôt :
+
+. **GBL-034** : `verifyNoJdbc` est déjà activé dans `codebase-plugin/build.gradle.kts`
+  (convention `education.cccp.build.jdbc` + `jdbcConventions { enabled = true }`)
+  alors que l'US 34-7 était encore marquée `🟡` « activation en attente du train
+  conventions ».
+. **CNV-HYG-3** : tracer le pilote tenté (`eb6f960`) puis reverté (`6c7f607`) et le
+  gel d'adoption de `education.cccp.build.hygiene:0.0.61` (non publiée).
+. Vérifier `CHANGELOG.md` `[Unreleased]` (sans invention) et produire ce rapport.
+
+Contraintes : aucun code/test/build, aucun bump, publication, tag, commit ni push ;
+ne pas toucher aux fichiers partagés `.agents/INDEX.adoc`,
+`.agents/SESSIONS_HISTORY.adoc`, `.agents/PROMPT_REPRISE.adoc` ; zéro secret,
+zéro Python ; gouvernance en français AsciiDoc ; laisser les changements non commités.
+
+== Constats (vérifiés dans l'arbre de travail et l'historique)
+
+=== GBL-034
+
+* `codebase-plugin/build.gradle.kts` :
+  - `id("education.cccp.build.jdbc")` présent (commentaire `GBL-034 US-7`) ;
+  - `jdbcConventions { enabled = true }` présent (commentaire « the JDBC guard is
+    enabled here first: codebase is the reference R2DBC-only borough »).
+* Historique : activation introduite par le commit `f5b5af6`
+  (`build(conventions): adopt 0.0.50 and enable verifyNoJdbc (GBL-034 US-7)`) ;
+  toujours présente au HEAD après les re-pins conventions successifs (S-300,
+  S-301..S-303, S-323).
+* Preuves existantes (aucune preuve fabriquée) :
+  - `.agents/sessions/298-gbl-034-us7-verify-no-jdbc.adoc` : `compileKotlin` +
+    `verifyNoJdbc` VERTS en local (Local = Build), garde câblée à `check`,
+    CI `50653960552` verte (re-run ciblé du shard `core-misc` après flake de
+    résolution Plugin Portal `nmcp.settings 1.5.0`) ;
+  - `.agents/INDEX.adoc` (entrée S-298 du 2026-12-20) reprend déjà US-7 ✅ et la
+    CI `50653960552` ;
+  - ADR `ADR_GBL_034_POSTGRESQL_R2DBC.adoc` localisée à la racine workspace
+    (jardin secret, snapshots `configuration/vision-archive/`) — pas dans le dépôt
+    `codebase-gradle`.
+* Désynchronisation constatée : `.agents/BACKLOG.adoc` portait encore l'en-tête
+  `🟡 EPIC GBL-034` et la ligne 34-7 `🟡 ADR ✅ ; activation en attente du train
+  conventions`, alors que toutes les US sont livrées (34-0..34-7).
+
+=== CNV-HYG-3
+
+* `git log` : commit `eb6f960` (`build(hygiene): adopt
+  education.cccp.build.hygiene pilot on codebase (CNV-HYG-3)`) puis revert
+  `6c7f607` (`Revert ...`). Le revert supprime l'ajout de
+  `id("education.cccp.build.hygiene")`, le bloc `hygieneConventions { ... }`, la
+  ligne CHANGELOG et le rapport S-325 (`.agents/sessions/325-...`).
+* Cause établie par le libellé de mission et le rapport S-325 (tentative résolue
+  en local via `~/.m2` seulement) : la convention
+  `education.cccp.build.hygiene:0.0.61` **n'est pas publiée** → CI rouge
+  `Plugin not found`. Adoption **gelée** jusqu'à décision release/train
+  (CNV-HYG-1b) ou substitution par arbre source.
+* `ci/dev-local.sh` : présent dans `conventions-gradle/ci/dev-local.sh` (pas dans
+  `codebase-gradle/ci/`, qui ne contient que `run.sh`). Le script développe la
+  build-logic en local à version constante `0.0.61` (`publishToMavenLocal`
+  offline, refuse toute publication/release/bump), sans release.
+
+=== CHANGELOG
+
+* `codebase-gradle/CHANGELOG.md` (`[Unreleased]`) contient déjà la ligne
+  « Cross-repo hygiene groundwork in `conventions-gradle`: `verifyActionsPinned`
+  and `verifyChangelogEntry` conventions (the changelog guard is not yet wired in
+  this repository; enforcement arrives with CNV-HYG-1b) », exacte vis-à-vis du
+  gel CNV-HYG-3. Aucune ligne nouvelle n'est nécessaire (synchronisation de
+  gouvernance sans changement de surface) — **CHANGELOG non modifié**.
+
+== Actions effectuées
+
+* `.agents/BACKLOG.adoc` :
+  - section `EPIC CNV-HYGIENE` : titre mis à jour (CNV-HYG-3 🟡 gelé), ligne
+    `CNV-HYG-3` ajoutée (commits `eb6f960` / revert `6c7f607`, convention
+    `education.cccp.build.hygiene:0.0.61` non publiée → CI rouge `Plugin not
+    found`, adoption gelée jusqu'à décision release/substitution source,
+    `conventions-gradle/ci/dev-local.sh` pour le développement local sans
+    release) ; paragraphe de reprise complété avec renvoi S-327 ;
+  - section `EPIC GBL-034` : en-tête passé à `✅ EPIC GBL-034 — TERMINÉ 8/8 US`,
+    ligne 34-1 annotée activation ✅ S-298 (US-7), ligne 34-7 passée à
+    `✅ S-298` (ADR + `jdbcConventions { enabled = true }`, garde câblée à
+    `check`, CI `50653960552`), paragraphe d'état complété (commit `f5b5af6`,
+    rapport S-298, ADR jardin secret, clôture EPIC avec US-6 MEMPHIS `440` +
+    jhipster `018`).
+* `.agents/sessions/327-governance-sync-gbl034-cnvhyg3.adoc` : ce rapport.
+* Fichiers partagés `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`,
+  `.agents/PROMPT_REPRISE.adoc` : **non modifiés** (privilégier BACKLOG + rapport
+  dédié ; `git status` propre avant et après).
+
+== Bilan surface
+
+* Surface consommateur modifiée ? **non** — zéro code/test/build, aucun bump,
+  publication, tag, commit ni push.
+* Zéro secret, zéro Python.

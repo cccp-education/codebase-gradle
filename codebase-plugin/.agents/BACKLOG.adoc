@@ -62,7 +62,7 @@ _Dossier de décision : `.agents/DECISION_KOOG_GEMINI_BETA.adoc` (S-326,
   LC4j documenté, zéro beta `ai.koog` au POM ; réévaluation au prochain bump
   Koog stable. Aucune modification code/build/dépendance, aucun bump (`0.0.20`).
 
-== EPIC CNV-HYGIENE (pilotes codebase — CNV-HYG-2 + CNV-HYG-5) — ✅ PILOTES TERMINÉS (S-317, S-322)
+== EPIC CNV-HYGIENE (pilotes codebase — CNV-HYG-2 + CNV-HYG-5 ✅ ; CNV-HYG-3 🟡 gelé) — S-317, S-322, S-325, S-327
 
 _Origine : EPIC transverse `CNV-HYGIENE` cadré dans `conventions-gradle` (`conventions-plugin/.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`). L'EPIC et ses 6 US vivent dans le backlog `conventions-gradle` ; cette section trace les pilotes consommateurs `codebase-gradle`._
 
@@ -70,9 +70,10 @@ _Origine : EPIC transverse `CNV-HYGIENE` cadré dans `conventions-gradle` (`conv
 | US | Description | Pts | Statut
 | CNV-HYG-2 | **Pilote SHA-pinning `codebase-gradle`** : actions tierces + composite maison `verify-gradle-wrapper` épinglées par SHA 40 hex avec commentaire de version ; garde locale `codebase.ci.WorkflowActionsPinnedTest` (workflows + actions, anti-vacuité, zéro `@main`/`@vN`) ; config Dependabot `github-actions` hebdomadaire (Renovate documenté comme alternative) | 3 | ✅ TERMINÉ (S-317)
 | CNV-HYG-5 | **Pilote CHANGELOG `codebase-gradle`** : `CHANGELOG.md` à la racine du dépôt (Keep a Changelog 1.1.0 + SemVer, anglais, section `### Validation`), `[Unreleased]` (sessions 305→321) + `[0.0.20] - 2026-12-28` (S-299) ; documentation seule, aucun code/test/build modifié ; garde `verifyChangelogEntry` **non câblée** dans cette session (convention `education.cccp.build.hygiene` non publiée → release/train CNV-HYG-1b puis adoption ; configurer `changelog { file = "../CHANGELOG.md" }` si `rootDir` = `codebase-plugin`) | 3 | ✅ TERMINÉ (S-322 — CHANGELOG à la racine, zéro code, zéro bump/publication/tag)
+| CNV-HYG-3 | **Pilote hygiène `codebase-gradle` (convention `education.cccp.build.hygiene`)** : greffe dans `build.gradle.kts` (`id(...)` + `hygieneConventions { actionsPinned; changelog; evals }`, garde locale `WorkflowActionsPinnedTest` conservée) tentée au commit `eb6f960` (S-325, résolue en local via `~/.m2`) puis **revertée** au commit `6c7f607` : la convention `education.cccp.build.hygiene:0.0.61` **n'est pas publiée** (CI rouge `Plugin not found`). Adoption **gelée** jusqu'à décision release/train conventions (CNV-HYG-1b) ou substitution par arbre source ; `conventions-gradle/ci/dev-local.sh` existe pour le développement local de la build-logic (version constante `0.0.61`, `publishToMavenLocal` offline, sans release/bump/publication). | 3 | 🟡 GELÉ — reverté `6c7f607` (S-325) ; note S-327
 |===
 
-_Reprise : CNV-HYG-1b (release `conventions-plugin` publiant `education.cccp.build.hygiene` via train/DAG, puis adoption de la garde `verifyChangelogEntry`), puis rollout CNV-HYG-3 (SHA-pinning + adoption CHANGELOG). Trace S-322 dans `.agents/sessions/322-cnv-hyg-5-pilot-changelog.adoc`._
+_Reprise : CNV-HYG-1b (release `conventions-plugin` publiant `education.cccp.build.hygiene` via train/DAG, puis adoption de la garde `verifyChangelogEntry`), puis rollout CNV-HYG-3 (SHA-pinning + adoption CHANGELOG). Trace S-322 dans `.agents/sessions/322-cnv-hyg-5-pilot-changelog.adoc` ; CNV-HYG-3 gelé (revert `6c7f607`), trace S-327 dans `.agents/sessions/327-governance-sync-gbl034-cnvhyg3.adoc`._
 
 == EPIC CB-AGENT-KERNEL — Reprise des mécanismes du runtime AutoDev 4 dans codebase (N1) — ✅ TERMINÉ (S-311) (7/7 US)
 
@@ -887,7 +888,7 @@ Reste transverse : dette `bakery` (relabel `0.0.136`), Sonatype 130791
 
 * [x] Adoption convention CNV-19 (pins `0.0.25`) — S-288.
 
-== 🟡 EPIC GBL-034 — R2DBC-ONLY : éliminer JDBC (cadré 2026-12-19)
+== ✅ EPIC GBL-034 — R2DBC-ONLY : éliminer JDBC (cadré 2026-12-19 — TERMINÉ 8/8 US)
 
 _Cadrage racine_ : `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc`.
 _Décision pilote_ : pas de JDBC en l’état ; PostgreSQL = R2DBC uniquement.
@@ -902,13 +903,13 @@ confiné aux frontières Gradle (`*Task`, `*Main`).
 | US | Livrable | Pts | Statut
 
 | 34-0 | Cadrage + inventaire | 1 | ✅ 2026-12-19
-| 34-1 | Garde `verifyNoJdbc` (conventions) — livrée opt-in sans bump | 2 | ✅ S-088 (conventions) ; activation reportée US-7
+| 34-1 | Garde `verifyNoJdbc` (conventions) — livrée opt-in sans bump | 2 | ✅ S-088 (conventions) ; activation ✅ S-298 (US-7)
 | 34-2 | Store code-index R2DBC (`codebase.store.CodeIndexStore`) : schéma, statements, codec `vector(384)`, API suspend | 3 | ✅ S-295
 | 34-3 | Migration des appelants (`PgVectorConfig`, `OcrIngestTask`, graphes, mains) | 3 | ✅ S-295
 | 34-4 | Tests R2DBC : steps Cucumber + `TaskRepository` (zéro `java.sql`) | 2 | ✅ S-296
 | 34-5 | Suppression du legacy + dépendance JDBC du POM codebase | 1 | ✅ S-297
 | 34-6 | BOM/catalogue sans `postgresql-jdbc` + arbitrage jhipster | 2 | ✅ S-440 (MEMPHIS) + jhipster
-| 34-7 | ADR + activation `verifyNoJdbc` (release conventions + rollout) | 1 | 🟡 ADR ✅ ; activation en attente du train conventions
+| 34-7 | ADR + activation `verifyNoJdbc` (release conventions + rollout) | 1 | ✅ S-298 (ADR + `jdbcConventions { enabled = true }`, garde câblée à `check` ; CI `50653960552` verte)
 |===
 
 _État 2026-12-19 (S-297)_ : `src/main` **et** `src/test` sans
@@ -917,8 +918,16 @@ POM 0.0.19 sans JDBC ni `langchain4j-pgvector` (seul `r2dbc-postgresql`).
 US-4 prouvée par `50516308368`, US-5 par `50521053891` ; BOM/catalogue sans
 `postgresql-jdbc` (US-6, MEMPHIS `50522690683`). Découvertes R2DBC consignées :
 placeholders `$n` (pas `?`) et drainage de `rowsUpdated` avant fermeture.
-**US-7** : ADR livrée ; activation de `verifyNoJdbc` après release conventions
-+ re-pin (train).
+**US-7 (S-298)** : ADR `ADR_GBL_034_POSTGRESQL_R2DBC.adoc` livrée (racine
+workspace, snapshot jardin secret) ; activation effective dans
+`codebase-plugin/build.gradle.kts` — `id("education.cccp.build.jdbc")` +
+`jdbcConventions { enabled = true }` (commit `f5b5af6`, toujours présents au
+HEAD après re-pins conventions) → `verifyNoJdbc` câblé à `check` (bloquant en
+CI). Preuves consignées S-298 : `compileKotlin` + `verifyNoJdbc` VERTS en local
+(Local = Build), CI `50653960552` verte (re-run ciblé du shard `core-misc` pour
+un flake de résolution Plugin Portal) ; rapport
+`.agents/sessions/298-gbl-034-us7-verify-no-jdbc.adoc`. **EPIC GBL-034 : 8/8
+US livrées — clôturé** (US-6 côté MEMPHIS `440` + jhipster `018`).
 
 _Critère de clôture_ : `rg 'java.sql|DriverManager|jdbc:postgresql'` = 0 dans
 `src/main` et `src/test` ; POM sans `postgresql-jdbc` ; scénarios pgvector verts
