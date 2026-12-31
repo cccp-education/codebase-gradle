@@ -9,7 +9,7 @@ pluginManagement {
         mavenCentral()
     }
     // CNV-HYG-3 — source substitution for the `education.cccp.build.*` conventions
-    // (`education.cccp.build.hygiene` is not in the published 0.0.61 artefact yet).
+    // (`education.cccp.build.hygiene` is not in the published 0.0.62 artefact yet).
     // Declared inside `pluginManagement` so the settings plugin and every
     // convention plugin resolve from the source tree, not the published jar.
     val conventionsSourceCandidates =
@@ -38,11 +38,11 @@ plugins {
     // workspace settings plugin (no local `com.gradleup.nmcp.settings`).
     // CNV-20.6 / CNV-21-4 — channel, repositories, workspace catalogue `ws` and
     // JitPack shim are supplied by the shared settings plugin (data below).
-    id("education.cccp.build.workspace") version "0.0.61"
+    id("education.cccp.build.workspace") version "0.0.62"
 }
 
 workspaceConventions {
-    catalogVersion = "0.0.279"
+    catalogVersion = "0.0.281"
     jitpackCatalogVersion = "0.0.136"
     jitpackConventionsVersion = "0.0.19"
     projectName = "codebase-plugin"
