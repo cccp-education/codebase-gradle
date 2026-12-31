@@ -23,6 +23,8 @@ plugins {
     id("education.cccp.build.jdbc")
     // GBL-019 US-6 — deliverable smoke (usable retrieve, @Tag("smoke"), never in check).
     id("education.cccp.build.smoke")
+    // CNV-20.7 — shard coverage guard (only the guard is used: custom cucumber tasks).
+    id("education.cccp.build.cucumber")
     // Self-application (dogfooding) — pinned to the *real* published version.
     // Single source: `gradle/libs.versions.toml` `codebase-plugin` (guard
     // `CodebasePluginPublicationTest`).
@@ -50,6 +52,22 @@ publishingConventions {
 // is then wired to `check`, so the boundary is proven by the CI gate.
 jdbcConventions {
     enabled = true
+}
+
+cucumberConventions {
+    configureSourceSets = false
+    configureTestDependencies = false
+    registerBaseTask = false
+    featuresDir = "src/test/features"
+    shardCoverageEnabled = true
+    shardRunnersDir = "src/test/kotlin/codebase/scenarios"
+    shardRunnerPrefix = "CucumberShard"
+    shardRunnerSuffix = "Runner.kt"
+    shardRequiredExclusions = listOf("@integration")
+    shardMinCount = 5
+    shardBuildScript = "build.gradle.kts"
+    shardCiWorkflow = "../.github/workflows/test.yml"
+    shardUnitWorkflowCommand = "./gradlew test"
 }
 
 // CNV-HYG-3 — pilot adoption of `education.cccp.build.hygiene` on
