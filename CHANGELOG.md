@@ -11,10 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - CNV-20.7 guard deduplication: removed the local `CodebasePluginPublicationTest`
   copy in favour of the convention `verifyPublishedPin` guard configured in
-  `publishingConventions`, and removed `CodebaseCucumberShardCoverageTest` in
+  `publishingConventions`, removed `CodebaseCucumberShardCoverageTest` in
   favour of the convention `verifyShardCoverage` guard (multi-line features
-  property, runner/task/CI wiring); `PublishedPomCharacterizationTest` remains
-  pending the known issue #5 (`verifyPublishedPom`, BOM `compileOnly`).
+  property, runner/task/CI wiring), and removed `PublishedPomCharacterizationTest`
+  in favour of `verifyPublishedPom` with `publishedPomRequireBomImport = false`
+  (issue #5: workspace BOM remains build-time only). `verifyNoGuardDuplication`
+  is durably activated (`verifyNoGuardDuplication.enabled=true`).
 - Source substitution `includeBuild` is declared inside `pluginManagement` so the
   settings plugin and convention plugins resolve from the source tree instead of
   the published `0.0.61` jar.

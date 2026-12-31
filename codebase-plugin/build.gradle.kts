@@ -45,6 +45,19 @@ publishingConventions {
         ws.versions.codebase.plugin
             .get()
     publishedPinPluginId = "education.cccp.codebase"
+    // CNV-20 US-2 — published POM guard. Issue #5: the workspace BOM stays
+    // build-time only (compileOnly) so the published POM does not force its
+    // kotlin-stdlib constraint on the consumer buildscript classpath.
+    publishedPomGroupId = "education.cccp"
+    publishedPomArtifactId = "codebase-plugin"
+    publishedPomVersion =
+        ws.versions.codebase.plugin
+            .get()
+    publishedPomBomVersion =
+        ws.versions.workspace.bom
+            .get()
+    publishedPomPluginId = "education.cccp.codebase"
+    publishedPomRequireBomImport = false
 }
 
 // GBL-034 US-7 — the JDBC guard is enabled here first: codebase is the
