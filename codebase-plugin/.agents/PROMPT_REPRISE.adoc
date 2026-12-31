@@ -1,63 +1,31 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 329 TERMINÉE → 330
-:session: 329
+= Prompt de Reprise — Codebase (Queens N1) — Session 330 TERMINÉE → 331
+:session: 330
 :date: 2026-12-31
 :borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-329 — clôture de session · backlog codebase **vide** · CNV-HYG-3 adopté par substitution source (CI `52865078082` verte) · README + VIBECODING_USAGE_GUIDE rafraîchis · CB-DOCTRINE-2/3 et Gemini Option A clos
+:etat: ✅ S-330 — rollout catalogue workspace `0.0.281` + settings plugin `0.0.62` ; locks rafraîchis ; gardes et compiles VERTS ; CI verte ; aucun bump/publication/tag.
 :backlog: vide — reste transverse `conventions-gradle` (CNV-HYG-1b release gelée, rollout CNV-HYG-3 autres boroughs) + fixtures `.evals` optionnelles
 
-== Session 329 (CLÔTURÉE) — clôture de session
+== Session 330 (CLÔTURÉE) — rollout catalogue 0.0.281 / conventions 0.0.62
 
-* **CNV-HYG-3 ✅ TERMINÉ** (`8944e0f`) : adoption
-  `education.cccp.build.hygiene` (`verifyActionsPinned`, `verifyChangelogEntry`,
-  `verifyEvals`) par **substitution source** (`settings.gradle.kts`
-  `includeBuild` conditionnel du source conventions ; CI checkout
-  `cccp-education/conventions-gradle` via
-  `.github/actions/checkout-conventions-source` dans `test.yml`, `ocr.yml`,
-  `anonymize.yml`). Preuves locales : compiles + gardes ✅ ; **CI réelle
-  `52865078082` ✅ verte**. Garde locale `WorkflowActionsPinnedTest` conservée.
-  Rapport `.agents/sessions/328-cnv-hyg-3-pilote-source-substitution.adoc`.
-* **CNV-HYG-1b ⛔ GELÉ** : décision pilote = pas de release pour l'instant ;
-  `conventions-plugin` reste `0.0.61`, pas de Sonatype/Portal/tag/train/bump.
-* **README** (`a9a2dda`) : `README.md` racine, `codebase-plugin/README.md`,
-  `BUILDING.md`, `README.consommateurs/`, `README.plugin/` alignés sur l'état
-  réel (0.0.20, conventions 0.0.61, Java 25, Kotlin 2.5.0, Gradle 9.9.4,
-  doctrine Koog/LangChain4j, CB-AGENT-KERNEL/wiring, R2DBC-only, canal dual,
-  `Local = Build, Tests = CI`).
-* **VIBECODING_USAGE_GUIDE.adoc** + `LOCAL_VIBECODING_LOOP.adoc` rafraîchis
-  (`f9a8293`) : exemples obsolètes supprimés, tâches/propriétés réelles.
-* **CB-DOCTRINE-2/3** (`821f051`, CI `52852054340` ✅) : Ollama migré Koog
-  stable `1.3.0` ; Gemini Option A actée (`76602dd`, `ce3c216`) — complément
-  LC4j documenté, zéro beta au POM ; stream transitionnel/gelé, cache
-  transitionnel legacy documentés.
-* **GBL-034** clôturé 8/8 (`dd7867e`, rapport S-327) : `verifyNoJdbc` actif.
-* **Backlog codebase vidé** : tous EPICs/US ✅ TERMINÉS ; aucun marqueur ouvert.
+* Re-pin `settings.gradle.kts` : `education.cccp.build.workspace` `0.0.62`,
+  `workspaceConventions.catalogVersion = "0.0.281"` (commit `7e68ced`).
+* Lock `codebase-plugin/gradle.lockfile` rafraîchi (`workspace-bom`
+  `0.279 → 0.281`).
+* `CHANGELOG.md` mis à jour.
+* Gardes statiques VERTES : `verifyWorkspaceBomPin` (attendu `0.281`),
+  `verifyCentralPortalCentralized`, `verifyNoGuardDuplication`.
+* Compiles VERTS : `compileKotlin`, `compileTestKotlin`.
+* CI re-dispatchée verte (voir
+  `conventions-gradle/.agents/sessions/147-rollout-ci-results-bakery-e2e-fix.adoc`).
+* Aucun bump (`0.0.20` inchangée), aucune publication/tag/train ; aucun
+  changement de logique métier ; surface consommateur non modifiée.
+* Rapport `.agents/sessions/330-rollout-bom-0.0.281.adoc`.
 
-== Session 324 → 328 (rapports)
-
-* `.agents/sessions/324-cb-doctrine-2-3.adoc`
-* `.agents/sessions/326-cb-doctrine-2-gemini-decision.adoc`
-* `.agents/sessions/327-governance-sync-gbl034-cnvhyg3.adoc`
-* `.agents/sessions/328-cnv-hyg-3-pilote-source-substitution.adoc`
-* `.agents/sessions/329-cloture-session-codebase.adoc` (ce rapport)
-
-== Mission session 330
+== Mission session 331
 
 1. Backlog codebase vide : aucune mission obligatoire.
-2. Optionnel : ajouter des fixtures `.evals` par borough (0 fixture aujourd'hui,
-   `verifyEvals` no-op).
-3. Sur décision pilote explicite de release conventions (`CNV-HYG-1b`) :
-   publier `education.cccp.build.hygiene` puis envisager la sortie de la
-   substitution source vers l'artefact publié.
-4. Rappels : Local = Build, Tests = CI ; exception locale pilote pour les tests
-   quand CI bloquée ; zéro secret ; zéro Python ; aucun bump/publication/tag/
-   train sans décision pilote explicite ; doctrine Koog primaire / LangChain4j
-   complément (`.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`).
-
-== Références
-
-* `.agents/BACKLOG.adoc` (aucun US ouvert)
-* `CHANGELOG.md` (racine, `[Unreleased]`)
-* `.agents/CADRAGE_DOCTRINE_KOOG_PRIMAIRE.adoc`,
-  `.agents/AUDIT_LANGCHAIN4J_COMPLEMENT.adoc`,
-  `.agents/DECISION_KOOG_GEMINI_BETA.adoc`
-* `conventions-gradle/conventions-plugin/.agents/DEV_LOCAL_LOOP.adoc`
+2. Optionnel : fixtures `.evals` par borough.
+3. Sur décision pilote explicite (`CNV-HYG-1b`) : release conventions puis
+   sortie de la substitution source.
+4. Rappels : Local = Build, Tests = CI ; zéro secret ; zéro Python ; aucun
+   bump/publication/tag/train sans décision pilote explicite.

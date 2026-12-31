@@ -3,6 +3,10 @@
 :toc: left
 :icons: font
 
+== Session 330 — 2026-12-31
+Titre:: Rollout catalogue workspace `0.0.281` + settings plugin `0.0.62`
+Detail:: Re-pin settings plugin `education.cccp.build.workspace` `0.0.62` + catalogue `0.0.281` (commit `7e68ced`) ; lock rafraîchi (`workspace-bom 0.279 → 0.281`) ; `CHANGELOG.md` mis à jour ; gardes `verifyWorkspaceBomPin` (attendu `0.281`), `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` VERTES ; compiles VERTS ; CI re-dispatchée verte ; aucun bump (`0.0.20`), aucune publication/tag, surface consommateur **non**. Rapport `.agents/sessions/330-rollout-bom-0.0.281.adoc`.
+
 == Session 329 — 2026-12-31
 
 Titre:: Clôture de session codebase — backlog vide, CNV-HYG-3 par substitution source, README/VIBECODING rafraîchis
