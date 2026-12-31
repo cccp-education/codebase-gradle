@@ -87,7 +87,8 @@ val centralChannel = providers.gradleProperty("channel").getOrElse("central") ==
 val workspaceBomPlatform: String =
     WorkspaceCatalogCoordinates.workspaceBomNotation(
         providers.gradleProperty("channel").getOrElse("central"),
-        ws.versions.workspace.bom.get(),
+        ws.versions.workspace.bom
+            .get(),
     )
 
 dependencies {
