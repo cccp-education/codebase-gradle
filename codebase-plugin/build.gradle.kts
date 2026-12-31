@@ -14,22 +14,14 @@ plugins {
     `java-library`
     id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0"
     id("org.jetbrains.kotlinx.kover")
-    id("education.cccp.build.gradle-plugin")
+    // CNV-27 — ergonomic borough facade: gradle-plugin, publishing, quality,
+    // lint, kover and hygiene composed from the conventions source tree.
+    id("education.cccp.build.borough.plugin")
     id("com.gradle.plugin-publish") version "2.2.1"
-    id("education.cccp.build.publishing")
-    id("education.cccp.build.lint")
     // GBL-034 US-7 — PostgreSQL access is R2DBC-only (ADR_GBL_034).
     id("education.cccp.build.jdbc")
     // GBL-019 US-6 — deliverable smoke (usable retrieve, @Tag("smoke"), never in check).
     id("education.cccp.build.smoke")
-    // CNV-21-4 — frozen quality convention: allWarningsAsErrors, explicit API
-    // strict on `compileKotlin`, Kotlin ABI validation, dependency locking.
-    id("education.cccp.build.quality")
-    // CNV-HYG-3 — engineering hygiene convention resolved from the conventions
-    // source tree (see `settings.gradle.kts` source substitution): the three
-    // guards verify Actions pins across the repository `.github/` tree and the
-    // CHANGELOG at the repository root (one level above this build).
-    id("education.cccp.build.hygiene")
     // Self-application (dogfooding) — pinned to the *real* published version.
     // Single source: `gradle/libs.versions.toml` `codebase-plugin` (guard
     // `CodebasePluginPublicationTest`).
