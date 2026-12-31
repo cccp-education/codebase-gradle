@@ -1,3 +1,4 @@
+import build.workspace.WorkspaceCatalogCoordinates
 import java.time.Duration
 
 fun isCI() = System.getenv("CI") == "true"
@@ -82,24 +83,24 @@ publishing {
 
 // GBL-014 — channel-projected BOM platform (Central = real platform, JitPack = POM-only).
 val centralChannel = providers.gradleProperty("channel").getOrElse("central") == "central"
+// PINS-BOM-5 — channel-aware workspace-bom platform derived from the `ws` catalogue.
+val workspaceBomPlatform: String =
+    WorkspaceCatalogCoordinates.workspaceBomNotation(
+        providers.gradleProperty("channel").getOrElse("central"),
+        ws.versions.workspace.bom.get(),
+    )
 
 dependencies {
     // CNV-16 — the JitPack BOM POM is not a valid *platform* (rewritten as plain
-    // dependencies, no module metadata), so the platform stays on the last Maven
-    // Central release; the guard's injected value is the same literal (no drift).
+    // dependencies, no module metadata), so JitPack keeps its POM-only notation.
     // Issue #5 (capsule) port — a Gradle plugin must not force a Kotlin line (nor
     // a platform that does) onto the consumer's buildscript classpath. Publishing
     // the workspace BOM put its `kotlin-stdlib 2.5.0` constraint on the consumer,
     // colliding with the Kotlin embedded in Gradle 9.9.4 (2.4.21). The BOM stays
     // build-time only; every dependency above is explicitly versioned, so the
     // published POM stays valid without importing the platform.
-    if (centralChannel) {
-        compileOnly(platform("education.cccp:workspace-bom:0.0.268"))
-        testImplementation(platform("education.cccp:workspace-bom:0.0.268"))
-    } else {
-        compileOnly(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
-        testImplementation(platform("com.github.cccp-education.workspace-bom:workspace-bom:0.0.136"))
-    }
+    compileOnly(platform(workspaceBomPlatform))
+    testImplementation(platform(workspaceBomPlatform))
     // The stdlib is provided by the Gradle runtime (this is a Gradle plugin).
     // `compileOnly` keeps the plugin compilable against its Kotlin line without
     // forcing that version on any consumer (issue #5).
