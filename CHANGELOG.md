@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- CNV-20.7 guard deduplication: removed the local `CodebasePluginPublicationTest`
+  copy in favour of the convention `verifyPublishedPin` guard configured in
+  `publishingConventions`; the published-POM characterization and shard-coverage
+  copies remain pending the known issue #5 and `verifyShardCoverage` parser
+  limits.
 - Workspace catalogue pin aligned to `0.279` and hardcoded workspace-bom
   platform literals replaced by the channel-aware
   `WorkspaceCatalogCoordinates.workspaceBomNotation` helper;
