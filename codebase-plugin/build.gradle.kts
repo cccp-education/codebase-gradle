@@ -15,9 +15,9 @@ plugins {
     `java-library`
     id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0"
     id("org.jetbrains.kotlinx.kover")
-    // CNV-27 — ergonomic borough facade: gradle-plugin, publishing, quality,
+    // CNV-27 — ergonomic components facade: gradle-plugin, publishing, quality,
     // lint, kover and hygiene composed from the conventions source tree.
-    id("education.cccp.build.borough.plugin")
+    id("education.cccp.build.components.plugin")
     id("com.gradle.plugin-publish") version "2.2.1"
     // GBL-034 US-7 — PostgreSQL access is R2DBC-only (ADR_GBL_034).
     id("education.cccp.build.jdbc")

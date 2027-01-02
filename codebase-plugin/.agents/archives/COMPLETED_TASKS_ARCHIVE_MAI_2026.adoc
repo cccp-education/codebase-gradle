@@ -54,3 +54,7 @@ Fix JDBC timeout (connectTimeout=5s, socketTimeout=5s) dans PgVectorConfig.kt. P
 | 037 | L-1 | KoogPlanningGraph — Migration orchestrateur langgraph4j → koog DSL. 2/2 PASS.
 | 031b | K | EPIC K cadrage + Vague 1 — 19 tests Metadata+Validator PASS.
 |===
+
+== Session 331 — Renommage façade conventions components (2027-01-02)
+
+Plugin id `education.cccp.build.components.plugin`/`.components.library` dans `build.gradle.kts`, `CHANGELOG.md` aligné ; aucun bump/publication/tag ; rapport `.agents/sessions/331-components-facade-rename.adoc`.

@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `WorkspaceCatalogCoordinates.workspaceBomNotation` helper;
   `verifyWorkspaceBomPin` / `verifyCentralPortalCentralized` durably enabled in
   `gradle.properties`.
-- Adoption of the `education.cccp.build.borough.plugin` convention facade
+- Adoption of the `education.cccp.build.components.plugin` convention facade
   (CNV-27 rollout): `gradle-plugin`, `publishing`, `quality`, `lint`, `kover`
   and `hygiene` are composed through a single plugin id; `jdbc` and `smoke`
   remain explicit opt-ins.

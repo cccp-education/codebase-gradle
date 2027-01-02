@@ -1,31 +1,18 @@
-= Prompt de Reprise — Codebase (Queens N1) — Session 330 TERMINÉE → 331
-:session: 330
-:date: 2026-12-31
-:borough: Queens — codebase-gradle (N1, socle LLM pool + RAG pgvector + SVO + koog)
-:etat: ✅ S-330 — rollout catalogue workspace `0.0.281` + settings plugin `0.0.62` ; locks rafraîchis ; gardes et compiles VERTS ; CI verte ; aucun bump/publication/tag.
-:backlog: vide — reste transverse `conventions-gradle` (CNV-HYG-1b release gelée, rollout CNV-HYG-3 autres boroughs) + fixtures `.evals` optionnelles
+= PROMPT_REPRISE — codebase-plugin — Session 331 (close) → 332
+:session: 331
+:date: 2027-01-02
+:etat: ✅ S-331 — Renommage façade conventions `borough` → `components` : `education.cccp.build.components.plugin` / `.components.library` dans `build.gradle.kts` ; `CHANGELOG.md` aligné ; aucun bump/publication/tag ; surface artefact **non**
+:epic_actif: aucun
+:epic_suivant: instruction pilote
 
-== Session 330 (CLÔTURÉE) — rollout catalogue 0.0.281 / conventions 0.0.62
+== Session 331 — Renommage façade components (2027-01-02)
 
-* Re-pin `settings.gradle.kts` : `education.cccp.build.workspace` `0.0.62`,
-  `workspaceConventions.catalogVersion = "0.0.281"` (commit `7e68ced`).
-* Lock `codebase-plugin/gradle.lockfile` rafraîchi (`workspace-bom`
-  `0.279 → 0.281`).
-* `CHANGELOG.md` mis à jour.
-* Gardes statiques VERTES : `verifyWorkspaceBomPin` (attendu `0.281`),
-  `verifyCentralPortalCentralized`, `verifyNoGuardDuplication`.
-* Compiles VERTS : `compileKotlin`, `compileTestKotlin`.
-* CI re-dispatchée verte (voir
-  `conventions-gradle/.agents/sessions/147-rollout-ci-results-bakery-e2e-fix.adoc`).
-* Aucun bump (`0.0.20` inchangée), aucune publication/tag/train ; aucun
-  changement de logique métier ; surface consommateur non modifiée.
-* Rapport `.agents/sessions/330-rollout-bom-0.0.281.adoc`.
+* `build.gradle.kts` : `education.cccp.build.components.plugin` / `.components.library` (ex-`borough.*`), commentaires alignés.
+* `CHANGELOG.md` : référence plugin id alignée.
+* Aucun code métier ni test modifié ; aucun test local ; aucun bump/publication/tag ; surface artefact **non**.
+* Rapport `.agents/sessions/331-components-facade-rename.adoc`.
 
-== Mission session 331
+== Rappels
 
-1. Backlog codebase vide : aucune mission obligatoire.
-2. Optionnel : fixtures `.evals` par borough.
-3. Sur décision pilote explicite (`CNV-HYG-1b`) : release conventions puis
-   sortie de la substitution source.
-4. Rappels : Local = Build, Tests = CI ; zéro secret ; zéro Python ; aucun
-   bump/publication/tag/train sans décision pilote explicite.
+- Local = Build, Tests = CI ; zéro secret.
+- GBL-022 D22.7 : aucune publication/bump/tag sans instruction pilote.

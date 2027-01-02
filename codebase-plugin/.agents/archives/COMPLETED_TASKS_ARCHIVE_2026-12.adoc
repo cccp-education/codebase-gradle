@@ -31,7 +31,7 @@
 === Fait
 * `R2dbcTestSupport` + 5 steps Cucumber + fixture `TaskRepository` en R2DBC ;
   0 `DriverManager`/`java.sql`/`jdbc:postgresql` hors KDoc.
-* Découvertes : placeholders `$n` ; drainage `rowsUpdated` avant fermeture.
+* Découvertes : placeholders `n` ; drainage `rowsUpdated` avant fermeture.
 * CI verte `50516308368` (Fast + Unit + 7 shards BDD).
 
 === Prochaine session
